@@ -1,0 +1,432 @@
+{
+ "m01": [
+  {
+   "consigne": "Installe LibreOffice avec winget, crée un document et un tableur, enregistre-les en .docx et .xlsx, puis rouvre-les : observe ce qui change.",
+   "code": "winget install --id TheDocumentFoundation.LibreOffice -e\nwinget list LibreOffice",
+   "attendu": "LibreOffice installé, deux fichiers enregistrés aux formats Microsoft et rouverts sans perte."
+  },
+  {
+   "consigne": "Dessine le schéma du SI de ton labo : machines, rôles, adresses IP, segment réseau, accès Internet par pfSense.",
+   "attendu": "Un schéma clair avec les 4 machines, leurs IP et le flux vers Internet, enregistré dans ton dossier de documentation."
+  },
+  {
+   "consigne": "Liste les logiciels du poste qui ont une mise à jour en attente et note ceux qui seraient de la dette technique en entreprise.",
+   "code": "winget upgrade\nwinver",
+   "attendu": "Une liste des logiciels à mettre à jour et une phrase sur le risque si on ne le fait pas."
+  }
+ ],
+ "m02": [
+  {
+   "consigne": "Connecte-toi en Self-Service et crée un ticket « Imprimante ne répond plus ». Prends-le en charge comme technicien N1, puis escalade-le au groupe N2 avec un suivi complet.",
+   "attendu": "Un ticket avec demandeur, catégorie, priorité, suivi N1 détaillé et attribution au groupe N2."
+  },
+  {
+   "consigne": "Installe l'agent GLPI sur CLI-W11-01 en indiquant l'adresse du serveur, puis force l'inventaire.",
+   "code": "\"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force",
+   "attendu": "La fiche ordinateur CLI-W11-01 apparaît dans GLPI avec processeur, mémoire, disque et logiciels."
+  },
+  {
+   "consigne": "Demande à un assistant IA d'expliquer un message d'erreur Windows (sans y mettre de nom ni de donnée personnelle), puis vérifie la réponse dans la documentation officielle avant de l'écrire dans le ticket.",
+   "attendu": "Une explication vérifiée, avec la source officielle notée dans le ticket."
+  }
+ ],
+ "m03": [
+  {
+   "consigne": "En mode Simulation, envoie un ping de PC1 vers PC2 et ouvre le paquet : identifie les couches 2, 3 et 4 et l'échange ARP.",
+   "attendu": "Tu sais montrer où sont les adresses MAC, les adresses IP et le protocole ICMP dans le paquet."
+  },
+  {
+   "consigne": "Configure les adresses des PC et du routeur, puis teste.",
+   "code": "interface g0/0\n ip address 192.168.10.1 255.255.255.0\n no shutdown\ninterface g0/1\n ip address 192.168.20.1 255.255.255.0\n no shutdown",
+   "attendu": "PC1 joint sa passerelle, PC3 joint la sienne."
+  },
+  {
+   "consigne": "Active le service DNS de SRV-DNS (enregistrement intranet.lab → 192.168.10.53), indique ce DNS sur tous les PC et teste depuis PC3.",
+   "code": "ping 192.168.10.10\nnslookup intranet.lab\ntracert 192.168.10.53",
+   "attendu": "PC3 (LAN B) joint le LAN A via le routeur et résout intranet.lab."
+  },
+  {
+   "consigne": "Interdis au LAN B l'accès au serveur DNS en ICMP uniquement, avec une ACL étendue, puis vérifie.",
+   "code": "access-list 110 deny icmp 192.168.20.0 0.0.0.255 host 192.168.10.53\naccess-list 110 permit ip any any\ninterface g0/1\n ip access-group 110 in",
+   "attendu": "Le ping de PC3 vers SRV-DNS échoue, mais nslookup fonctionne toujours."
+  }
+ ],
+ "m04": [
+  {
+   "consigne": "Explique avec ton labo le rôle de l'annuaire : ouvre une session sur CLI-W11-01 avec un compte du domaine, puis montre où ce compte est stocké.",
+   "code": "whoami\necho %LOGONSERVER%",
+   "attendu": "La session indique ADLAB\\utilisateur et le serveur d'authentification SRV-DC01."
+  },
+  {
+   "consigne": "Crée les OU Utilisateurs/Compta et Ordinateurs/Postes, deux comptes et le groupe GG_Compta ; place CLI-W11-01 dans l'OU Postes.",
+   "code": "New-ADOrganizationalUnit Compta -Path \"DC=ad-lab,DC=test\"\nNew-ADGroup GG_Compta -GroupScope Global -Path \"OU=Compta,DC=ad-lab,DC=test\"",
+   "attendu": "Arborescence visible dans ADUC, comptes membres de GG_Compta."
+  },
+  {
+   "consigne": "Crée une GPO liée à l'OU Compta qui connecte le lecteur Z: vers un partage du serveur, puis applique-la sur le poste.",
+   "code": "gpupdate /force\ngpresult /r",
+   "attendu": "Le lecteur Z: apparaît à l'ouverture de session d'un membre de Compta."
+  },
+  {
+   "consigne": "Active l'audit des ouvertures de session, tape trois mauvais mots de passe sur le poste, puis retrouve les événements sur le serveur.",
+   "code": "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 5",
+   "attendu": "Trois événements 4625 avec le nom du compte et du poste."
+  }
+ ],
+ "m05": [
+  {
+   "consigne": "Identifie précisément ta distribution et son noyau, puis compare avec Ubuntu et Rocky Linux (gestionnaire de paquets, durée de support).",
+   "code": "cat /etc/os-release\nuname -r",
+   "attendu": "Un petit tableau comparatif dans ta documentation."
+  },
+  {
+   "consigne": "Réalise ce parcours : crée /srv/tp, copies-y /etc/hosts, cherche ton nom de serveur dedans, renomme le fichier, supprime-le.",
+   "code": "sudo mkdir -p /srv/tp && cd /srv/tp\nsudo cp /etc/hosts .\ngrep -i srv hosts\nsudo mv hosts hosts.bak && sudo rm hosts.bak",
+   "attendu": "Chaque commande exécutée sans erreur, et tu sais expliquer ce qu'elle fait."
+  },
+  {
+   "consigne": "Crée le groupe techs et deux comptes, puis un dossier partagé /srv/techs accessible au seul groupe.",
+   "code": "sudo groupadd techs\nsudo adduser awa && sudo usermod -aG techs awa\nsudo mkdir /srv/techs && sudo chown root:techs /srv/techs && sudo chmod 2770 /srv/techs",
+   "attendu": "awa écrit dans /srv/techs, un compte hors groupe reçoit « Permission denied »."
+  },
+  {
+   "consigne": "Installe Apache, remplace la page d'accueil par une page à ton nom et affiche-la depuis le navigateur du poste Windows.",
+   "code": "sudo apt install apache2\necho '<h1>Labo TSSR</h1>' | sudo tee /var/www/html/index.html\nsystemctl status apache2",
+   "attendu": "http://192.168.10.30 affiche ta page."
+  },
+  {
+   "consigne": "Active le pare-feu (SSH et HTTP uniquement), passe SSH en authentification par clé, puis retrouve ta connexion dans les journaux.",
+   "code": "sudo apt install ufw\nsudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw enable\njournalctl -u ssh --since today",
+   "attendu": "ufw actif, connexion par clé sans mot de passe, connexion visible dans le journal."
+  }
+ ],
+ "m06": [
+  {
+   "consigne": "Installe Kea et configure la plage 192.168.30.100-150 avec la passerelle 192.168.30.1 et le DNS 192.168.30.1, sur la 2e interface uniquement. Démarre le client et observe.",
+   "code": "sudo apt install kea-dhcp4-server\nsudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf\njournalctl -u kea-dhcp4-server -f",
+   "attendu": "CLI-TEST reçoit une adresse 192.168.30.1xx (ipconfig /all)."
+  },
+  {
+   "consigne": "Écris /opt/scripts/check.sh qui teste par ping une liste d'IP et écrit OK ou KO dans un fichier journal daté.",
+   "code": "chmod +x /opt/scripts/check.sh\nbash -x /opt/scripts/check.sh",
+   "attendu": "Le journal contient une ligne par machine avec la date."
+  },
+  {
+   "consigne": "Planifie ce script toutes les 10 minutes, puis vérifie qu'il s'exécute.",
+   "code": "crontab -e\n*/10 * * * * /opt/scripts/check.sh\ngrep CRON /var/log/syslog | tail",
+   "attendu": "De nouvelles lignes apparaissent dans le journal toutes les 10 minutes."
+  },
+  {
+   "consigne": "Installe bind9, crée la zone lnx.lab avec srv (192.168.30.1) et teste depuis le client.",
+   "code": "sudo named-checkzone lnx.lab /etc/bind/db.lnx.lab\nsudo systemctl restart bind9\nnslookup srv.lnx.lab 192.168.30.1",
+   "attendu": "Le client résout srv.lnx.lab."
+  },
+  {
+   "consigne": "Ouvre dans ufw uniquement DHCP (67/udp) et DNS (53) sur l'interface LAB-LNX, installe fail2ban, puis relis la configuration de sécurité.",
+   "code": "sudo ufw allow in on ens37 to any port 67 proto udp\nsudo ufw allow in on ens37 to any port 53\nsudo ufw status verbose",
+   "attendu": "Seuls les services prévus sont ouverts (remplace ens37 par le nom réel de ta carte)."
+  }
+ ],
+ "m07": [
+  {
+   "consigne": "Rédige la stratégie de sauvegarde du labo : quoi (GLPI, /etc, AD), quand, type, rétention, emplacement, RPO/RTO.",
+   "attendu": "Un tableau d'une page, validé avant de passer à la suite."
+  },
+  {
+   "consigne": "Sauvegarde /etc et /var/www avec tar et rsync vers /sauvegardes, avec la date dans le nom.",
+   "code": "sudo tar -czf /sauvegardes/etc-$(date +%F).tar.gz /etc\nsudo rsync -a /var/www/ /sauvegardes/www/",
+   "attendu": "Archive datée présente, dossier www copié à l'identique."
+  },
+  {
+   "consigne": "Dans Zabbix, ajoute SRV-LNX01 avec le modèle Linux by Zabbix agent et SRV-DC01 avec le modèle Windows.",
+   "attendu": "Les deux hôtes sont disponibles (icône ZBX verte) et remontent des données."
+  },
+  {
+   "consigne": "Provoque une charge sur Debian et observe les métriques en direct et dans Zabbix.",
+   "code": "yes > /dev/null &\ntop\nkill %1",
+   "attendu": "Le processeur monte à 100 % dans top et sur le graphique Zabbix, puis redescend."
+  },
+  {
+   "consigne": "Écris la procédure quotidienne : contrôle des sauvegardes, alertes Zabbix, ouverture de ticket en cas d'échec.",
+   "attendu": "Une procédure numérotée qu'un collègue peut suivre seul."
+  }
+ ],
+ "m08": [
+  {
+   "consigne": "Pour chaque machine du labo, note ce qui arriverait à la disponibilité, l'intégrité et la confidentialité si elle était compromise.",
+   "attendu": "Un tableau DICT des 4 machines."
+  },
+  {
+   "consigne": "Fixe une stratégie de domaine (14 caractères minimum, verrouillage après 5 essais) et une stratégie affinée plus stricte pour les administrateurs.",
+   "code": "Get-ADDefaultDomainPasswordPolicy\nNew-ADFineGrainedPasswordPolicy -Name PSO-Admins -Precedence 10 -MinPasswordLength 16",
+   "attendu": "Un mot de passe trop court est refusé ; la PSO s'applique au groupe des administrateurs."
+  },
+  {
+   "consigne": "Crée une GPO qui verrouille la session après 10 minutes d'inactivité et affiche un message d'avertissement à l'ouverture de session.",
+   "attendu": "Sur le poste, l'écran se verrouille seul et le message s'affiche."
+  },
+  {
+   "consigne": "Applique trois mesures correctives : mises à jour, désactivation de SMBv1, suppression des droits administrateur local superflus.",
+   "code": "Get-SmbServerConfiguration | Select EnableSMB1Protocol\nnet localgroup administrateurs",
+   "attendu": "SMBv1 à False, seuls les comptes prévus sont administrateurs."
+  },
+  {
+   "consigne": "Scanne SRV-DC01 et SRV-LNX01 avant et après durcissement, et compare.",
+   "code": "nmap -sV 192.168.10.10 192.168.10.30",
+   "attendu": "Moins de ports ouverts après durcissement, chaque port restant justifié."
+  }
+ ],
+ "m09": [
+  {
+   "consigne": "Fais un schéma qui montre les trois niveaux de ton labo : ton PC (hôte), VMware Workstation (hyperviseur de type 2), Proxmox (hyperviseur de type 1 imbriqué) et ses VM.",
+   "attendu": "Un schéma qui sépare clairement hôte, hyperviseurs et invités."
+  },
+  {
+   "consigne": "Remplis un tableau comparant VMware vSphere, Hyper-V, Proxmox VE et VMware Workstation : type, licence, gestion centralisée, sauvegarde intégrée, usage typique.",
+   "attendu": "Un tableau de 4 lignes et 5 colonnes, sans case vide."
+  },
+  {
+   "consigne": "Dans Proxmox, crée la VM 101 (Debian, 1 Go, disque 8 Go en thin sur local-lvm), prends un snapshot, supprime un fichier dans la VM, puis reviens au snapshot.",
+   "code": "qm list\nqm snapshot 101 avant-test\nqm rollback 101 avant-test\npvesm status",
+   "attendu": "Le fichier supprimé est de retour ; tu sais expliquer pourquoi un snapshot n'est pas une sauvegarde."
+  },
+  {
+   "consigne": "Crée un conteneur LXC Debian (CT 201, 512 Mo) et compare son temps de démarrage et sa mémoire avec la VM 101.",
+   "code": "pct create 201 local:vztmpl/debian-13-standard_*.tar.zst --memory 512 --net0 name=eth0,bridge=vmbr0,ip=dhcp\npct start 201 && pct list",
+   "attendu": "Le conteneur démarre en quelques secondes et consomme bien moins de mémoire que la VM."
+  }
+ ],
+ "m10": [
+  {
+   "consigne": "Écris /opt/scripts/comptes.sh qui lit comptes.csv (login;nom), crée les comptes absents, ignore ceux qui existent et journalise chaque action avec une fonction log().",
+   "code": "bash -n /opt/scripts/comptes.sh\nsudo bash -x /opt/scripts/comptes.sh comptes.csv",
+   "attendu": "Les comptes sont créés une seule fois, même si le script est relancé (idempotence)."
+  },
+  {
+   "consigne": "Sur le serveur, liste les services arrêtés qui devraient démarrer automatiquement et exporte le résultat en CSV.",
+   "code": "Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Export-Csv C:\\Scripts\\services.csv -NoTypeInformation",
+   "attendu": "Un fichier CSV lisible dans Excel."
+  },
+  {
+   "consigne": "Écris un script de nettoyage des journaux de plus de 30 jours, testé d'abord en simulation (-WhatIf ou echo), puis planifié.",
+   "attendu": "Le script affiche ce qu'il supprimerait avant de supprimer réellement, et écrit un journal."
+  },
+  {
+   "consigne": "Sur MASTER-W11, installe les logiciels communs, généralise avec Sysprep, puis crée deux clones liés et vérifie qu'ils ont des noms et SID différents.",
+   "code": "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown\nwhoami /user",
+   "attendu": "Deux postes démarrent sur l'écran d'accueil (OOBE) puis ont chacun leur identité."
+  }
+ ],
+ "m11": [
+  {
+   "consigne": "Fais distribuer les adresses du LAN de Lyon par R-LYON (pool DHCP) avec le DNS du serveur de Paris, puis vérifie sur un PC.",
+   "code": "ip dhcp excluded-address 192.168.20.1 192.168.20.10\nip dhcp pool LYON\n network 192.168.20.0 255.255.255.0\n default-router 192.168.20.1\n dns-server 192.168.10.53",
+   "attendu": "Les PC de Lyon reçoivent une adresse, mais ne joignent pas encore Paris (pas de route)."
+  },
+  {
+   "consigne": "Configure OSPF zone 0 sur les deux routeurs, puis une route par défaut vers l'ISP diffusée dans OSPF, et le NAT (PAT) sur R-PARIS.",
+   "code": "router ospf 1\n network 192.168.10.0 0.0.0.255 area 0\n network 10.0.0.0 0.0.0.3 area 0\n default-information originate\nip route 0.0.0.0 0.0.0.0 203.0.113.1\nshow ip ospf neighbor",
+   "attendu": "Les PC de Lyon joignent le serveur de Paris et 8.8.8.8 ; show ip nat translations affiche des traductions."
+  },
+  {
+   "consigne": "Sécurise l'administration : SSH uniquement, mot de passe enable chiffré, ACL qui n'autorise l'administration des routeurs que depuis le LAN de Paris.",
+   "code": "access-list 10 permit 192.168.10.0 0.0.0.255\nline vty 0 4\n access-class 10 in\n transport input ssh\n login local",
+   "attendu": "SSH depuis un PC de Paris fonctionne, depuis Lyon il est refusé."
+  },
+  {
+   "consigne": "Envoie les journaux des deux routeurs vers le service Syslog du serveur de Paris, coupe le lien inter-sites et observe les messages. Puis explique en 5 lignes ce que la QoS apporterait à la téléphonie entre les sites.",
+   "code": "logging host 192.168.10.53\nlogging trap informational",
+   "attendu": "Le serveur affiche les messages OSPF de perte de voisin ; ta note QoS cite classification, priorité et congestion."
+  }
+ ],
+ "m12": [
+  {
+   "consigne": "Classe les données du labo par criticité et fixe pour chacune RPO, RTO, fréquence, type et rétention.",
+   "attendu": "Un tableau justifié : par exemple AD (RPO 24 h, RTO 2 h), GLPI (RPO 24 h, RTO 4 h)."
+  },
+  {
+   "consigne": "Sauvegarde l'état du système du DC sur E:, supprime une OU de test (protection contre la suppression désactivée), puis restaure-la avec la Corbeille AD.",
+   "code": "wbadmin start systemstatebackup -backupTarget:E: -quiet\nGet-ADObject -Filter 'Name -eq \"Test\"' -IncludeDeletedObjects | Restore-ADObject",
+   "attendu": "L'OU et ses comptes réapparaissent avec leurs groupes."
+  },
+  {
+   "consigne": "Écris /opt/scripts/sauvegarde-glpi.sh (mysqldump + tar des fichiers GLPI, rotation 7 jours, journal), planifie-le à 2 h et provoque volontairement un échec pour tester l'alerte.",
+   "attendu": "Une sauvegarde datée chaque nuit ; un échec écrit « ECHEC » dans le journal système."
+  },
+  {
+   "consigne": "Rédige le PRA du labo : ordre de redémarrage, emplacement des sauvegardes, comptes de secours, puis teste-le en restaurant GLPI sur une VM neuve.",
+   "attendu": "GLPI fonctionne sur la nouvelle VM ; le temps réel mesuré est comparé au RTO prévu."
+  }
+ ],
+ "m13": [
+  {
+   "consigne": "Ajoute le rôle Serveur de fichiers avec FSRM, crée le partage Commun avec un quota de 2 Go et un filtre qui bloque les .mp4.",
+   "code": "Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools\nNew-FsrmQuota -Path D:\\Commun -Size 2GB",
+   "attendu": "Une copie de fichier vidéo est refusée et le quota est visible."
+  },
+  {
+   "consigne": "Délègue au compte tech-n1 la seule réinitialisation des mots de passe de l'OU Utilisateurs, puis teste avec ce compte.",
+   "attendu": "tech-n1 réinitialise un mot de passe mais ne peut ni créer ni supprimer de compte."
+  },
+  {
+   "consigne": "Sur Debian : crée un service systemd pour ton script check.sh (unité + timer), active-le et suis son exécution.",
+   "code": "sudo systemctl daemon-reload\nsudo systemctl enable --now check.timer\nsystemctl list-timers",
+   "attendu": "Le timer apparaît dans la liste et le journal du service se remplit."
+  },
+  {
+   "consigne": "Relève pendant 5 minutes processeur, mémoire et disque avec les outils intégrés de chaque système (Moniteur de performances, top/vmstat).",
+   "code": "Get-Counter '\\Processor(_Total)\\% Processor Time' -SampleInterval 5 -MaxSamples 12\nvmstat 5 12",
+   "attendu": "Deux relevés comparables et une phrase d'interprétation pour chacun."
+  },
+  {
+   "consigne": "Fais un tableau « même tâche, deux systèmes » : créer un compte, installer un logiciel, lire les journaux, planifier une tâche, ouvrir un port.",
+   "attendu": "Dix commandes justes, cinq par système."
+  }
+ ],
+ "m14": [
+  {
+   "consigne": "Ajoute l'adressage IPv6 (2001:db8:10::/64, 2001:db8:20::/64) sur les SVI, active le routage IPv6 et teste entre deux VLAN.",
+   "code": "ipv6 unicast-routing\ninterface vlan 10\n ipv6 address 2001:db8:10::1/64\nshow ipv6 route",
+   "attendu": "Un PC du VLAN 10 obtient une adresse IPv6 et joint le serveur en IPv6."
+  },
+  {
+   "consigne": "Crée sur SRV-AAA un pool DHCP par VLAN et configure les relais sur les SVI de SW-CORE.",
+   "code": "interface vlan 10\n ip helper-address 192.168.20.10\ninterface vlan 30\n ip helper-address 192.168.20.10",
+   "attendu": "Les postes de chaque VLAN reçoivent une adresse de leur réseau depuis le serveur central."
+  },
+  {
+   "consigne": "Configure le Wi-Fi en WPA2-Entreprise avec le serveur RADIUS SRV-AAA (comptes utilisateurs dans AAA), puis connecte les portables. Note le principe du VLAN dynamique en 802.1X, que Packet Tracer ne permet pas de simuler entièrement.",
+   "attendu": "Seuls les utilisateurs déclarés sur le serveur RADIUS se connectent au Wi-Fi."
+  },
+  {
+   "consigne": "Active port-security sur les ports d'accès (2 MAC max, mode shutdown), désactive les ports inutilisés, puis branche un PC « intrus » pour tester.",
+   "code": "interface range fa0/1-20\n switchport port-security\n switchport port-security maximum 2\n switchport port-security violation shutdown\nshow port-security",
+   "attendu": "Le port passe en err-disabled quand l'intrus se branche."
+  }
+ ],
+ "m15": [
+  {
+   "consigne": "Dans GLPI, renseigne le cycle de vie de CLI-W11-01 : date d'achat fictive, fin de garantie, statut, utilisateur, puis prévois son renouvellement.",
+   "attendu": "La fiche affiche garantie et alerte de fin de garantie."
+  },
+  {
+   "consigne": "Crée la GPO « WSUS-Pilotes » (adresse http://SRV-DC01:8530, ciblage côté client PILOTES), applique-la au poste, approuve une mise à jour pour PILOTES.",
+   "code": "gpupdate /force\nGet-ItemProperty HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+   "attendu": "Le poste apparaît dans le groupe PILOTES de la console WSUS et installe la mise à jour approuvée."
+  },
+  {
+   "consigne": "Lis la séquence d'un déploiement MDT (partage, image, pilotes, séquence de tâches, WinPE) et compare-la à Autopilot. MDT étant retiré par Microsoft, installe-le seulement si tu dois le pratiquer.",
+   "attendu": "Un schéma des étapes MDT et trois différences avec Autopilot."
+  },
+  {
+   "consigne": "Écris un script d'audit qui produit pour le poste : version de Windows, derniers correctifs, état Defender, état BitLocker, espace disque, puis exporte en CSV.",
+   "code": "Get-ComputerInfo | Select WindowsProductName, OsBuildNumber\nGet-MpComputerStatus | Select AntivirusEnabled\nGet-BitLockerVolume C: | Select ProtectionStatus",
+   "attendu": "Un CSV d'une ligne par poste, prêt à être comparé d'un mois sur l'autre."
+  }
+ ],
+ "m16": [
+  {
+   "consigne": "Identifie 6 menaces réalistes pour le labo (hameçonnage, mot de passe faible, service exposé…) et note pour chacune probabilité, impact et mesure.",
+   "attendu": "Une matrice des risques classée par priorité."
+  },
+  {
+   "consigne": "Rédige la matrice des flux (source, destination, port, justification), puis traduis-la en règles pfSense : LAN → serveurs sur les ports utiles, DMZ → LAN interdit, tout le reste bloqué.",
+   "attendu": "Les flux non prévus sont bloqués et visibles dans les journaux du pare-feu."
+  },
+  {
+   "consigne": "Applique une baseline de sécurité par GPO : SMBv1 désactivé, LLMNR désactivé, journal de sécurité à 1 Go, verrouillage de session.",
+   "code": "gpresult /h C:\\baseline.html",
+   "attendu": "Le rapport montre la GPO appliquée avec tous ses paramètres."
+  },
+  {
+   "consigne": "Lance depuis Debian un scan nmap vers le serveur, puis retrouve les alertes dans Suricata et note ce qu'un SOC en ferait.",
+   "code": "nmap -sS -p 1-1000 192.168.10.10",
+   "attendu": "Des alertes de scan apparaissent avec l'IP source de Debian."
+  }
+ ],
+ "m19": [
+  {
+   "consigne": "Audite l'infrastructure comme si tu la découvrais : inventaire, comptes à privilèges, partages, ports ouverts, sauvegardes, journaux.",
+   "code": "Get-ADGroupMember \"Admins du domaine\"\nGet-SmbShare | Get-SmbShareAccess\nnmap -sV 192.168.10.0/24",
+   "attendu": "Un rapport d'audit qui retrouve au moins les 3 faiblesses créées."
+  },
+  {
+   "consigne": "Construis le plan de sauvegarde complet de l'infrastructure (tableau du module 15) et teste une restauration.",
+   "attendu": "Plan validé avec date et durée du test de restauration."
+  },
+  {
+   "consigne": "Déploie un nouveau poste client à partir du modèle généralisé (module 7), joint au domaine et conforme aux GPO.",
+   "attendu": "Le poste est opérationnel en moins de 30 minutes."
+  },
+  {
+   "consigne": "Prépare la supervision : liste des éléments, seuils, destinataires, puis configuration dans Zabbix.",
+   "attendu": "Tableau de bord Zabbix avec les éléments critiques."
+  }
+ ],
+ "m17": [
+  {
+   "consigne": "Écris un playbook qui installe chrony, htop et ufw sur le groupe linux, lance-le deux fois et compare les résultats.",
+   "code": "ansible-playbook -i inventaire.ini base.yml --check\nansible-playbook -i inventaire.ini base.yml",
+   "attendu": "La 2e exécution n'indique aucun changement (idempotence)."
+  },
+  {
+   "consigne": "Dans Zabbix, crée un déclencheur sur l'arrêt d'Apache avec une action qui tente un redémarrage puis envoie une alerte.",
+   "attendu": "Apache arrêté volontairement est détecté et redémarré automatiquement."
+  },
+  {
+   "consigne": "Avec Ansible, applique la même configuration réseau sur les serveurs Linux : serveurs DNS, serveur NTP, bannière SSH, à partir de variables.",
+   "attendu": "Une modification de variable suffit à changer tous les serveurs."
+  },
+  {
+   "consigne": "Écris un script qui récupère chaque nuit la configuration de pfSense (/conf/config.xml en SCP) et la garde 30 jours avec la date dans le nom ; dans Packet Tracer, sauvegarde la configuration d'un switch sur un serveur TFTP.",
+   "code": "scp admin@192.168.10.1:/conf/config.xml /sauvegardes/pfsense-$(date +%F).xml\ncopy running-config tftp:",
+   "attendu": "Des copies datées et un historique des changements consultable."
+  }
+ ],
+ "m18": [
+  {
+   "consigne": "Éteins brutalement SRV-DC01 et note ce qui ne fonctionne plus sur le poste client (session, DNS, DHCP, partages). Propose les redondances qui l'auraient évité.",
+   "attendu": "Une liste d'impacts et de solutions (2e DC, basculement DHCP, onduleur…)."
+  },
+  {
+   "consigne": "Fais l'analyse de risques du labo : 8 risques, probabilité, impact, mesure, responsable.",
+   "attendu": "Une matrice classée par criticité."
+  },
+  {
+   "consigne": "Déroule une maintenance planifiée complète : annonce, snapshot, mise à jour du serveur Debian, vérifications, puis simulation d'échec et retour arrière.",
+   "code": "sudo apt update && sudo apt full-upgrade\nsystemctl --failed",
+   "attendu": "Un compte rendu horodaté de la maintenance, avec le retour arrière testé."
+  },
+  {
+   "consigne": "Rédige le plan d'urgence informatique d'une page : contacts, premiers gestes, ordre de redémarrage, accès de secours, communication.",
+   "attendu": "Une page utilisable même sans accès au réseau."
+  }
+ ],
+ "m20": [
+  {
+   "consigne": "Réalise les 9 étapes du projet dans l'ordre, une validation à la fois, en documentant chaque étape (captures, commandes, résultats).",
+   "attendu": "Une infrastructure fonctionnelle et un dossier technique complet, présentable à l'examen."
+  }
+ ],
+ "m21": [
+  {
+   "consigne": "Réalise l'architecture : AD sur deux DC, DNS intégré, DHCP en basculement, OU et groupes par service, GPO de base, puis vérifie tout.",
+   "code": "dcdiag\nrepadmin /replsummary\nGet-DhcpServerv4Failover",
+   "attendu": "Réplication sans erreur, basculement DHCP actif, poste client opérationnel même si un DC est éteint."
+  }
+ ],
+ "m22": [
+  {
+   "consigne": "Installe et sécurise les services Linux du projet (web/GLPI, partage Samba, agent Zabbix), SSH accessible uniquement depuis le segment d'administration, journaux envoyés au serveur central.",
+   "code": "sudo ufw status verbose\nsudo ss -tulpn",
+   "attendu": "Chaque port ouvert est justifié par un service et limité aux bons réseaux."
+  }
+ ],
+ "m23": [
+  {
+   "consigne": "Planifie la sauvegarde des VM vers le NFS, restaure une VM sous un nouvel identifiant, puis déploie un poste à partir de l'image et joins-le au domaine.",
+   "code": "vzdump 101 --storage backup-nfs --mode snapshot\nqmrestore /mnt/pve/backup-nfs/dump/vzdump-qemu-101-*.vma.zst 901",
+   "attendu": "La VM restaurée démarre ; le nouveau poste est dans le domaine ; la procédure de reprise est documentée."
+  }
+ ]
+}

@@ -1,0 +1,313 @@
+@dom active-directory
+
+## Active Directory
+sigle: AD DS – Active Directory Domain Services
+syn: AD; AD DS; annuaire Microsoft; annuaire Active Directory
+simple: Annuaire central de Microsoft qui gère les comptes, les ordinateurs et les droits de toute l'entreprise.
+tech: Base répliquée entre contrôleurs de domaine, interrogée en LDAP, authentification Kerberos, organisation en domaines, arbres et forêts, unités d'organisation et GPO. Dépend fortement du DNS (enregistrements SRV).
+cas: Un salarié arrive : on crée un seul compte dans Active Directory, qui lui donne accès à son poste, à ses dossiers, à l'imprimante et à la messagerie.
+cmd: powershell | Get-ADDomain | Affiche les informations du domaine (nom, niveau fonctionnel, DC maîtres) | Vérifie que le poste interroge le bon domaine
+cmd: windows | nltest /dsgetdc:ad-lab.test | Recherche un contrôleur de domaine pour le domaine | Vérifie que le poste trouve un DC (problème DNS sinon)
+voir: Contrôleur de domaine; Domaine Active Directory; LDAP; Kerberos; GPO
+cours: ad-01
+
+## Contrôleur de domaine
+sigle: DC – Domain Controller
+syn: DC; contrôleur AD
+simple: Serveur qui contient l'annuaire Active Directory et vérifie les identifiants lors de chaque connexion.
+tech: Héberge la base NTDS.dit et le partage SYSVOL. Plusieurs DC répliquent la base entre eux (multi-maître). Certaines opérations sont réservées aux maîtres d'opérations FSMO. Généralement aussi serveur DNS du domaine.
+cas: Le seul DC du site tombe en panne : plus personne ne peut ouvrir de session. On installe un second DC pour la tolérance de panne.
+cmd: windows | dcdiag | Lance un diagnostic complet du contrôleur de domaine | Vérifie que tous les tests sont « réussi »
+cmd: powershell | Get-ADDomainController -Filter * | Select Name, Site, IPv4Address | Liste les contrôleurs du domaine | Vérifie combien de DC existent et sur quels sites
+voir: Active Directory; FSMO; Réplication AD; SYSVOL
+cours: ad-01
+
+## Domaine Active Directory
+syn: domaine; domaine Windows; domain
+simple: Ensemble d'ordinateurs et d'utilisateurs gérés ensemble par les mêmes contrôleurs de domaine.
+tech: Identifié par un nom DNS (ad-lab.test) et un nom NetBIOS. Constitue une frontière de réplication et d'administration. Le niveau fonctionnel détermine les fonctionnalités disponibles.
+cas: Pour un labo, on choisit un nom en .test ou un sous-domaine d'un domaine possédé, jamais un nom public qui ne nous appartient pas.
+voir: Forêt Active Directory; Active Directory; Joindre un domaine
+cours: ad-01
+
+## Forêt Active Directory
+syn: forêt; arbre AD; forest
+simple: Ensemble de domaines Active Directory qui partagent le même schéma et se font confiance.
+tech: Plus haute frontière de sécurité d'AD. Le premier domaine créé est la racine de forêt. Partagent schéma, configuration et catalogue global. Des approbations relient des forêts différentes.
+cas: Lors du rachat d'une société, une approbation entre forêts permet aux utilisateurs des deux entreprises d'accéder à certaines ressources.
+voir: Domaine Active Directory; Schéma AD; Approbation
+cours: ad-01
+
+## Unité d'organisation
+sigle: OU – Organizational Unit
+syn: OU; conteneur AD
+simple: Dossier de l'annuaire qui sert à ranger utilisateurs et ordinateurs, et à leur appliquer des règles.
+tech: Conteneur sur lequel on lie des GPO et on délègue des droits d'administration. Différent d'un groupe : une OU sert à organiser et gérer, un groupe sert à donner des droits. Les conteneurs par défaut (Users, Computers) ne reçoivent pas de GPO directement.
+cas: On crée l'OU « Postes-Compta » pour appliquer aux seuls ordinateurs de la comptabilité une GPO d'imprimante.
+cmd: powershell | New-ADOrganizationalUnit -Name "Compta" -Path "DC=ad-lab,DC=test" | Crée une OU à la racine du domaine | Vérifie avec Get-ADOrganizationalUnit -Filter *
+voir: GPO; Délégation; Groupe AD
+cours: ad-01; ad-02
+
+## Compte utilisateur AD
+syn: utilisateur du domaine; compte de domaine; New-ADUser
+simple: Identité d'une personne dans Active Directory, avec son identifiant et son mot de passe.
+tech: Attributs : sAMAccountName, userPrincipalName, nom, mot de passe, appartenance aux groupes, état (activé, verrouillé, expiré). Création par la console ADUC, PowerShell ou script d'import CSV.
+cas: Une salariée part : on désactive son compte (sans le supprimer), on le déplace dans l'OU « Départs » et on retire ses groupes.
+cmd: powershell | New-ADUser -Name "Awa Diallo" -SamAccountName adiallo -Path "OU=Compta,DC=ad-lab,DC=test" -AccountPassword (Read-Host -AsSecureString) -Enabled $true | Crée un compte utilisateur dans l'OU Compta | Vérifie avec Get-ADUser adiallo
+cmd: powershell | Get-ADUser adiallo -Properties LockedOut, Enabled, PasswordLastSet | Affiche l'état du compte | Vérifie s'il est verrouillé, désactivé, et quand le mot de passe a changé
+voir: Groupe AD; Unité d'organisation; Verrouillage de compte
+cours: ad-01
+
+## Groupe AD
+syn: groupe de sécurité; groupe de distribution; groupe global; groupe local de domaine
+simple: Ensemble de comptes auxquels on donne des droits en une seule fois.
+tech: Type sécurité (droits) ou distribution (listes de diffusion). Étendue : globale, locale de domaine, universelle. Bonne pratique AGDLP. Un utilisateur doit rouvrir sa session pour bénéficier d'un nouveau groupe (jeton Kerberos).
+cas: Ajouté au groupe GG_RH, un utilisateur n'accède toujours pas au dossier RH : il doit fermer puis rouvrir sa session.
+cmd: powershell | Add-ADGroupMember GG_RH -Members adiallo | Ajoute l'utilisateur au groupe | Vérifie avec Get-ADGroupMember GG_RH
+cmd: windows | whoami /groups | Liste les groupes du jeton de la session | Vérifie que le nouveau groupe est bien pris en compte
+voir: AGDLP; Compte utilisateur AD; Droits NTFS
+cours: ad-01; srv-02
+
+## Compte ordinateur
+syn: objet ordinateur; computer account
+simple: Objet de l'annuaire qui représente un ordinateur membre du domaine.
+tech: Créé lors de la jonction au domaine, avec un mot de passe machine changé automatiquement tous les 30 jours. Une relation d'approbation rompue (poste restauré d'une vieille image) empêche les connexions du domaine.
+cas: Message « la relation d'approbation entre cette station de travail et le domaine a échoué » : on répare le canal sécurisé.
+cmd: powershell | Test-ComputerSecureChannel -Repair -Credential ad-lab\admin | Teste et répare le lien du poste avec le domaine | Vérifie que le résultat est True
+voir: Joindre un domaine; Active Directory
+cours: ad-01
+
+## Joindre un domaine
+syn: jonction au domaine; intégrer au domaine; Add-Computer
+simple: Action qui rattache un ordinateur au domaine pour que ses utilisateurs se connectent avec leur compte d'entreprise.
+tech: Prérequis : édition Pro/Entreprise, DNS du poste pointant vers un DC, heure correcte, compte autorisé à joindre. Crée le compte ordinateur dans AD (OU Computers par défaut, ou OU précisée).
+cas: La jonction échoue avec « Un contrôleur de domaine… n'a pas pu être contacté » : le poste utilise le DNS de la box au lieu du DC.
+cmd: powershell | Add-Computer -DomainName ad-lab.test -OUPath "OU=Postes,DC=ad-lab,DC=test" -Restart | Joint le poste au domaine dans l'OU Postes | Vérifie après redémarrage avec systeminfo | findstr Domaine
+voir: Compte ordinateur; DNS; Domaine Active Directory
+cours: ad-01
+
+## GPO
+sigle: Group Policy Object
+syn: stratégie de groupe; GPMC; politique de groupe
+simple: Ensemble de réglages appliqués automatiquement aux ordinateurs ou aux utilisateurs du domaine.
+tech: Partie Configuration ordinateur (au démarrage) et Configuration utilisateur (à l'ouverture de session), stratégies et préférences. Liées à un site, domaine ou OU ; ordre LSDOU ; héritage, blocage, application forcée, filtrage de sécurité et WMI. Stockées dans AD et SYSVOL.
+cas: On interdit les périphériques de stockage USB sur tous les postes de l'OU Production par une GPO ordinateur.
+cmd: windows | gpupdate /force | Réapplique immédiatement toutes les stratégies | Vérifie qu'une nouvelle GPO est prise en compte sans attendre
+cmd: windows | gpresult /r | Résume les GPO appliquées à l'ordinateur et à l'utilisateur | Vérifie si une GPO est appliquée ou refusée (et pourquoi)
+cmd: windows | gpresult /h C:\rapport-gpo.html | Génère un rapport HTML détaillé | Vérifie chaque paramètre et la GPO gagnante
+voir: Unité d'organisation; LSDOU; SYSVOL; Filtrage de sécurité GPO
+cours: ad-02
+
+## LSDOU
+syn: ordre d'application des GPO; héritage des stratégies
+simple: Ordre dans lequel les stratégies de groupe s'appliquent : Local, Site, Domaine, OU.
+tech: La dernière stratégie appliquée gagne en cas de conflit, donc l'OU la plus proche de l'objet l'emporte. Exceptions : « Appliqué » (enforced) force une GPO, « Bloquer l'héritage » arrête les GPO parentes.
+cas: Le fond d'écran défini au niveau domaine est remplacé par celui de l'OU Commercial, appliqué en dernier.
+voir: GPO; Unité d'organisation
+cours: ad-02
+
+## Filtrage de sécurité GPO
+syn: filtrage GPO; filtre WMI; ciblage GPO
+simple: Réglage qui limite une stratégie à certains groupes d'utilisateurs ou d'ordinateurs.
+tech: Par défaut, une GPO s'applique à « Utilisateurs authentifiés ». On remplace ce groupe par un groupe ciblé (en gardant le droit de lecture pour les ordinateurs). Les filtres WMI ciblent selon le système ou le matériel.
+cas: Une GPO de logiciel ne doit concerner que les portables : on la filtre sur le groupe GG_Portables.
+voir: GPO; Groupe AD
+cours: ad-02
+
+## SYSVOL
+syn: partage SYSVOL; NETLOGON
+simple: Dossier partagé de chaque contrôleur de domaine qui contient les fichiers des GPO et les scripts de connexion.
+tech: Répliqué entre DC par DFS-R. Contient Policies (modèles de GPO) et scripts (partagé sous NETLOGON). Lisible par tous les utilisateurs : ne jamais y laisser de mot de passe.
+cas: Une GPO s'applique sur un site mais pas sur l'autre : la réplication SYSVOL entre les deux DC est bloquée.
+cmd: windows | dir \\ad-lab.test\SYSVOL\ad-lab.test\Policies | Liste les dossiers de GPO dans SYSVOL | Vérifie que SYSVOL est accessible depuis le poste
+voir: GPO; DFS; Réplication AD
+cours: ad-02
+
+## Kerberos
+syn: authentification Kerberos; ticket TGT; KDC
+simple: Méthode d'authentification d'Active Directory qui donne à l'utilisateur des tickets au lieu de renvoyer son mot de passe.
+tech: Le KDC du contrôleur délivre un TGT à l'ouverture de session, puis des tickets de service pour chaque ressource. Nécessite des horloges synchronisées (5 minutes d'écart maximum) et un DNS fonctionnel. Les noms de service (SPN) identifient les services.
+cas: Un utilisateur ne peut plus accéder aux partages après un changement de groupe : purger ses tickets avec klist purge oblige à en obtenir de nouveaux.
+cmd: windows | klist | Affiche les tickets Kerberos de la session | Vérifie la présence d'un TGT et des tickets de service
+cmd: windows | klist purge | Supprime les tickets de la session | Vérifie qu'après reconnexion les nouveaux droits sont pris en compte
+voir: Active Directory; NTP; NTLM
+cours: ad-01; sec-01
+
+## NTLM
+sigle: NT LAN Manager
+syn: authentification NTLM
+simple: Ancienne méthode d'authentification de Windows, utilisée quand Kerberos n'est pas possible.
+tech: Protocole défi-réponse. Utilisé si on accède à une ressource par adresse IP plutôt que par nom, ou hors domaine. Vulnérable au relais et au « pass-the-hash » : Microsoft prévoit son retrait, on le restreint par GPO.
+cas: Un audit montre de nombreuses authentifications NTLM : des scripts appellent les serveurs par IP, on les corrige pour utiliser les noms.
+voir: Kerberos; Active Directory
+cours: ad-01; sec-02
+
+## LDAP
+sigle: Lightweight Directory Access Protocol
+syn: LDAPS; requête LDAP; annuaire LDAP
+simple: Protocole qui permet de lire et modifier les informations d'un annuaire comme Active Directory.
+tech: Port 389 (LDAP), 636 (LDAPS chiffré), 3268 (catalogue global). Les objets sont identifiés par un nom distinctif (DN) : CN=Awa Diallo,OU=Compta,DC=ad-lab,DC=test. Utilisé par GLPI, les copieurs, les applications pour vérifier les comptes.
+cas: Pour que GLPI importe les utilisateurs, on configure un annuaire LDAP pointant vers le DC avec un compte de service en lecture seule.
+cmd: powershell | Get-ADUser -LDAPFilter "(department=Compta)" | Recherche des comptes avec un filtre LDAP | Vérifie que le filtre renvoie les bons utilisateurs
+voir: Active Directory; Nom distinctif; Annuaire LDAP GLPI
+cours: ad-01; glpi-01
+
+## Nom distinctif
+sigle: DN – Distinguished Name
+syn: DN; distinguishedName; chemin LDAP
+simple: Adresse complète d'un objet dans l'annuaire, qui indique dans quelle OU et quel domaine il se trouve.
+tech: Composé de CN (nom commun), OU et DC, du plus précis au plus général. Utilisé dans les scripts (-Path, -SearchBase) et les configurations LDAP.
+cas: Le script de création de comptes échoue : le chemin OU=Compta,DC=adlab,DC=test contient une faute dans le nom du domaine.
+voir: LDAP; Unité d'organisation
+cours: ad-01
+
+## FSMO
+sigle: Flexible Single Master Operations
+syn: rôles FSMO; maîtres d'opérations; émulateur PDC; maître RID
+simple: Cinq tâches particulières d'Active Directory confiées chacune à un seul contrôleur de domaine.
+tech: Par forêt : maître de schéma, maître d'attribution de noms de domaine. Par domaine : maître RID, émulateur PDC (heure, mots de passe), maître d'infrastructure. Transfert si le DC est en service, prise de rôle forcée s'il est perdu.
+cas: Avant de retirer l'ancien DC, on transfère ses rôles FSMO vers le nouveau serveur.
+cmd: windows | netdom query fsmo | Indique quel DC détient chaque rôle FSMO | Vérifie la répartition des rôles avant une maintenance
+voir: Contrôleur de domaine; Schéma AD
+cours: ad-01
+
+## Réplication AD
+syn: réplication Active Directory; repadmin
+simple: Copie automatique des changements de l'annuaire entre tous les contrôleurs de domaine.
+tech: Réplication multi-maître, rapide dans un site, planifiée entre sites via les liens de sites. Les conflits sont résolus par numéro de version et horodatage. Une réplication bloquée crée des incohérences (mot de passe changé non reconnu sur un autre site).
+cas: Un compte créé à Paris n'existe pas encore à Lyon : on vérifie l'état de la réplication.
+cmd: windows | repadmin /replsummary | Résume l'état de la réplication entre DC | Vérifie qu'il n'y a pas d'échecs ni de délai anormal
+cmd: windows | repadmin /syncall /AdeP | Force la synchronisation de tous les DC | Vérifie ensuite que l'objet apparaît partout
+voir: Contrôleur de domaine; Site Active Directory
+cours: ad-01
+
+## Site Active Directory
+syn: sites et services AD; dssite.msc; lien de site
+simple: Représentation des lieux physiques de l'entreprise dans Active Directory, pour que chaque poste utilise un serveur proche.
+tech: Un site regroupe des sous-réseaux IP. Les postes s'authentifient auprès d'un DC de leur site ; la réplication entre sites suit les liens de sites et leur coût. Un sous-réseau non déclaré peut envoyer les postes vers un DC lointain.
+cas: Les ouvertures de session de l'agence de Lille sont lentes : son sous-réseau n'est pas associé au site Lille, les postes interrogent le DC de Paris.
+voir: Réplication AD; Contrôleur de domaine
+cours: ad-01
+
+## Schéma AD
+syn: schéma Active Directory
+simple: Modèle qui définit les types d'objets de l'annuaire et les informations qu'ils peuvent contenir.
+tech: Classes (user, computer, group) et attributs. Unique pour toute la forêt et modifié par certaines applications (Exchange, LAPS ancien modèle). Les modifications sont irréversibles : à faire avec précaution et sauvegarde.
+cas: L'installation d'un logiciel demande d'étendre le schéma : on la réalise avec un compte Administrateurs du schéma, après sauvegarde de l'AD.
+voir: Forêt Active Directory; FSMO
+cours: ad-01
+
+## Approbation
+syn: trust; relation d'approbation
+simple: Lien de confiance qui permet aux utilisateurs d'un domaine d'accéder aux ressources d'un autre.
+tech: Approbations transitives automatiques entre domaines d'une forêt ; approbations externes ou de forêt créées manuellement, unidirectionnelles ou bidirectionnelles.
+cas: Pendant une fusion, une approbation unidirectionnelle permet aux salariés de la filiale de lire un partage du siège.
+voir: Forêt Active Directory; Domaine Active Directory
+cours: ad-01
+
+## Délégation
+syn: délégation de contrôle; droits d'administration délégués
+simple: Fait de donner à une personne le droit de gérer seulement une partie de l'annuaire.
+tech: L'assistant de délégation attribue des permissions sur une OU (réinitialiser les mots de passe, créer des comptes) sans donner les droits d'Admins du domaine. Application du moindre privilège.
+cas: Les techniciens N1 peuvent réinitialiser les mots de passe des utilisateurs de l'OU Utilisateurs, mais pas modifier les groupes sensibles.
+voir: Unité d'organisation; Principe du moindre privilège
+cours: ad-01
+
+## Verrouillage de compte
+syn: compte verrouillé; lockout; stratégie de verrouillage
+simple: Blocage automatique d'un compte après plusieurs mauvais mots de passe, pour freiner les attaques.
+tech: Défini par la stratégie de mots de passe du domaine : seuil, durée de verrouillage, réinitialisation du compteur. L'événement 4740 sur l'émulateur PDC indique d'où viennent les échecs (souvent un téléphone avec l'ancien mot de passe).
+cas: Le compte d'un commercial se verrouille chaque matin : son smartphone tente de se connecter à la messagerie avec l'ancien mot de passe.
+cmd: powershell | Search-ADAccount -LockedOut | Liste les comptes verrouillés | Vérifie quels comptes sont bloqués
+cmd: powershell | Unlock-ADAccount adiallo | Déverrouille le compte | Vérifie avec Get-ADUser -Properties LockedOut
+voir: Stratégie de mot de passe; Compte utilisateur AD
+cours: ad-01; sup-01
+
+## Stratégie de mot de passe
+syn: politique de mots de passe; FGPP; stratégie de mots de passe affinée
+simple: Règles qui imposent la longueur et la complexité des mots de passe ainsi que leur durée de validité.
+tech: Définie dans la GPO « Default Domain Policy » pour tout le domaine ; les stratégies affinées (FGPP) appliquent des règles différentes à certains groupes (administrateurs). Les recommandations actuelles privilégient la longueur et la MFA plutôt que des changements fréquents.
+cas: On impose 16 caractères minimum aux comptes administrateurs grâce à une stratégie affinée.
+cmd: powershell | Get-ADDefaultDomainPasswordPolicy | Affiche la stratégie de mot de passe du domaine | Vérifie longueur minimale, complexité et seuil de verrouillage
+voir: Verrouillage de compte; MFA; GPO
+cours: ad-02; sec-01
+
+## LAPS
+sigle: Local Administrator Password Solution
+syn: Windows LAPS; mot de passe administrateur local
+simple: Outil Microsoft qui donne à chaque ordinateur un mot de passe administrateur local unique, changé automatiquement.
+tech: Windows LAPS (intégré à Windows depuis 2023) stocke le mot de passe chiffré dans AD ou Entra ID, avec rotation et droits de lecture contrôlés. Empêche un attaquant de réutiliser un même mot de passe sur tout le parc.
+cas: Le technicien doit intervenir hors domaine sur un poste : il lit son mot de passe administrateur local LAPS dans l'annuaire.
+cmd: powershell | Get-LapsADPassword -Identity PC-COMPTA-01 -AsPlainText | Affiche le mot de passe LAPS du poste (droits requis) | Vérifie qu'un mot de passe existe et sa date d'expiration
+voir: Compte local; Mouvement latéral
+cours: ad-01; sec-02
+
+## Corbeille Active Directory
+syn: AD Recycle Bin; restauration d'objet AD
+simple: Fonction qui permet de récupérer un compte ou un groupe supprimé par erreur dans l'annuaire.
+tech: À activer une fois pour la forêt (irréversible). Les objets supprimés restent récupérables avec tous leurs attributs pendant la durée de vie des objets supprimés (180 jours par défaut).
+cas: Un technicien supprime par erreur l'OU Commercial : grâce à la corbeille AD, on restaure l'OU et ses comptes avec leurs groupes.
+cmd: powershell | Get-ADObject -Filter 'Name -like "*Diallo*"' -IncludeDeletedObjects | Restore-ADObject | Recherche et restaure un objet supprimé | Vérifie ensuite que le compte réapparaît avec ses groupes
+voir: Active Directory; Sauvegarde
+cours: ad-01; sav-01
+
+## Compte de service
+syn: compte de service géré; gMSA; MSA
+simple: Compte réservé à une application ou à un service, et non à une personne.
+tech: Les comptes de service gérés de groupe (gMSA) ont un mot de passe long changé automatiquement par AD. À défaut, compte dédié, mot de passe robuste, droits minimaux, ouverture de session interactive interdite.
+cas: Le logiciel de sauvegarde tourne avec un compte d'administrateur du domaine : on le remplace par un gMSA aux droits limités.
+cmd: powershell | Get-ADServiceAccount -Filter * | Liste les comptes de service gérés | Vérifie lesquels existent et sur quels serveurs ils sont autorisés
+voir: Principe du moindre privilège; Compte utilisateur AD
+cours: ad-01; sec-02
+
+## Entra Connect
+syn: Azure AD Connect; synchronisation d'annuaire; identité hybride
+simple: Outil qui copie les comptes Active Directory de l'entreprise vers l'annuaire cloud de Microsoft.
+tech: Synchronise utilisateurs, groupes et (selon le mode) hachages de mots de passe vers Microsoft Entra ID. Modes : synchronisation du hachage, authentification directe, fédération. Entra Cloud Sync est l'alternative légère.
+cas: Un utilisateur change son mot de passe sur le domaine ; quelques minutes plus tard, le même mot de passe fonctionne sur Microsoft 365.
+voir: Microsoft Entra ID; Active Directory; Microsoft 365
+cours: cld-01; ad-01
+
+## Catalogue global
+sigle: GC – Global Catalog
+syn: GC; serveur de catalogue global
+simple: Copie partielle de tous les objets de la forêt, utilisée pour retrouver rapidement un objet dans n'importe quel domaine.
+tech: Rôle activable sur un DC, port 3268/3269. Nécessaire à l'ouverture de session (appartenance aux groupes universels) et à certaines applications. En général, tous les DC sont catalogue global.
+cas: Dans une forêt à deux domaines, la recherche d'un collègue de l'autre domaine dans la liste d'adresses interroge le catalogue global.
+voir: Contrôleur de domaine; Forêt Active Directory
+cours: ad-01
+
+## ADUC
+sigle: Active Directory Users and Computers
+syn: Utilisateurs et ordinateurs Active Directory; dsa.msc
+simple: Console graphique utilisée pour créer et gérer comptes, groupes et OU de l'annuaire.
+tech: Fait partie de RSAT. L'affichage « Fonctionnalités avancées » montre l'onglet Éditeur d'attributs et les objets système. Le Centre d'administration Active Directory (dsac.exe) offre en plus la corbeille et l'historique PowerShell.
+cas: Pour réinitialiser un mot de passe, le technicien N1 ouvre ADUC, clic droit sur le compte, « Réinitialiser le mot de passe » et coche « doit changer au prochain logon ».
+voir: RSAT; Compte utilisateur AD; Unité d'organisation
+cours: ad-01
+
+## SID
+sigle: Security Identifier
+syn: identificateur de sécurité
+simple: Numéro unique qui identifie un compte ou un groupe pour Windows, même si son nom change.
+tech: Forme S-1-5-21-domaine-RID. Les droits NTFS et les jetons utilisent les SID. Un SID orphelin (S-1-5-21-…) dans une ACL signale un compte supprimé.
+cas: Dans les droits d'un dossier apparaît « S-1-5-21-…-1108 » : le compte a été supprimé, on nettoie l'ACL.
+cmd: windows | whoami /user | Affiche le nom et le SID de l'utilisateur courant | Vérifie l'identité exacte utilisée par la session
+voir: Droits NTFS; Sysprep
+cours: ad-01
+
+## Mouvement latéral
+syn: déplacement latéral; propagation dans le réseau
+simple: Technique d'attaquant qui, après avoir pris un ordinateur, rebondit vers d'autres machines du réseau.
+tech: Réutilisation d'identifiants (pass-the-hash, mots de passe identiques), protocoles d'administration (SMB, RDP, WinRM). Contre-mesures : LAPS, modèle d'administration en tiers, segmentation, comptes admin dédiés, journalisation.
+cas: Un poste infecté sert de point d'entrée ; l'attaquant atteint le DC car un administrateur du domaine s'était connecté sur ce poste.
+voir: LAPS; Segmentation réseau; Modèle en tiers
+cours: sec-02; ad-01
+
+## Modèle en tiers
+syn: tiering; modèle d'administration en niveaux; tier 0
+simple: Organisation des comptes administrateurs par niveau de sensibilité, pour qu'une machine peu protégée ne donne jamais accès au cœur du système.
+tech: Tier 0 : AD et ce qui le contrôle ; Tier 1 : serveurs ; Tier 2 : postes. Un compte d'un tier ne se connecte jamais sur un niveau inférieur. Complété par des postes d'administration dédiés (PAW).
+cas: Le technicien dispose d'un compte « adm-t2 » pour les postes et d'un compte distinct pour les serveurs ; son compte quotidien n'a aucun droit d'administration.
+voir: Mouvement latéral; Principe du moindre privilège
+cours: sec-02; ad-01

@@ -1,0 +1,587 @@
+{
+ "m01": {
+  "approfondissement": [
+   {
+    "titre": "Fichiers locaux, synchronisés, partagés",
+    "texte": "Un fichier local n'existe que sur le disque du poste. Un fichier synchronisé (OneDrive) a une copie dans le cloud. Un fichier partagé (SharePoint, partage réseau) est accessible par plusieurs personnes avec des droits. La moitié des tickets « j'ai perdu mon fichier » vient d'une confusion entre ces trois cas."
+   },
+   {
+    "titre": "Formats ouverts et formats propriétaires",
+    "texte": "OpenDocument (.odt, .ods) est une norme ouverte ; .docx et .xlsx sont des formats Office Open XML. Les deux suites savent lire les deux, mais la mise en page peut changer : en entreprise, on fixe un format de référence."
+   },
+   {
+    "titre": "Mesurer la dette technique",
+    "texte": "Indicateurs simples : nombre de postes hors support, logiciels sans mise à jour depuis plus d'un an, tickets récurrents sur le même équipement, procédures non documentées. On les suit dans GLPI pour justifier un budget de renouvellement."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Fiche d'accueil d'un nouvel utilisateur",
+    "niveau": "Débutant",
+    "consigne": "Rédige une fiche d'une page qui explique à un nouvel arrivant où enregistrer ses fichiers, comment partager un document et qui contacter en cas de problème.",
+    "attendu": "Fiche claire, sans jargon, testée sur une personne non technicienne."
+   },
+   {
+    "titre": "Cartographie complète du SI",
+    "niveau": "Intermédiaire",
+    "consigne": "Complète le schéma du labo avec les flux : qui parle à qui, sur quel port (DNS 53, LDAP 389, HTTP 80, SSH 22).",
+    "attendu": "Un schéma de flux réutilisable pour les modules sécurité."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Un utilisateur a supprimé un fichier synchronisé avec OneDrive. Que se passe-t-il ?",
+    "choix": [
+     "Il reste dans le cloud",
+     "Il est supprimé aussi dans le cloud mais récupérable dans la corbeille",
+     "Il est perdu définitivement"
+    ],
+    "bonne": 1,
+    "explication": "La suppression se synchronise ; la corbeille OneDrive permet de le récupérer pendant un temps limité."
+   },
+   {
+    "q": "Lequel de ces éléments n'est PAS un composant du système d'information ?",
+    "choix": [
+     "Les procédures",
+     "Les données",
+     "Le chiffre d'affaires",
+     "Les applications"
+    ],
+    "bonne": 2,
+    "explication": "Le SI regroupe personnes, matériels, logiciels, données et procédures ; le chiffre d'affaires est un résultat de l'entreprise."
+   },
+   {
+    "q": "Quel signe révèle le plus clairement de la dette technique ?",
+    "choix": [
+     "Un nouveau poste à installer",
+     "Des tickets répétés sur un logiciel hors support",
+     "Une demande d'accès à un dossier"
+    ],
+    "bonne": 1,
+    "explication": "Les incidents récurrents liés à des éléments obsolètes sont le symptôme typique."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Cybermalveillance.gouv.fr – bonnes pratiques",
+    "url": "https://www.cybermalveillance.gouv.fr/"
+   },
+   {
+    "titre": "Documentation LibreOffice",
+    "url": "https://help.libreoffice.org/"
+   }
+  ]
+ },
+ "m02": {
+  "approfondissement": [
+   {
+    "titre": "Indicateurs d'un centre de services",
+    "texte": "Taux de résolution au premier contact (N1), délai moyen de prise en charge et de résolution, respect des SLA, satisfaction utilisateur, tickets réouverts. Un bon N1 résout une grande partie des demandes sans escalade grâce à la base de connaissances."
+   },
+   {
+    "titre": "Incident, demande, problème",
+    "texte": "Un incident rétablit un service ; une demande fournit un service prévu ; un problème cherche la cause de plusieurs incidents. Les mélanger fausse les statistiques et la priorisation."
+   },
+   {
+    "titre": "IA et confidentialité",
+    "texte": "Copier un journal, un ticket ou un fichier dans un outil d'IA public peut envoyer des données personnelles ou des secrets hors de l'entreprise. On anonymise, on utilise les outils validés par l'entreprise et on vérifie toujours la réponse."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Catégories et SLA dans GLPI",
+    "niveau": "Intermédiaire",
+    "consigne": "Crée 6 catégories de tickets, 3 niveaux de priorité et un SLA de prise en charge par priorité, puis une règle qui attribue les tickets « Réseau » au groupe N2.",
+    "attendu": "Un ticket créé en catégorie Réseau arrive directement au N2 avec la bonne échéance."
+   },
+   {
+    "titre": "Article de base de connaissances",
+    "niveau": "Débutant",
+    "consigne": "Rédige dans GLPI un article « Réinitialiser son mot de passe » avec captures, visible des utilisateurs.",
+    "attendu": "Article publié et lié à au moins un ticket."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Un utilisateur demande l'installation d'un nouveau logiciel. C'est :",
+    "choix": [
+     "Un incident",
+     "Une demande de service",
+     "Un problème"
+    ],
+    "bonne": 1,
+    "explication": "Rien n'est cassé : c'est un besoin prévu au catalogue de services."
+   },
+   {
+    "q": "Que doit contenir un ticket escaladé au N2 ?",
+    "choix": [
+     "Seulement le nom de l'utilisateur",
+     "Les symptômes, les tests déjà faits et leurs résultats",
+     "Une copie d'écran de l'appel"
+    ],
+    "bonne": 1,
+    "explication": "Le N2 doit pouvoir reprendre sans refaire le diagnostic."
+   },
+   {
+    "q": "Quelle pratique est correcte avec un assistant IA ?",
+    "choix": [
+     "Coller un journal contenant des mots de passe",
+     "Appliquer la solution proposée sans la vérifier",
+     "Anonymiser les données et vérifier la réponse dans la documentation"
+    ],
+    "bonne": 2,
+    "explication": "On protège les données et on vérifie avant d'agir."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Documentation GLPI",
+    "url": "https://glpi-project.org/documentation/"
+   },
+   {
+    "titre": "CNIL – sécurité des données personnelles",
+    "url": "https://www.cnil.fr/fr/securite-des-donnees"
+   }
+  ]
+ },
+ "m03": {
+  "approfondissement": [
+   {
+    "titre": "Plages privées et adresses spéciales",
+    "texte": "Plages privées (RFC 1918) : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. 127.0.0.0/8 désigne la machine elle-même, 169.254.0.0/16 l'auto-configuration APIPA, 0.0.0.0/0 la route par défaut."
+   },
+   {
+    "titre": "Le chemin complet d'un ping",
+    "texte": "Le poste compare l'IP de destination à son réseau. Même réseau : il demande la MAC de la destination par ARP. Autre réseau : il demande la MAC de sa passerelle et lui envoie le paquet ; le routeur recommence l'opération à chaque saut."
+   },
+   {
+    "titre": "Recommandations ANSSI pour le réseau",
+    "texte": "Cloisonner (zones, VLAN, filtrage entre zones), administrer depuis un réseau dédié, n'utiliser que des protocoles chiffrés pour l'administration (SSH, HTTPS), journaliser les équipements."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "10 calculs d'adressage",
+    "niveau": "Débutant",
+    "consigne": "Pour 10 adresses données avec leur préfixe (/24, /26, /27, /30…), calcule réseau, diffusion, première et dernière adresse utilisable et nombre d'hôtes.",
+    "attendu": "10 réponses justes, vérifiées avec un calculateur."
+   },
+   {
+    "titre": "Diagnostic guidé",
+    "niveau": "Intermédiaire",
+    "consigne": "Dans Packet Tracer, demande à un camarade de glisser 3 erreurs (masque, passerelle, DNS) dans ta maquette ; retrouve-les en suivant les couches OSI.",
+    "attendu": "Les 3 erreurs trouvées avec la commande qui les révèle."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Combien d'hôtes utilisables dans un /27 ?",
+    "choix": [
+     "32",
+     "30",
+     "27"
+    ],
+    "bonne": 1,
+    "explication": "2^(32-27) = 32 adresses, moins le réseau et la diffusion."
+   },
+   {
+    "q": "Un poste joint son voisin mais pas Internet. Que vérifier en premier ?",
+    "choix": [
+     "La passerelle par défaut",
+     "Le câble",
+     "L'adresse MAC"
+    ],
+    "bonne": 0,
+    "explication": "Le local fonctionne : le problème concerne la sortie du réseau."
+   },
+   {
+    "q": "À quelle couche OSI travaille un routeur ?",
+    "choix": [
+     "Couche 2",
+     "Couche 3",
+     "Couche 7"
+    ],
+    "bonne": 1,
+    "explication": "Il achemine les paquets selon l'adresse IP (couche réseau)."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "RFC 1918 – adresses privées",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "titre": "Cisco Packet Tracer (Networking Academy)",
+    "url": "https://www.netacad.com/cisco-packet-tracer"
+   }
+  ]
+ },
+ "m04": {
+  "approfondissement": [
+   {
+    "titre": "Pourquoi le DNS fait tout marcher dans AD",
+    "texte": "Les postes trouvent un contrôleur de domaine grâce aux enregistrements SRV (_ldap._tcp.dc._msdcs.domaine). Un poste qui utilise un DNS public ne trouve pas le DC : jonction impossible, GPO non appliquées, ouvertures de session lentes."
+   },
+   {
+    "titre": "Comptes à privilèges",
+    "texte": "Le groupe Admins du domaine doit rester presque vide. On utilise des comptes d'administration séparés du compte quotidien, et on applique le modèle en tiers : un compte qui administre le DC ne se connecte jamais sur un poste utilisateur."
+   },
+   {
+    "titre": "Événements de sécurité à connaître",
+    "texte": "4624 ouverture réussie, 4625 échec, 4740 compte verrouillé, 4720 compte créé, 4728/4732 ajout à un groupe de sécurité. Ils permettent de reconstituer qui a fait quoi."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Import de 20 comptes par CSV",
+    "niveau": "Intermédiaire",
+    "consigne": "Prépare un CSV de 20 utilisateurs (nom, prénom, service) et crée-les dans les bonnes OU avec un script PowerShell testé d'abord avec -WhatIf.",
+    "attendu": "20 comptes créés dans leur OU, mot de passe à changer à la première connexion."
+   },
+   {
+    "titre": "GPO de sécurité",
+    "niveau": "Intermédiaire",
+    "consigne": "Crée une GPO qui interdit les clés USB de stockage et le panneau de configuration aux utilisateurs de l'OU Compta, puis vérifie avec gpresult.",
+    "attendu": "Clé USB refusée, panneau de configuration bloqué, rapport gpresult à l'appui."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Où lier une GPO pour qu'elle ne concerne que le service Compta ?",
+    "choix": [
+     "Sur le domaine",
+     "Sur l'OU Compta",
+     "Sur le groupe GG_Compta"
+    ],
+    "bonne": 1,
+    "explication": "Une GPO se lie à un site, un domaine ou une OU, pas à un groupe (le groupe sert au filtrage)."
+   },
+   {
+    "q": "Quel événement signale un échec d'ouverture de session ?",
+    "choix": [
+     "4624",
+     "4625",
+     "4740"
+    ],
+    "bonne": 1,
+    "explication": "4624 est une réussite, 4740 un verrouillage de compte."
+   },
+   {
+    "q": "Après l'ajout d'un utilisateur à un groupe, il n'a toujours pas accès. Pourquoi ?",
+    "choix": [
+     "Le groupe est mal nommé",
+     "Il doit fermer et rouvrir sa session",
+     "Le serveur doit redémarrer"
+    ],
+    "bonne": 1,
+    "explication": "Les groupes sont lus à l'ouverture de session (jeton Kerberos)."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Learn – Windows Server",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/"
+   },
+   {
+    "titre": "ANSSI – guide d'hygiène informatique",
+    "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
+   }
+  ]
+ },
+ "m05": {
+  "approfondissement": [
+   {
+    "titre": "Tout est fichier",
+    "texte": "Sous Linux, la configuration est faite de fichiers texte dans /etc, les périphériques sont des fichiers dans /dev, les informations du noyau sont lisibles dans /proc. Sauvegarder /etc, c'est sauvegarder l'essentiel de la configuration."
+   },
+   {
+    "titre": "Lire un journal efficacement",
+    "texte": "journalctl -u service pour un service, -p err pour les erreurs, --since pour une période, -f pour suivre en direct. La plupart des pannes de service se résolvent en lisant les 20 dernières lignes."
+   },
+   {
+    "titre": "Debian 13 « Trixie »",
+    "texte": "Debian publie une version stable environ tous les deux ans, maintenue environ trois ans puis complétée par le support long terme (LTS). On vérifie toujours la version (cat /etc/os-release) avant de suivre un tutoriel."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Chasse aux commandes",
+    "niveau": "Débutant",
+    "consigne": "Trouve avec man et --help comment : lister les fichiers triés par taille, afficher les 5 dernières lignes d'un fichier, compter les lignes d'un fichier, trouver tous les fichiers .conf de /etc.",
+    "attendu": "4 commandes justes avec leur explication."
+   },
+   {
+    "titre": "Serveur web durci",
+    "niveau": "Intermédiaire",
+    "consigne": "Masque la version d'Apache (ServerTokens Prod, ServerSignature Off), désactive le listage des dossiers et vérifie avec curl -I.",
+    "attendu": "L'en-tête Server n'affiche plus la version."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle commande donne les droits rwxr-x--- ?",
+    "choix": [
+     "chmod 755",
+     "chmod 750",
+     "chmod 640"
+    ],
+    "bonne": 1,
+    "explication": "7 = rwx, 5 = r-x, 0 = ---."
+   },
+   {
+    "q": "Où se trouvent la plupart des fichiers de configuration ?",
+    "choix": [
+     "/var",
+     "/etc",
+     "/home"
+    ],
+    "bonne": 1,
+    "explication": "/etc contient la configuration du système et des services."
+   },
+   {
+    "q": "Quelle commande active un service au démarrage et le lance tout de suite ?",
+    "choix": [
+     "systemctl start",
+     "systemctl enable --now",
+     "service restart"
+    ],
+    "bonne": 1,
+    "explication": "enable active au démarrage, --now le démarre immédiatement."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Le cahier de l'administrateur Debian",
+    "url": "https://debian-handbook.info/"
+   },
+   {
+    "titre": "Documentation Debian",
+    "url": "https://www.debian.org/doc/"
+   }
+  ]
+ },
+ "m06": {
+  "approfondissement": [
+   {
+    "titre": "Kea ou isc-dhcp-server ?",
+    "texte": "L'ISC a arrêté la maintenance d'isc-dhcp-server au profit de Kea, configuré en JSON et administrable par API. Beaucoup de cours et de labos utilisent encore l'ancien serveur : sache lire les deux configurations."
+   },
+   {
+    "titre": "Anatomie d'une zone DNS",
+    "texte": "SOA (serveur maître, contact, numéro de série à incrémenter à chaque modification), NS (serveurs de la zone), A/AAAA, CNAME, MX, PTR dans la zone inverse. Oublier d'incrémenter le numéro de série empêche les serveurs secondaires de se mettre à jour."
+   },
+   {
+    "titre": "Scripts robustes",
+    "texte": "set -euo pipefail, guillemets autour des variables (\"$var\"), chemins absolus dans cron (cron a un PATH réduit), journalisation et codes de retour : ce sont les quatre causes les plus fréquentes de scripts qui marchent à la main mais pas en tâche planifiée."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Réservation et DNS dynamique",
+    "niveau": "Avancé",
+    "consigne": "Ajoute dans Kea une réservation pour le client (par sa MAC) et un enregistrement correspondant dans la zone BIND, puis vérifie la résolution directe et inverse.",
+    "attendu": "Le client garde toujours la même IP et son nom est résolu dans les deux sens."
+   },
+   {
+    "titre": "Script de rapport quotidien",
+    "niveau": "Intermédiaire",
+    "consigne": "Écris un script qui génère chaque matin un rapport (espace disque, services en échec, dernières connexions SSH) dans /var/log/rapport-AAAA-MM-JJ.txt.",
+    "attendu": "Un rapport lisible généré par cron."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Que signifie la ligne cron « 0 3 * * 1 » ?",
+    "choix": [
+     "Tous les jours à 3 h",
+     "Chaque lundi à 3 h",
+     "Le 3 de chaque mois"
+    ],
+    "bonne": 1,
+    "explication": "minute 0, heure 3, tous les jours du mois, tous les mois, jour de semaine 1 = lundi."
+   },
+   {
+    "q": "Après modification d'une zone BIND, que faut-il penser à changer ?",
+    "choix": [
+     "Le TTL",
+     "Le numéro de série du SOA",
+     "L'adresse du serveur"
+    ],
+    "bonne": 1,
+    "explication": "Le numéro de série indique aux secondaires qu'il y a une nouvelle version."
+   },
+   {
+    "q": "Un script fonctionne à la main mais pas dans cron. Cause probable ?",
+    "choix": [
+     "Le PATH réduit de cron",
+     "Le clavier",
+     "Le DNS"
+    ],
+    "bonne": 0,
+    "explication": "cron n'a pas le même environnement : on utilise des chemins absolus."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Documentation Kea (ISC)",
+    "url": "https://kea.readthedocs.io/"
+   },
+   {
+    "titre": "Documentation BIND 9",
+    "url": "https://bind9.readthedocs.io/"
+   },
+   {
+    "titre": "Manuel GNU Bash",
+    "url": "https://www.gnu.org/software/bash/manual/"
+   }
+  ]
+ },
+ "m07": {
+  "approfondissement": [
+   {
+    "titre": "Superviser : disponibilité, performance, capacité",
+    "texte": "Disponibilité (le service répond-il ?), performance (répond-il vite ?), capacité (combien de temps avant saturation ?). Une bonne alerte est actionnable : elle dit quoi faire, sinon elle finit ignorée."
+   },
+   {
+    "titre": "Zabbix 8.0 LTS",
+    "texte": "Zabbix 8.0 LTS est sorti le 5 novembre 2026, avec un support complet jusqu'à fin novembre 2029. Les versions LTS sont à privilégier en production pour leur durée de support."
+   },
+   {
+    "titre": "Lire les métriques Linux",
+    "texte": "La charge moyenne (uptime) se compare au nombre de cœurs ; une mémoire « utilisée » est normale (cache), le swap actif ne l'est pas ; un disque plein à 100 % arrête bases de données et journaux."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Tableau de bord Zabbix",
+    "niveau": "Intermédiaire",
+    "consigne": "Crée un tableau de bord avec : état des hôtes, processeur et mémoire des serveurs, espace disque, derniers problèmes.",
+    "attendu": "Un tableau de bord lisible en un coup d'œil."
+   },
+   {
+    "titre": "Restauration chronométrée",
+    "niveau": "Intermédiaire",
+    "consigne": "Supprime /var/www/html, restaure-le depuis la sauvegarde et chronomètre l'opération.",
+    "attendu": "Site de nouveau en ligne et durée notée dans le cahier de tests."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Un serveur 4 cœurs a une charge moyenne de 2. Il est :",
+    "choix": [
+     "Surchargé",
+     "Utilisé à environ 50 %",
+     "Arrêté"
+    ],
+    "bonne": 1,
+    "explication": "La charge se compare au nombre de cœurs."
+   },
+   {
+    "q": "Quelle commande copie seulement les fichiers modifiés vers une destination ?",
+    "choix": [
+     "cp -r",
+     "rsync -a",
+     "tar -x"
+    ],
+    "bonne": 1,
+    "explication": "rsync ne transfère que les différences."
+   },
+   {
+    "q": "Une bonne alerte de supervision doit être :",
+    "choix": [
+     "Fréquente",
+     "Actionnable",
+     "Envoyée à tout le monde"
+    ],
+    "bonne": 1,
+    "explication": "Elle doit appeler une action précise, sinon on finit par l'ignorer."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Documentation Zabbix",
+    "url": "https://www.zabbix.com/documentation/current/"
+   },
+   {
+    "titre": "Cycle de vie des versions Zabbix",
+    "url": "https://www.zabbix.com/life_cycle_and_release_policy"
+   }
+  ]
+ },
+ "m08": {
+  "approfondissement": [
+   {
+    "titre": "Ce que recommande l'ANSSI pour les mots de passe",
+    "texte": "Le guide ANSSI de 2021 privilégie l'authentification multifacteur, recommande des mots de passe longs plutôt que des changements fréquents imposés, et encourage l'usage d'un gestionnaire de mots de passe."
+   },
+   {
+    "titre": "Les 4 gestes qui évitent la majorité des attaques",
+    "texte": "Appliquer les correctifs, activer la MFA, limiter les droits administrateur, avoir des sauvegardes hors ligne testées."
+   },
+   {
+    "titre": "Mesurer l'exposition",
+    "texte": "On compare ce qui est ouvert avec ce qui doit l'être : chaque port, compte ou partage doit avoir une justification. Un scan se fait uniquement sur ses propres systèmes ou avec une autorisation écrite."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Campagne de sensibilisation",
+    "niveau": "Débutant",
+    "consigne": "Prépare une affiche et un mail de sensibilisation sur l'hameçonnage pour les utilisateurs du labo (5 signes qui doivent alerter).",
+    "attendu": "Un support court, illustré, sans jargon."
+   },
+   {
+    "titre": "Rapport de durcissement",
+    "niveau": "Intermédiaire",
+    "consigne": "Applique 10 mesures du guide d'hygiène de l'ANSSI au labo et documente pour chacune l'avant/après.",
+    "attendu": "Un rapport de 10 lignes avec preuves (commandes, captures)."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle mesure apporte le plus contre le vol de mot de passe ?",
+    "choix": [
+     "Changer de mot de passe tous les mois",
+     "L'authentification multifacteur",
+     "Un mot de passe de 8 caractères complexes"
+    ],
+    "bonne": 1,
+    "explication": "Même volé, le mot de passe seul ne suffit plus."
+   },
+   {
+    "q": "Le « D » de DICT signifie :",
+    "choix": [
+     "Données",
+     "Disponibilité",
+     "Durcissement"
+    ],
+    "bonne": 1,
+    "explication": "Disponibilité, Intégrité, Confidentialité, Traçabilité."
+   },
+   {
+    "q": "Avant de scanner un réseau avec nmap, il faut :",
+    "choix": [
+     "Désactiver le pare-feu",
+     "Avoir l'autorisation",
+     "Prévenir les utilisateurs par SMS"
+    ],
+    "bonne": 1,
+    "explication": "Scanner un système sans autorisation est interdit."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "ANSSI – authentification multifacteur et mots de passe (PDF)",
+    "url": "https://cyber.gouv.fr/sites/default/files/2021/10/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf"
+   },
+   {
+    "titre": "CNIL – mots de passe",
+    "url": "https://www.cnil.fr/fr/mot-de-passe"
+   },
+   {
+    "titre": "ANSSI – guide d'hygiène informatique",
+    "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
+   }
+  ]
+ }
+}

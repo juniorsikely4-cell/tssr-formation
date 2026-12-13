@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Flux de test FR</title><link>http://exemple.test/</link><description>Test</description>
+<item><title>Vulnérabilité critique dans un serveur VPN (CVE-2026-0001)</title><link>http://exemple.test/a1</link>
+<pubDate>Fri, 11 Dec 2026 10:00:00 +0100</pubDate><description>&lt;p&gt;Une faille permet l'exécution de code à distance. Les correctifs sont disponibles. Appliquez-les rapidement.&lt;/p&gt;</description></item>
+<item><title>Nouveautés de Microsoft 365 pour les administrateurs</title><link>http://exemple.test/a2</link>
+<pubDate>Thu, 10 Dec 2026 09:00:00 +0100</pubDate><description>Le centre d'administration évolue avec de nouvelles options de licences et de sécurité des comptes.</description></item>
+<item><title>Mise à jour de GLPI : améliorations du support</title><link>http://exemple.test/a3</link>
+<pubDate>Wed, 02 Dec 2026 15:00:00 +0100</pubDate><description>Formulaires, tickets et inventaire progressent.</description></item>
+</channel></rss>

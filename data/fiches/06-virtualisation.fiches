@@ -1,0 +1,188 @@
+@dom virtualisation
+
+## Virtualisation
+syn: virtualisation de serveurs; consolidation
+simple: Technique qui fait fonctionner plusieurs ordinateurs « virtuels » sur une seule machine physique.
+tech: Un hyperviseur répartit processeur, mémoire, stockage et réseau entre des machines virtuelles isolées. Avantages : consolidation, déploiement rapide, snapshots, haute disponibilité, plan de reprise facilité.
+cas: Dix vieux serveurs physiques sont remplacés par deux hôtes de virtualisation : moins de consommation électrique et maintenance simplifiée.
+voir: Hyperviseur; Machine virtuelle; Conteneur
+cours: vir-01
+
+## Hyperviseur
+syn: hyperviseur type 1; hyperviseur type 2; VMM
+simple: Logiciel qui crée et fait fonctionner les machines virtuelles.
+tech: Type 1 (bare metal) installé directement sur le matériel : VMware ESXi, Hyper-V, Proxmox VE (KVM). Type 2 installé sur un système existant : VMware Workstation, VirtualBox. Exige les extensions de virtualisation du processeur (Intel VT-x, AMD-V) activées dans l'UEFI.
+cas: Pour son labo TSSR sur PC portable, l'apprenant utilise VMware Workstation (type 2) ; en entreprise, les serveurs tournent sur ESXi ou Proxmox (type 1).
+cmd: windows | systeminfo | findstr /i "virtualisation hyper-v" | Affiche les informations de virtualisation du processeur | Vérifie que la virtualisation est activée dans le firmware
+cmd: linux | egrep -c "(vmx|svm)" /proc/cpuinfo | Compte les cœurs supportant la virtualisation matérielle | Vérifie qu'un serveur peut héberger KVM (résultat supérieur à 0)
+voir: VMware ESXi; Hyper-V; Proxmox VE; Machine virtuelle
+cours: vir-01
+
+## Machine virtuelle
+sigle: VM – Virtual Machine
+syn: VM; serveur virtuel; invité
+simple: Ordinateur simulé par logiciel, avec son propre système, qui fonctionne sur une machine physique.
+tech: Constituée de fichiers : configuration (.vmx, .xml), disques virtuels (.vmdk, .vhdx, .qcow2), mémoire et snapshots. Ressources virtuelles ajustables (vCPU, RAM, disque). Les outils invités (VMware Tools, services d'intégration) améliorent pilotes et performances.
+cas: Le labo de formation compte trois VM : un serveur Windows, un client Windows 11 et un serveur Debian, reliées par un réseau virtuel privé.
+voir: Hyperviseur; Disque virtuel; Snapshot
+cours: vir-01
+
+## VMware ESXi
+syn: ESXi; vSphere Hypervisor; VMware
+simple: Hyperviseur professionnel de VMware, installé directement sur les serveurs physiques.
+tech: Hyperviseur type 1 administré par son client web ou par vCenter. Datastores VMFS ou NFS, commutateurs virtuels (vSwitch) et groupes de ports. Depuis le rachat par Broadcom, licences par abonnement, ce qui pousse certaines entreprises vers Proxmox ou Hyper-V.
+cas: Un hôte ESXi héberge douze VM de production ; le technicien vérifie l'espace libre des datastores chaque semaine.
+cmd: esxi | esxcli vm process list | Liste les VM en cours d'exécution sur l'hôte | Vérifie qu'une VM tourne bien
+cmd: esxi | esxcli storage filesystem list | Liste les datastores et leur espace libre | Vérifie qu'aucun datastore n'est presque plein
+voir: vCenter; Datastore; vSwitch
+cours: vir-01
+
+## vCenter
+syn: vCenter Server; VCSA; vSphere
+simple: Console centrale qui gère plusieurs serveurs ESXi et leurs machines virtuelles.
+tech: Appliance virtuelle (VCSA). Nécessaire aux fonctions avancées : vMotion, HA, DRS, modèles, permissions centralisées. L'ensemble ESXi + vCenter forme vSphere.
+cas: Grâce à vCenter, le technicien déplace une VM vers un autre hôte sans l'éteindre avant de mettre à jour le premier.
+voir: VMware ESXi; Migration à chaud; Haute disponibilité
+cours: vir-01
+
+## Proxmox VE
+syn: Proxmox; KVM; hyperviseur libre
+simple: Plateforme de virtualisation libre, basée sur Debian, qui gère machines virtuelles et conteneurs.
+tech: Hyperviseur KVM/QEMU et conteneurs LXC, interface web sur le port 8006, cluster, stockage Ceph ou ZFS, sauvegardes intégrées (Proxmox Backup Server). Licence gratuite, abonnement facultatif pour le support.
+cas: Une PME remplace ses hôtes VMware par un cluster Proxmox de trois nœuds pour réduire ses coûts de licence.
+cmd: linux | qm list | Liste les VM d'un hôte Proxmox | Vérifie leur état et leur identifiant
+cmd: linux | pct list | Liste les conteneurs LXC | Vérifie les conteneurs démarrés
+voir: Hyperviseur; Conteneur LXC; Cluster
+cours: vir-01
+
+## VMware Workstation
+syn: VirtualBox; hyperviseur de bureau; type 2
+simple: Logiciel installé sur un PC pour créer des machines virtuelles, idéal pour les labos de formation.
+tech: Hyperviseur de type 2 (VMware Workstation Pro, désormais gratuit ; VirtualBox, libre). Réseaux virtuels : bridged, NAT, host-only, LAN segments. Snapshots multiples et clones liés.
+cas: Pour son TP pfSense, l'apprenant crée deux réseaux dans Workstation : un en NAT (WAN) et un segment LAN pour les VM internes.
+voir: Hyperviseur; Réseau virtuel; Snapshot
+cours: vir-01
+
+## Snapshot
+syn: point de contrôle; instantané; checkpoint
+simple: Photo de l'état d'une machine virtuelle à un instant, pour pouvoir y revenir en cas de problème.
+tech: Fige le disque (les écritures suivantes vont dans un fichier delta) et éventuellement la mémoire. À garder peu de temps : les deltas grossissent et dégradent les performances. Ce n'est pas une sauvegarde : il dépend du disque d'origine.
+cas: Avant de mettre à jour GLPI, on prend un snapshot de la VM ; la mise à jour échoue, on revient en arrière en deux minutes.
+cmd: powershell | Checkpoint-VM -Name SRV-GLPI -SnapshotName "avant-maj" | Crée un point de contrôle Hyper-V | Vérifie sa présence avec Get-VMSnapshot SRV-GLPI
+voir: Machine virtuelle; Sauvegarde
+cours: vir-01; sav-01
+
+## Point de contrôle
+syn: checkpoint Hyper-V; point de contrôle de production
+simple: Nom donné aux snapshots dans Hyper-V : une photo de la VM pour revenir en arrière.
+tech: Points de contrôle standard (avec état mémoire) ou de production (cohérents grâce à VSS, sans mémoire, recommandés). Même limite : ce n'est pas une sauvegarde.
+cas: Avant d'installer un rôle sur la VM de test, on crée un point de contrôle de production.
+voir: Snapshot; Hyper-V
+cours: vir-01
+
+## Disque virtuel
+syn: VMDK; VHDX; qcow2; thin provisioning
+simple: Fichier qui joue le rôle de disque dur pour une machine virtuelle.
+tech: Formats : VMDK (VMware), VHDX (Hyper-V), qcow2 (KVM). Allocation fixe (thick) ou dynamique (thin : le fichier grossit avec les données). Le thin provisioning permet de surallouer, mais un datastore plein bloque toutes les VM.
+cas: Toutes les VM d'un hôte se figent : le datastore est plein car les disques thin ont grossi sans surveillance.
+voir: Machine virtuelle; Datastore
+cours: vir-01; sto-01
+
+## Datastore
+syn: magasin de données; stockage des VM
+simple: Espace de stockage où l'hyperviseur range les fichiers des machines virtuelles.
+tech: Disque local, LUN SAN (VMFS), partage NFS ou stockage distribué (vSAN, Ceph). Le stockage partagé est nécessaire à la migration à chaud et à la haute disponibilité.
+cas: On ajoute un LUN iSCSI de 2 To comme nouveau datastore pour les VM de l'ERP.
+voir: Disque virtuel; SAN; iSCSI
+cours: vir-01; sto-01
+
+## Réseau virtuel
+syn: commutateur virtuel; mode pont; mode NAT; host-only
+simple: Réseau simulé par l'hyperviseur qui relie les machines virtuelles entre elles et, si besoin, au réseau réel.
+tech: Pont (bridge) : la VM est sur le réseau physique ; NAT : la VM sort via l'adresse de l'hôte ; hôte uniquement / interne / privé : réseau isolé. En entreprise, les groupes de ports sont associés à des VLAN.
+cas: Le client Windows du labo n'obtient pas d'adresse du DHCP du serveur : les deux VM sont sur des réseaux virtuels différents.
+voir: vSwitch; VLAN; Machine virtuelle
+cours: vir-01
+
+## vSwitch
+syn: commutateur virtuel; distributed switch; groupe de ports
+simple: Switch logiciel de l'hyperviseur auquel se branchent les cartes réseau des machines virtuelles.
+tech: Relié aux cartes physiques de l'hôte (uplinks), découpé en groupes de ports par VLAN. Le switch distribué (vDS) centralise la configuration de plusieurs hôtes.
+cas: On crée un groupe de ports « VLAN20-Serveurs » sur le vSwitch, puis on y connecte les nouvelles VM serveurs.
+voir: Réseau virtuel; VLAN; VMware ESXi
+cours: vir-01
+
+## Migration à chaud
+syn: vMotion; migration dynamique; live migration
+simple: Déplacement d'une machine virtuelle allumée d'un serveur physique à un autre, sans coupure.
+tech: La mémoire est copiée en plusieurs passes, puis la VM bascule en quelques millisecondes. Requiert stockage partagé (ou migration de stockage), réseau dédié et processeurs compatibles.
+cas: Pour remplacer une barrette mémoire d'un hôte, on déplace ses VM vers les autres hôtes pendant les heures de travail.
+voir: vCenter; Cluster; Haute disponibilité
+cours: vir-01
+
+## Cluster
+syn: grappe de serveurs; cluster de virtualisation
+simple: Groupe de serveurs qui travaillent ensemble comme un seul système, pour la disponibilité ou la puissance.
+tech: Partage d'un stockage commun, réseau de pulsation, mécanisme de quorum pour éviter que deux moitiés agissent seules (split-brain). Permet HA, migration à chaud et répartition de charge.
+cas: Un cluster de trois hôtes Proxmox continue à faire tourner toutes les VM même si un serveur tombe.
+voir: Haute disponibilité; Migration à chaud; Cluster de basculement
+cours: vir-01
+
+## Haute disponibilité
+sigle: HA – High Availability
+syn: HA; tolérance de panne; disponibilité
+simple: Ensemble de mesures qui permettent à un service de continuer à fonctionner malgré une panne.
+tech: Redondance des composants (alimentations, disques, liens, serveurs), redémarrage automatique des VM sur un autre hôte, basculement de services. Exprimée en pourcentage de disponibilité (99,9 % ≈ 8 h 45 d'arrêt par an).
+cas: La panne d'un hôte entraîne le redémarrage automatique de ses VM sur les autres hôtes en quelques minutes.
+voir: Cluster; Redondance; PRA
+cours: vir-01; sav-01
+
+## Modèle de VM
+syn: template; gabarit; clone
+simple: Machine virtuelle de référence, préparée une fois, dont on fait des copies pour créer rapidement de nouveaux serveurs.
+tech: VM généralisée (Sysprep sous Windows, cloud-init ou nettoyage des identifiants sous Linux) convertie en modèle. Les clones liés partagent le disque du parent pour gagner de la place.
+cas: Avec un modèle Windows Server à jour, un nouveau serveur est prêt en dix minutes au lieu d'une heure.
+voir: Sysprep; Machine virtuelle; Déploiement de postes
+cours: vir-01
+
+## Conteneur LXC
+syn: LXC; conteneur système
+simple: Environnement Linux isolé et léger qui partage le noyau de l'hôte, plus économe qu'une machine virtuelle.
+tech: Isolation par namespaces et cgroups du noyau. Démarre en quelques secondes, utilise peu de mémoire, mais ne peut exécuter que Linux. Proxmox l'intègre nativement.
+cas: Un petit serveur DNS interne tourne dans un conteneur LXC de 256 Mo de RAM sur Proxmox.
+voir: Conteneur; Proxmox VE; Docker
+cours: vir-01; dvo-01
+
+## Surallocation
+syn: overcommit; overprovisioning; consolidation ratio
+simple: Fait d'attribuer aux machines virtuelles plus de ressources que la machine physique n'en possède, en pariant qu'elles ne les utiliseront pas toutes en même temps.
+tech: Courant pour le processeur (vCPU) et le stockage thin ; risqué pour la mémoire (ballooning, swap de l'hôte). Surveiller le ready time CPU et l'espace des datastores.
+cas: Toutes les VM ralentissent en fin de mois : l'hôte a 16 cœurs pour 64 vCPU attribués et les traitements comptables tournent en même temps.
+voir: Disque virtuel; Hyperviseur
+cours: vir-01
+
+## VDI
+sigle: Virtual Desktop Infrastructure
+syn: bureau virtuel; infrastructure de bureaux virtuels
+simple: Postes de travail qui fonctionnent sur des serveurs et sont affichés à distance sur l'ordinateur de l'utilisateur.
+tech: Chaque utilisateur dispose d'une VM de bureau (Horizon, Citrix, Azure Virtual Desktop). Centralise données et mises à jour, permet l'accès depuis n'importe quel terminal, mais exige des serveurs et un réseau dimensionnés.
+cas: Les prestataires externes accèdent à un bureau virtuel sécurisé plutôt qu'au réseau de l'entreprise.
+voir: Services Bureau à distance; Machine virtuelle
+cours: vir-01; cld-01
+
+## Outils invités
+syn: VMware Tools; open-vm-tools; services d'intégration; qemu-guest-agent
+simple: Pilotes et services installés dans une machine virtuelle pour qu'elle fonctionne bien avec l'hyperviseur.
+tech: Fournissent pilotes optimisés (réseau, affichage, disque), synchronisation de l'heure, arrêt propre depuis l'hyperviseur, copier-coller, et snapshots cohérents.
+cas: Une VM Debian ne s'arrête pas proprement depuis la console : open-vm-tools n'est pas installé.
+cmd: linux | sudo apt install open-vm-tools | Installe les outils invités VMware sur Debian | Vérifie avec systemctl status open-vm-tools
+voir: Machine virtuelle; Hyperviseur
+cours: vir-01
+
+## Passthrough
+syn: PCI passthrough; accès direct au matériel
+simple: Attribution directe d'un matériel physique (carte, disque, GPU) à une seule machine virtuelle.
+tech: Exige l'IOMMU (Intel VT-d, AMD-Vi). La VM obtient des performances natives mais ne peut plus migrer à chaud. Usage : carte graphique, contrôleur de disques d'un NAS virtualisé.
+cas: Un NAS TrueNAS virtualisé reçoit le contrôleur SATA en passthrough pour gérer directement ses disques.
+voir: Hyperviseur; Machine virtuelle
+cours: vir-01

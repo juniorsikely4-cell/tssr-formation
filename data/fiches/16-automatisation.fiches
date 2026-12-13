@@ -1,0 +1,138 @@
+@dom automatisation
+
+## PowerShell
+syn: pwsh; Windows PowerShell; PowerShell 7
+simple: Langage de commandes et de scripts de Microsoft, qui permet d'administrer Windows, Active Directory et Microsoft 365.
+tech: Manipule des objets (et non du texte). Windows PowerShell 5.1 intégré ; PowerShell 7 (pwsh) multiplateforme. Modules (ActiveDirectory, Az, Microsoft.Graph), stratégie d'exécution des scripts, remoting.
+cas: Plutôt que de cliquer 40 fois dans la console, le technicien désactive tous les comptes de stagiaires partis avec une seule ligne PowerShell.
+cmd: powershell | $PSVersionTable.PSVersion | Affiche la version de PowerShell | Vérifie la compatibilité d'un script
+voir: Cmdlet; Pipeline PowerShell; Script PowerShell
+cours: aut-01
+
+## Cmdlet
+syn: commande PowerShell; Verbe-Nom
+simple: Commande PowerShell, nommée sous la forme Verbe-Nom, comme Get-Service ou New-ADUser.
+tech: Verbes standard : Get (lire), Set (modifier), New (créer), Remove (supprimer), Start/Stop. Paramètres nommés, alias. Get-Command trouve une cmdlet, Get-Help explique son usage avec exemples.
+cas: Le technicien ne connaît pas la commande pour lister les imprimantes : Get-Command *printer* lui donne Get-Printer.
+cmd: powershell | Get-Command -Noun *Service* | Liste les cmdlets qui manipulent les services | Vérifie quelles commandes existent pour une tâche
+cmd: powershell | Get-Help Get-Service -Examples | Affiche des exemples d'utilisation | Vérifie la syntaxe correcte avant de l'utiliser
+voir: PowerShell; Pipeline PowerShell
+cours: aut-01
+
+## Pipeline PowerShell
+syn: pipe PowerShell; Where-Object; Select-Object; Sort-Object
+simple: Enchaînement de commandes PowerShell avec « | », où chaque commande reçoit les objets produits par la précédente.
+tech: Filtrer (Where-Object), choisir des propriétés (Select-Object), trier (Sort-Object), grouper, exporter (Export-Csv). $_ désigne l'objet courant.
+cas: Pour obtenir la liste des services automatiques arrêtés, on filtre dans le pipeline.
+cmd: powershell | Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Liste les services en démarrage automatique qui ne tournent pas | Vérifie quels services devraient être démarrés
+cmd: powershell | Get-ADUser -Filter * -Properties LastLogonDate | Where LastLogonDate -lt (Get-Date).AddDays(-90) | Select Name, LastLogonDate | Export-Csv inactifs.csv -NoTypeInformation | Exporte les comptes sans connexion depuis 90 jours | Vérifie la liste avant toute désactivation
+voir: Tube; Cmdlet
+cours: aut-01
+
+## Script PowerShell
+syn: fichier .ps1; ExecutionPolicy; script d'administration Windows
+simple: Fichier .ps1 qui contient une suite de commandes PowerShell exécutées automatiquement.
+tech: Stratégie d'exécution (Restricted, RemoteSigned, AllSigned) à régler sans la désactiver complètement. Bonnes pratiques : paramètres, commentaires, gestion des erreurs, journal, test avec -WhatIf avant d'appliquer.
+cas: Le script « Nouvel-Arrivant.ps1 » crée le compte, l'ajoute aux groupes et crée son dossier personnel en une minute.
+cmd: powershell | Get-ExecutionPolicy -List | Affiche la stratégie d'exécution par portée | Vérifie si l'exécution des scripts locaux est autorisée
+cmd: powershell | Remove-ADUser stagiaire1 -WhatIf | Simule la suppression sans l'exécuter | Vérifie ce que ferait la commande avant de l'appliquer réellement
+voir: PowerShell; Gestion des erreurs; Planificateur de tâches
+cours: aut-01
+
+## Script Bash
+syn: shell script; .sh; shebang
+simple: Fichier qui contient une suite de commandes Linux exécutées automatiquement.
+tech: Commence par #!/bin/bash, doit être exécutable (chmod +x). Variables, arguments ($1, $2), conditions, boucles, codes de retour. set -euo pipefail rend le script plus sûr. shellcheck détecte les erreurs courantes.
+cas: Un script Bash vérifie chaque nuit l'espace disque et envoie un mail si une partition dépasse 85 %.
+cmd: linux | chmod +x verif-disque.sh && ./verif-disque.sh | Rend le script exécutable puis le lance | Vérifie son affichage et son code de retour (echo $?)
+voir: Shell; cron; Débogage
+cours: aut-01; lin-02
+
+## Automatisation
+syn: automatiser; tâches répétitives; scripting
+simple: Remplacement de tâches manuelles répétitives par des scripts ou des outils qui les exécutent seuls.
+tech: Scripts (PowerShell, Bash, Python), planification (cron, Planificateur de tâches), outils de configuration (Ansible, GPO, Intune), orchestration. Gains : rapidité, fiabilité, traçabilité. « Ce qui se fait deux fois se scripte. »
+cas: La création des comptes de 30 stagiaires prenait une journée ; un script basé sur un CSV la réalise en cinq minutes, sans faute de frappe.
+voir: Script PowerShell; Ansible; Infrastructure as Code
+cours: aut-01
+
+## Import en masse de comptes
+syn: création massive d'utilisateurs; New-ADUser CSV
+simple: Création de nombreux comptes utilisateurs en une seule fois à partir d'un fichier.
+tech: CSV (nom, prénom, service, OU) lu par Import-Csv, boucle ForEach-Object, New-ADUser avec génération d'identifiant et mot de passe initial, ajout aux groupes, journal des créations et des erreurs. Tester avec -WhatIf.
+cas: La rentrée de 120 étudiants : un script crée tous les comptes dans les bonnes OU avec obligation de changer le mot de passe.
+cmd: powershell | Import-Csv .\arrivants.csv -Delimiter ";" | ForEach-Object { New-ADUser -Name "$($_.Prenom) $($_.Nom)" -SamAccountName $_.Login -Path $_.OU -WhatIf } | Simule la création d'un compte par ligne du CSV | Vérifie la sortie avant de retirer -WhatIf
+voir: CSV; Compte utilisateur AD; Boucle
+cours: aut-01; ad-01
+
+## Ansible
+syn: playbook; automatisation de configuration; ansible-playbook
+simple: Outil qui configure automatiquement de nombreux serveurs à partir de fichiers décrivant l'état souhaité.
+tech: Sans agent : se connecte en SSH (Linux) ou WinRM (Windows). Inventaire des machines, playbooks en YAML, modules (apt, service, copy, template), idempotence (relancer ne change rien si l'état est déjà correct). Rôles pour réutiliser.
+cas: Un playbook installe et configure le même agent de supervision sur 50 serveurs Linux en une seule commande.
+cmd: linux | ansible all -i inventaire.ini -m ping | Teste la connexion Ansible à toutes les machines de l'inventaire | Vérifie « pong » pour chaque hôte
+cmd: linux | ansible-playbook -i inventaire.ini site.yml --check | Simule l'exécution du playbook sans rien modifier | Vérifie les changements prévus avant de les appliquer
+voir: Infrastructure as Code; YAML; SSH
+cours: aut-01; dvo-01
+
+## Idempotence
+syn: idempotent; état souhaité
+simple: Propriété d'une action qui donne le même résultat qu'on la lance une fois ou dix fois.
+tech: Un script idempotent vérifie l'état avant d'agir (le compte existe-t-il déjà ?). Principe central d'Ansible, Terraform, DSC. Évite les doublons et les erreurs lors des relances.
+cas: Le script de création de dossiers peut être relancé sans risque : il ne crée que les dossiers manquants.
+voir: Ansible; Infrastructure as Code
+cours: aut-01; dvo-01
+
+## Tâche planifiée
+syn: planification; job planifié; automatisation horaire
+simple: Exécution automatique d'un script ou d'un programme à un moment défini, sans intervention.
+tech: Windows : Planificateur de tâches (schtasks, Register-ScheduledTask) ; Linux : cron ou timers systemd. Définir le compte d'exécution, les droits minimaux, la journalisation et la surveillance des échecs.
+cas: Le rapport hebdomadaire des comptes inactifs est généré chaque lundi à 7 h et envoyé au responsable.
+cmd: powershell | Get-ScheduledTask | Where State -eq 'Ready' | Get-ScheduledTaskInfo | Select TaskName, LastRunTime, LastTaskResult | Affiche la dernière exécution et son résultat | Vérifie qu'une tâche a réussi (résultat 0)
+voir: Planificateur de tâches; cron
+cours: aut-01
+
+## Microsoft Graph PowerShell
+syn: Microsoft.Graph; Connect-MgGraph; administration Microsoft 365 en ligne de commande
+simple: Module PowerShell qui permet d'administrer Microsoft 365 et Entra ID par script.
+tech: Connexion avec les étendues de permissions nécessaires (Connect-MgGraph -Scopes), cmdlets Get-MgUser, New-MgUser, gestion des licences et groupes. Remplace les anciens modules MSOnline et AzureAD.
+cas: Un script liste tous les utilisateurs Microsoft 365 sans MFA enregistrée pour préparer une campagne.
+cmd: powershell | Connect-MgGraph -Scopes "User.Read.All"; Get-MgUser -Top 5 | Se connecte à Microsoft Graph et liste 5 utilisateurs | Vérifie que la connexion et les permissions fonctionnent
+voir: Microsoft 365; PowerShell
+cours: aut-01; cld-01
+
+## Journal de script
+syn: log de script; Start-Transcript; traçabilité des scripts
+simple: Fichier dans lequel un script écrit ce qu'il fait, pour savoir après coup ce qui s'est passé.
+tech: Horodatage, niveau (INFO, ERREUR), message. PowerShell : Start-Transcript ou fonction d'écriture ; Bash : redirection >> et logger (vers syslog). Rotation des fichiers pour éviter de remplir le disque.
+cas: Un compte a été désactivé « tout seul » : le journal du script de nettoyage montre qu'il correspondait au critère d'inactivité.
+cmd: powershell | Start-Transcript -Path C:\Logs\script-$(Get-Date -f yyyyMMdd).log | Enregistre toute la session dans un fichier daté | Vérifie le contenu du journal après exécution
+cmd: linux | logger -t sauvegarde "Sauvegarde terminée" | Écrit un message dans le journal système | Vérifie avec journalctl -t sauvegarde
+voir: Journalisation; Script PowerShell
+cours: aut-01
+
+## DSC
+sigle: Desired State Configuration
+syn: configuration d'état souhaité PowerShell
+simple: Technologie PowerShell qui décrit la configuration voulue d'un serveur et la maintient automatiquement.
+tech: Fichiers de configuration déclaratifs compilés en MOF, appliqués par le gestionnaire de configuration local (LCM) qui corrige les dérives. Concept repris par Azure Machine Configuration.
+cas: DSC garantit que le rôle IIS et les dossiers du site sont toujours présents sur les serveurs web ; une suppression manuelle est automatiquement corrigée.
+voir: Idempotence; Infrastructure as Code
+cours: aut-01
+
+## Winget et Chocolatey
+syn: Chocolatey; installation automatisée de logiciels
+simple: Outils qui installent des logiciels Windows par une commande, idéal pour automatiser la préparation des postes.
+tech: winget (Microsoft) et Chocolatey (communautaire) téléchargent et installent silencieusement depuis des dépôts. Utilisables dans un script de préparation de poste ou de mise à jour.
+cas: Le script de préparation installe en une fois navigateur, lecteur PDF, client VPN et 7-Zip sur chaque nouveau poste.
+cmd: windows | winget install --id 7zip.7zip -e --silent | Installe 7-Zip silencieusement | Vérifie avec winget list 7zip
+voir: Microsoft Store et winget; Déploiement de postes
+cours: aut-01; win-01
+
+## Webhook
+syn: notification HTTP; rappel HTTP
+simple: Appel automatique d'une adresse web quand un événement se produit, pour prévenir un autre outil.
+tech: Requête HTTP POST avec un contenu JSON envoyée par une application (supervision, Git, ticketing) vers une URL. Permet d'enchaîner les outils : alerte vers Teams, création de ticket, déclenchement d'un pipeline.
+cas: Quand la supervision détecte un serveur arrêté, un webhook publie un message dans le canal Teams de l'équipe.
+voir: API; JSON; Supervision
+cours: aut-01; dvo-01

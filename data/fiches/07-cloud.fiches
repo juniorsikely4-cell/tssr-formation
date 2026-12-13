@@ -1,0 +1,202 @@
+@dom cloud
+
+## Cloud computing
+syn: cloud; informatique en nuage; nuage
+simple: Utilisation de serveurs, de stockage ou de logiciels fournis par un prestataire via Internet, payés à l'usage.
+tech: Caractéristiques : libre-service, accès réseau, mutualisation, élasticité, facturation à l'usage. Modèles IaaS, PaaS, SaaS ; déploiement public, privé, hybride.
+cas: Pour un besoin ponctuel de serveur de test, on crée une VM cloud pour une semaine au lieu d'acheter du matériel.
+voir: IaaS; PaaS; SaaS; Cloud hybride
+cours: cld-01
+
+## IaaS
+sigle: Infrastructure as a Service
+syn: infrastructure en tant que service
+simple: Location de serveurs virtuels, de stockage et de réseau chez un fournisseur cloud.
+tech: Le fournisseur gère le matériel et l'hyperviseur ; le client gère système, mises à jour, applications et données. Exemples : Azure Virtual Machines, Amazon EC2, OVHcloud Public Cloud.
+cas: Un serveur Windows hébergé chez Azure reste à mettre à jour par l'équipe informatique, comme un serveur local.
+voir: PaaS; SaaS; Responsabilité partagée
+cours: cld-01
+
+## PaaS
+sigle: Platform as a Service
+syn: plateforme en tant que service
+simple: Location d'une plateforme prête à l'emploi (base de données, hébergement web) sans gérer les serveurs.
+tech: Le fournisseur gère système et middleware ; le client déploie son application et ses données. Exemples : Azure App Service, Azure SQL Database, Google App Engine.
+cas: Une base de données managée évite de gérer soi-même mises à jour et sauvegardes du serveur SQL.
+voir: IaaS; SaaS
+cours: cld-01
+
+## SaaS
+sigle: Software as a Service
+syn: logiciel en tant que service; application en ligne
+simple: Logiciel utilisé directement en ligne, par abonnement, sans installation sur un serveur de l'entreprise.
+tech: Le fournisseur gère tout, le client configure et administre ses utilisateurs et ses données. Exemples : Microsoft 365, Salesforce, GLPI Network Cloud.
+cas: L'entreprise passe à Microsoft 365 : plus de serveur de messagerie à maintenir, mais il faut gérer licences, comptes et sécurité.
+voir: Microsoft 365; Responsabilité partagée
+cours: cld-01
+
+## Responsabilité partagée
+syn: modèle de responsabilité partagée; shared responsibility
+simple: Répartition de la sécurité entre le fournisseur cloud et le client : chacun protège sa partie.
+tech: Le fournisseur sécurise datacenters, matériel, hyperviseur. Le client reste responsable des identités, des données, des accès et de la configuration, quel que soit le modèle (IaaS, PaaS, SaaS).
+cas: Des fichiers clients fuient d'un espace de stockage cloud laissé public : la faute relève du client, pas du fournisseur.
+voir: IaaS; SaaS; MFA
+cours: cld-01; sec-01
+
+## Microsoft 365
+syn: M365; Office 365; O365; suite Microsoft
+simple: Abonnement Microsoft qui regroupe Outlook, Teams, OneDrive, SharePoint et les applications Office.
+tech: Services SaaS : Exchange Online, SharePoint Online, OneDrive, Teams. Administration via le centre d'administration et PowerShell (Microsoft Graph). Identités dans Microsoft Entra ID, licences par utilisateur.
+cas: Pour un nouvel arrivant, le technicien crée le compte, attribue une licence Microsoft 365 Business et vérifie la boîte aux lettres.
+voir: Microsoft Entra ID; Exchange Online; OneDrive; Teams
+cours: cld-01
+
+## Microsoft Entra ID
+syn: Azure AD; Azure Active Directory; Entra
+simple: Annuaire cloud de Microsoft qui gère les identités pour Microsoft 365 et les applications en ligne.
+tech: Authentification moderne (OAuth 2.0, OpenID Connect, SAML), MFA, accès conditionnel, inscription des appareils, SSO vers des milliers d'applications. Synchronisable avec l'AD local par Entra Connect.
+cas: On impose la MFA aux administrateurs et on bloque les connexions depuis des pays inhabituels avec l'accès conditionnel.
+voir: Entra Connect; MFA; Accès conditionnel; Active Directory
+cours: cld-01
+
+## Accès conditionnel
+syn: conditional access; stratégie d'accès
+simple: Règles qui autorisent ou bloquent une connexion selon le contexte : qui, depuis où, avec quel appareil.
+tech: Fonction d'Entra ID : conditions (utilisateur, application, lieu, risque, état de l'appareil) et contrôles (bloquer, exiger MFA, appareil conforme). Mode « rapport uniquement » pour tester sans bloquer.
+cas: L'accès aux mails depuis un ordinateur non géré est limité au navigateur, sans téléchargement des pièces jointes.
+voir: Microsoft Entra ID; MFA; Intune
+cours: cld-01; sec-02
+
+## Intune
+syn: Microsoft Intune; MDM; gestion des appareils
+simple: Service cloud de Microsoft qui gère et sécurise les ordinateurs et smartphones de l'entreprise.
+tech: Gestion des appareils (MDM) et des applications (MAM) : stratégies de configuration et de conformité, déploiement de logiciels, mises à jour, effacement à distance, Windows Autopilot. Alternative cloud aux GPO.
+cas: Un portable est volé : le technicien lance l'effacement à distance depuis Intune.
+voir: MDM; Déploiement de postes; Accès conditionnel
+cours: cld-01; win-01
+
+## MDM
+sigle: Mobile Device Management
+syn: gestion des terminaux mobiles; EMM; UEM
+simple: Outil qui permet à l'entreprise de configurer et sécuriser à distance smartphones, tablettes et ordinateurs.
+tech: Inscription des appareils, profils (Wi-Fi, messagerie, VPN), politique de code, chiffrement, inventaire, effacement sélectif ou complet. Solutions : Intune, Workspace ONE, solutions libres.
+cas: Les smartphones professionnels reçoivent automatiquement la configuration Wi-Fi et la messagerie à leur premier démarrage.
+voir: Intune
+cours: cld-01
+
+## Exchange Online
+syn: messagerie Microsoft 365; Exchange
+simple: Service de messagerie de Microsoft 365, qui héberge les boîtes aux lettres Outlook dans le cloud.
+tech: Boîtes aux lettres, boîtes partagées, groupes, règles de transport, protection anti-spam/anti-malware (Defender for Office 365). Enregistrements DNS nécessaires : MX, SPF, DKIM, DMARC, Autodiscover.
+cas: Une assistante doit gérer les mails de « contact@ » : on lui donne l'accès à la boîte partagée au lieu de partager un mot de passe.
+voir: Microsoft 365; Enregistrement DNS; SPF
+cours: cld-01
+
+## OneDrive
+syn: OneDrive Entreprise; synchronisation de fichiers
+simple: Espace de stockage personnel en ligne de Microsoft 365, synchronisé avec l'ordinateur.
+tech: Fichiers à la demande, versions précédentes, corbeille, partage contrôlé, redirection des dossiers connus (Bureau, Documents) par GPO ou Intune. Ce n'est pas une sauvegarde complète : une suppression se synchronise.
+cas: Un utilisateur change de PC : en se connectant à OneDrive, il retrouve son Bureau et ses Documents.
+voir: Microsoft 365; SharePoint; Sauvegarde
+cours: cld-01
+
+## SharePoint
+syn: SharePoint Online; site d'équipe; intranet Microsoft
+simple: Plateforme de Microsoft 365 pour partager des documents et créer des sites d'équipe ou un intranet.
+tech: Sites, bibliothèques de documents avec versions et métadonnées, permissions héritées des groupes Microsoft 365. Les fichiers d'un canal Teams sont stockés dans SharePoint.
+cas: Le partage de fichiers du service RH est migré vers une bibliothèque SharePoint accessible depuis Teams.
+voir: OneDrive; Teams; Microsoft 365
+cours: cld-01
+
+## Teams
+syn: Microsoft Teams; messagerie instantanée; visioconférence
+simple: Application de Microsoft 365 pour discuter, faire des réunions vidéo et travailler à plusieurs sur des fichiers.
+tech: Équipes, canaux, conversations, réunions, téléphonie (Teams Phone). S'appuie sur Exchange, SharePoint et OneDrive. Problèmes courants : cache client, micro/caméra, ports réseau.
+cas: Un utilisateur n'a plus le son en réunion : on vérifie le périphérique audio sélectionné dans Teams puis on vide le cache.
+voir: Microsoft 365; SharePoint
+cours: cld-01; sup-01
+
+## Microsoft Azure
+syn: Azure; cloud Microsoft
+simple: Plateforme cloud de Microsoft qui propose serveurs virtuels, stockage, bases de données et services réseau.
+tech: Organisation en abonnements, groupes de ressources et régions. Services : VM, Storage Account, Virtual Network, Azure SQL, Azure Backup. Administration par le portail, Azure CLI ou PowerShell (Az).
+cas: Le serveur de sauvegarde externe de l'entreprise est un coffre Azure Backup dans une région française.
+cmd: multi | az vm list -o table | Liste les VM de l'abonnement Azure | Vérifie leur nom, leur groupe de ressources et leur région
+voir: Cloud computing; IaaS; AWS
+cours: cld-01
+
+## AWS
+sigle: Amazon Web Services
+syn: Amazon Web Services; cloud Amazon
+simple: Plateforme cloud d'Amazon, l'une des plus utilisées au monde.
+tech: Services : EC2 (VM), S3 (stockage objet), VPC (réseau), RDS (bases), IAM (identités). Facturation à l'usage. Les principes (régions, zones de disponibilité, IAM) se retrouvent chez les autres fournisseurs.
+cas: Des sauvegardes sont externalisées dans un bucket S3 avec verrouillage contre la suppression.
+cmd: multi | aws s3 ls | Liste les buckets S3 du compte | Vérifie l'accès au stockage et les noms des buckets
+voir: Cloud computing; Stockage objet; IAM
+cours: cld-01
+
+## Région et zone de disponibilité
+syn: région cloud; availability zone; AZ
+simple: Emplacements géographiques des datacenters d'un fournisseur cloud.
+tech: Une région (ex. France Centre) contient plusieurs zones de disponibilité, datacenters indépendants proches. Répartir un service sur plusieurs zones le protège d'une panne de datacenter. Le choix de la région impacte la latence et la conformité (RGPD).
+cas: Pour des données de santé, on choisit une région située en France chez un hébergeur certifié HDS.
+voir: Haute disponibilité; RGPD
+cours: cld-01
+
+## Stockage objet
+syn: S3; blob storage; bucket
+simple: Stockage en ligne où chaque fichier est rangé comme un objet avec un identifiant, très adapté aux gros volumes et aux sauvegardes.
+tech: Accès par API HTTP (protocole S3), conteneurs appelés buckets, classes de stockage (chaud, froid, archive), versionnage et verrouillage d'objets (immutabilité). Pas de système de fichiers classique.
+cas: Le logiciel de sauvegarde envoie une copie quotidienne vers un stockage objet avec verrouillage de 30 jours contre les rançongiciels.
+voir: AWS; Sauvegarde immuable; Règle 3-2-1
+cours: cld-01; sav-01
+
+## IAM
+sigle: Identity and Access Management
+syn: gestion des identités et des accès; IAM cloud
+simple: Gestion de qui peut se connecter et de ce que chacun a le droit de faire.
+tech: Comptes, groupes, rôles et stratégies de permissions ; comptes de service et clés d'API ; MFA ; revue régulière des accès. Dans le cloud, une permission trop large est l'une des failles les plus courantes.
+cas: Un stagiaire n'a besoin que de lire les journaux : on lui attribue un rôle en lecture seule plutôt que « Contributeur ».
+voir: Principe du moindre privilège; MFA; Microsoft Entra ID
+cours: cld-01; sec-01
+
+## Cloud hybride
+syn: hybride; multicloud; cloud privé
+simple: Combinaison de serveurs dans l'entreprise et de services cloud, qui fonctionnent ensemble.
+tech: Identité hybride (AD + Entra ID), réseau interconnecté (VPN site à site, ExpressRoute), sauvegarde ou reprise vers le cloud. Multicloud : plusieurs fournisseurs. Cloud privé : infrastructure cloud dédiée.
+cas: Les serveurs de production restent sur site, mais les mails sont dans Microsoft 365 et les sauvegardes sont répliquées dans le cloud.
+voir: Entra Connect; VPN; Cloud computing
+cours: cld-01
+
+## Élasticité
+syn: scalabilité; mise à l'échelle; autoscaling
+simple: Capacité d'un service cloud à augmenter ou réduire ses ressources selon la demande.
+tech: Mise à l'échelle verticale (plus de CPU/RAM) ou horizontale (plus d'instances), automatique selon des métriques (charge CPU, nombre de requêtes). Facturation ajustée à la consommation réelle.
+cas: Le site de vente ajoute automatiquement deux serveurs pendant les soldes, puis les supprime.
+voir: Cloud computing; Répartiteur de charge
+cours: cld-01
+
+## FinOps
+syn: maîtrise des coûts cloud; optimisation des coûts
+simple: Pratique qui consiste à suivre et optimiser les dépenses cloud.
+tech: Étiquetage des ressources, budgets et alertes, extinction des ressources inutilisées, dimensionnement adapté, réservations. Les VM oubliées et les disques orphelins sont des sources de coûts fréquentes.
+cas: Une alerte budgétaire révèle trois VM de test restées allumées depuis deux mois.
+voir: Cloud computing; Élasticité
+cours: cld-01
+
+## SLA cloud
+syn: engagement de disponibilité; contrat de service cloud
+simple: Engagement contractuel du fournisseur cloud sur la disponibilité de son service.
+tech: Exprimé en pourcentage mensuel (99,9 %, 99,99 %), avec compensations financières (crédits) en cas de non-respect. La disponibilité réelle dépend aussi de l'architecture du client (une seule VM, une seule zone).
+cas: Pour garantir 99,99 %, l'application est répartie sur deux zones de disponibilité.
+voir: SLA; Région et zone de disponibilité
+cours: cld-01; sup-01
+
+## RGPD
+sigle: Règlement Général sur la Protection des Données
+syn: GDPR; protection des données personnelles; CNIL
+simple: Règlement européen qui encadre la collecte et l'utilisation des données personnelles.
+tech: Principes : licéité, minimisation, durée de conservation, sécurité, droits des personnes (accès, rectification, effacement). Registre des traitements, notification des violations à la CNIL sous 72 heures, encadrement des transferts hors UE.
+cas: Les journaux de connexion contenant des données personnelles sont conservés selon une durée définie, puis supprimés automatiquement.
+voir: Région et zone de disponibilité; Chiffrement
+cours: cld-01; sec-01

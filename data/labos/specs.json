@@ -1,0 +1,1337 @@
+{
+ "m01": {
+  "outil": "VMware Workstation",
+  "duree": "1 h",
+  "objectif": "Un poste Windows 11 relié à Internet par un pare-feu, pour découvrir les outils du quotidien.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN"
+   }
+  ],
+  "module": [
+   "Sur CLI-W11-01, vérifie que winget répond (il sert à installer les logiciels)",
+   "Installe draw.io (diagrams.net) ou utilise sa version web pour les schémas"
+  ],
+  "verification": {
+   "text": "Le poste reçoit une adresse du pare-feu et sort sur Internet.",
+   "code": "ipconfig /all\nping 9.9.9.9\nwinget --version"
+  },
+  "snapshot": "M01-pret"
+ },
+ "m02": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un serveur GLPI sous Debian et un poste Windows 11 inventorié.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN"
+   }
+  ],
+  "module": [
+   "Sur SRV-LNX01, installe Apache, PHP, MariaDB puis GLPI (chapitre « Serveur web LAMP et installation de GLPI » du référentiel)",
+   "Connecte-toi à http://192.168.10.30 avec le compte glpi et change les mots de passe des 4 comptes par défaut",
+   "Crée un utilisateur Self-Service et deux groupes techniques : N1 et N2"
+  ],
+  "verification": {
+   "text": "La page de connexion GLPI s'affiche depuis le poste Windows.",
+   "code": "Test-NetConnection 192.168.10.30 -Port 80"
+  },
+  "snapshot": "M02-pret"
+ },
+ "m03": {
+  "outil": "Cisco Packet Tracer",
+  "duree": "45 min",
+  "objectif": "Deux réseaux locaux reliés par un routeur, avec un serveur DNS.",
+  "fichier": "m03-reseau-ip.pkt",
+  "appareils": [
+   {
+    "nom": "R01",
+    "type": "router"
+   },
+   {
+    "nom": "SW01",
+    "type": "switch"
+   },
+   {
+    "nom": "SW02",
+    "type": "switch"
+   },
+   {
+    "nom": "PC1",
+    "type": "pc"
+   },
+   {
+    "nom": "PC2",
+    "type": "pc"
+   },
+   {
+    "nom": "PC3",
+    "type": "pc"
+   },
+   {
+    "nom": "PC4",
+    "type": "pc"
+   },
+   {
+    "nom": "SRV-DNS",
+    "type": "server"
+   }
+  ],
+  "cablage": [
+   [
+    "R01 G0/0",
+    "SW01 G0/1",
+    "Câble droit"
+   ],
+   [
+    "R01 G0/1",
+    "SW02 G0/1",
+    "Câble droit"
+   ],
+   [
+    "PC1 Fa0",
+    "SW01 Fa0/1",
+    "Câble droit"
+   ],
+   [
+    "PC2 Fa0",
+    "SW01 Fa0/2",
+    "Câble droit"
+   ],
+   [
+    "SRV-DNS Fa0",
+    "SW01 Fa0/3",
+    "Câble droit"
+   ],
+   [
+    "PC3 Fa0",
+    "SW02 Fa0/1",
+    "Câble droit"
+   ],
+   [
+    "PC4 Fa0",
+    "SW02 Fa0/2",
+    "Câble droit"
+   ]
+  ],
+  "adressage": [
+   [
+    "R01 G0/0",
+    "192.168.10.1/24",
+    "Passerelle du LAN A"
+   ],
+   [
+    "R01 G0/1",
+    "192.168.20.1/24",
+    "Passerelle du LAN B"
+   ],
+   [
+    "PC1, PC2",
+    "192.168.10.11 et .12/24",
+    "Passerelle 192.168.10.1, DNS 192.168.10.53"
+   ],
+   [
+    "SRV-DNS",
+    "192.168.10.53/24",
+    "Passerelle 192.168.10.1"
+   ],
+   [
+    "PC3, PC4",
+    "192.168.20.11 et .12/24",
+    "Passerelle 192.168.20.1, DNS 192.168.10.53"
+   ]
+  ],
+  "module": [
+   "Applique la configuration de base sur R01, SW01 et SW02",
+   "Active les interfaces du routeur (no shutdown) : les voyants passent au vert"
+  ],
+  "verification": {
+   "text": "Les interfaces du routeur sont actives.",
+   "code": "show ip interface brief"
+  },
+  "snapshot": "Enregistre une copie : m03-depart.pkt"
+ },
+ "m04": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un domaine Active Directory ad-lab.test et un poste client joint au domaine.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé (c'est le serveur Windows qui distribuera les adresses plus tard)"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (après la promotion en contrôleur de domaine)"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "192.168.10.20",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   }
+  ],
+  "module": [
+   "Sur SRV-DC01 : Install-WindowsFeature AD-Domain-Services -IncludeManagementTools",
+   "Promotion : Install-ADDSForest -DomainName ad-lab.test -DomainNetbiosName ADLAB -InstallDns (garde le mot de passe DSRM)",
+   "Après redémarrage, configure sur SRV-DC01 un redirecteur DNS vers 192.168.10.1 pour Internet",
+   "Sur CLI-W11-01 : Add-Computer -DomainName ad-lab.test -Restart (compte ADLAB\\Administrateur)"
+  ],
+  "verification": {
+   "text": "Le domaine répond et le poste s'ouvre avec un compte du domaine.",
+   "code": "dcdiag /test:dns\nnltest /dsgetdc:ad-lab.test"
+  },
+  "snapshot": "M04-pret"
+ },
+ "m05": {
+  "outil": "VMware Workstation",
+  "duree": "1 h",
+  "objectif": "Un serveur Debian minimal administré en SSH depuis un poste Windows.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN"
+   }
+  ],
+  "module": [
+   "Depuis CLI-W11-01, ouvre un terminal et connecte-toi : ssh tech@192.168.10.30"
+  ],
+  "verification": {
+   "text": "La connexion SSH fonctionne et le serveur sort sur Internet.",
+   "code": "ssh tech@192.168.10.30\nping -c 2 deb.debian.org"
+  },
+  "snapshot": "M05-pret"
+ },
+ "m06": {
+  "outil": "VMware Workstation",
+  "duree": "1 h 30",
+  "objectif": "Un réseau isolé dans lequel Debian fournit le DHCP et le DNS à un poste client.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   },
+   {
+    "nom": "LAB-LNX",
+    "reseau": "192.168.30.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "notes": "Ajoute une 2e carte réseau sur le segment LAB-LNX, avec l'adresse fixe 192.168.30.1/24 (sans passerelle)"
+   },
+   {
+    "nom": "CLI-TEST",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LNX",
+    "notes": "Relié uniquement à LAB-LNX : il recevra son adresse du serveur Debian"
+   }
+  ],
+  "module": [
+   "Vérifie sur Debian le nom de la 2e interface (ip -br address), par exemple ens37",
+   "Le poste CLI-TEST n'aura pas d'adresse tant que le DHCP Debian n'est pas configuré : c'est normal"
+  ],
+  "verification": {
+   "text": "Les deux interfaces de Debian sont actives.",
+   "code": "ip -br address"
+  },
+  "snapshot": "M06-pret"
+ },
+ "m07": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un serveur Debian avec un disque de sauvegarde, supervisé par Zabbix avec un serveur Windows.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "notes": "Ajoute un 2e disque de 20 Go (Modifier les paramètres > Ajouter > Disque dur)"
+   },
+   {
+    "nom": "SRV-SUP01",
+    "modele": "debian",
+    "ip": "192.168.10.40",
+    "segment": "LAB-LAN",
+    "cpu": 2,
+    "notes": "Serveur de supervision Zabbix"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.1"
+   }
+  ],
+  "module": [
+   "Sur SRV-LNX01 : formate le 2e disque en ext4 et monte-le sur /sauvegardes (lsblk, mkfs.ext4, /etc/fstab)",
+   "Sur SRV-SUP01 : installe Zabbix 8.0 LTS (serveur, interface web, agent) en suivant la page de téléchargement officielle pour Debian 13",
+   "Installe l'agent Zabbix sur SRV-LNX01 et SRV-DC01 en indiquant le serveur 192.168.10.40"
+  ],
+  "verification": {
+   "text": "Le disque est monté et l'interface Zabbix s'ouvre sur http://192.168.10.40/zabbix.",
+   "code": "lsblk -f\ndf -h /sauvegardes"
+  },
+  "snapshot": "M07-pret"
+ },
+ "m08": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un petit réseau d'entreprise (domaine, poste, serveur Linux) dont on mesure puis réduit l'exposition.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "192.168.10.20",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test sur SRV-DC01 et joins CLI-W11-01 (étapes du module 4)",
+   "Sur SRV-LNX01 : sudo apt install nmap",
+   "Crée dans Active Directory un compte utilisateur de test"
+  ],
+  "verification": {
+   "text": "nmap voit les machines du labo.",
+   "code": "nmap -sn 192.168.10.0/24"
+  },
+  "snapshot": "M08-pret"
+ },
+ "m09": {
+  "outil": "VMware Workstation",
+  "duree": "1 h 30",
+  "objectif": "Un hyperviseur Proxmox VE installé dans VMware Workstation (virtualisation imbriquée).",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "PVE-01",
+    "modele": "proxmox",
+    "ip": "192.168.10.50",
+    "segment": "LAB-LAN"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN",
+    "notes": "Sert à ouvrir l'interface web de Proxmox"
+   }
+  ],
+  "module": [
+   "Dans Proxmox, téléverse l'ISO Debian netinst dans le stockage « local » (local > ISO Images > Upload)",
+   "Télécharge un modèle de conteneur Debian : local > CT Templates > Templates"
+  ],
+  "verification": {
+   "text": "L'interface web répond et la virtualisation imbriquée est active.",
+   "code": "pveversion\negrep -c '(vmx|svm)' /proc/cpuinfo"
+  },
+  "snapshot": "M09-pret"
+ },
+ "m10": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un serveur Windows, un serveur Linux et un modèle de poste Windows 11 pour scripter et déployer.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.1"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN"
+   },
+   {
+    "nom": "MASTER-W11",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN",
+    "notes": "Poste modèle : il sera généralisé avec Sysprep, ne le joins à aucun domaine"
+   }
+  ],
+  "module": [
+   "Crée les dossiers /opt/scripts (Debian) et C:\\Scripts (serveur)",
+   "Installe Visual Studio Code sur MASTER-W11 avec les extensions PowerShell et Remote-SSH"
+  ],
+  "verification": {
+   "text": "PowerShell s'ouvre sur le serveur et SSH répond sur Debian.",
+   "code": "$PSVersionTable.PSVersion\nssh tech@192.168.10.30 'bash --version | head -1'"
+  },
+  "snapshot": "M10-pret"
+ },
+ "m11": {
+  "outil": "Cisco Packet Tracer",
+  "duree": "1 h",
+  "objectif": "Deux sites reliés entre eux et à un fournisseur d'accès Internet.",
+  "fichier": "m11-interconnexions.pkt",
+  "appareils": [
+   {
+    "nom": "R-PARIS",
+    "type": "router"
+   },
+   {
+    "nom": "R-LYON",
+    "type": "router"
+   },
+   {
+    "nom": "ISP",
+    "type": "router"
+   },
+   {
+    "nom": "SW-PARIS",
+    "type": "switch"
+   },
+   {
+    "nom": "SW-LYON",
+    "type": "switch"
+   },
+   {
+    "nom": "PC-P1",
+    "type": "pc"
+   },
+   {
+    "nom": "PC-P2",
+    "type": "pc"
+   },
+   {
+    "nom": "PC-L1",
+    "type": "pc"
+   },
+   {
+    "nom": "PC-L2",
+    "type": "pc"
+   },
+   {
+    "nom": "SRV-PARIS",
+    "type": "server"
+   },
+   {
+    "nom": "SRV-INTERNET",
+    "type": "server"
+   }
+  ],
+  "cablage": [
+   [
+    "R-PARIS G0/0",
+    "SW-PARIS G0/1",
+    "Câble droit"
+   ],
+   [
+    "R-LYON G0/0",
+    "SW-LYON G0/1",
+    "Câble droit"
+   ],
+   [
+    "R-PARIS G0/1",
+    "R-LYON G0/1",
+    "Câble croisé"
+   ],
+   [
+    "R-PARIS G0/2",
+    "ISP G0/0",
+    "Câble croisé"
+   ],
+   [
+    "ISP G0/1",
+    "SRV-INTERNET Fa0",
+    "Câble croisé"
+   ],
+   [
+    "PC-P1, PC-P2, SRV-PARIS",
+    "SW-PARIS Fa0/1 à Fa0/3",
+    "Câble droit"
+   ],
+   [
+    "PC-L1, PC-L2",
+    "SW-LYON Fa0/1 et Fa0/2",
+    "Câble droit"
+   ]
+  ],
+  "adressage": [
+   [
+    "R-PARIS G0/0",
+    "192.168.10.1/24",
+    "LAN Paris"
+   ],
+   [
+    "SRV-PARIS",
+    "192.168.10.53/24",
+    "Services DNS et Syslog"
+   ],
+   [
+    "R-LYON G0/0",
+    "192.168.20.1/24",
+    "LAN Lyon (DHCP par le routeur)"
+   ],
+   [
+    "R-PARIS G0/1 / R-LYON G0/1",
+    "10.0.0.1 et 10.0.0.2 /30",
+    "Lien inter-sites"
+   ],
+   [
+    "R-PARIS G0/2 / ISP G0/0",
+    "203.0.113.2 et 203.0.113.1 /30",
+    "Lien vers l'opérateur"
+   ],
+   [
+    "ISP G0/1 / SRV-INTERNET",
+    "8.8.8.1 et 8.8.8.8 /24",
+    "« Internet » simulé"
+   ]
+  ],
+  "module": [
+   "Applique la configuration de base sur les 3 routeurs et les 2 switchs",
+   "Adresse et active toutes les interfaces des routeurs, puis les PC de Paris et SRV-PARIS en adresses fixes"
+  ],
+  "verification": {
+   "text": "Chaque routeur joint ses voisins directs.",
+   "code": "show ip interface brief\nping 10.0.0.2"
+  },
+  "snapshot": "Enregistre une copie : m11-depart.pkt"
+ },
+ "m12": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un contrôleur de domaine et un serveur GLPI sous Debian, chacun avec un disque de sauvegarde.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)",
+    "notes": "Ajoute un 2e disque de 40 Go (lettre E:) réservé aux sauvegardes"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10",
+    "notes": "Ajoute un 2e disque de 20 Go monté sur /sauvegardes"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test sur SRV-DC01 (étapes du module 4) et une OU de test avec quelques comptes",
+   "Installe GLPI sur SRV-LNX01 (module 2)",
+   "Sur SRV-DC01 : Install-WindowsFeature Windows-Server-Backup ; active la Corbeille AD (Enable-ADOptionalFeature)"
+  ],
+  "verification": {
+   "text": "Le disque E: est visible et l'outil de sauvegarde répond.",
+   "code": "wbadmin get disks\nGet-ADOptionalFeature -Filter *"
+  },
+  "snapshot": "M12-pret"
+ },
+ "m13": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un domaine avec serveur de fichiers, un serveur Linux et un poste d'administration.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)",
+    "notes": "Ajoute un 2e disque de 20 Go (D:) pour les partages"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "192.168.10.20",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10",
+    "notes": "Poste d'administration : installe les outils RSAT"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test et joins CLI-W11-01 (module 4)",
+   "Crée l'OU Utilisateurs et un compte tech-n1 sans droit d'administration"
+  ],
+  "verification": {
+   "text": "Les deux serveurs sont administrables depuis le poste.",
+   "code": "Enter-PSSession SRV-DC01\nssh tech@192.168.10.30"
+  },
+  "snapshot": "M13-pret"
+ },
+ "m14": {
+  "outil": "Cisco Packet Tracer",
+  "duree": "1 h 30",
+  "objectif": "Un réseau d'entreprise à VLAN avec switch de niveau 3, DHCP centralisé et Wi-Fi d'entreprise.",
+  "fichier": "m14-reseau-avance.pkt",
+  "appareils": [
+   {
+    "nom": "SW-CORE",
+    "type": "switch-l3"
+   },
+   {
+    "nom": "SW-ACC1",
+    "type": "switch"
+   },
+   {
+    "nom": "SW-ACC2",
+    "type": "switch"
+   },
+   {
+    "nom": "SRV-AAA",
+    "type": "server"
+   },
+   {
+    "nom": "PC-10A",
+    "type": "pc"
+   },
+   {
+    "nom": "PC-10B",
+    "type": "pc"
+   },
+   {
+    "nom": "AP-WIFI",
+    "type": "ap"
+   },
+   {
+    "nom": "PORTABLE1",
+    "type": "laptop"
+   },
+   {
+    "nom": "PORTABLE2",
+    "type": "laptop"
+   }
+  ],
+  "cablage": [
+   [
+    "SW-CORE G1/0/1",
+    "SW-ACC1 G0/1",
+    "Câble croisé (trunk)"
+   ],
+   [
+    "SW-CORE G1/0/2",
+    "SW-ACC2 G0/1",
+    "Câble croisé (trunk)"
+   ],
+   [
+    "SRV-AAA Fa0",
+    "SW-ACC1 Fa0/24",
+    "Câble droit (VLAN 20)"
+   ],
+   [
+    "PC-10A, PC-10B",
+    "SW-ACC1 Fa0/1 et Fa0/2",
+    "Câble droit (VLAN 10)"
+   ],
+   [
+    "AP-WIFI Port 0",
+    "SW-ACC2 Fa0/1",
+    "Câble droit (VLAN 30)"
+   ]
+  ],
+  "adressage": [
+   [
+    "VLAN 10 POSTES",
+    "192.168.10.0/24",
+    "SVI 192.168.10.1 sur SW-CORE"
+   ],
+   [
+    "VLAN 20 SERVEURS",
+    "192.168.20.0/24",
+    "SVI 192.168.20.1 ; SRV-AAA 192.168.20.10"
+   ],
+   [
+    "VLAN 30 WIFI",
+    "192.168.30.0/24",
+    "SVI 192.168.30.1"
+   ],
+   [
+    "VLAN 99 ADMIN",
+    "192.168.99.0/24",
+    "SVI 192.168.99.1"
+   ]
+  ],
+  "module": [
+   "Applique la configuration de base sur les trois switchs",
+   "Crée les VLAN 10, 20, 30 et 99 sur les trois switchs, configure les trunks et les ports d'accès",
+   "Crée les interfaces VLAN (SVI) sur SW-CORE avec ip routing",
+   "Active les services DHCP et AAA sur SRV-AAA"
+  ],
+  "verification": {
+   "text": "Les VLAN existent, les trunks sont actifs et SW-CORE connaît les 4 réseaux.",
+   "code": "show vlan brief\nshow interfaces trunk\nshow ip route"
+  },
+  "snapshot": "Enregistre une copie : m14-depart.pkt"
+ },
+ "m15": {
+  "outil": "VMware Workstation",
+  "duree": "2 h 30",
+  "objectif": "Un serveur WSUS dans un domaine, qui gère les mises à jour d'un poste Windows 11.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)",
+    "ram": "6 Go",
+    "notes": "Ajoute un 2e disque de 60 Go (F:) pour le contenu WSUS"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "192.168.10.20",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10",
+    "notes": "Facultatif : GLPI pour suivre le cycle de vie des postes (module 2)"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test et joins CLI-W11-01 (module 4)",
+   "Installe le rôle WSUS (base interne WID, contenu dans F:\\WSUS), synchronise uniquement Windows 11 et les mises à jour de sécurité",
+   "Crée les groupes d'ordinateurs PILOTES et PRODUCTION"
+  ],
+  "verification": {
+   "text": "La console WSUS affiche une synchronisation réussie.",
+   "code": "Get-WsusServer | Select Name, PortNumber"
+  },
+  "snapshot": "M15-pret"
+ },
+ "m16": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un réseau d'entreprise avec DMZ derrière pfSense et une détection d'intrusion.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   },
+   {
+    "nom": "LAB-DMZ",
+    "reseau": "192.168.50.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé",
+    "notes": "Ajoute une 3e carte réseau sur LAB-DMZ ; dans pfSense, active l'interface OPT1 en 192.168.50.1/24 et renomme-la DMZ"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "192.168.10.20",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.50.30",
+    "segment": "LAB-DMZ",
+    "passerelle": "192.168.50.1",
+    "dns": "192.168.50.1",
+    "notes": "Serveur web placé en DMZ (installe Apache et nmap)"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test et joins CLI-W11-01 (module 4)",
+   "Sauvegarde la configuration de pfSense (Diagnostics > Backup & Restore)",
+   "Installe le paquet Suricata sur pfSense (System > Package Manager) et active-le sur l'interface DMZ en mode alerte"
+  ],
+  "verification": {
+   "text": "pfSense voit les deux réseaux et Suricata est démarré.",
+   "code": "ping 192.168.50.30"
+  },
+  "snapshot": "M16-pret"
+ },
+ "m17": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un serveur d'automatisation Ansible qui pilote deux serveurs Linux, supervisés par Zabbix.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "notes": "Serveur Ansible (sudo apt install ansible) et serveur web Apache"
+   },
+   {
+    "nom": "SRV-LNX02",
+    "modele": "debian",
+    "ip": "192.168.10.36",
+    "segment": "LAB-LAN",
+    "notes": "Astuce : crée-le en clone complet de SRV-LNX01 puis change son nom et son adresse"
+   },
+   {
+    "nom": "SRV-SUP01",
+    "modele": "debian",
+    "ip": "192.168.10.40",
+    "segment": "LAB-LAN",
+    "cpu": 2,
+    "notes": "Zabbix 8.0 LTS (module 14)"
+   }
+  ],
+  "module": [
+   "Sur SRV-LNX01 : génère une clé SSH (ssh-keygen) et copie-la sur SRV-LNX02 (ssh-copy-id)",
+   "Écris l'inventaire /opt/ansible/inventaire.ini avec le groupe [linux] contenant les deux serveurs"
+  ],
+  "verification": {
+   "text": "Ansible joint les deux serveurs.",
+   "code": "ansible -i /opt/ansible/inventaire.ini linux -m ping"
+  },
+  "snapshot": "M17-pret"
+ },
+ "m18": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Un petit SI complet (domaine, poste, serveur Linux) pour simuler pannes et maintenances.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)",
+    "notes": "Avec le rôle DHCP (étendue 192.168.10.100 à 199) et un partage de fichiers"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test, le DHCP et joins CLI-W11-01 (modules 4 et 8)",
+   "Fais une sauvegarde complète avant de casser quoi que ce soit (module 15)",
+   "Exporte en PDF la documentation du labo et le PRA"
+  ],
+  "verification": {
+   "text": "Snapshots et sauvegardes sont à jour.",
+   "code": "wbadmin get versions\nls -lh /sauvegardes"
+  },
+  "snapshot": "M18-pret"
+ },
+ "m19": {
+  "outil": "VMware Workstation",
+  "duree": "2 h",
+  "objectif": "Une infrastructure volontairement imparfaite, à auditer et à sécuriser de bout en bout.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "192.168.10.20",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "SRV-SUP01",
+    "modele": "debian",
+    "ip": "192.168.10.40",
+    "segment": "LAB-LAN",
+    "cpu": 2,
+    "notes": "Zabbix 8.0 LTS (module 14)"
+   }
+  ],
+  "module": [
+   "Crée le domaine et joins le poste (module 4)",
+   "Crée volontairement 3 faiblesses : un compte admin2 avec un mot de passe faible membre des Admins du domaine, un partage « Commun » en contrôle total pour Tout le monde, le port 22 de Debian ouvert à tout le réseau",
+   "Note ces faiblesses à part : elles serviront de corrigé (ou demande à quelqu'un de les créer sans te les dire)"
+  ],
+  "verification": {
+   "text": "Tout fonctionne, mais les faiblesses sont présentes.",
+   "code": "Get-SmbShareAccess Commun\nnmap 192.168.10.0/24"
+  },
+  "snapshot": "M19-pret"
+ },
+ "m20": {
+  "outil": "VMware Workstation + Packet Tracer",
+  "duree": "Projet sur plusieurs jours",
+  "objectif": "Construire seul une infrastructure complète pour une entreprise fictive.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "SRV-SUP01",
+    "modele": "debian",
+    "ip": "192.168.10.40",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10",
+    "cpu": 2
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN"
+   }
+  ],
+  "module": [
+   "Avant toute installation : choisis l'entreprise fictive (nom, sites, nombre d'utilisateurs, services), dessine le schéma réseau et rédige le plan d'adressage",
+   "Maquette la partie réseau dans Packet Tracer, puis crée les VM ci-dessus en adaptant les noms et adresses à ton plan",
+   "Prends un snapshot à chaque étape validée"
+  ],
+  "verification": {
+   "text": "Chaque étape est validée par une commande et une capture avant de passer à la suivante."
+  },
+  "snapshot": "P20-etape-N"
+ },
+ "m21": {
+  "outil": "VMware Workstation + Packet Tracer",
+  "duree": "1 journée",
+  "objectif": "Concevoir puis réaliser le réseau local d'une PME de 40 personnes avec deux contrôleurs de domaine.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.11 puis 127.0.0.1"
+   },
+   {
+    "nom": "SRV-DC02",
+    "modele": "winsrv",
+    "ip": "192.168.10.11",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10 puis 127.0.0.1",
+    "notes": "Second contrôleur de domaine : promotion dans le domaine existant (Install-ADDSDomainController)"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN"
+   }
+  ],
+  "module": [
+   "Maquette d'abord le réseau dans Packet Tracer : VLAN Postes, Serveurs, Invités, switch de niveau 3, accès Internet (module 10)",
+   "Valide le plan d'adressage avant d'installer les serveurs"
+  ],
+  "verification": {
+   "text": "La maquette et les serveurs utilisent le même plan d'adressage."
+  },
+  "snapshot": "P21-pret"
+ },
+ "m22": {
+  "outil": "VMware Workstation",
+  "duree": "1 demi-journée",
+  "objectif": "Intégrer proprement un serveur Linux dans un réseau d'entreprise, administré depuis un réseau dédié.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   },
+   {
+    "nom": "LAB-ADM",
+    "reseau": "192.168.99.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "désactivé",
+    "notes": "Ajoute une 3e carte réseau sur LAB-ADM ; interface OPT1 en 192.168.99.1/24, renommée ADM"
+   },
+   {
+    "nom": "SRV-DC01",
+    "modele": "winsrv",
+    "ip": "192.168.10.10",
+    "segment": "LAB-LAN",
+    "dns": "127.0.0.1 (contrôleur de domaine)"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "dns": "192.168.10.10"
+   },
+   {
+    "nom": "CLI-ADM01",
+    "modele": "win11",
+    "ip": "192.168.99.20",
+    "segment": "LAB-ADM",
+    "passerelle": "192.168.99.1",
+    "dns": "192.168.10.10",
+    "notes": "Poste d'administration, seul autorisé à administrer les serveurs"
+   }
+  ],
+  "module": [
+   "Crée le domaine ad-lab.test (module 4) et l'enregistrement DNS srv-lnx01 → 192.168.10.30",
+   "Dans pfSense, autorise le réseau ADM à joindre les serveurs en SSH, RDP et HTTPS"
+  ],
+  "verification": {
+   "text": "Le serveur Linux est résolu par son nom depuis le poste d'administration.",
+   "code": "Resolve-DnsName srv-lnx01.ad-lab.test\nssh tech@srv-lnx01.ad-lab.test"
+  },
+  "snapshot": "P22-pret"
+ },
+ "m23": {
+  "outil": "VMware Workstation",
+  "duree": "1 demi-journée",
+  "objectif": "Une plateforme Proxmox qui héberge des serveurs, se sauvegarde sur NFS et sert à déployer des postes.",
+  "segments": [
+   {
+    "nom": "LAB-LAN",
+    "reseau": "192.168.10.0/24"
+   }
+  ],
+  "machines": [
+   {
+    "nom": "FW-01",
+    "modele": "pfsense",
+    "ip": "192.168.10.1",
+    "segment": "LAB-LAN",
+    "dhcp": "activé (plage 192.168.10.100 à 192.168.10.199)"
+   },
+   {
+    "nom": "PVE-01",
+    "modele": "proxmox",
+    "ip": "192.168.10.50",
+    "segment": "LAB-LAN",
+    "ram": "8 Go si possible"
+   },
+   {
+    "nom": "SRV-LNX01",
+    "modele": "debian",
+    "ip": "192.168.10.30",
+    "segment": "LAB-LAN",
+    "notes": "Serveur NFS pour les sauvegardes : 2e disque de 40 Go exporté en /srv/backup"
+   },
+   {
+    "nom": "CLI-W11-01",
+    "modele": "win11",
+    "ip": "dhcp",
+    "segment": "LAB-LAN",
+    "notes": "Pour l'interface web de Proxmox"
+   }
+  ],
+  "module": [
+   "Sur SRV-LNX01 : installe nfs-kernel-server et exporte /srv/backup pour 192.168.10.50",
+   "Dans Proxmox : Datacenter > Storage > Add > NFS (ID backup-nfs, contenu VZDump backup file)",
+   "Prépare une image de poste généralisée (module 7)"
+  ],
+  "verification": {
+   "text": "Le stockage de sauvegarde est actif dans Proxmox.",
+   "code": "pvesm status"
+  },
+  "snapshot": "P23-pret"
+ }
+}

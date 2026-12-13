@@ -1,0 +1,319 @@
+@dom windows
+
+## ipconfig
+syn: ipconfig /all; configuration IP Windows
+simple: Commande Windows qui affiche la configuration réseau du poste : adresse IP, masque, passerelle, DNS.
+tech: Options utiles : /all (détail, MAC, DHCP, bail), /release et /renew (bail DHCP), /flushdns et /displaydns (cache DNS), /registerdns (réenregistrement dans le DNS dynamique).
+cas: Premier réflexe face à « je n'ai plus Internet » : ipconfig /all montre immédiatement une adresse APIPA, une passerelle absente ou un mauvais DNS.
+cmd: windows | ipconfig /all | Affiche toute la configuration IP de toutes les cartes | Vérifie adresse, masque, passerelle, serveurs DNS et serveur DHCP
+voir: Adresse IP; APIPA; DNS; DHCP
+cours: win-02; res-02
+
+## Invite de commandes
+syn: cmd; cmd.exe; console Windows; terminal
+simple: Fenêtre où l'on tape des commandes texte pour piloter Windows.
+tech: Interpréteur historique cmd.exe (commandes dir, cd, copy, ipconfig, ping, net). Lancé « en tant qu'administrateur » pour les commandes système. Remplacé progressivement par PowerShell et le Terminal Windows.
+cas: Pour exécuter sfc /scannow, on ouvre l'invite de commandes en administrateur, sinon la commande est refusée.
+cmd: windows | whoami /groups | Affiche les groupes du compte courant | Vérifie si la console est bien élevée (groupe Administrateurs, niveau obligatoire élevé)
+voir: PowerShell; UAC
+cours: win-01
+
+## UAC
+sigle: User Account Control
+syn: contrôle de compte d'utilisateur; élévation de privilèges
+simple: Fenêtre de confirmation qui apparaît avant une action réservée à l'administrateur.
+tech: Même connecté en administrateur, l'utilisateur travaille avec un jeton limité ; l'UAC demande une élévation pour obtenir le jeton complet. Réglable par GPO. Ne doit pas être désactivé.
+cas: Un utilisateur standard veut installer un logiciel : l'UAC demande un identifiant administrateur, que le technicien saisit après validation de la demande.
+voir: Compte local; Principe du moindre privilège
+cours: win-01; sec-01
+
+## Compte local
+syn: utilisateur local; SAM; compte administrateur local
+simple: Compte qui n'existe que sur un seul ordinateur, contrairement à un compte du domaine.
+tech: Stocké dans la base SAM du poste. Le compte Administrateur intégré est désactivé par défaut. Les mots de passe administrateur local doivent être uniques par poste (Windows LAPS).
+cas: Un poste ne joint plus le domaine : on se connecte avec un compte administrateur local pour le réparer.
+cmd: powershell | Get-LocalUser | Liste les comptes locaux et leur état | Vérifie quels comptes sont activés
+cmd: windows | net localgroup administrateurs | Liste les membres du groupe Administrateurs local | Vérifie qui a les droits d'administration sur le poste
+voir: LAPS; UAC; Compte utilisateur AD
+cours: win-01
+
+## Observateur d'événements
+syn: eventvwr; journaux Windows; event viewer; journal d'événements
+simple: Outil qui enregistre ce qui se passe dans Windows : erreurs, avertissements, connexions, plantages.
+tech: Journaux Application, Système, Sécurité, plus les journaux d'applications et de services. Chaque événement a une source, un ID et un niveau. Exemples : 4624 (ouverture de session réussie), 4625 (échec), 41 (arrêt inattendu), 6008.
+cas: Un poste redémarre seul la nuit : le journal Système montre un événement 1074 signé Windows Update.
+cmd: powershell | Get-WinEvent -LogName System -MaxEvents 20 | Affiche les 20 derniers événements du journal Système | Vérifie les erreurs récentes (niveau Erreur ou Critique)
+cmd: powershell | Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 10 | Affiche les derniers échecs d'ouverture de session | Vérifie s'il y a des tentatives de connexion répétées
+voir: Journalisation; Gestionnaire des tâches
+cours: win-02; win-01
+
+## Gestionnaire des tâches
+syn: taskmgr; Ctrl+Maj+Échap
+simple: Outil qui montre les programmes en cours et ce qu'ils consomment (processeur, mémoire, disque, réseau).
+tech: Onglets Processus, Performance, Démarrage, Utilisateurs, Détails, Services. Permet d'arrêter un processus bloqué et de désactiver les programmes lancés au démarrage.
+cas: Un poste est très lent : le gestionnaire des tâches montre un disque à 100 % causé par une synchronisation de fichiers.
+cmd: windows | tasklist /v | Liste les processus en cours avec leur consommation | Vérifie la présence et la mémoire utilisée d'un processus
+cmd: windows | taskkill /IM notepad.exe /F | Force l'arrêt d'un processus par son nom | Vérifie qu'une application figée est bien fermée
+voir: Moniteur de ressources; Processus; Service Windows
+cours: win-02
+
+## Moniteur de ressources
+syn: resmon; resource monitor
+simple: Outil détaillé qui montre quel programme utilise le processeur, la mémoire, le disque ou le réseau.
+tech: Lancé par resmon.exe. Permet de voir les fichiers en cours d'accès, les connexions TCP et ports par processus, les handles. Plus précis que le Gestionnaire des tâches pour un diagnostic.
+cas: Impossible de supprimer un fichier « utilisé par un autre programme » : la recherche de handles dans le Moniteur de ressources identifie le processus.
+voir: Gestionnaire des tâches; Processus
+cours: win-02
+
+## Service Windows
+syn: services.msc; service; daemon Windows
+simple: Programme qui fonctionne en arrière-plan, sans fenêtre, comme le spouleur d'impression ou Windows Update.
+tech: Géré par le Gestionnaire de contrôle des services. Type de démarrage : automatique, automatique différé, manuel, désactivé. Chaque service tourne sous un compte (LocalSystem, NetworkService ou compte dédié).
+cas: Plus aucune impression ne part : le service « Spouleur d'impression » est arrêté ; on le redémarre.
+cmd: powershell | Get-Service Spooler | Affiche l'état du service d'impression | Vérifie s'il est Running ou Stopped
+cmd: powershell | Restart-Service Spooler | Redémarre le service d'impression | Vérifie ensuite que les impressions en attente partent
+voir: Gestionnaire des tâches; Spouleur d'impression
+cours: win-01; win-02
+
+## Base de registre
+syn: registre; regedit; registry
+simple: Grande base de réglages où Windows et les logiciels enregistrent leur configuration.
+tech: Organisée en ruches : HKLM (machine), HKCU (utilisateur courant), HKCR, HKU, HKCC. Clés, valeurs (REG_SZ, REG_DWORD…). Les GPO écrivent une grande partie de leurs réglages dans le registre. Une erreur peut empêcher le démarrage : exporter la clé avant toute modification.
+cas: Une application conserve un ancien serveur de licence : on corrige la valeur dans HKLM\SOFTWARE\Editeur après l'avoir sauvegardée.
+cmd: windows | reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v DisplayVersion | Lit une valeur du registre | Vérifie la version de Windows installée (ex. 24H2)
+voir: GPO; Point de restauration
+cours: win-01
+
+## sfc
+sigle: System File Checker
+syn: sfc /scannow; vérificateur des fichiers système
+simple: Commande qui vérifie et répare les fichiers système de Windows endommagés.
+tech: Compare les fichiers protégés à la copie de référence du magasin de composants (WinSxS) et les remplace si besoin. Si le magasin lui-même est abîmé, on exécute d'abord DISM /RestoreHealth.
+cas: Des plantages aléatoires de l'explorateur après une coupure de courant : sfc /scannow trouve et répare des fichiers corrompus.
+cmd: windows | sfc /scannow | Analyse et répare les fichiers système (console administrateur) | Vérifie le message final : aucune violation, ou fichiers réparés
+voir: DISM; Environnement de récupération Windows
+cours: win-02
+
+## DISM
+sigle: Deployment Image Servicing and Management
+syn: dism /restorehealth
+simple: Outil qui répare l'image de Windows et gère les fonctionnalités ou pilotes d'une image système.
+tech: DISM /Online /Cleanup-Image /CheckHealth, /ScanHealth, /RestoreHealth (télécharge des fichiers sains via Windows Update ou une source locale). Sert aussi à préparer des images de déploiement (ajout de pilotes, de mises à jour).
+cas: sfc n'arrive pas à réparer : on lance DISM /RestoreHealth, puis à nouveau sfc /scannow.
+cmd: windows | DISM /Online /Cleanup-Image /RestoreHealth | Répare le magasin de composants de Windows | Vérifie le message « L'opération de restauration s'est terminée correctement »
+voir: sfc; Déploiement de postes
+cours: win-02
+
+## Environnement de récupération Windows
+sigle: WinRE – Windows Recovery Environment
+syn: WinRE; options de démarrage avancées; mode récupération
+simple: Mode spécial de Windows pour réparer un ordinateur qui ne démarre plus.
+tech: Offre réparation du démarrage, restauration système, désinstallation de mises à jour, invite de commandes, réinitialisation. Apparaît après plusieurs démarrages ratés ou par Maj + Redémarrer. Une clé de récupération BitLocker peut être demandée.
+cas: Après une mise à jour, le poste boucle au démarrage : depuis WinRE on désinstalle la dernière mise à jour qualité.
+voir: Mode sans échec; Point de restauration; BitLocker
+cours: win-02
+
+## Mode sans échec
+syn: safe mode; démarrage minimal
+simple: Démarrage de Windows avec le strict minimum de pilotes et de services, pour dépanner.
+tech: Variantes : standard, avec prise en charge réseau, avec invite de commandes. Accessible via WinRE ou msconfig. Si le problème disparaît en mode sans échec, il vient souvent d'un pilote ou d'un logiciel lancé au démarrage.
+cas: Un pilote graphique provoque un écran noir : en mode sans échec on le désinstalle puis on installe la version du constructeur.
+voir: Environnement de récupération Windows; Pilote
+cours: win-02
+
+## Point de restauration
+syn: restauration système; rstrui
+simple: Sauvegarde de l'état de Windows à un moment donné, pour revenir en arrière après un problème.
+tech: Copie des fichiers système, du registre et des pilotes (pas des documents). Créé avant les installations importantes. Ne remplace pas une vraie sauvegarde.
+cas: Après l'installation d'un logiciel, le poste se fige : on revient au point de restauration de la veille.
+cmd: powershell | Checkpoint-Computer -Description "Avant pilote" | Crée un point de restauration manuel | Vérifie sa présence avec Get-ComputerRestorePoint
+voir: Base de registre; Sauvegarde
+cours: win-02
+
+## Pilote
+syn: driver; pilote de périphérique
+simple: Petit logiciel qui permet à Windows de communiquer avec un matériel (imprimante, carte réseau, carte graphique).
+tech: Géré dans le Gestionnaire de périphériques. Un point d'exclamation jaune signale un pilote absent ou en erreur. Les pilotes doivent être signés ; on privilégie ceux du constructeur pour le matériel professionnel.
+cas: Après une réinstallation, la carte Wi-Fi n'apparaît pas : on installe le pilote téléchargé depuis le site du fabricant avec un autre poste.
+cmd: windows | pnputil /enum-drivers | Liste les pilotes tiers installés | Vérifie la version et le fournisseur d'un pilote
+voir: Gestionnaire de périphériques; Mode sans échec
+cours: win-01; mat-01
+
+## Gestionnaire de périphériques
+syn: devmgmt.msc; device manager
+simple: Console qui liste tous les matériels de l'ordinateur et l'état de leurs pilotes.
+tech: Permet de mettre à jour, revenir à la version précédente, désactiver ou désinstaller un pilote, et d'afficher les périphériques cachés. Les codes d'erreur (Code 10, Code 43) orientent le diagnostic.
+cas: Une souris USB ne fonctionne pas : le gestionnaire affiche « Code 43 » ; on teste un autre port puis une autre souris.
+voir: Pilote; USB
+cours: win-01; mat-01
+
+## BitLocker
+syn: chiffrement de disque Windows; clé de récupération
+simple: Fonction de Windows qui chiffre le disque : en cas de vol, les données restent illisibles.
+tech: Chiffrement AES du volume, clé protégée par la puce TPM (éventuellement + code PIN). La clé de récupération de 48 chiffres doit être sauvegardée dans Active Directory, Entra ID ou un coffre.
+cas: Après une mise à jour du BIOS, un portable réclame sa clé de récupération : on la retrouve dans l'objet ordinateur AD.
+cmd: windows | manage-bde -status | Affiche l'état du chiffrement de chaque volume | Vérifie « Chiffrement intégral » et la méthode utilisée
+cmd: powershell | (Get-BitLockerVolume -MountPoint C:).KeyProtector | Liste les protecteurs de clé du volume C: | Vérifie qu'un mot de passe de récupération existe
+voir: TPM; Chiffrement
+cours: win-01; sec-01
+
+## Windows Update
+syn: mises à jour Windows; WU; Patch Tuesday
+simple: Service qui télécharge et installe les correctifs de sécurité et les nouveautés de Windows.
+tech: Mises à jour qualité mensuelles (deuxième mardi du mois), mises à jour de fonctionnalités annuelles. En entreprise : pilotage par WSUS, Windows Update for Business ou Intune, avec anneaux de déploiement (pilotes puis généralisation).
+cas: Un correctif critique est publié : on le déploie d'abord sur 10 postes test, puis sur tout le parc 48 h plus tard.
+cmd: powershell | Get-HotFix | Sort-Object InstalledOn -Descending | Select -First 5 | Liste les cinq derniers correctifs installés | Vérifie la présence d'une mise à jour précise (KB)
+voir: WSUS; Gestion des correctifs
+cours: win-01
+
+## Microsoft Defender
+syn: antivirus Windows; Windows Defender; Defender for Endpoint
+simple: Antivirus intégré à Windows qui protège contre les logiciels malveillants.
+tech: Protection en temps réel, analyse à la demande, protection contre les falsifications, contrôle des dossiers (anti-rançongiciel). La version entreprise Defender for Endpoint ajoute l'EDR et la console centralisée.
+cas: Un utilisateur signale une alerte : la console Defender montre un fichier mis en quarantaine depuis une clé USB.
+cmd: powershell | Get-MpComputerStatus | Select AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated | Affiche l'état de l'antivirus | Vérifie que la protection est active et les signatures récentes
+cmd: powershell | Start-MpScan -ScanType QuickScan | Lance une analyse rapide | Vérifie le résultat dans l'historique de protection
+voir: Antivirus; EDR
+cours: win-01; sec-01
+
+## Pare-feu Windows Defender
+syn: pare-feu Windows; wf.msc; firewall Windows
+simple: Pare-feu intégré à Windows qui filtre les connexions entrantes et sortantes du poste.
+tech: Profils Domaine, Privé, Public, appliqués selon le réseau détecté. Règles par programme, port ou service. Configurable par GPO. Le désactiver « pour tester » est une mauvaise pratique : on crée plutôt la règle manquante.
+cas: Le partage d'un poste n'est pas joignable : le réseau est détecté en profil Public, qui bloque le partage de fichiers.
+cmd: powershell | Get-NetConnectionProfile | Affiche le profil réseau de chaque connexion | Vérifie si la carte est en DomainAuthenticated, Private ou Public
+voir: Pare-feu; GPO
+cours: win-01; sec-02
+
+## Bureau à distance
+sigle: RDP – Remote Desktop Protocol
+syn: RDP; mstsc; prise en main à distance
+simple: Fonction qui permet d'ouvrir une session sur un ordinateur à distance, comme si on était devant.
+tech: Protocole RDP sur TCP 3389, client mstsc. À ne jamais exposer directement sur Internet : passer par un VPN ou une passerelle RD Gateway, avec NLA activé et MFA si possible.
+cas: Le technicien se connecte en RDP au serveur pour vérifier un service, depuis le réseau d'administration.
+cmd: windows | mstsc /v:srv-app01 | Ouvre une connexion Bureau à distance vers srv-app01 | Vérifie que le serveur accepte les connexions RDP
+cmd: powershell | Test-NetConnection srv-app01 -Port 3389 | Teste l'accès au port RDP | Vérifie si le blocage vient du réseau ou de la session
+voir: VPN; Prise en main à distance; MFA
+cours: win-01; srv-01
+
+## Profil utilisateur
+syn: profil Windows; profil itinérant; C:\Users
+simple: Dossier qui contient les fichiers et réglages personnels d'un utilisateur sur l'ordinateur.
+tech: Stocké dans C:\Users\nom (bureau, documents, AppData, NTUSER.DAT). Profil local, itinérant (copié sur un serveur) ou redirigé (dossiers redirigés par GPO). Un profil corrompu donne une session temporaire.
+cas: Un utilisateur obtient un « profil temporaire » à chaque connexion : on renomme son ancien profil et on corrige la clé ProfileList dans le registre.
+voir: Redirection de dossiers; Base de registre
+cours: win-01; win-02
+
+## Partage de fichiers Windows
+syn: dossier partagé; partage réseau; UNC
+simple: Dossier rendu accessible aux autres ordinateurs du réseau.
+tech: Protocole SMB (TCP 445), accès par chemin UNC \\serveur\partage. Les droits effectifs combinent autorisations de partage et autorisations NTFS (la plus restrictive l'emporte).
+cas: Un utilisateur voit le partage mais ne peut pas enregistrer : il a le droit de partage « Modifier » mais seulement « Lecture » en NTFS.
+cmd: windows | net use Z: \\srv-fichiers\Compta /persistent:yes | Connecte le partage Compta sur la lettre Z: | Vérifie l'accès au partage avec le compte courant
+cmd: powershell | Get-SmbShare | Liste les partages de la machine | Vérifie le nom et le chemin local de chaque partage
+voir: SMB; Droits NTFS; Lecteur réseau
+cours: win-01; srv-02
+
+## Lecteur réseau
+syn: mappage de lecteur; lettre de lecteur réseau
+simple: Lettre (comme Z:) qui donne accès directement à un dossier partagé sur un serveur.
+tech: Créé par net use, l'explorateur ou une GPO (Préférences, mappage de lecteurs) avec ciblage par groupe. Ne s'affiche pas dans une console élevée si elle a été créée dans la session non élevée (jetons UAC distincts).
+cas: Le service RH doit tous voir R: vers \\srv-fichiers\RH : on crée une GPO de préférence ciblée sur le groupe GG_RH.
+voir: Partage de fichiers Windows; GPO
+cours: ad-02; win-01
+
+## Windows 11
+syn: système client Microsoft; poste de travail Windows
+simple: Système d'exploitation de Microsoft pour les ordinateurs de bureau et portables.
+tech: Éditions Famille, Professionnel, Entreprise, Éducation. Exige TPM 2.0, Secure Boot et un processeur récent. Seules les éditions Pro et supérieures peuvent rejoindre un domaine Active Directory. Mise à jour de fonctionnalités annuelle (ex. 24H2).
+cas: Avant une migration, on vérifie avec l'outil d'inventaire quels postes possèdent un TPM 2.0 compatible.
+cmd: windows | winver | Affiche la version et la build de Windows | Vérifie la version exacte avant d'appliquer une procédure
+voir: TPM; Secure Boot; Windows Server
+cours: win-01
+
+## Activation Windows
+syn: licence Windows; KMS; clé de produit
+simple: Vérification que la copie de Windows dispose d'une licence valide.
+tech: Licence numérique liée au matériel, clé de produit, ou en entreprise activation par KMS ou par Active Directory (ADBA). L'outil slmgr affiche l'état.
+cas: Une bannière « Activer Windows » apparaît sur des postes réinstallés : le serveur KMS n'est pas joignable.
+cmd: windows | slmgr /dlv | Affiche le détail de la licence et de l'activation | Vérifie l'état « Avec licence » et le type de canal
+voir: Windows 11; Licence logicielle
+cours: win-01
+
+## Planificateur de tâches
+syn: taskschd.msc; tâche planifiée
+simple: Outil qui lance automatiquement un programme ou un script à une heure ou lors d'un événement.
+tech: Déclencheurs (horaire, ouverture de session, démarrage, événement), actions, conditions, compte d'exécution. Les tâches peuvent être déployées par GPO.
+cas: Un script de nettoyage des fichiers temporaires est exécuté chaque vendredi à 19 h.
+cmd: windows | schtasks /query /fo LIST /v | Liste les tâches planifiées en détail | Vérifie la dernière exécution et son résultat (0 = succès)
+voir: Script PowerShell; cron
+cours: win-01; aut-01
+
+## msconfig
+syn: configuration du système; démarrage sélectif
+simple: Outil qui permet de choisir ce qui démarre avec Windows, pour isoler un problème.
+tech: Onglets Général (démarrage sélectif), Démarrer (mode sans échec), Services (masquer les services Microsoft pour tester les autres). Les programmes au démarrage se gèrent désormais dans le Gestionnaire des tâches.
+cas: Pour trouver le logiciel qui ralentit l'ouverture de session, on désactive les services non Microsoft, puis on les réactive par moitié.
+voir: Mode sans échec; Service Windows
+cours: win-02
+
+## Microsoft Store et winget
+syn: winget; gestionnaire de paquets Windows
+simple: Outils pour installer des applications sous Windows, y compris en ligne de commande.
+tech: winget (Windows Package Manager) installe, met à jour et liste les logiciels depuis des dépôts. Pratique pour préparer un poste ou mettre à jour en masse. En entreprise, on restreint le Store par GPO ou Intune.
+cas: Pour préparer un poste de stagiaire, on installe navigateur, lecteur PDF et 7-Zip en une seule ligne winget.
+cmd: windows | winget upgrade | Liste les logiciels pour lesquels une mise à jour existe | Vérifie l'état de mise à jour des applications du poste
+voir: Déploiement de postes; Gestionnaire de paquets
+cours: win-01
+
+## Déploiement de postes
+syn: masterisation; image système; MDT; Autopilot; master
+simple: Préparation et installation automatisée de nombreux ordinateurs avec la même configuration.
+tech: Méthodes : image capturée (Sysprep + WDS/MDT ou outil tiers), installation scriptée, ou provisionnement cloud (Windows Autopilot + Intune). Sysprep généralise l'image pour éviter les identifiants en double.
+cas: Pour équiper 40 nouveaux arrivants, on déploie une image Windows 11 par le réseau (PXE) plutôt que d'installer chaque poste à la main.
+voir: PXE; Sysprep; Intune
+cours: win-01; srv-01
+
+## Sysprep
+syn: généralisation; sysprep /generalize
+simple: Outil qui prépare une installation de Windows pour en faire un modèle copiable sur d'autres ordinateurs.
+tech: sysprep /generalize /oobe /shutdown supprime les informations propres à la machine (SID, nom, pilotes spécifiques) puis éteint le poste pour la capture. Indispensable pour cloner des VM ou des postes.
+cas: Des VM clonées sans Sysprep rencontrent des problèmes d'identité dans le domaine : on refait le modèle en le généralisant.
+cmd: windows | C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown | Généralise le système et l'arrête pour capture | Vérifie au redémarrage que l'assistant OOBE s'affiche
+voir: Déploiement de postes; SID; Modèle de VM
+cours: win-01; vir-01
+
+## Spouleur d'impression
+syn: spooler; file d'attente d'impression
+simple: Service Windows qui met en file d'attente et envoie les documents à l'imprimante.
+tech: Service Spooler. Les fichiers en attente sont dans C:\Windows\System32\spool\PRINTERS. Une file bloquée se débloque en arrêtant le service, en vidant ce dossier puis en redémarrant le service. A fait l'objet de failles critiques (PrintNightmare) : désactivé sur les serveurs qui n'impriment pas.
+cas: Un document bloque toute la file de l'imprimante partagée : on purge le spouleur sur le serveur d'impression.
+cmd: powershell | Stop-Service Spooler; Remove-Item C:\Windows\System32\spool\PRINTERS\* ; Start-Service Spooler | Vide la file d'attente bloquée | Vérifie que les nouvelles impressions sortent
+voir: Service Windows; Serveur d'impression
+cours: win-02; srv-02
+
+## Terminal Windows
+syn: Windows Terminal; console moderne
+simple: Application qui regroupe dans des onglets PowerShell, l'invite de commandes et des shells Linux.
+tech: Onglets et volets, profils (PowerShell 7, cmd, WSL, SSH), thèmes. Application par défaut des consoles depuis Windows 11 22H2.
+cas: Le technicien ouvre dans un même terminal un onglet PowerShell local et un onglet SSH vers le serveur Linux.
+voir: PowerShell; Invite de commandes; WSL
+cours: win-01
+
+## WSL
+sigle: Windows Subsystem for Linux
+syn: sous-système Linux pour Windows
+simple: Fonction qui permet d'utiliser une distribution Linux directement dans Windows.
+tech: WSL 2 exécute un vrai noyau Linux dans une machine virtuelle légère. Installation par wsl --install. Pratique pour s'entraîner aux commandes Linux ou utiliser des outils Linux.
+cas: Pour réviser les commandes Linux sans machine virtuelle, l'apprenant installe Debian via WSL.
+cmd: windows | wsl -l -v | Liste les distributions installées et leur version de WSL | Vérifie qu'une distribution est en version 2
+voir: Linux; Terminal Windows
+cours: win-01; lin-01
+
+## Prise en main à distance
+syn: télémaintenance; assistance à distance; AnyDesk; Assistance rapide
+simple: Outil qui permet au technicien de voir et contrôler l'écran d'un utilisateur pour l'aider.
+tech: Outils : Assistance rapide (Windows), solutions du marché, modules intégrés aux outils de gestion. Bonnes pratiques : accord explicite de l'utilisateur, session journalisée, pas d'outil non validé par l'entreprise.
+cas: Un utilisateur n'arrive pas à configurer sa signature Outlook : le technicien prend la main avec son accord et lui montre la manipulation.
+voir: Bureau à distance; Support de niveau 1
+cours: sup-01; win-02

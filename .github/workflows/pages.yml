@@ -1,0 +1,50 @@
+# Construit la version web (dossier dist/) et la publie sur GitHub Pages.
+# Se lance à chaque modification de la branche main, toutes les 6 heures
+# (pour actualiser la veille technologique) et à la demande.
+name: Publier sur GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construire la base (fiches, cours, labos)
+        run: python scripts/build_db.py
+      - name: Actualiser la veille (une source indisponible n'arrête pas la publication)
+        run: python -m app.veille || true
+      - name: Exporter la version web
+        run: python scripts/export_static.py
+      - name: Tests de l'API et des données
+        run: python -m unittest tests.test_api
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

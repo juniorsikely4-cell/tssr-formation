@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Test Atom EN</title>
+<entry><title>New Wi-Fi 7 switch and router firmware released</title><link href="http://exemple.test/b1"/>
+<updated>2026-12-12T08:30:00Z</updated><summary>Firmware update for enterprise switches.</summary></entry>
+</feed>

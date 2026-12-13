@@ -1,0 +1,879 @@
+{
+ "m09": {
+  "approfondissement": [
+   {
+    "titre": "Proxmox VE 9",
+    "texte": "Proxmox VE 9.3 est sorti le 25 novembre 2026. Proxmox VE 8 n'a plus de correctifs de sécurité depuis août 2026 : tout serveur encore en version 8 doit être migré."
+   },
+   {
+    "titre": "Provisionnement fin ou épais",
+    "texte": "Un disque thin ne consomme que l'espace réellement écrit : pratique, mais un stockage surréservé peut se remplir d'un coup et bloquer toutes les VM. On surveille l'espace réel des stockages."
+   },
+   {
+    "titre": "Quand choisir un conteneur",
+    "texte": "Un conteneur LXC convient à un service Linux léger (DNS, web, supervision). Une VM s'impose pour Windows, pour un noyau différent ou pour une isolation forte."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Modèle de VM",
+    "niveau": "Intermédiaire",
+    "consigne": "Transforme une VM Debian propre en modèle dans Proxmox, puis crée 2 clones complets et 1 clone lié ; compare l'espace occupé.",
+    "attendu": "Tableau comparant les tailles et les usages de chaque type de clone."
+   },
+   {
+    "titre": "Réseau virtuel isolé",
+    "niveau": "Avancé",
+    "consigne": "Crée dans Proxmox un pont vmbr1 sans carte physique et place-y deux VM qui ne communiquent qu'entre elles.",
+    "attendu": "Les deux VM se joignent, mais ni l'une ni l'autre n'atteint le reste du labo."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "VMware Workstation est un hyperviseur de type :",
+    "choix": [
+     "1",
+     "2"
+    ],
+    "bonne": 1,
+    "explication": "Il s'installe sur un système existant (Windows ou Linux)."
+   },
+   {
+    "q": "Un snapshot remplace-t-il une sauvegarde ?",
+    "choix": [
+     "Oui",
+     "Non"
+    ],
+    "bonne": 1,
+    "explication": "Il dépend du disque d'origine : si ce disque est perdu, le snapshot l'est aussi."
+   },
+   {
+    "q": "Sur quel port s'ouvre l'interface web de Proxmox ?",
+    "choix": [
+     "443",
+     "8006",
+     "8080"
+    ],
+    "bonne": 1,
+    "explication": "https://adresse:8006."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Documentation Proxmox VE",
+    "url": "https://pve.proxmox.com/pve-docs/"
+   },
+   {
+    "titre": "Feuille de route Proxmox VE",
+    "url": "https://pve.proxmox.com/wiki/Roadmap"
+   }
+  ]
+ },
+ "m10": {
+  "approfondissement": [
+   {
+    "titre": "Objet contre texte",
+    "texte": "Bash manipule du texte : on découpe avec cut, awk, grep. PowerShell manipule des objets : on filtre par propriété (Where-Object Status -eq 'Running') sans découper de chaîne. C'est la différence clé entre les deux langages."
+   },
+   {
+    "titre": "MDT retiré, et après ?",
+    "texte": "Microsoft a officiellement retiré MDT en janvier 2026 : plus de mises à jour ni de correctifs. En entreprise, Windows Autopilot et Configuration Manager prennent le relais ; MDT reste à connaître pour les parcs existants et l'examen."
+   },
+   {
+    "titre": "Fichier de réponse",
+    "texte": "Un fichier autounattend.xml, préparé avec l'outil Windows System Image Manager, répond automatiquement aux questions de l'installation de Windows : langue, partitionnement, compte, nom de la machine."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Même script, deux langages",
+    "niveau": "Intermédiaire",
+    "consigne": "Écris le même outil en Bash et en PowerShell : il prend un dossier en paramètre et affiche les 10 fichiers les plus volumineux avec leur taille.",
+    "attendu": "Deux scripts commentés qui donnent le même résultat."
+   },
+   {
+    "titre": "Installation sans intervention",
+    "niveau": "Avancé",
+    "consigne": "Crée un autounattend.xml qui installe Windows 11 avec la langue française, un compte local et un nom de machine, et teste-le sur une VM.",
+    "attendu": "Windows s'installe jusqu'au bureau sans aucune question."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quel paramètre PowerShell simule une commande sans l'exécuter ?",
+    "choix": [
+     "-Force",
+     "-WhatIf",
+     "-Verbose"
+    ],
+    "bonne": 1,
+    "explication": "-WhatIf affiche ce qui serait fait."
+   },
+   {
+    "q": "Que fait Sysprep /generalize ?",
+    "choix": [
+     "Il installe les pilotes",
+     "Il retire les informations propres à la machine",
+     "Il chiffre le disque"
+    ],
+    "bonne": 1,
+    "explication": "Il prépare une image clonable sans doublon d'identité."
+   },
+   {
+    "q": "En Bash, pourquoi écrire \"$var\" entre guillemets ?",
+    "choix": [
+     "Pour la rapidité",
+     "Pour éviter les erreurs avec les espaces et les valeurs vides",
+     "Ce n'est pas utile"
+    ],
+    "bonne": 1,
+    "explication": "Sans guillemets, une valeur contenant des espaces est découpée en plusieurs mots."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Learn – PowerShell",
+    "url": "https://learn.microsoft.com/fr-fr/powershell/"
+   },
+   {
+    "titre": "Microsoft – retrait de MDT",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement"
+   },
+   {
+    "titre": "Manuel GNU Bash",
+    "url": "https://www.gnu.org/software/bash/manual/"
+   }
+  ]
+ },
+ "m11": {
+  "approfondissement": [
+   {
+    "titre": "Choisir sa route : le plus long préfixe",
+    "texte": "Le routeur choisit toujours la route la plus précise (/24 avant /16), puis la plus fiable (distance administrative : connectée 0, statique 1, OSPF 110), puis la meilleure métrique."
+   },
+   {
+    "titre": "NAT, PAT et redirection",
+    "texte": "Le PAT fait sortir tout un réseau derrière une seule IP publique en jouant sur les ports. La redirection de port publie un service interne : à réserver à la DMZ et à combiner avec un filtrage strict."
+   },
+   {
+    "titre": "QoS en pratique",
+    "texte": "Classer les flux (voix, visio, métier, autres), les marquer (DSCP), donner la priorité à la voix et limiter les flux massifs (sauvegardes). La QoS n'agit que lorsque le lien est saturé."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Tolérance de panne inter-sites",
+    "niveau": "Avancé",
+    "consigne": "Ajoute un second lien entre Paris et Lyon et vérifie qu'OSPF bascule seul quand le premier est coupé.",
+    "attendu": "Le ping continu ne perd que quelques paquets lors de la coupure."
+   },
+   {
+    "titre": "VPN site à site",
+    "niveau": "Avancé",
+    "consigne": "Si ta version de Packet Tracer le permet, chiffre le trafic Paris–Lyon avec un tunnel IPsec (crypto map), puis vérifie les compteurs de paquets chiffrés.",
+    "attendu": "show crypto ipsec sa indique des paquets chiffrés et déchiffrés."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle distance administrative a une route OSPF ?",
+    "choix": [
+     "1",
+     "110",
+     "120"
+    ],
+    "bonne": 1,
+    "explication": "Statique 1, OSPF 110, RIP 120."
+   },
+   {
+    "q": "Que fait « default-information originate » dans OSPF ?",
+    "choix": [
+     "Il supprime la route par défaut",
+     "Il annonce la route par défaut aux autres routeurs",
+     "Il active NAT"
+    ],
+    "bonne": 1,
+    "explication": "Les autres routeurs apprennent ainsi la sortie vers Internet."
+   },
+   {
+    "q": "La QoS est utile surtout quand :",
+    "choix": [
+     "Le lien est saturé",
+     "Le lien est vide",
+     "Le DNS est en panne"
+    ],
+    "bonne": 0,
+    "explication": "Sans congestion, il n'y a rien à prioriser."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Cisco Packet Tracer (Networking Academy)",
+    "url": "https://www.netacad.com/cisco-packet-tracer"
+   },
+   {
+    "titre": "ANSSI – recommandations de sécurité",
+    "url": "https://cyber.gouv.fr/"
+   }
+  ]
+ },
+ "m12": {
+  "approfondissement": [
+   {
+    "titre": "La règle 3-2-1-1-0",
+    "texte": "3 copies, 2 supports, 1 hors site, 1 hors ligne ou immuable, 0 erreur lors des tests de restauration. Le « 1 hors ligne » est ce qui sauve l'entreprise face à un rançongiciel."
+   },
+   {
+    "titre": "Sauvegarder un contrôleur de domaine",
+    "texte": "On sauvegarde l'état du système (base AD, SYSVOL, registre). La Corbeille AD couvre les suppressions accidentelles récentes ; la sauvegarde couvre la perte du serveur."
+   },
+   {
+    "titre": "Sauvegarde cohérente",
+    "texte": "Copier les fichiers d'une base de données en cours d'écriture donne une sauvegarde inutilisable : on utilise l'export de l'application (mysqldump) ou un instantané cohérent (VSS)."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Exercice de crise",
+    "niveau": "Avancé",
+    "consigne": "Sans prévenir, un camarade supprime une VM de ton labo ; applique ton PRA et mesure le temps de reprise.",
+    "attendu": "Service rétabli et retour d'expérience écrit (ce qui a bien marché, ce qui manquait)."
+   },
+   {
+    "titre": "Copie hors site",
+    "niveau": "Intermédiaire",
+    "consigne": "Ajoute au script de sauvegarde une copie chiffrée (gpg) vers un second emplacement, et vérifie qu'elle se restaure.",
+    "attendu": "Une archive chiffrée qui se déchiffre et se restaure correctement."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Le RTO mesure :",
+    "choix": [
+     "La perte de données acceptable",
+     "Le temps d'interruption acceptable",
+     "La durée de conservation"
+    ],
+    "bonne": 1,
+    "explication": "Le RPO concerne les données perdues, le RTO la durée d'arrêt."
+   },
+   {
+    "q": "Pour restaurer un jeudi avec des sauvegardes différentielles, il faut :",
+    "choix": [
+     "Toutes les sauvegardes de la semaine",
+     "La complète + la différentielle du jeudi",
+     "Seulement la différentielle"
+    ],
+    "bonne": 1,
+    "explication": "La différentielle contient tout ce qui a changé depuis la complète."
+   },
+   {
+    "q": "Quelle copie protège le mieux d'un rançongiciel ?",
+    "choix": [
+     "Une copie sur un partage réseau",
+     "Une copie hors ligne ou immuable",
+     "Un snapshot"
+    ],
+    "bonne": 1,
+    "explication": "Le rançongiciel ne peut ni modifier ni supprimer une copie qu'il n'atteint pas."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Learn – wbadmin",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/administration/windows-commands/wbadmin"
+   },
+   {
+    "titre": "ANSSI – guide d'hygiène informatique",
+    "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
+   }
+  ]
+ },
+ "m13": {
+  "approfondissement": [
+   {
+    "titre": "Administrer à distance",
+    "texte": "Bonne pratique : on n'ouvre pas de session sur les serveurs pour les administrer. On utilise RSAT, Windows Admin Center ou PowerShell Remoting pour Windows, SSH pour Linux, depuis un poste d'administration dédié."
+   },
+   {
+    "titre": "Délégation plutôt que privilèges",
+    "texte": "Donner aux techniciens N1 uniquement les droits utiles (réinitialisation des mots de passe, déverrouillage) évite de multiplier les administrateurs du domaine."
+   },
+   {
+    "titre": "Unités systemd",
+    "texte": "Un service (.service) décrit quoi lancer et comment le relancer en cas d'arrêt ; un timer (.timer) remplace cron avec une meilleure journalisation et le rattrapage des exécutions manquées."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Fiche d'exploitation",
+    "niveau": "Intermédiaire",
+    "consigne": "Rédige la fiche d'exploitation de chaque serveur : rôle, IP, services, comptes de service, sauvegarde, supervision, procédure de redémarrage.",
+    "attendu": "Une fiche par serveur, utilisable par un remplaçant."
+   },
+   {
+    "titre": "Collecte centralisée",
+    "niveau": "Avancé",
+    "consigne": "Configure Debian pour envoyer ses journaux au serveur de supervision (rsyslog) et active le transfert d'événements Windows vers un collecteur.",
+    "attendu": "Les journaux des deux serveurs consultables à un seul endroit."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle commande liste les timers systemd ?",
+    "choix": [
+     "systemctl list-timers",
+     "crontab -l",
+     "journalctl -t"
+    ],
+    "bonne": 0,
+    "explication": "Elle affiche les prochaines et dernières exécutions."
+   },
+   {
+    "q": "Pour qu'un technicien N1 réinitialise des mots de passe, on :",
+    "choix": [
+     "Le met dans Admins du domaine",
+     "Lui délègue ce droit sur l'OU",
+     "Lui donne le mot de passe administrateur"
+    ],
+    "bonne": 1,
+    "explication": "La délégation respecte le moindre privilège."
+   },
+   {
+    "q": "FSRM permet de :",
+    "choix": [
+     "Chiffrer les disques",
+     "Fixer des quotas et filtrer des types de fichiers",
+     "Sauvegarder AD"
+    ],
+    "bonne": 1,
+    "explication": "Gestionnaire de ressources du serveur de fichiers."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Learn – Windows Server",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/"
+   },
+   {
+    "titre": "Le cahier de l'administrateur Debian",
+    "url": "https://debian-handbook.info/"
+   }
+  ]
+ },
+ "m14": {
+  "approfondissement": [
+   {
+    "titre": "IPv6 sans peur",
+    "texte": "Une adresse IPv6 compte 128 bits ; on abrège les zéros (2001:db8::1). Les postes s'autoconfigurent (SLAAC) et ont toujours une adresse de lien local fe80::. Il n'y a plus de diffusion, remplacée par le multicast."
+   },
+   {
+    "titre": "802.1X et VLAN dynamique",
+    "texte": "Le switch bloque le port jusqu'à ce que le poste s'authentifie auprès du serveur RADIUS ; celui-ci peut renvoyer le VLAN à appliquer selon le groupe de l'utilisateur ou de la machine."
+   },
+   {
+    "titre": "Protections de niveau 2",
+    "texte": "Port-security (limite de MAC), DHCP snooping (seuls les ports de confiance peuvent répondre en DHCP), Dynamic ARP Inspection, BPDU guard : elles bloquent les attaques les plus simples sur le réseau local."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Serveur DHCP pirate",
+    "niveau": "Avancé",
+    "consigne": "Ajoute un faux serveur DHCP dans le VLAN 10, observe le problème, puis active le DHCP snooping si ta version de Packet Tracer le permet.",
+    "attendu": "Les postes ne reçoivent plus que les adresses du serveur légitime."
+   },
+   {
+    "titre": "Plan VLAN documenté",
+    "niveau": "Intermédiaire",
+    "consigne": "Rédige le tableau VLAN : numéro, nom, réseau IPv4 et IPv6, passerelle, DHCP, ports, règles de filtrage entre VLAN.",
+    "attendu": "Un tableau complet, cohérent avec ta maquette."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle commande transmet les demandes DHCP vers un serveur d'un autre réseau ?",
+    "choix": [
+     "ip dhcp pool",
+     "ip helper-address",
+     "ip nat inside"
+    ],
+    "bonne": 1,
+    "explication": "Le relais DHCP convertit la diffusion en envoi direct au serveur."
+   },
+   {
+    "q": "Une adresse IPv6 commençant par fe80:: est :",
+    "choix": [
+     "Publique",
+     "De lien local",
+     "Multicast"
+    ],
+    "bonne": 1,
+    "explication": "Elle n'est valable que sur le lien local."
+   },
+   {
+    "q": "En 802.1X, qui décide si le poste peut accéder au réseau ?",
+    "choix": [
+     "Le switch seul",
+     "Le serveur RADIUS",
+     "Le poste"
+    ],
+    "bonne": 1,
+    "explication": "Le switch relaie, le serveur RADIUS authentifie et autorise."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Cisco Packet Tracer (Networking Academy)",
+    "url": "https://www.netacad.com/cisco-packet-tracer"
+   },
+   {
+    "titre": "RFC 4291 – adressage IPv6",
+    "url": "https://www.rfc-editor.org/rfc/rfc4291"
+   }
+  ]
+ },
+ "m15": {
+  "approfondissement": [
+   {
+    "titre": "Déployer par anneaux",
+    "texte": "Les mises à jour passent d'abord sur un petit groupe pilote (informatique, volontaires), puis, après quelques jours sans incident, sur le reste du parc. On garde un groupe pour les postes critiques, mis à jour en dernier."
+   },
+   {
+    "titre": "WSUS et la suite",
+    "texte": "WSUS reste utilisé dans de nombreux parcs, mais Microsoft n'y ajoute plus de nouveautés : Windows Update for Business et Intune sont les solutions mises en avant pour les parcs gérés dans le cloud."
+   },
+   {
+    "titre": "Fin de vie d'un poste",
+    "texte": "Avant réemploi ou recyclage : retirer le poste du domaine, effacer le disque de façon sécurisée, mettre à jour l'inventaire et récupérer les licences."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Rapport de conformité",
+    "niveau": "Intermédiaire",
+    "consigne": "Produis depuis WSUS (ou par script) la liste des mises à jour manquantes par poste et propose un plan de rattrapage.",
+    "attendu": "Un rapport daté et un plan priorisé."
+   },
+   {
+    "titre": "Procédure de sortie de parc",
+    "niveau": "Débutant",
+    "consigne": "Rédige la procédure complète de sortie d'un poste : sauvegarde des données, retrait du domaine, effacement, inventaire GLPI, recyclage.",
+    "attendu": "Une procédure numérotée avec la case à cocher de chaque étape."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Pourquoi commencer par un groupe pilote ?",
+    "choix": [
+     "Pour aller plus vite",
+     "Pour détecter un problème avant tout le parc",
+     "Pour économiser la bande passante"
+    ],
+    "bonne": 1,
+    "explication": "Une mise à jour défectueuse ne touche alors que quelques postes."
+   },
+   {
+    "q": "Sur quel port écoute WSUS par défaut en HTTP ?",
+    "choix": [
+     "80",
+     "8530",
+     "8080"
+    ],
+    "bonne": 1,
+    "explication": "8530 en HTTP, 8531 en HTTPS."
+   },
+   {
+    "q": "MDT est aujourd'hui :",
+    "choix": [
+     "La solution recommandée par Microsoft",
+     "Retiré, sans nouvelle mise à jour",
+     "Remplacé par WSUS"
+    ],
+    "bonne": 1,
+    "explication": "Microsoft l'a retiré en janvier 2026 au profit d'Autopilot et de Configuration Manager."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Learn – Windows Server Update Services",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus"
+   },
+   {
+    "titre": "Microsoft – retrait de MDT",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement"
+   }
+  ]
+ },
+ "m16": {
+  "approfondissement": [
+   {
+    "titre": "Défense en profondeur",
+    "texte": "Aucune protection ne suffit seule : filtrage réseau, durcissement des systèmes, comptes séparés, MFA, EDR, sauvegardes hors ligne et supervision s'ajoutent pour qu'une faille isolée ne devienne pas une compromission totale."
+   },
+   {
+    "titre": "Analyse de risques EBIOS RM",
+    "texte": "La méthode de l'ANSSI part des valeurs métier, identifie les sources de menaces et construit des scénarios réalistes avant de choisir les mesures. Pour un TSSR, retenir la logique : biens à protéger, menaces, scénarios, mesures."
+   },
+   {
+    "titre": "Veille de sécurité",
+    "texte": "Les avis et alertes du CERT-FR indiquent les produits touchés et les correctifs. On les croise avec l'inventaire GLPI pour savoir immédiatement quels équipements sont concernés."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Suivi d'une alerte CERT-FR",
+    "niveau": "Intermédiaire",
+    "consigne": "Choisis une alerte récente du CERT-FR, vérifie si un élément du labo est concerné et rédige le ticket d'action (correctif ou contournement).",
+    "attendu": "Un ticket qui cite l'alerte, les équipements concernés et l'action."
+   },
+   {
+    "titre": "Règles Suricata",
+    "niveau": "Avancé",
+    "consigne": "Passe Suricata en mode blocage (IPS) pour une catégorie de règles et vérifie qu'un scan est désormais bloqué, sans couper les flux légitimes.",
+    "attendu": "Scan bloqué, accès normaux toujours fonctionnels."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Dans une DMZ, on place :",
+    "choix": [
+     "Le contrôleur de domaine",
+     "Les serveurs accessibles depuis Internet",
+     "Les postes des utilisateurs"
+    ],
+    "bonne": 1,
+    "explication": "La DMZ isole les serveurs exposés du réseau interne."
+   },
+   {
+    "q": "Un IDS :",
+    "choix": [
+     "Bloque le trafic",
+     "Détecte et alerte",
+     "Chiffre les flux"
+    ],
+    "bonne": 1,
+    "explication": "Un IPS, lui, peut bloquer."
+   },
+   {
+    "q": "La règle par défaut d'un pare-feu bien configuré est :",
+    "choix": [
+     "Tout autoriser",
+     "Tout refuser",
+     "Autoriser le web"
+    ],
+    "bonne": 1,
+    "explication": "On n'autorise que les flux justifiés."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "CERT-FR – avis et alertes",
+    "url": "https://cert.cyber.gouv.fr/"
+   },
+   {
+    "titre": "ANSSI – méthode EBIOS Risk Manager",
+    "url": "https://cyber.gouv.fr/la-methode-ebios-risk-manager"
+   },
+   {
+    "titre": "Documentation Suricata",
+    "url": "https://docs.suricata.io/"
+   },
+   {
+    "titre": "Documentation pfSense",
+    "url": "https://docs.netgate.com/pfsense/en/latest/"
+   }
+  ]
+ },
+ "m19": {
+  "approfondissement": [
+   {
+    "titre": "Structure d'un rapport d'audit",
+    "texte": "Contexte et périmètre, méthode, constats classés par gravité (critique, majeure, mineure), preuves, recommandations priorisées avec effort estimé, plan d'action."
+   },
+   {
+    "titre": "Prioriser les corrections",
+    "texte": "On commence par ce qui est grave et facile (désactiver un compte, fermer un port), puis ce qui est grave et long (MFA, segmentation), enfin les améliorations."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Soutenance blanche",
+    "niveau": "Avancé",
+    "consigne": "Présente ton projet en 10 minutes (contexte, architecture, sécurité, sauvegarde, supervision, difficultés) puis réponds à 5 questions d'un camarade.",
+    "attendu": "Une présentation chronométrée et les réponses notées."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quel constat corriger en premier ?",
+    "choix": [
+     "Un fond d'écran non conforme",
+     "Un compte administrateur avec un mot de passe faible",
+     "Un nom de machine mal choisi"
+    ],
+    "bonne": 1,
+    "explication": "C'est le risque le plus grave et le plus simple à corriger."
+   },
+   {
+    "q": "Un rapport d'audit doit toujours contenir :",
+    "choix": [
+     "Des preuves pour chaque constat",
+     "Le mot de passe des comptes",
+     "Des opinions personnelles"
+    ],
+    "bonne": 0,
+    "explication": "Chaque constat s'appuie sur une preuve vérifiable."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "ANSSI – guide d'hygiène informatique",
+    "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
+   }
+  ]
+ },
+ "m17": {
+  "approfondissement": [
+   {
+    "titre": "Déclaratif et idempotent",
+    "texte": "Avec Ansible, on décrit l'état voulu (paquet installé, service démarré), pas les commandes à taper. Relancer le playbook ne change rien si l'état est déjà correct : c'est l'idempotence, qui rend l'automatisation sûre."
+   },
+   {
+    "titre": "Auto-remédiation",
+    "texte": "La supervision peut corriger seule un problème simple (redémarrer un service), mais elle doit toujours prévenir : un redémarrage automatique répété cache un vrai problème à traiter."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Rôle Ansible",
+    "niveau": "Avancé",
+    "consigne": "Transforme ton playbook en rôle « base » (tasks, handlers, templates, defaults) et utilise un template pour la bannière SSH.",
+    "attendu": "Un rôle réutilisable sur n'importe quel nouveau serveur."
+   },
+   {
+    "titre": "Versionner l'automatisation",
+    "niveau": "Intermédiaire",
+    "consigne": "Place tes playbooks et scripts dans un dépôt Git avec des messages de commit clairs.",
+    "attendu": "Un historique lisible des évolutions."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Ansible se connecte aux serveurs Linux par :",
+    "choix": [
+     "Un agent installé",
+     "SSH",
+     "RDP"
+    ],
+    "bonne": 1,
+    "explication": "Ansible fonctionne sans agent, par SSH (WinRM pour Windows)."
+   },
+   {
+    "q": "Que montre l'option --check d'Ansible ?",
+    "choix": [
+     "Les erreurs de syntaxe seulement",
+     "Les changements qui seraient faits, sans les appliquer",
+     "Les mots de passe"
+    ],
+    "bonne": 1,
+    "explication": "C'est un mode simulation."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Documentation Ansible",
+    "url": "https://docs.ansible.com/"
+   },
+   {
+    "titre": "Documentation Zabbix",
+    "url": "https://www.zabbix.com/documentation/current/"
+   }
+  ]
+ },
+ "m18": {
+  "approfondissement": [
+   {
+    "titre": "Points uniques de défaillance",
+    "texte": "Tout élément dont la panne arrête un service (un seul DC, un seul switch de cœur, un seul lien Internet, une seule alimentation) doit être identifié, puis doublé ou couvert par un plan de reprise."
+   },
+   {
+    "titre": "Communiquer pendant une crise",
+    "texte": "Un seul porte-parole, des messages courts et datés, une prochaine heure de mise à jour annoncée, et un canal qui fonctionne même si la messagerie est tombée (téléphone, SMS)."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Fiche réflexe",
+    "niveau": "Intermédiaire",
+    "consigne": "Rédige trois fiches réflexes d'une demi-page : panne d'Internet, suspicion de rançongiciel, panne du contrôleur de domaine.",
+    "attendu": "Trois fiches avec les 5 premiers gestes, testées en exercice."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Un PCA vise à :",
+    "choix": [
+     "Redémarrer après le sinistre",
+     "Continuer l'activité pendant la crise",
+     "Acheter du matériel"
+    ],
+    "bonne": 1,
+    "explication": "Le PRA redémarre, le PCA maintient l'activité, même en mode dégradé."
+   },
+   {
+    "q": "Avant une maintenance planifiée, on prévoit toujours :",
+    "choix": [
+     "Un plan de retour arrière",
+     "Une nouvelle licence",
+     "Un changement de mot de passe"
+    ],
+    "bonne": 0,
+    "explication": "Si la maintenance échoue, on doit pouvoir revenir à l'état précédent."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "ANSSI – gestion de crise cyber",
+    "url": "https://cyber.gouv.fr/"
+   }
+  ]
+ },
+ "m20": {
+  "approfondissement": [
+   {
+    "titre": "Le dossier technique",
+    "texte": "Pour l'examen comme en entreprise : contexte, schémas, plan d'adressage, choix techniques justifiés, procédures d'installation avec captures, tests de validation, sécurité, sauvegarde, supervision, difficultés rencontrées et solutions."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Revue croisée",
+    "niveau": "Avancé",
+    "consigne": "Échange ton dossier technique avec un camarade : chacun essaie de reconstruire une partie de l'infrastructure de l'autre en suivant seulement le dossier.",
+    "attendu": "Liste des manques trouvés et dossier corrigé."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle étape doit précéder toute installation ?",
+    "choix": [
+     "Le plan d'adressage et le schéma",
+     "La supervision",
+     "Le déploiement des postes"
+    ],
+    "bonne": 0,
+    "explication": "Sans plan, on accumule les erreurs d'adresses et de nommage."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Référentiel du titre TSSR (France compétences)",
+    "url": "https://www.francecompetences.fr/recherche/rncp/37682"
+   }
+  ]
+ },
+ "m21": {
+  "approfondissement": [
+   {
+    "titre": "Deux contrôleurs de domaine minimum",
+    "texte": "Avec deux DC qui sont aussi DNS, et chaque poste configuré avec les deux DNS, la panne d'un serveur ne bloque ni les ouvertures de session ni la résolution des noms."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Test de panne",
+    "niveau": "Avancé",
+    "consigne": "Éteins un DC puis l'autre, en alternance, et vérifie à chaque fois ouverture de session, DNS, DHCP et GPO.",
+    "attendu": "Le service continue avec un seul DC ; les résultats sont consignés."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Quelle commande résume l'état de la réplication AD ?",
+    "choix": [
+     "repadmin /replsummary",
+     "gpupdate",
+     "ipconfig /all"
+    ],
+    "bonne": 0,
+    "explication": "Elle affiche les erreurs et les délais de réplication entre DC."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Learn – Windows Server",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/"
+   }
+  ]
+ },
+ "m22": {
+  "approfondissement": [
+   {
+    "titre": "Réseau d'administration",
+    "texte": "Les interfaces d'administration (SSH, consoles web, iDRAC) ne sont joignables que depuis un réseau dédié ; un poste utilisateur compromis ne peut donc pas les atteindre."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Intégration au domaine",
+    "niveau": "Avancé",
+    "consigne": "Joins le serveur Debian au domaine Active Directory (realmd/SSSD) pour que les techniciens s'y connectent avec leur compte AD.",
+    "code": "sudo realm discover ad-lab.test\nsudo realm join ad-lab.test -U administrateur",
+    "attendu": "Connexion SSH avec un compte du domaine, accès limité à un groupe AD."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Pourquoi limiter SSH au réseau d'administration ?",
+    "choix": [
+     "Pour la vitesse",
+     "Pour réduire la surface d'attaque",
+     "Pour économiser des licences"
+    ],
+    "bonne": 1,
+    "explication": "Moins d'origines possibles, moins de risques."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Le cahier de l'administrateur Debian",
+    "url": "https://debian-handbook.info/"
+   }
+  ]
+ },
+ "m23": {
+  "approfondissement": [
+   {
+    "titre": "Sauvegarde des VM",
+    "texte": "vzdump sauvegarde une VM entière (mode snapshot sans arrêt) ; Proxmox Backup Server ajoute déduplication, chiffrement et vérification. Une VM restaurée sous un nouvel identifiant permet de tester sans toucher à la production."
+   }
+  ],
+  "travaux": [
+   {
+    "titre": "Plan de reprise de la plateforme",
+    "niveau": "Avancé",
+    "consigne": "Simule la perte de l'hôte Proxmox : réinstalle-le, recâble le stockage NFS et restaure toutes les VM.",
+    "attendu": "Toutes les VM redémarrent ; la durée totale est comparée au RTO."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Avec vzdump en mode snapshot, la VM :",
+    "choix": [
+     "Est arrêtée",
+     "Continue de fonctionner",
+     "Est supprimée"
+    ],
+    "bonne": 1,
+    "explication": "Le mode snapshot sauvegarde sans interruption de service."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Documentation Proxmox VE",
+    "url": "https://pve.proxmox.com/pve-docs/"
+   }
+  ]
+ }
+}

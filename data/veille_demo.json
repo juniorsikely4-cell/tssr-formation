@@ -1,0 +1,20 @@
+[
+ {"title": "[Démo] Correctif urgent pour une faille d'un serveur web Windows", "url": "https://example.org/demo/veille-1", "published": "2026-12-10T09:00:00+01:00", "domain": "cybersecurite",
+  "summary_fr": "Article fictif de démonstration. Un éditeur publie un correctif pour une vulnérabilité permettant l'exécution de code à distance sur un service web.",
+  "tssr_note": "Faille de sécurité : identifiez les équipements concernés, appliquez le correctif publié et tracez l'intervention dans un ticket."},
+ {"title": "[Démo] Nouvelle version d'une distribution Linux serveur", "url": "https://example.org/demo/veille-2", "published": "2026-12-08T14:30:00+01:00", "domain": "systemes",
+  "summary_fr": "Article fictif de démonstration. Une distribution publie une version mineure avec un noyau mis à jour et des correctifs de sécurité.",
+  "tssr_note": "Concerne l'administration des serveurs et des postes : à tester en maquette avant tout déploiement en production."},
+ {"title": "[Démo] Le Wi-Fi 7 arrive dans les points d'accès professionnels", "url": "https://example.org/demo/veille-3", "published": "2026-12-05T10:15:00+01:00", "domain": "reseaux",
+  "summary_fr": "Article fictif de démonstration. Plusieurs constructeurs proposent des points d'accès compatibles, avec des débits plus élevés et une latence réduite.",
+  "tssr_note": "À rapprocher de la configuration des équipements réseau que vous administrez : versions, règles de filtrage et documentation du réseau."},
+ {"title": "[Démo] Évolution des licences d'une suite bureautique cloud", "url": "https://example.org/demo/veille-4", "published": "2026-12-03T08:00:00+01:00", "domain": "cloud",
+  "summary_fr": "Article fictif de démonstration. Un fournisseur annonce une modification de ses offres d'abonnement à partir du trimestre prochain.",
+  "tssr_note": "Utile pour anticiper l'impact sur les services cloud de l'entreprise (comptes, coûts, disponibilité) et adapter les procédures d'administration."},
+ {"title": "[Démo] Une nouvelle version de l'outil de gestion de parc GLPI", "url": "https://example.org/demo/veille-5", "published": "2026-11-28T16:45:00+01:00", "domain": "support",
+  "summary_fr": "Article fictif de démonstration. La version apporte des améliorations de l'inventaire et des formulaires de demande.",
+  "tssr_note": "Peut faire évoluer les procédures du support : tickets, réponses types aux utilisateurs et base de connaissances."},
+ {"title": "[Démo] Campagne d'hameçonnage visant des comptes de messagerie", "url": "https://example.org/demo/veille-6", "published": "2026-11-25T11:20:00+01:00", "domain": "cybersecurite",
+  "summary_fr": "Article fictif de démonstration. Des courriels imitent une alerte de sécurité pour voler des identifiants.",
+  "tssr_note": "Prévenez les utilisateurs, vérifiez que la MFA est active sur les comptes et préparez une réponse type pour le support."}
+]

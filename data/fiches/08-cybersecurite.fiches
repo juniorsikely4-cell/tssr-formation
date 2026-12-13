@@ -1,0 +1,339 @@
+@dom cybersecurite
+
+## Cybersécurité
+syn: sécurité informatique; SSI; sécurité des systèmes d'information
+simple: Ensemble des moyens qui protègent les ordinateurs, les réseaux et les données contre les attaques et les erreurs.
+tech: Vise la disponibilité, l'intégrité, la confidentialité et la traçabilité (DICT). Combine mesures techniques (correctifs, filtrage, chiffrement), organisationnelles (procédures, droits) et humaines (sensibilisation).
+cas: Le technicien applique les correctifs, vérifie les sauvegardes et rappelle aux utilisateurs de signaler tout courriel suspect : trois gestes de cybersécurité au quotidien.
+voir: DICT; Hygiène informatique; ANSSI
+cours: sec-01
+
+## DICT
+syn: CIA; disponibilité intégrité confidentialité traçabilité; triade de sécurité
+simple: Les quatre objectifs de la sécurité : que les données soient disponibles, exactes, réservées aux bonnes personnes et que l'on sache qui a fait quoi.
+tech: Disponibilité (service accessible), Intégrité (données non altérées), Confidentialité (accès réservé), Traçabilité/preuve (journaux). Chaque risque est évalué selon son impact sur ces critères.
+cas: Un rançongiciel atteint la disponibilité ; une fuite de fichiers clients, la confidentialité ; une modification non tracée d'un RIB, l'intégrité et la traçabilité.
+voir: Cybersécurité; Analyse de risques
+cours: sec-01
+
+## ANSSI
+sigle: Agence nationale de la sécurité des systèmes d'information
+syn: CERT-FR; cyber.gouv.fr
+simple: Agence de l'État français chargée de la cybersécurité, qui publie des guides et des alertes.
+tech: Publie le guide d'hygiène informatique, des recommandations de configuration (Active Directory, Linux, Windows), certifie des produits et opère le CERT-FR qui diffuse avis et alertes de sécurité.
+cas: Pour durcir l'Active Directory, le technicien s'appuie sur les recommandations de l'ANSSI.
+voir: Hygiène informatique; Veille de sécurité
+cours: sec-01
+
+## Hygiène informatique
+syn: bonnes pratiques de sécurité; guide d'hygiène
+simple: Règles de base qui évitent la plupart des incidents de sécurité.
+tech: Inventaire du parc, mises à jour, comptes nominatifs, mots de passe robustes et MFA, moindre privilège, sauvegardes hors ligne, segmentation, journalisation, sensibilisation. Le guide de l'ANSSI en détaille 42 mesures.
+cas: Lors d'un audit de PME, on découvre un mot de passe administrateur identique sur tous les postes et aucune sauvegarde hors ligne : deux priorités d'hygiène.
+voir: ANSSI; Principe du moindre privilège; Gestion des correctifs
+cours: sec-01
+
+## Principe du moindre privilège
+syn: moindre privilège; least privilege; besoin d'en connaître
+simple: Règle qui consiste à donner à chacun uniquement les droits dont il a besoin, pas plus.
+tech: S'applique aux utilisateurs, comptes de service, applications et administrateurs (comptes séparés, élévation ponctuelle). Limite les dégâts d'un compte compromis ou d'une erreur.
+cas: Le stagiaire peut lire les procédures mais pas modifier le serveur de fichiers ; le technicien utilise un compte admin distinct de son compte de messagerie.
+voir: UAC; Délégation; IAM; Modèle en tiers
+cours: sec-01
+
+## MFA
+sigle: Multi-Factor Authentication
+syn: authentification multifacteur; 2FA; double authentification; A2F
+simple: Connexion qui demande, en plus du mot de passe, une deuxième preuve comme un code sur le téléphone.
+tech: Combine au moins deux facteurs : ce que l'on sait (mot de passe), ce que l'on possède (téléphone, clé FIDO2), ce que l'on est (biométrie). Les clés FIDO2 et passkeys résistent à l'hameçonnage, contrairement aux SMS.
+cas: Le mot de passe d'un commercial a été volé par hameçonnage, mais l'attaquant est bloqué faute de valider la notification MFA.
+voir: Mot de passe; Hameçonnage; Accès conditionnel
+cours: sec-01; cld-01
+
+## Mot de passe
+syn: passphrase; phrase de passe; gestionnaire de mots de passe
+simple: Secret qui permet de prouver son identité ; il doit être long, unique et ne jamais être partagé.
+tech: Robustesse liée à la longueur et à l'imprévisibilité. Stockage côté serveur sous forme de hachage salé. Bonnes pratiques : phrase de passe, un mot de passe par service, gestionnaire de mots de passe, MFA.
+cas: Un utilisateur réutilise le même mot de passe partout : après une fuite sur un site tiers, son compte professionnel est attaqué.
+voir: MFA; Hachage; Stratégie de mot de passe
+cours: sec-01
+
+## Hameçonnage
+syn: phishing; spear phishing; courriel frauduleux
+simple: Message piégé (mail, SMS) qui imite une source de confiance pour voler des identifiants ou faire ouvrir un fichier malveillant.
+tech: Liens vers de fausses pages de connexion, pièces jointes piégées, usurpation d'expéditeur. Défenses : filtrage, SPF/DKIM/DMARC, MFA résistante, sensibilisation, bouton de signalement.
+cas: Un utilisateur a saisi son mot de passe sur une fausse page Microsoft 365 : on réinitialise le mot de passe, on révoque les sessions et on vérifie les règles de transfert de sa boîte.
+voir: MFA; Ingénierie sociale; SPF
+cours: sec-01
+
+## Ingénierie sociale
+syn: manipulation; social engineering; fraude au président
+simple: Manipulation d'une personne pour obtenir des informations ou une action, sans attaque technique.
+tech: Usurpation d'identité (faux support, faux dirigeant), pression ou urgence, prétexte crédible. Contre-mesures : procédures de vérification (rappel à un numéro connu), sensibilisation, double validation des virements.
+cas: Un « technicien Microsoft » appelle un salarié pour qu'il installe un outil de prise en main : la procédure interne impose de vérifier l'appel auprès du support.
+voir: Hameçonnage; Sensibilisation
+cours: sec-01
+
+## Rançongiciel
+syn: ransomware; chiffrement malveillant; cryptolocker
+simple: Logiciel malveillant qui chiffre les fichiers et réclame une rançon pour les rendre.
+tech: Entrée par hameçonnage, accès distant exposé ou faille non corrigée ; mouvement latéral, vol de données puis chiffrement, y compris des sauvegardes accessibles. Défense : correctifs, MFA, segmentation, sauvegardes hors ligne ou immuables, EDR. Ne pas payer.
+cas: Des fichiers passent en .locked sur le partage : on isole immédiatement le poste du réseau (sans l'éteindre) et on prévient le responsable.
+voir: Sauvegarde immuable; Réponse à incident; EDR
+cours: sec-02; sav-01
+
+## Logiciel malveillant
+syn: malware; virus; cheval de Troie; ver; spyware
+simple: Programme conçu pour nuire : voler des données, espionner, détruire ou prendre le contrôle d'une machine.
+tech: Familles : virus, ver (se propage seul), cheval de Troie, espiogiciel, keylogger, botnet, rançongiciel. Détection par signatures, comportement et réputation.
+cas: L'antivirus signale un cheval de Troie dans un logiciel « cracké » téléchargé par un utilisateur.
+voir: Antivirus; EDR; Rançongiciel
+cours: sec-01
+
+## Antivirus
+syn: anti-malware; protection des terminaux; EPP
+simple: Logiciel qui détecte et bloque les programmes malveillants sur un ordinateur.
+tech: Analyse par signatures, heuristique et comportement, protection en temps réel, quarantaine. Doit être à jour et géré de façon centralisée. Complété par un EDR en entreprise.
+cas: La console centrale montre trois postes dont les signatures ont plus de 7 jours : ils ne se connectent plus au serveur de mise à jour.
+voir: Microsoft Defender; EDR; Logiciel malveillant
+cours: sec-01
+
+## EDR
+sigle: Endpoint Detection and Response
+syn: XDR; détection et réponse sur les terminaux
+simple: Outil de sécurité qui surveille en continu le comportement des ordinateurs pour détecter et stopper les attaques.
+tech: Collecte d'événements (processus, réseau, registre), détection comportementale, investigation, actions de réponse (isolement réseau, arrêt de processus). Le XDR élargit aux mails, identités et cloud.
+cas: L'EDR détecte un PowerShell suspect qui télécharge un fichier et isole automatiquement le poste.
+voir: Antivirus; SIEM; SOC
+cours: sec-02
+
+## Pare-feu applicatif
+sigle: WAF – Web Application Firewall
+syn: WAF; filtrage applicatif
+simple: Protection placée devant un site web qui bloque les attaques visant l'application.
+tech: Inspecte le trafic HTTP pour bloquer injections SQL, XSS, robots, abus. Fonctionne avec des règles (OWASP CRS) en mode détection puis blocage.
+cas: Le site public reçoit des tentatives d'injection SQL : le WAF les bloque avant qu'elles n'atteignent le serveur.
+voir: Pare-feu; Injection SQL
+cours: sec-02
+
+## IDS
+sigle: Intrusion Detection System
+syn: IPS; détection d'intrusion; prévention d'intrusion; Suricata; Snort
+simple: Système qui analyse le trafic réseau pour repérer les attaques ; l'IPS peut en plus les bloquer.
+tech: Détection par signatures et anomalies. L'IDS alerte (passif, sur un port miroir), l'IPS bloque (en coupure). Outils : Suricata, Snort, souvent intégrés aux pare-feux (pfSense).
+cas: Suricata sur le pare-feu signale un scan de ports venant d'un poste interne, ce qui révèle une machine infectée.
+voir: Pare-feu; SIEM
+cours: sec-02
+
+## SIEM
+sigle: Security Information and Event Management
+syn: gestion des événements de sécurité; Wazuh; Splunk
+simple: Outil qui rassemble les journaux de tout le système d'information pour détecter les attaques.
+tech: Collecte, normalisation, corrélation d'événements, règles de détection, tableaux de bord, conservation. Outils : Wazuh (libre), Elastic, Splunk, Microsoft Sentinel. Alimenté par Windows, Linux, pare-feux, AD.
+cas: Le SIEM corrèle 50 échecs de connexion suivis d'une réussite sur un même compte et lève une alerte.
+voir: Journalisation; SOC; syslog
+cours: sec-02
+
+## SOC
+sigle: Security Operations Center
+syn: centre opérationnel de sécurité
+simple: Équipe qui surveille la sécurité du système d'information en continu et réagit aux alertes.
+tech: Analystes qui trient les alertes du SIEM et de l'EDR, investiguent et déclenchent la réponse à incident. Peut être interne ou externalisé.
+cas: Le SOC du prestataire appelle l'astreinte à 3 h : une connexion d'administration inhabituelle a été détectée.
+voir: SIEM; EDR; Réponse à incident
+cours: sec-02
+
+## Vulnérabilité
+syn: faille; CVE; faille de sécurité
+simple: Faiblesse d'un logiciel ou d'une configuration qui peut être exploitée par un attaquant.
+tech: Référencée par un identifiant CVE et notée par un score CVSS (0 à 10). La priorité de correction dépend de la gravité, de l'exposition et de l'exploitation active (catalogue KEV). Les avis du CERT-FR indiquent les produits concernés.
+cas: Un avis CERT-FR annonce une faille critique sur le VPN utilisé : le technicien vérifie la version installée et applique le correctif le jour même.
+voir: CVE; Gestion des correctifs; Veille de sécurité
+cours: sec-02
+
+## CVE
+sigle: Common Vulnerabilities and Exposures
+syn: identifiant CVE; CVSS
+simple: Numéro unique attribué à chaque faille de sécurité publique, pour que tout le monde parle de la même.
+tech: Format CVE-année-numéro. Associé à un score CVSS : 0,1-3,9 faible, 4-6,9 moyen, 7-8,9 élevé, 9-10 critique. Consultable dans les bases NVD et dans les avis des éditeurs.
+cas: Le bulletin mensuel de Microsoft cite CVE-2026-XXXXX : on vérifie que le correctif est installé sur tous les serveurs.
+voir: Vulnérabilité; Gestion des correctifs
+cours: sec-02
+
+## Gestion des correctifs
+syn: patch management; correctifs; mises à jour de sécurité
+simple: Organisation de l'installation régulière des mises à jour de sécurité sur tout le parc.
+tech: Inventaire, veille, priorisation (criticité, exposition), test en préproduction, déploiement par vagues, vérification et suivi de conformité. Outils : WSUS, Intune, gestionnaires de paquets, outils tiers.
+cas: Chaque mois, les correctifs sont installés sur un groupe test le mardi, puis sur toute la production le mardi suivant.
+voir: Windows Update; WSUS; Vulnérabilité
+cours: sec-02; win-01
+
+## Durcissement
+syn: hardening; sécurisation de configuration
+simple: Réglage d'un système pour qu'il soit plus difficile à attaquer, en supprimant tout ce qui est inutile.
+tech: Désactivation des services et protocoles obsolètes (SMBv1, TLS 1.0), suppression des comptes par défaut, pare-feu actif, journalisation, configurations de référence (ANSSI, CIS Benchmarks, Microsoft Security Baselines).
+cas: Sur un nouveau serveur, on désactive SMBv1, on renomme les comptes par défaut et on applique la baseline de sécurité par GPO.
+cmd: powershell | Get-SmbServerConfiguration | Select EnableSMB1Protocol | Indique si le protocole SMBv1 est activé sur le serveur | Vérifie qu'il est à False
+voir: ANSSI; Surface d'attaque; Server Core
+cours: sec-02
+
+## Surface d'attaque
+syn: exposition; points d'entrée
+simple: Ensemble des points par lesquels un attaquant pourrait entrer dans un système.
+tech: Services exposés, ports ouverts, comptes, applications installées, accès distants, fournisseurs. Réduire la surface d'attaque est l'un des leviers les plus efficaces.
+cas: Un scan externe révèle un accès RDP ouvert sur Internet oublié : on le ferme et on passe par le VPN.
+voir: Durcissement; Scan de ports
+cours: sec-02
+
+## Scan de ports
+syn: nmap; balayage de ports
+simple: Test qui liste les services accessibles sur une machine ou un réseau.
+tech: nmap envoie des paquets pour déterminer les ports ouverts, fermés ou filtrés et identifier les services. Utile pour l'inventaire et l'audit ; à n'utiliser que sur des systèmes que l'on est autorisé à tester.
+cas: Avant de mettre un serveur en production, le technicien vérifie avec nmap que seuls les ports 22 et 443 sont ouverts.
+cmd: multi | nmap -sV 192.168.10.30 | Liste les ports ouverts et les versions des services d'une machine du labo | Vérifie qu'aucun service inattendu n'est exposé
+voir: Surface d'attaque; Port réseau
+cours: sec-02; res-04
+
+## Attaque par force brute
+syn: brute force; credential stuffing; attaque par dictionnaire
+simple: Attaque qui essaie automatiquement un grand nombre de mots de passe jusqu'à trouver le bon.
+tech: Variantes : dictionnaire, pulvérisation (un mot de passe courant sur beaucoup de comptes), réutilisation d'identifiants volés. Parades : verrouillage, MFA, limitation de tentatives, fail2ban, mots de passe longs.
+cas: Le journal montre des centaines d'échecs sur le compte « admin » d'un serveur exposé : fail2ban et la désactivation des mots de passe SSH mettent fin à l'attaque.
+voir: fail2ban; Verrouillage de compte; MFA
+cours: sec-02
+
+## Chiffrement
+syn: cryptographie; chiffrer; déchiffrer; AES
+simple: Transformation des données pour qu'elles soient illisibles sans la bonne clé.
+tech: Symétrique (même clé pour chiffrer et déchiffrer : AES), asymétrique (paire de clés publique/privée : RSA, ECC). Chiffrement au repos (disque, BitLocker) et en transit (TLS, VPN, SSH).
+cas: Les portables sont chiffrés avec BitLocker et les échanges web en HTTPS : la donnée est protégée sur le disque comme sur le réseau.
+voir: Cryptographie asymétrique; BitLocker; TLS
+cours: sec-01
+
+## Cryptographie asymétrique
+syn: clé publique; clé privée; RSA; ECC
+simple: Système à deux clés liées : ce que l'une chiffre, seule l'autre peut le déchiffrer.
+tech: La clé publique est partagée, la clé privée reste secrète. Usages : échange de clés, signature numérique (prouver l'origine et l'intégrité), certificats. Algorithmes RSA et courbes elliptiques ; la cryptographie post-quantique se prépare.
+cas: La connexion SSH par clé fonctionne parce que le serveur vérifie une signature réalisée avec la clé privée du technicien.
+voir: Chiffrement; Certificat numérique; Clé SSH
+cours: sec-01
+
+## Hachage
+syn: hash; empreinte; SHA-256; somme de contrôle
+simple: Calcul qui transforme un fichier ou un mot de passe en une empreinte unique, impossible à inverser.
+tech: Fonctions SHA-256, SHA-3 (MD5 et SHA-1 sont obsolètes pour la sécurité). Vérifie l'intégrité d'un fichier téléchargé et stocke les mots de passe (avec sel, via bcrypt, Argon2).
+cas: Avant d'installer une ISO, on compare son empreinte SHA-256 avec celle publiée par l'éditeur.
+cmd: powershell | Get-FileHash .\debian.iso -Algorithm SHA256 | Calcule l'empreinte SHA-256 du fichier | Vérifie qu'elle correspond à celle publiée par l'éditeur
+cmd: linux | sha256sum debian.iso | Calcule l'empreinte SHA-256 du fichier | Vérifie l'intégrité du fichier téléchargé
+voir: Mot de passe; Intégrité
+cours: sec-01
+
+## Certificat numérique
+syn: certificat SSL; certificat TLS; X.509
+simple: Carte d'identité électronique d'un site ou d'un service, signée par une autorité de confiance.
+tech: Format X.509 : nom (CN/SAN), clé publique, émetteur, dates de validité, usages. Chaîne de confiance jusqu'à une autorité racine. Expiration et révocation à surveiller. Let's Encrypt fournit des certificats gratuits renouvelés automatiquement.
+cas: Lundi matin, l'intranet est inaccessible : le certificat a expiré la veille. On met en place une alerte d'expiration à 30 jours.
+cmd: multi | openssl s_client -connect intranet.exemple.lan:443 -servername intranet.exemple.lan | Affiche le certificat présenté par le serveur | Vérifie l'émetteur et les dates de validité
+voir: PKI; HTTPS; TLS
+cours: sec-01
+
+## PKI
+sigle: Public Key Infrastructure
+syn: infrastructure à clés publiques; autorité de certification; CA
+simple: Organisation qui crée, distribue et révoque les certificats numériques.
+tech: Autorité racine, autorités intermédiaires, politiques, listes de révocation (CRL) ou OCSP. En entreprise : AD CS. La clé privée de l'autorité racine doit être particulièrement protégée (racine hors ligne).
+cas: La PKI interne délivre automatiquement un certificat à chaque poste pour l'authentification Wi-Fi 802.1X.
+voir: Certificat numérique; Services de certificats
+cours: sec-01
+
+## TLS
+sigle: Transport Layer Security
+syn: SSL; TLS 1.3; chiffrement en transit
+simple: Protocole qui chiffre les échanges entre un client et un serveur (web, mail…), successeur de SSL.
+tech: Négociation (handshake) avec authentification par certificat et échange de clés, puis chiffrement symétrique. Versions à utiliser : TLS 1.2 et 1.3 ; SSL et TLS 1.0/1.1 sont obsolètes.
+cas: Un vieux scanner ne peut plus envoyer ses mails : il ne gère que TLS 1.0, refusé par le serveur de messagerie.
+voir: HTTPS; Certificat numérique
+cours: sec-01; res-05
+
+## SPF
+sigle: Sender Policy Framework
+syn: DKIM; DMARC; authentification des e-mails
+simple: Réglage DNS qui indique quels serveurs ont le droit d'envoyer des e-mails au nom du domaine.
+tech: SPF (enregistrement TXT listant les expéditeurs autorisés), DKIM (signature cryptographique des messages), DMARC (politique en cas d'échec et rapports). Ensemble, ils limitent l'usurpation du domaine.
+cas: Les factures envoyées par le logiciel comptable arrivent en spam chez les clients : son serveur d'envoi n'est pas déclaré dans le SPF.
+cmd: multi | nslookup -type=TXT exemple.fr | Affiche les enregistrements TXT du domaine | Vérifie la présence et le contenu de l'enregistrement SPF (v=spf1)
+voir: Enregistrement DNS; Hameçonnage; Exchange Online
+cours: sec-01; res-05
+
+## Réponse à incident
+syn: gestion d'incident de sécurité; CSIRT; plan de réponse
+simple: Ensemble des actions à mener quand une attaque est détectée : contenir, analyser, nettoyer, redémarrer.
+tech: Étapes : préparation, détection, confinement (isoler sans éteindre), éradication, rétablissement, retour d'expérience. Préserver les preuves, tout horodater, prévenir la hiérarchie, voire la CNIL (72 h) et les autorités.
+cas: Un poste chiffre les fichiers : le technicien débranche le câble réseau, note l'heure, prévient le responsable et ne redémarre pas la machine.
+voir: Rançongiciel; SOC; PRA
+cours: sec-02
+
+## Sensibilisation
+syn: formation des utilisateurs; campagne de phishing simulé
+simple: Formation des utilisateurs aux bons réflexes de sécurité.
+tech: Sessions courtes et régulières, campagnes d'hameçonnage simulé, affiches, procédure de signalement simple. Mesurer le taux de clics et de signalements.
+cas: Après deux campagnes de faux mails, le taux de clic passe de 25 % à 6 % et les signalements au support doublent.
+voir: Hameçonnage; Ingénierie sociale
+cours: sec-01; sup-01
+
+## Analyse de risques
+syn: EBIOS RM; gestion des risques; appréciation des risques
+simple: Démarche qui identifie ce qui pourrait mal tourner, sa probabilité et ses conséquences, pour choisir les protections.
+tech: Risque = menace × vulnérabilité × impact. Méthodes : EBIOS Risk Manager (ANSSI), ISO 27005. Résultat : plan de traitement (réduire, transférer, accepter, éviter).
+cas: L'analyse montre que la perte du serveur de production arrêterait la facturation : on priorise sa sauvegarde externalisée et sa redondance.
+voir: DICT; ISO 27001
+cours: sec-01
+
+## ISO 27001
+syn: SMSI; norme de sécurité; certification ISO
+simple: Norme internationale qui décrit comment organiser et améliorer la sécurité de l'information dans une entreprise.
+tech: Système de management de la sécurité de l'information (SMSI) : analyse de risques, politique, mesures (annexe A), audits internes, amélioration continue. Certification par un organisme tiers.
+cas: Pour répondre à un appel d'offres, l'hébergeur doit prouver sa certification ISO 27001.
+voir: Analyse de risques; Politique de sécurité
+cours: sec-01
+
+## Politique de sécurité
+sigle: PSSI – Politique de Sécurité des Systèmes d'Information
+syn: PSSI; charte informatique
+simple: Document qui fixe les règles de sécurité de l'entreprise ; la charte informatique en présente la partie destinée aux utilisateurs.
+tech: Définit objectifs, responsabilités, règles (mots de passe, accès, télétravail, sauvegardes, incidents) et sanctions. La charte est signée par les utilisateurs et annexée au règlement intérieur.
+cas: Un utilisateur veut installer un logiciel personnel : le technicien s'appuie sur la charte informatique pour refuser poliment et proposer une alternative validée.
+voir: ISO 27001; Sensibilisation
+cours: sec-01; sup-01
+
+## Zero Trust
+syn: confiance zéro; ZTNA
+simple: Approche qui ne fait confiance à aucune connexion par défaut, même depuis le réseau interne, et vérifie chaque accès.
+tech: Vérification explicite de l'identité et de l'état de l'appareil, moindre privilège, segmentation, supposition de compromission. Mise en œuvre : MFA, accès conditionnel, ZTNA à la place du VPN global, micro-segmentation.
+cas: Un salarié n'accède plus au réseau entier via le VPN, mais uniquement aux applications autorisées, après vérification de son poste.
+voir: MFA; Accès conditionnel; Segmentation réseau
+cours: sec-02
+
+## Veille de sécurité
+syn: veille cyber; bulletins de sécurité; alertes CERT
+simple: Suivi régulier des nouvelles failles et menaces pour réagir avant d'être attaqué.
+tech: Sources : CERT-FR, bulletins des éditeurs, flux RSS spécialisés, listes de diffusion. On filtre selon l'inventaire du parc et on transforme l'information en action (correctif, contournement, ticket).
+cas: Chaque matin, le technicien parcourt la rubrique Veille et ouvre un ticket pour chaque alerte concernant un produit du parc.
+voir: Vulnérabilité; ANSSI; CVE
+cours: sec-02
+
+## Pentest
+syn: test d'intrusion; audit de sécurité; red team
+simple: Attaque simulée, autorisée et encadrée, pour trouver les failles avant les vrais attaquants.
+tech: Périmètre et autorisation écrits, approche boîte noire/grise/blanche, rapport avec vulnérabilités classées et recommandations. À distinguer du scan de vulnérabilités automatisé.
+cas: Le pentest révèle qu'un compte de service avait des droits d'administrateur du domaine : on les réduit.
+voir: Vulnérabilité; Scan de ports
+cours: sec-02
+
+## Intégrité
+syn: intégrité des données; altération
+simple: Garantie que les données n'ont pas été modifiées de façon non autorisée ou accidentelle.
+tech: Assurée par droits d'accès, journalisation, sommes de contrôle et hachages, signatures numériques, contrôles applicatifs, sauvegardes vérifiées.
+cas: On vérifie l'empreinte d'une sauvegarde avant restauration pour être sûr qu'elle n'a pas été corrompue.
+voir: DICT; Hachage
+cours: sec-01

@@ -1,0 +1,1214 @@
+{
+ "nom": "Parcours TSSR",
+ "description": "Les modules du parcours, dans l'ordre. Chaque module commence par la création complète de son labo, puis alterne théorie et pratique. Les cours complémentaires suivent à la fin de la liste.",
+ "parties": [
+  {
+   "num": 1,
+   "titre": "Socle technique et méthodologique du TSSR",
+   "description": "",
+   "modules": [
+    "m01"
+   ]
+  },
+  {
+   "num": 2,
+   "titre": "Support utilisateurs, équipements numériques et IA",
+   "description": "",
+   "modules": [
+    "m02"
+   ]
+  },
+  {
+   "num": 3,
+   "titre": "Fondamentaux des réseaux IP",
+   "description": "",
+   "modules": [
+    "m03"
+   ]
+  },
+  {
+   "num": 4,
+   "titre": "Windows Server et Active Directory",
+   "description": "",
+   "modules": [
+    "m04"
+   ]
+  },
+  {
+   "num": 5,
+   "titre": "Administration Linux et virtualisation",
+   "description": "",
+   "modules": [
+    "m05",
+    "m09"
+   ]
+  },
+  {
+   "num": 6,
+   "titre": "Exploitation Windows, PowerShell (IA) et déploiement",
+   "description": "",
+   "modules": [
+    "m10",
+    "m13"
+   ]
+  },
+  {
+   "num": 7,
+   "titre": "Réseaux avancés et interconnexions sécurisées",
+   "description": "",
+   "modules": [
+    "m11",
+    "m14"
+   ]
+  },
+  {
+   "num": 8,
+   "titre": "Maintenance Windows, mises à jour et sécurité opérationnelle",
+   "description": "",
+   "modules": [
+    "m15",
+    "m08"
+   ]
+  },
+  {
+   "num": 9,
+   "titre": "Linux avancé, Bash, sauvegarde et restauration",
+   "description": "",
+   "modules": [
+    "m06",
+    "m07",
+    "m12"
+   ]
+  },
+  {
+   "num": 10,
+   "titre": "Sécurité des accès, supervision et continuité",
+   "description": "",
+   "modules": [
+    "m16",
+    "m17",
+    "m18"
+   ]
+  },
+  {
+   "num": 11,
+   "titre": "Projet final et préparation à la certification",
+   "description": "",
+   "modules": [
+    "m19",
+    "m20",
+    "m21",
+    "m22",
+    "m23"
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "m01",
+   "module": 1,
+   "domain": "support",
+   "title": "Environnement utilisateur & bureautique",
+   "summary": "Le poste de travail, les outils du quotidien et la place du support dans le système d'information.",
+   "objectifs": [
+    "Comprendre les outils bureautiques et collaboratifs",
+    "Découvrir le SI et ses composants",
+    "Dette technique et support utilisateur"
+   ],
+   "sections": [
+    {
+     "title": "Comprendre les outils bureautiques et collaboratifs",
+     "text": "La suite bureautique (traitement de texte, tableur, présentation, messagerie) et les outils collaboratifs (Teams, OneDrive, SharePoint) sont ce que l'utilisateur voit chaque jour. Le technicien doit savoir les installer, les configurer, expliquer le partage d'un fichier et la différence entre un fichier local, synchronisé et partagé."
+    },
+    {
+     "title": "Découvrir le SI et ses composants",
+     "text": "Le système d'information réunit postes, réseau, serveurs, stockage, applications, données et procédures. On le représente par un schéma : sites, liaisons, serveurs et rôles, applications critiques. Connaître ce schéma permet de deviner d'où vient une panne."
+    },
+    {
+     "title": "Dette technique et support utilisateur",
+     "text": "Postes trop vieux, logiciels hors support, scripts non documentés : chaque raccourci d'hier crée des tickets aujourd'hui. Le support la repère (tickets récurrents, inventaire) et la signale pour que les renouvellements soient planifiés."
+    }
+   ],
+   "termes": [
+    "Suite bureautique",
+    "Microsoft 365",
+    "Teams",
+    "OneDrive",
+    "SharePoint",
+    "Système d'information",
+    "Dette technique",
+    "Cycle de vie du matériel"
+   ],
+   "approfondir": [
+    "win-01",
+    "cp1-03",
+    "mat-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m02",
+   "module": 2,
+   "domain": "support",
+   "title": "Centre de services, gestion de parc et introduction à l'IA",
+   "summary": "Organisation du support, outils de gestion de parc et bon usage de l'intelligence artificielle.",
+   "objectifs": [
+    "Le rôle du support utilisateur (N1, N2, N3)",
+    "Outils de gestion de parc informatique",
+    "Usages de l'IA dans le support IT"
+   ],
+   "sections": [
+    {
+     "title": "Le rôle du support utilisateur (N1, N2, N3)",
+     "text": "Le N1 accueille, qualifie et résout les demandes simples ; le N2 intervient plus en profondeur sur postes et serveurs ; le N3 regroupe experts et éditeurs. Chaque escalade transmet un ticket complet pour éviter de tout redemander à l'utilisateur."
+    },
+    {
+     "title": "Outils de gestion de parc informatique",
+     "text": "GLPI centralise inventaire (remonté par l'agent installé sur les postes), tickets, contrats et licences. Chaque ordinateur a sa fiche, reliée à son utilisateur et à ses tickets : on sait en un clic ce qui a déjà été fait."
+    },
+    {
+     "title": "Usages de l'IA dans le support IT",
+     "text": "L'IA peut expliquer un message d'erreur, résumer un long ticket, proposer un brouillon de réponse ou de script. Règles : aucune donnée personnelle ni mot de passe dans l'outil, et chaque proposition est vérifiée avant d'être appliquée."
+    }
+   ],
+   "termes": [
+    "Support de niveau 1",
+    "Support de niveau 2",
+    "Escalade",
+    "Ticket",
+    "GLPI",
+    "Agent GLPI",
+    "Inventaire du parc",
+    "IA dans le support"
+   ],
+   "approfondir": [
+    "sup-01",
+    "glpi-01",
+    "cp1-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m03",
+   "module": 3,
+   "domain": "reseaux",
+   "title": "Réseau IP et adressage",
+   "summary": "Comprendre comment les machines communiquent et se retrouvent sur un réseau IP.",
+   "objectifs": [
+    "Le modèle OSI et TCP/IP",
+    "Rôle des adresses IP",
+    "Routage et DNS",
+    "Sécurité des réseaux IP"
+   ],
+   "sections": [
+    {
+     "title": "Le modèle OSI et TCP/IP",
+     "text": "Sept couches OSI (physique à application) ou quatre couches TCP/IP. À retenir : MAC en couche 2 (switch), IP en couche 3 (routeur), ports TCP/UDP en couche 4. En panne, on remonte les couches une par une."
+    },
+    {
+     "title": "Rôle des adresses IP",
+     "text": "L'adresse IP identifie une machine, le masque indique le réseau dont elle fait partie, la passerelle permet d'en sortir. Les adresses sont fixes (serveurs) ou données par DHCP (postes).",
+     "code": "ipconfig /all\nip -br address"
+    },
+    {
+     "title": "Routage et DNS",
+     "text": "Le routeur choisit le chemin vers un autre réseau grâce à sa table de routage. Le DNS traduit un nom en adresse IP. Sans passerelle : pas de sortie du réseau ; sans DNS : on joint les IP mais pas les noms.",
+     "code": "tracert 8.8.8.8\nnslookup intranet"
+    },
+    {
+     "title": "Sécurité des réseaux IP",
+     "text": "Segmenter avec des VLAN, filtrer avec un pare-feu, n'ouvrir que les ports utiles, chiffrer les échanges (HTTPS, SSH, VPN) et suivre les recommandations de l'ANSSI."
+    }
+   ],
+   "termes": [
+    "Modèle OSI",
+    "Modèle TCP/IP",
+    "Adresse IP",
+    "Masque de sous-réseau",
+    "Passerelle par défaut",
+    "Routage",
+    "DNS",
+    "Pare-feu",
+    "Segmentation réseau"
+   ],
+   "approfondir": [
+    "res-01",
+    "res-02",
+    "cp4-01",
+    "res-05"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m04",
+   "module": 4,
+   "domain": "active-directory",
+   "title": "Services réseau et Active Directory",
+   "summary": "L'annuaire de l'entreprise : comptes, groupes, stratégies et traçabilité.",
+   "objectifs": [
+    "Le rôle d'un annuaire",
+    "Utilisateurs/groupes dans AD",
+    "GPO",
+    "Logs et audits"
+   ],
+   "sections": [
+    {
+     "title": "Le rôle d'un annuaire",
+     "text": "Un annuaire centralise les identités : un seul compte par personne pour ouvrir une session, accéder aux fichiers, aux imprimantes et aux applications. Active Directory est interrogé en LDAP et authentifie avec Kerberos."
+    },
+    {
+     "title": "Utilisateurs/groupes dans AD",
+     "text": "Les comptes sont rangés dans des OU ; les droits sont donnés à des groupes, jamais directement aux comptes (méthode AGDLP).",
+     "code": "New-ADUser -Name \"Awa Diallo\" -SamAccountName adiallo -Path \"OU=Compta,DC=ad-lab,DC=test\" -Enabled $true -AccountPassword (Read-Host -AsSecureString)\nAdd-ADGroupMember GG_Compta -Members adiallo"
+    },
+    {
+     "title": "GPO",
+     "text": "Une stratégie de groupe applique automatiquement des réglages aux postes ou utilisateurs d'une OU : lecteurs réseau, imprimantes, sécurité. Ordre d'application LSDOU.",
+     "code": "gpupdate /force\ngpresult /r"
+    },
+    {
+     "title": "Logs et audits",
+     "text": "On active la stratégie d'audit (ouvertures de session, modifications de comptes) puis on consulte l'Observateur d'événements : 4624 connexion réussie, 4625 échec, 4740 compte verrouillé.",
+     "code": "auditpol /get /category:*\nGet-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 10"
+    }
+   ],
+   "termes": [
+    "Active Directory",
+    "LDAP",
+    "Kerberos",
+    "Unité d'organisation",
+    "Groupe AD",
+    "AGDLP",
+    "GPO",
+    "LSDOU",
+    "Journalisation",
+    "Observateur d'événements"
+   ],
+   "approfondir": [
+    "ad-01",
+    "cp2-02",
+    "ad-02",
+    "cp2-05"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m05",
+   "module": 5,
+   "domain": "linux",
+   "title": "Serveurs Linux — Introduction & Administration de base",
+   "summary": "Premiers pas sur un serveur Linux : distributions, commandes, comptes, services et sécurité.",
+   "objectifs": [
+    "L'univers Linux et les distributions",
+    "Les commandes de base",
+    "Gestion des utilisateurs et groupes",
+    "Installation et configuration des services simples",
+    "Sécurité de base et journalisation"
+   ],
+   "sections": [
+    {
+     "title": "L'univers Linux et les distributions",
+     "text": "Linux est un noyau libre, livré en distributions : famille Debian/Ubuntu (apt) et famille Red Hat/Rocky (dnf). En entreprise, on choisit une version stable et longtemps maintenue."
+    },
+    {
+     "title": "Les commandes de base",
+     "text": "Se déplacer, lire, copier, chercher : la moitié du travail d'administration.",
+     "code": "pwd ; ls -l ; cd /etc\ncat /etc/os-release\ncp fichier fichier.bak ; mv ; rm\ngrep -i erreur /var/log/syslog\nman ls"
+    },
+    {
+     "title": "Gestion des utilisateurs et groupes",
+     "text": "Un compte par personne, des groupes par équipe, sudo pour l'administration.",
+     "code": "sudo adduser tech\nsudo usermod -aG sudo tech\nid tech"
+    },
+    {
+     "title": "Installation et configuration des services simples",
+     "text": "On installe un paquet, on édite sa configuration dans /etc, puis on gère le service avec systemctl.",
+     "code": "sudo apt update && sudo apt install apache2\nsystemctl status apache2\nsudo systemctl enable --now apache2"
+    },
+    {
+     "title": "Sécurité de base et journalisation",
+     "text": "Mises à jour régulières, SSH par clé sans connexion root, pare-feu, fail2ban. Les journaux se lisent avec journalctl ou dans /var/log.",
+     "code": "journalctl -p err -b\nsudo tail -f /var/log/auth.log"
+    }
+   ],
+   "termes": [
+    "Linux",
+    "Distribution Linux",
+    "Shell",
+    "Arborescence Linux",
+    "Utilisateurs et groupes Linux",
+    "sudo",
+    "Gestionnaire de paquets",
+    "systemd",
+    "journalctl",
+    "SSH",
+    "fail2ban"
+   ],
+   "approfondir": [
+    "lin-01",
+    "cp3-01",
+    "cp3-02"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m09",
+   "module": 6,
+   "domain": "virtualisation",
+   "title": "Virtualisation - Introduction et mise en œuvre",
+   "summary": "Comprendre et pratiquer la virtualisation, jusqu'à Proxmox VE.",
+   "objectifs": [
+    "Concepts de la virtualisation",
+    "Comparaison des solutions de virtualisation",
+    "Gestion des snapshots et du stockage",
+    "Introduction à Proxmox VE"
+   ],
+   "sections": [
+    {
+     "title": "Concepts de la virtualisation",
+     "text": "Un hyperviseur partage un serveur physique entre plusieurs machines virtuelles isolées. Type 1 sur le matériel, type 2 sur un système existant."
+    },
+    {
+     "title": "Comparaison des solutions de virtualisation",
+     "text": "VMware vSphere (très répandu, licences par abonnement), Hyper-V (intégré à Windows Server), Proxmox VE (libre, basé sur Debian), VMware Workstation et VirtualBox (labos sur PC)."
+    },
+    {
+     "title": "Gestion des snapshots et du stockage",
+     "text": "Un snapshot avant une manipulation risquée, supprimé ensuite ; ce n'est pas une sauvegarde. Les disques thin grossissent avec les données : surveiller l'espace des datastores."
+    },
+    {
+     "title": "Introduction à Proxmox VE",
+     "text": "Interface web sur le port 8006, VM KVM et conteneurs LXC, stockage local, ZFS ou NFS, sauvegardes intégrées.",
+     "code": "qm list\npct list\npvesm status"
+    }
+   ],
+   "termes": [
+    "Virtualisation",
+    "Hyperviseur",
+    "Machine virtuelle",
+    "VMware ESXi",
+    "Hyper-V",
+    "VMware Workstation",
+    "Proxmox VE",
+    "Snapshot",
+    "Disque virtuel",
+    "Datastore",
+    "Conteneur LXC"
+   ],
+   "approfondir": [
+    "vir-01",
+    "cp5-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m10",
+   "module": 7,
+   "domain": "automatisation",
+   "title": "Scripting avancé et déploiement automatisé",
+   "summary": "Aller plus loin en Bash, démarrer PowerShell et automatiser l'installation des systèmes.",
+   "objectifs": [
+    "Utilisation des structures avancées en Bash",
+    "Introduction à PowerShell",
+    "Gestion de fichiers et logs avec scripts",
+    "Déploiement automatisé d'OS"
+   ],
+   "sections": [
+    {
+     "title": "Utilisation des structures avancées en Bash",
+     "text": "Fonctions, tableaux, case, lecture de fichiers ligne à ligne, arrêt sur erreur.",
+     "code": "#!/bin/bash\nset -euo pipefail\nlog() { echo \"$(date '+%F %T') $*\" >> /var/log/monscript.log; }\nwhile IFS=';' read -r login nom; do\n  log \"Traitement de $login\"\ndone < comptes.csv"
+    },
+    {
+     "title": "Introduction à PowerShell",
+     "text": "Cmdlets Verbe-Nom, objets, pipeline, aide intégrée.",
+     "code": "Get-Command *service*\nGet-Service | Where-Object Status -eq 'Stopped'\nGet-Help Get-Service -Examples"
+    },
+    {
+     "title": "Gestion de fichiers et logs avec scripts",
+     "text": "Nettoyer les fichiers anciens, archiver, écrire un journal horodaté.",
+     "code": "Get-ChildItem C:\\Logs -Recurse | Where LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item -WhatIf\nfind /var/log/monapp -name '*.log' -mtime +30 -delete"
+    },
+    {
+     "title": "Déploiement automatisé d'OS",
+     "text": "Image généralisée (Sysprep), démarrage réseau PXE, fichier de réponse pour une installation sans question. MDT, encore enseigné, est retiré par Microsoft depuis janvier 2026 : Autopilot ou Configuration Manager le remplacent en entreprise."
+    }
+   ],
+   "termes": [
+    "Script Bash",
+    "Fonction",
+    "Gestion des erreurs",
+    "PowerShell",
+    "Cmdlet",
+    "Pipeline PowerShell",
+    "Journal de script",
+    "Déploiement de postes",
+    "Sysprep",
+    "PXE",
+    "MDT"
+   ],
+   "approfondir": [
+    "cp6-01",
+    "cp6-02",
+    "cp9-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m13",
+   "module": 8,
+   "domain": "windows-server",
+   "title": "Administration et supervision des serveurs Windows et Linux",
+   "summary": "Administrer les deux familles de serveurs et surveiller leur santé avec les outils intégrés.",
+   "objectifs": [
+    "Les rôles d'un serveur Windows",
+    "Gestion des utilisateurs et groupes AD",
+    "Administration Linux",
+    "Supervision des serveurs avec outils intégrés",
+    "Comparaison des gestions des OS serveur"
+   ],
+   "sections": [
+    {
+     "title": "Les rôles d'un serveur Windows",
+     "text": "AD DS, DNS, DHCP, fichiers, impression, IIS, Hyper-V, WSUS : on n'installe que ce qui est nécessaire.",
+     "code": "Get-WindowsFeature | Where Installed"
+    },
+    {
+     "title": "Gestion des utilisateurs et groupes AD",
+     "text": "OU, groupes, AGDLP, délégation aux techniciens N1 pour la réinitialisation des mots de passe."
+    },
+    {
+     "title": "Administration Linux",
+     "text": "Paquets, services systemd, comptes et droits, journaux, connexion SSH par clé."
+    },
+    {
+     "title": "Supervision des serveurs avec outils intégrés",
+     "text": "Windows : Gestionnaire de serveur, Observateur d'événements, Moniteur de performances, Windows Admin Center. Linux : top, free, df, journalctl, ss.",
+     "code": "Get-Counter '\\Processor(_Total)\\% Processor Time'\njournalctl -p err --since today"
+    },
+    {
+     "title": "Comparaison des gestions des OS serveur",
+     "text": "Windows : consoles graphiques, PowerShell, GPO, licences. Linux : ligne de commande, fichiers texte dans /etc, paquets libres. Les principes restent les mêmes : moindre privilège, mises à jour, journaux, sauvegardes."
+    }
+   ],
+   "termes": [
+    "Rôle Windows Server",
+    "Windows Admin Center",
+    "Groupe AD",
+    "Délégation",
+    "systemd",
+    "journalctl",
+    "Observateur d'événements",
+    "Processus"
+   ],
+   "approfondir": [
+    "srv-01",
+    "cp2-02",
+    "lin-02"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m11",
+   "module": 9,
+   "domain": "reseaux",
+   "title": "Services réseau avancés et interconnexions",
+   "summary": "Relier les réseaux entre eux, les sécuriser et surveiller la qualité du trafic.",
+   "objectifs": [
+    "Le rôle des services réseau",
+    "Configuration d'une interconnexion réseau",
+    "Sécurisation des accès réseau",
+    "Surveillance réseau et QoS"
+   ],
+   "sections": [
+    {
+     "title": "Le rôle des services réseau",
+     "text": "DHCP, DNS, NTP, annuaire, proxy, VPN : ce sont eux qui rendent le réseau utilisable. Une panne de DNS ou de DHCP touche tout le monde en même temps."
+    },
+    {
+     "title": "Configuration d'une interconnexion réseau",
+     "text": "Routage entre VLAN (routeur ou switch de niveau 3), routes statiques ou OSPF entre sites, NAT vers Internet, VPN site à site.",
+     "code": "ip route 10.2.0.0 255.255.0.0 10.0.0.2\nshow ip route"
+    },
+    {
+     "title": "Sécurisation des accès réseau",
+     "text": "Pare-feu en refus par défaut, ACL, DMZ pour les serveurs exposés, 802.1X pour les prises et le Wi-Fi, VPN avec MFA pour les nomades."
+    },
+    {
+     "title": "Surveillance réseau et QoS",
+     "text": "SNMP et supervision pour le débit et l'état des ports ; la QoS donne la priorité à la voix et à la visio quand le lien sature."
+    }
+   ],
+   "termes": [
+    "DHCP",
+    "DNS",
+    "NTP",
+    "Routage",
+    "OSPF",
+    "NAT",
+    "VPN",
+    "Pare-feu",
+    "DMZ",
+    "802.1X",
+    "SNMP",
+    "QoS",
+    "Bande passante"
+   ],
+   "approfondir": [
+    "res-04",
+    "cp7-01",
+    "cp7-02"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m14",
+   "module": 10,
+   "domain": "reseaux",
+   "title": "Réseau IP avancé et sécurité réseau",
+   "summary": "Protocoles avancés, DHCP poussé, contrôle d'accès aux ports et défense du réseau.",
+   "objectifs": [
+    "Protocoles IP avancés",
+    "Configuration d'un serveur DHCP avancé",
+    "VLAN dynamiques et 802.1X",
+    "Outils de défense réseau"
+   ],
+   "sections": [
+    {
+     "title": "Protocoles IP avancés",
+     "text": "IPv6 (128 bits, pas de diffusion, autoconfiguration), ICMP, routage dynamique OSPF, NAT/PAT, IPsec."
+    },
+    {
+     "title": "Configuration d'un serveur DHCP avancé",
+     "text": "Réservations, options par étendue, relais DHCP vers un serveur central, basculement entre deux serveurs, durée de bail adaptée.",
+     "code": "interface vlan 30\n ip helper-address 192.168.10.10"
+    },
+    {
+     "title": "VLAN dynamiques et 802.1X",
+     "text": "Le poste s'authentifie avant d'accéder au réseau ; le serveur RADIUS indique au switch dans quel VLAN placer le port."
+    },
+    {
+     "title": "Outils de défense réseau",
+     "text": "Pare-feu, IDS/IPS (Suricata), proxy filtrant, port-security sur les switchs, segmentation, centralisation des journaux dans un SIEM."
+    }
+   ],
+   "termes": [
+    "IPv6",
+    "ICMP",
+    "OSPF",
+    "NAT",
+    "IPsec",
+    "Relais DHCP",
+    "Réservation DHCP",
+    "Bail DHCP",
+    "VLAN dynamique",
+    "802.1X",
+    "RADIUS",
+    "IDS",
+    "SIEM"
+   ],
+   "approfondir": [
+    "cp4-03",
+    "cp7-03",
+    "cp2-04"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m15",
+   "module": 11,
+   "domain": "windows",
+   "title": "Maintenance et mise à jour des postes de travail",
+   "summary": "Garder un parc de postes à jour, homogène et suivi.",
+   "objectifs": [
+    "Cycle de vie des postes",
+    "Mises à jour Windows",
+    "Déploiement automatisé avec MDT",
+    "Surveillance et audit des postes"
+   ],
+   "sections": [
+    {
+     "title": "Cycle de vie des postes",
+     "text": "Achat, préparation, affectation, maintenance, renouvellement (souvent 4 à 5 ans), effacement sécurisé, recyclage ; chaque étape tracée dans GLPI."
+    },
+    {
+     "title": "Mises à jour Windows",
+     "text": "Correctifs mensuels déployés par anneaux (postes pilotes puis généralisation) via WSUS, Windows Update for Business ou Intune.",
+     "code": "Get-HotFix | Sort-Object InstalledOn -Descending | Select -First 5"
+    },
+    {
+     "title": "Déploiement automatisé avec MDT",
+     "text": "Partage de déploiement, import de l'image, des pilotes et des applications, séquence de tâches, démarrage WinPE en PXE. Outil retiré par Microsoft en janvier 2026 : à connaître pour la formation et les parcs existants."
+    },
+    {
+     "title": "Surveillance et audit des postes",
+     "text": "Inventaire remonté par l'agent GLPI, état de l'antivirus et du chiffrement, correctifs manquants, journaux d'événements ; tout écart devient un ticket.",
+     "code": "Get-MpComputerStatus | Select AntivirusEnabled, AntivirusSignatureLastUpdated\nmanage-bde -status C:"
+    }
+   ],
+   "termes": [
+    "Cycle de vie du matériel",
+    "Windows Update",
+    "WSUS",
+    "Gestion des correctifs",
+    "MDT",
+    "PXE",
+    "Déploiement de postes",
+    "Agent GLPI",
+    "Microsoft Defender",
+    "BitLocker"
+   ],
+   "approfondir": [
+    "cp9-01",
+    "cp9-02",
+    "win-02"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m08",
+   "module": 12,
+   "domain": "cybersecurite",
+   "title": "Cybersécurité de base",
+   "summary": "Les fondamentaux pour protéger les systèmes et les utilisateurs.",
+   "objectifs": [
+    "Notions de base en sécurité",
+    "Politique de mot de passe",
+    "Bonnes pratiques utilisateurs",
+    "Mesures correctives de base",
+    "Évaluation de l'exposition d'un système"
+   ],
+   "sections": [
+    {
+     "title": "Notions de base en sécurité",
+     "text": "Objectifs DICT (disponibilité, intégrité, confidentialité, traçabilité), menaces (hameçonnage, rançongiciel, vol d'identifiants) et principe du moindre privilège."
+    },
+    {
+     "title": "Politique de mot de passe",
+     "text": "Longueur avant complexité, mot de passe unique par service, gestionnaire de mots de passe, MFA ; dans AD, stratégie de domaine et stratégies affinées pour les administrateurs.",
+     "code": "Get-ADDefaultDomainPasswordPolicy"
+    },
+    {
+     "title": "Bonnes pratiques utilisateurs",
+     "text": "Verrouiller sa session, se méfier des liens et pièces jointes, ne pas brancher de clé inconnue, signaler tout doute au support."
+    },
+    {
+     "title": "Mesures correctives de base",
+     "text": "Appliquer les correctifs, désactiver services et comptes inutiles, activer pare-feu et antivirus, retirer les droits administrateur superflus, vérifier les sauvegardes."
+    },
+    {
+     "title": "Évaluation de l'exposition d'un système",
+     "text": "Lister ce qui est accessible : ports ouverts, services, versions, comptes. Sur ses propres systèmes uniquement.",
+     "code": "ss -tulpn\nnmap -sV 192.168.10.30"
+    }
+   ],
+   "termes": [
+    "Cybersécurité",
+    "DICT",
+    "Principe du moindre privilège",
+    "Mot de passe",
+    "Stratégie de mot de passe",
+    "MFA",
+    "Hameçonnage",
+    "Sensibilisation",
+    "Durcissement",
+    "Surface d'attaque",
+    "Scan de ports"
+   ],
+   "approfondir": [
+    "sec-01",
+    "cp1-04"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m06",
+   "module": 13,
+   "domain": "linux",
+   "title": "Serveurs Linux — Services réseau et automatisation",
+   "summary": "Fournir DHCP et DNS depuis Linux, automatiser avec Bash et cron, sécuriser le serveur.",
+   "objectifs": [
+    "Installation et configuration d'un service DHCP",
+    "Introduction à Bash scripting",
+    "Planification des tâches avec crontab",
+    "Configuration d'un service DNS sur Linux",
+    "Sécurisation d'un serveur Linux"
+   ],
+   "sections": [
+    {
+     "title": "Installation et configuration d'un service DHCP",
+     "text": "Kea (successeur d'isc-dhcp-server) distribue les adresses : on déclare l'interface, le sous-réseau, la plage et les options routeur et DNS, puis on teste la configuration.",
+     "code": "sudo apt install kea-dhcp4-server\nsudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf\nsudo systemctl restart kea-dhcp4-server"
+    },
+    {
+     "title": "Introduction à Bash scripting",
+     "text": "Un script enchaîne des commandes : shebang, variables, conditions, boucles, code de retour.",
+     "code": "#!/bin/bash\nfor ip in 192.168.10.10 192.168.10.30; do\n  ping -c1 -W1 \"$ip\" >/dev/null && echo \"$ip OK\" || echo \"$ip KO\"\ndone"
+    },
+    {
+     "title": "Planification des tâches avec crontab",
+     "text": "Cinq champs : minute, heure, jour du mois, mois, jour de semaine.",
+     "code": "crontab -e\n30 2 * * * /opt/scripts/sauvegarde.sh >> /var/log/sauvegarde.log 2>&1"
+    },
+    {
+     "title": "Configuration d'un service DNS sur Linux",
+     "text": "Avec BIND9 : déclarer la zone dans named.conf.local, écrire le fichier de zone (SOA, NS, A), vérifier puis redémarrer.",
+     "code": "sudo apt install bind9\nsudo named-checkzone labo.lan /etc/bind/db.labo.lan\ndig @127.0.0.1 srv1.labo.lan"
+    },
+    {
+     "title": "Sécurisation d'un serveur Linux",
+     "text": "Pare-feu limité aux ports des services, SSH durci, fail2ban, mises à jour automatiques de sécurité, comptes nominatifs et revue des journaux."
+    }
+   ],
+   "termes": [
+    "Kea DHCP",
+    "DHCP",
+    "Script Bash",
+    "Variable",
+    "Boucle",
+    "cron",
+    "BIND",
+    "DNS",
+    "Zone DNS",
+    "fail2ban",
+    "Pare-feu"
+   ],
+   "approfondir": [
+    "lin-02",
+    "cp6-02",
+    "cp3-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m07",
+   "module": 14,
+   "domain": "sauvegarde",
+   "title": "Sauvegarde et supervision",
+   "summary": "Protéger les données et surveiller l'état des serveurs.",
+   "objectifs": [
+    "Stratégies de sauvegarde",
+    "Outils de sauvegarde Linux",
+    "Principes de supervision",
+    "Analyse des métriques système",
+    "Procédures de backup et supervision"
+   ],
+   "sections": [
+    {
+     "title": "Stratégies de sauvegarde",
+     "text": "Complète, incrémentielle, différentielle ; règle 3-2-1 ; rétention définie ; RPO et RTO fixés avec les métiers."
+    },
+    {
+     "title": "Outils de sauvegarde Linux",
+     "text": "tar pour archiver, rsync pour synchroniser, mysqldump pour les bases, et des logiciels dédiés (Proxmox Backup Server, Bacula, BorgBackup) pour aller plus loin.",
+     "code": "tar -czf /sauvegardes/etc-$(date +%F).tar.gz /etc\nrsync -avz --dry-run /var/www/ backup@nas:/sauvegardes/www/"
+    },
+    {
+     "title": "Principes de supervision",
+     "text": "Un outil (Zabbix, Centreon, Nagios) interroge régulièrement serveurs et équipements via agent ou SNMP, compare aux seuils et alerte avant que l'utilisateur ne soit gêné."
+    },
+    {
+     "title": "Analyse des métriques système",
+     "text": "Processeur, mémoire, disque, réseau : on regarde la tendance, pas une valeur isolée.",
+     "code": "uptime        # charge moyenne\nfree -h       # mémoire et swap\ndf -h         # espace disque\ntop           # processus les plus actifs"
+    },
+    {
+     "title": "Procédures de backup et supervision",
+     "text": "Chaque matin : rapport de sauvegarde et alertes de supervision consultés, ticket ouvert pour chaque échec. Chaque trimestre : test de restauration documenté."
+    }
+   ],
+   "termes": [
+    "Sauvegarde",
+    "Règle 3-2-1",
+    "Rétention",
+    "RPO",
+    "RTO",
+    "Archive tar",
+    "rsync",
+    "Supervision",
+    "SNMP",
+    "Processus",
+    "Fichier d'échange"
+   ],
+   "approfondir": [
+    "sav-01",
+    "cp8-01",
+    "cp8-02"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m12",
+   "module": 15,
+   "domain": "sauvegarde",
+   "title": "Sauvegarde & restauration, continuité d'activité",
+   "summary": "Concevoir, automatiser et éprouver la sauvegarde pour garantir la reprise.",
+   "objectifs": [
+    "Stratégie de sauvegarde adaptée",
+    "La restauration de données",
+    "Automatisation des sauvegardes critiques",
+    "Continuité d'activité & PRA"
+   ],
+   "sections": [
+    {
+     "title": "Stratégie de sauvegarde adaptée",
+     "text": "Partir de la criticité de chaque application (RPO, RTO), choisir fréquence, type et rétention, appliquer 3-2-1 avec une copie hors ligne ou immuable."
+    },
+    {
+     "title": "La restauration de données",
+     "text": "Fichier, VM, base de données ou serveur complet : chaque type se teste, avec mesure du temps nécessaire."
+    },
+    {
+     "title": "Automatisation des sauvegardes critiques",
+     "text": "Script en tâche planifiée ou logiciel de sauvegarde, journal, alerte en cas d'échec, contrôle de la taille et de l'intégrité des fichiers produits.",
+     "code": "0 2 * * * /opt/scripts/sauvegarde-glpi.sh || logger -t sauvegarde \"ECHEC sauvegarde GLPI\""
+    },
+    {
+     "title": "Continuité d'activité & PRA",
+     "text": "Le PRA décrit le redémarrage après sinistre (ordre : réseau, AD/DNS, stockage, applications) ; le PCA organise le travail en mode dégradé pendant la crise."
+    }
+   ],
+   "termes": [
+    "Sauvegarde",
+    "RPO",
+    "RTO",
+    "Règle 3-2-1",
+    "Sauvegarde immuable",
+    "Restauration",
+    "Test de restauration",
+    "Tâche planifiée",
+    "PRA",
+    "PCA"
+   ],
+   "approfondir": [
+    "cp8-01",
+    "cp8-02",
+    "sav-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m16",
+   "module": 16,
+   "domain": "cybersecurite",
+   "title": "Cybersécurité et sécurité des systèmes d'information",
+   "summary": "Identifier les menaces et organiser la protection du SI.",
+   "objectifs": [
+    "Identification des menaces en entreprise",
+    "Sécurisation des flux réseau",
+    "Politiques de sécurité système",
+    "Supervision de la sécurité réseau"
+   ],
+   "sections": [
+    {
+     "title": "Identification des menaces en entreprise",
+     "text": "Hameçonnage, rançongiciels, vol d'identifiants, failles non corrigées, erreurs internes. L'analyse de risques classe ces menaces selon leur probabilité et leur impact."
+    },
+    {
+     "title": "Sécurisation des flux réseau",
+     "text": "Matrice des flux autorisés entre zones, pare-feu en refus par défaut, chiffrement (TLS, VPN, SSH), DMZ, segmentation."
+    },
+    {
+     "title": "Politiques de sécurité système",
+     "text": "PSSI et charte, durcissement des serveurs et postes (référentiels ANSSI, CIS), gestion des correctifs, comptes administrateurs séparés (modèle en tiers)."
+    },
+    {
+     "title": "Supervision de la sécurité réseau",
+     "text": "Journaux centralisés dans un SIEM, IDS sur les points de passage, EDR sur les postes, procédure de réponse à incident."
+    }
+   ],
+   "termes": [
+    "Rançongiciel",
+    "Hameçonnage",
+    "Analyse de risques",
+    "Pare-feu",
+    "Segmentation réseau",
+    "Politique de sécurité",
+    "Durcissement",
+    "Modèle en tiers",
+    "SIEM",
+    "IDS",
+    "EDR",
+    "Réponse à incident"
+   ],
+   "approfondir": [
+    "sec-02",
+    "cp7-03",
+    "cp7-04"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m17",
+   "module": 17,
+   "domain": "automatisation",
+   "title": "Supervision et automatisation des systèmes",
+   "summary": "Laisser les outils surveiller et configurer pour vous.",
+   "objectifs": [
+    "Introduction à l'automatisation système",
+    "Supervision des services critiques",
+    "Automatisation de la configuration réseau",
+    "Automatisation de la sauvegarde réseau"
+   ],
+   "sections": [
+    {
+     "title": "Introduction à l'automatisation système",
+     "text": "Scripts, tâches planifiées, outils de configuration (Ansible, GPO, DSC) : une configuration décrite une fois s'applique partout de façon identique."
+    },
+    {
+     "title": "Supervision des services critiques",
+     "text": "Pour chaque service : test de disponibilité (port, page web), seuils, alerte et redémarrage automatique si possible.",
+     "code": "systemctl is-active apache2 || systemctl restart apache2"
+    },
+    {
+     "title": "Automatisation de la configuration réseau",
+     "text": "Modèles de configuration et outils comme Ansible pour pousser la même configuration (VLAN, NTP, bannière) sur tous les équipements, avec simulation préalable.",
+     "code": "ansible-playbook -i inventaire.ini switchs.yml --check"
+    },
+    {
+     "title": "Automatisation de la sauvegarde réseau",
+     "text": "Sauvegarde planifiée et horodatée des configurations des switchs, routeurs et pare-feux (TFTP, SCP ou outil dédié), avec comparaison des versions pour détecter les changements."
+    }
+   ],
+   "termes": [
+    "Automatisation",
+    "Ansible",
+    "Idempotence",
+    "Tâche planifiée",
+    "Supervision",
+    "Switch",
+    "Infrastructure as Code"
+   ],
+   "approfondir": [
+    "cp6-03",
+    "aut-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m18",
+   "module": 18,
+   "domain": "sauvegarde",
+   "title": "Résilience, continuité et procédures d'urgence",
+   "summary": "Prévoir l'imprévu : risques, maintenances et plan d'urgence.",
+   "objectifs": [
+    "Notions de continuité de service",
+    "Analyse des risques système",
+    "Gestion des interruptions planifiées",
+    "Plan d'urgence informatique"
+   ],
+   "sections": [
+    {
+     "title": "Notions de continuité de service",
+     "text": "Haute disponibilité, redondance (alimentations, disques, liens, serveurs), onduleurs, PCA : le service continue malgré la panne d'un élément."
+    },
+    {
+     "title": "Analyse des risques système",
+     "text": "Pour chaque risque (panne, sinistre, attaque, erreur) : probabilité, impact, mesure de réduction, responsable."
+    },
+    {
+     "title": "Gestion des interruptions planifiées",
+     "text": "Demande de changement, créneau hors heures critiques, annonce aux utilisateurs, plan de retour arrière, vérifications après intervention."
+    },
+    {
+     "title": "Plan d'urgence informatique",
+     "text": "Qui appeler, dans quel ordre agir, où trouver les accès et les sauvegardes, comment communiquer ; imprimé et accessible même si le SI est à l'arrêt."
+    }
+   ],
+   "termes": [
+    "Haute disponibilité",
+    "Redondance",
+    "Onduleur",
+    "PCA",
+    "PRA",
+    "Analyse de risques",
+    "Interruption planifiée",
+    "Gestion des changements"
+   ],
+   "approfondir": [
+    "cp8-02",
+    "sav-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m19",
+   "module": 19,
+   "domain": "cybersecurite",
+   "title": "Projet de sécurisation d'une infrastructure complète",
+   "summary": "Mettre en pratique : analyser, protéger, déployer et superviser une infrastructure.",
+   "objectifs": [
+    "Analyse d'une infrastructure à sécuriser",
+    "Préparation d'un plan de sauvegarde",
+    "Déploiement d'un service de postes clients",
+    "Préparation d'une supervision de l'infra"
+   ],
+   "sections": [
+    {
+     "title": "Analyse d'une infrastructure à sécuriser",
+     "text": "Inventaire (équipements, services, comptes, flux), schéma réseau, points faibles (services exposés, comptes partagés, absence de MFA), priorisation des actions."
+    },
+    {
+     "title": "Préparation d'un plan de sauvegarde",
+     "text": "Tableau par service : données, fréquence, type, rétention, emplacement, responsable, RPO/RTO, date du dernier test de restauration."
+    },
+    {
+     "title": "Déploiement d'un service de postes clients",
+     "text": "Image ou installation automatisée, jonction au domaine, GPO de sécurité, logiciels standard, agent d'inventaire, BitLocker."
+    },
+    {
+     "title": "Préparation d'une supervision de l'infra",
+     "text": "Liste des éléments à surveiller (serveurs, services, switchs, sauvegardes, certificats), seuils, destinataires des alertes, tableau de bord."
+    }
+   ],
+   "termes": [
+    "Inventaire du parc",
+    "Surface d'attaque",
+    "Sauvegarde",
+    "RPO",
+    "RTO",
+    "Déploiement de postes",
+    "GPO",
+    "Supervision",
+    "Documentation technique"
+   ],
+   "approfondir": [
+    "cp8-01",
+    "cp9-01",
+    "sec-02"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m20",
+   "module": 20,
+   "domain": "windows-server",
+   "title": "Administration et supervision des serveurs Windows et Linux",
+   "summary": "Projet de synthèse : construire et administrer une infrastructure complète.",
+   "objectifs": [
+    "Projet d'administration complet (infrastructure, réseau, sécurité, sauvegarde, supervision, déploiement)"
+   ],
+   "sections": [
+    {
+     "title": "Projet d'administration complet (infrastructure, réseau, sécurité, sauvegarde, supervision, déploiement)",
+     "text": "Étapes conseillées : 1) plan d'adressage et schéma ; 2) réseau (VLAN, routage, pare-feu) ; 3) AD, DNS, DHCP ; 4) serveurs Linux et services ; 5) GLPI ; 6) sauvegarde testée ; 7) supervision ; 8) déploiement des postes ; 9) documentation technique avec captures et procédures. Chaque étape est vérifiée avant de passer à la suivante."
+    }
+   ],
+   "termes": [
+    "Plan d'adressage",
+    "Documentation technique",
+    "Active Directory",
+    "DHCP",
+    "DNS",
+    "Pare-feu",
+    "Sauvegarde",
+    "Supervision",
+    "Déploiement de postes",
+    "GLPI"
+   ],
+   "approfondir": [
+    "cp2-01",
+    "cp3-04",
+    "cp4-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m21",
+   "module": 21,
+   "domain": "active-directory",
+   "title": "Projets pratiques en situation d'entreprise",
+   "summary": "Concevoir le réseau local d'une entreprise avec ses services d'annuaire.",
+   "objectifs": [
+    "Conception d'une architecture réseau locale avec serveur AD, DNS, DHCP"
+   ],
+   "sections": [
+    {
+     "title": "Conception d'une architecture réseau locale avec serveur AD, DNS, DHCP",
+     "text": "Exemple pour 40 postes : VLAN Postes, Serveurs et Invités ; deux contrôleurs de domaine qui sont aussi DNS ; DHCP avec étendue par VLAN et relais ; nommage des machines ; OU et groupes par service ; GPO de base. Livrables : schéma, plan d'adressage, procédures d'installation et de vérification.",
+     "code": "dcdiag\nGet-DhcpServerv4Scope\nResolve-DnsName srv-dc01.ad-lab.test"
+    }
+   ],
+   "termes": [
+    "Contrôleur de domaine",
+    "Rôle DNS Windows",
+    "Rôle DHCP Windows",
+    "VLAN",
+    "Plan d'adressage",
+    "Unité d'organisation",
+    "GPO",
+    "Relais DHCP"
+   ],
+   "approfondir": [
+    "cp2-01",
+    "cp2-04",
+    "cp4-01"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m22",
+   "module": 22,
+   "domain": "linux",
+   "title": "Intégration Linux et services réseau",
+   "summary": "Placer des serveurs Linux dans l'architecture et les sécuriser.",
+   "objectifs": [
+    "Installation et sécurisation des services Linux dans une architecture réseau"
+   ],
+   "sections": [
+    {
+     "title": "Installation et sécurisation des services Linux dans une architecture réseau",
+     "text": "Serveur placé dans le VLAN Serveurs avec IP fixe et nom dans le DNS ; services (web, GLPI, partage, supervision) installés depuis les dépôts ; pare-feu limité aux réseaux clients ; SSH par clé depuis le réseau d'administration ; journaux envoyés au serveur central ; sauvegarde intégrée au plan.",
+     "code": "sudo ufw allow from 192.168.10.0/24 to any port 443\nsudo ufw allow from 192.168.99.0/24 to any port 22\nsudo ufw enable && sudo ufw status verbose"
+    }
+   ],
+   "termes": [
+    "Configuration réseau Linux",
+    "Apache",
+    "Samba",
+    "SSH",
+    "Pare-feu",
+    "syslog",
+    "Segmentation réseau"
+   ],
+   "approfondir": [
+    "cp3-01",
+    "cp3-03",
+    "cp3-04"
+   ],
+   "demo": 0
+  },
+  {
+   "id": "m23",
+   "module": 23,
+   "domain": "virtualisation",
+   "title": "Virtualisation et déploiement de postes",
+   "summary": "Une plateforme virtualisée qui héberge les serveurs, se sauvegarde et déploie les postes.",
+   "objectifs": [
+    "Solution de virtualisation avec sauvegarde et déploiement de postes"
+   ],
+   "sections": [
+    {
+     "title": "Solution de virtualisation avec sauvegarde et déploiement de postes",
+     "text": "Hôte Proxmox (ou Hyper-V) hébergeant DC, serveur de fichiers et serveur de déploiement ; sauvegardes des VM planifiées vers un stockage séparé et restauration testée ; image de poste déployée en PXE puis jointe au domaine. On documente l'architecture et la procédure de reprise.",
+     "code": "vzdump 101 --storage backup-nfs --mode snapshot\nqmrestore /mnt/pve/backup-nfs/dump/vzdump-qemu-101-*.vma.zst 901"
+    }
+   ],
+   "termes": [
+    "Proxmox VE",
+    "Machine virtuelle",
+    "Sauvegarde",
+    "Test de restauration",
+    "PXE",
+    "Déploiement de postes",
+    "NFS"
+   ],
+   "approfondir": [
+    "cp5-01",
+    "cp9-01",
+    "cp8-02"
+   ],
+   "demo": 0
+  }
+ ]
+}

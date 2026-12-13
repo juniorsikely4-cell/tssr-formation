@@ -1,0 +1,607 @@
+@dom reseaux
+
+## APIPA
+sigle: Automatic Private IP Addressing
+syn: adresse 169.254; auto-IP; adresse autoconfigurée
+simple: Adresse 169.254.x.x qu'un poste Windows se donne tout seul quand il ne trouve pas de serveur DHCP. Elle signale un problème : le poste ne peut parler qu'aux voisins dans le même cas.
+tech: Mécanisme de lien local (plage 169.254.0.0/16, RFC 3927). Après l'échec du cycle DHCP, Windows tire une adresse au hasard dans la plage, vérifie par ARP qu'elle est libre et l'utilise sans passerelle ni DNS. Le poste continue de relancer des demandes DHCP en arrière-plan.
+cas: Un utilisateur n'a plus Internet. ipconfig affiche 169.254.12.40 : le poste est bien configuré en DHCP mais n'a reçu aucune réponse. On contrôle le câble ou le Wi-Fi, le port du switch et son VLAN, puis l'état du service DHCP (étendue pleine, service arrêté, relais DHCP absent).
+cmd: windows | ipconfig /all | Affiche la configuration IP complète de chaque carte | Si « Adresse IPv4 » commence par 169.254 et « DHCP activé : Oui », aucune réponse DHCP n'a été reçue
+cmd: windows | ipconfig /release && ipconfig /renew | Libère puis redemande une adresse au serveur DHCP | Vérifie si le serveur DHCP répond maintenant (adresse correcte obtenue) ou non (message d'expiration)
+voir: DHCP; Adresse IP; Bail DHCP; Passerelle par défaut; Relais DHCP
+cours: res-02; win-02
+
+## Adresse IP
+sigle: Internet Protocol address
+syn: IP; adresse IPv4; IPv4
+simple: Numéro unique qui identifie un appareil sur un réseau, comme une adresse postale permet de livrer un colis.
+tech: En IPv4, 32 bits notés en quatre octets décimaux (192.168.1.20). Associée à un masque qui délimite la partie réseau et la partie hôte. Plages privées (RFC 1918) : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. Couche 3 du modèle OSI.
+cas: Pour installer un serveur, on lui fixe une adresse statique (192.168.10.10/24) afin que les postes le retrouvent toujours au même endroit, alors que les postes reçoivent la leur par DHCP.
+cmd: windows | ipconfig | Affiche adresse IPv4, masque et passerelle de chaque carte | Vérifie que le poste a une adresse dans le bon réseau
+cmd: linux | ip -br address | Affiche les adresses des interfaces en une ligne par carte | Vérifie l'adresse et l'état UP/DOWN de chaque interface
+voir: Masque de sous-réseau; IPv6; DHCP; Passerelle par défaut; CIDR
+cours: res-02; res-01
+
+## Masque de sous-réseau
+syn: masque; netmask; subnet mask
+simple: Valeur qui indique quelle partie d'une adresse IP désigne le réseau et quelle partie désigne l'appareil.
+tech: Suite de bits à 1 (partie réseau) puis à 0 (partie hôte). 255.255.255.0 = /24 = 24 bits réseau, 254 hôtes utilisables. Un ET logique entre adresse et masque donne l'adresse réseau ; deux machines communiquent directement seulement si elles ont la même adresse réseau.
+cas: Un poste en 192.168.1.50/24 n'arrive pas à joindre l'imprimante 192.168.1.200 : son masque a été saisi en 255.255.255.128 (/25), il croit donc l'imprimante sur un autre réseau et passe par la passerelle.
+voir: Adresse IP; CIDR; Sous-réseau
+cours: res-02
+
+## CIDR
+sigle: Classless Inter-Domain Routing
+syn: notation slash; préfixe réseau
+simple: Façon courte d'écrire un masque : /24 veut dire « les 24 premiers bits désignent le réseau ».
+tech: Remplace les anciennes classes A, B, C. Le nombre d'adresses d'un bloc vaut 2^(32-préfixe). /26 = 64 adresses, 62 utilisables. Permet aussi l'agrégation de routes (super-réseau).
+cas: Pour un réseau Wi-Fi invités d'environ 50 appareils, on choisit un /26 plutôt qu'un /24 afin de ne pas gaspiller d'adresses.
+voir: Masque de sous-réseau; Sous-réseau; Adresse IP
+cours: res-02
+
+## Sous-réseau
+syn: subnet; subnetting; découpage réseau
+simple: Petit réseau obtenu en découpant un réseau plus grand, pour séparer les services ou les étages.
+tech: On emprunte des bits à la partie hôte pour créer plusieurs réseaux. Chaque sous-réseau a son adresse réseau, sa diffusion et sa plage utilisable, et nécessite un routage pour communiquer avec les autres.
+cas: L'entreprise sépare 192.168.10.0/24 en quatre /26 : serveurs, postes, imprimantes, Wi-Fi. Une attaque sur le Wi-Fi invités n'atteint plus directement les serveurs.
+voir: CIDR; VLAN; Routage
+cours: res-02
+
+## Passerelle par défaut
+syn: gateway; default gateway; passerelle
+simple: Routeur auquel un appareil envoie tout ce qui doit sortir de son réseau local, par exemple vers Internet.
+tech: Adresse IP du routeur dans le même sous-réseau que le poste. Correspond à la route 0.0.0.0/0 de la table de routage du poste. Si elle est absente ou fausse, les échanges locaux fonctionnent mais pas les échanges distants.
+cas: Le poste joint le serveur local mais pas Internet : ipconfig montre une passerelle vide. On corrige l'option 003 (Routeur) de l'étendue DHCP.
+cmd: windows | route print -4 | Affiche la table de routage IPv4 du poste | Vérifie la présence d'une route 0.0.0.0 vers la bonne passerelle
+cmd: linux | ip route show default | Affiche la route par défaut | Vérifie l'adresse de la passerelle et l'interface utilisée
+voir: Routage; Table de routage; Adresse IP
+cours: res-02; res-04
+
+## DHCP
+sigle: Dynamic Host Configuration Protocol
+syn: serveur DHCP; attribution automatique d'adresses
+simple: Service qui donne automatiquement une adresse IP et les réglages réseau aux appareils qui se connectent.
+tech: Échange DORA en UDP 67/68 : Discover (diffusion), Offer, Request, Acknowledge. Le serveur distribue adresse, masque, passerelle (option 003), DNS (option 006) pour une durée appelée bail. Les réservations lient une adresse fixe à une adresse MAC.
+cas: Vingt nouveaux postes arrivent : grâce au DHCP ils obtiennent leur configuration dès le branchement, sans saisie manuelle et sans risque de doublon d'adresse.
+cmd: powershell | Get-DhcpServerv4Scope ; Get-DhcpServerv4ScopeStatistics | Liste les étendues DHCP du serveur et leur taux d'occupation | Vérifie qu'une étendue n'est pas pleine (PercentageInUse proche de 100)
+cmd: windows | ipconfig /all | Affiche notamment le serveur DHCP et la date d'expiration du bail | Vérifie quel serveur a attribué l'adresse
+voir: Bail DHCP; APIPA; Relais DHCP; Réservation DHCP; Étendue DHCP
+cours: res-02; srv-01
+
+## Bail DHCP
+syn: lease; durée de bail
+simple: Durée pendant laquelle un appareil peut garder l'adresse IP prêtée par le serveur DHCP.
+tech: Le client tente de renouveler à 50 % de la durée (T1) auprès de son serveur, puis à 87,5 % (T2) auprès de n'importe quel serveur. À expiration sans renouvellement, l'adresse est libérée.
+cas: Sur un Wi-Fi invités très fréquenté, on réduit le bail à 2 heures pour que les adresses des visiteurs partis se libèrent rapidement.
+voir: DHCP; Étendue DHCP
+cours: res-02
+
+## Étendue DHCP
+syn: scope; plage DHCP; pool DHCP
+simple: Plage d'adresses qu'un serveur DHCP a le droit de distribuer sur un réseau donné.
+tech: Définie par une adresse de début et de fin, un masque, des exclusions (adresses fixes des serveurs et imprimantes) et des options (passerelle, DNS, domaine). Une étendue par sous-réseau.
+cas: Les nouveaux postes du deuxième étage prennent des adresses APIPA : l'étendue de 50 adresses est pleine, on l'agrandit.
+voir: DHCP; Réservation DHCP; Bail DHCP
+cours: res-02
+
+## Réservation DHCP
+syn: adresse réservée; IP réservée
+simple: Règle qui garantit qu'un appareil précis reçoit toujours la même adresse du DHCP.
+tech: Associe une adresse MAC (ou un identifiant client) à une adresse IP de l'étendue. Avantage par rapport à une IP statique : la configuration reste centralisée sur le serveur.
+cas: L'imprimante du service comptable change d'adresse et les postes ne la trouvent plus : on crée une réservation basée sur sa MAC.
+voir: DHCP; Adresse MAC; Étendue DHCP
+cours: res-02
+
+## Relais DHCP
+syn: DHCP relay; ip helper-address; agent de relais
+simple: Fonction d'un routeur qui transmet les demandes DHCP d'un réseau vers un serveur DHCP situé dans un autre réseau.
+tech: Les Discover sont des diffusions, qui ne traversent pas les routeurs. Le relais les capte et les renvoie en unicast vers le serveur, en indiquant le réseau d'origine (champ giaddr) pour que le serveur choisisse la bonne étendue.
+cas: On crée un VLAN pour les invités : les postes restent en APIPA tant que l'on n'a pas ajouté « ip helper-address » sur l'interface du routeur de ce VLAN.
+cmd: cisco | interface vlan 30 ; ip helper-address 192.168.10.10 | Configure le relais DHCP sur l'interface du VLAN 30 vers le serveur 192.168.10.10 | Vérifie ensuite qu'un poste du VLAN 30 obtient une adresse de la bonne étendue
+voir: DHCP; VLAN; Diffusion
+cours: res-02; res-04
+
+## Adresse MAC
+sigle: Media Access Control
+syn: adresse physique; MAC; adresse matérielle
+simple: Identifiant inscrit dans chaque carte réseau, utilisé pour livrer les données sur le réseau local.
+tech: 48 bits notés en hexadécimal (00-1A-2B-3C-4D-5E). Les 24 premiers bits (OUI) identifient le fabricant. Utilisée en couche 2 par les switchs ; elle ne traverse pas les routeurs.
+cas: Pour créer une réservation DHCP ou repérer un poste dans la table d'un switch, on relève l'adresse physique avec ipconfig /all.
+cmd: windows | getmac /v | Liste les cartes réseau et leurs adresses MAC | Vérifie l'adresse physique de la carte réellement connectée
+cmd: cisco | show mac address-table | Affiche la table des adresses MAC apprises par le switch | Vérifie sur quel port un appareil est branché
+voir: ARP; Table CAM; Switch
+cours: res-03; res-01
+
+## ARP
+sigle: Address Resolution Protocol
+syn: résolution d'adresse; table ARP; cache ARP
+simple: Protocole qui retrouve l'adresse MAC correspondant à une adresse IP du réseau local.
+tech: Le poste diffuse « Qui a 192.168.1.1 ? », la machine concernée répond avec sa MAC, mise en cache quelques minutes. Sans authentification, ARP est exposé à l'usurpation (ARP spoofing).
+cas: Deux machines ont la même IP par erreur : la table ARP montre une MAC qui change sans cesse pour cette adresse, ce qui confirme le conflit.
+cmd: windows | arp -a | Affiche le cache ARP du poste | Vérifie quelle MAC correspond à une IP (passerelle, imprimante)
+cmd: linux | ip neigh | Affiche la table des voisins (équivalent ARP) | Vérifie l'état REACHABLE ou FAILED de chaque voisin
+voir: Adresse MAC; Diffusion; Adresse IP
+cours: res-03; res-01
+
+## Table CAM
+sigle: Content Addressable Memory
+syn: table MAC; table d'adresses MAC
+simple: Liste que tient un switch pour savoir quel appareil est branché sur quel port.
+tech: Le switch associe la MAC source de chaque trame reçue au port d'arrivée. Pour une MAC destination inconnue, il diffuse la trame sur tous les ports du VLAN (flooding). Les entrées expirent (300 s par défaut sur Cisco).
+cas: En TP, un ping entre deux PC remplit la table CAM : show mac address-table montre alors les deux MAC sur leurs ports respectifs.
+cmd: cisco | show mac address-table dynamic | Affiche les MAC apprises dynamiquement | Vérifie qu'un poste est vu sur le port attendu et dans le bon VLAN
+voir: Switch; Adresse MAC; VLAN
+cours: res-03
+
+## Switch
+syn: commutateur; switch réseau
+simple: Boîtier qui relie les appareils d'un réseau local et transmet les données uniquement au destinataire.
+tech: Équipement de couche 2 qui commute des trames selon la MAC de destination. Les modèles administrables gèrent VLAN, trunk, agrégation de liens, PoE, port-security. Un switch de niveau 3 sait aussi router entre VLAN.
+cas: Un nouveau bureau de 12 personnes : on installe un switch 24 ports PoE pour brancher postes, téléphones IP et borne Wi-Fi.
+cmd: cisco | show interfaces status | Résume l'état, le VLAN, la vitesse et le duplex de chaque port | Vérifie qu'un port est « connected » dans le bon VLAN
+voir: Table CAM; VLAN; Routeur; PoE
+cours: res-03
+
+## Routeur
+syn: router; équipement de routage
+simple: Appareil qui relie des réseaux différents et choisit le chemin des données entre eux.
+tech: Équipement de couche 3 qui transmet des paquets IP selon sa table de routage. Il sépare les domaines de diffusion et assure souvent NAT, filtrage et VPN.
+cas: La box de l'entreprise relie le réseau interne à Internet : c'est la passerelle par défaut des postes.
+cmd: cisco | show ip interface brief | Liste les interfaces, leurs adresses IP et leur état | Vérifie que les interfaces sont « up/up » avec la bonne adresse
+voir: Routage; Table de routage; Passerelle par défaut; NAT
+cours: res-04
+
+## Routage
+syn: routing; routage IP
+simple: Choix du chemin que prend un paquet pour aller d'un réseau à un autre.
+tech: Routage statique (routes saisies à la main) ou dynamique (OSPF, RIP, BGP). Le routeur choisit la route la plus précise (plus long préfixe), puis la distance administrative et la métrique.
+cas: Le site de Lyon ne joint pas celui de Paris : il manque la route statique vers 10.2.0.0/16 sur le routeur de Lyon.
+cmd: cisco | ip route 10.2.0.0 255.255.0.0 10.0.0.2 | Crée une route statique vers 10.2.0.0/16 via 10.0.0.2 | Vérifie ensuite avec show ip route que la route apparaît (code S)
+cmd: windows | tracert 8.8.8.8 | Liste les routeurs traversés jusqu'à la destination | Vérifie où s'arrête le chemin en cas de panne
+voir: Table de routage; Routeur; OSPF; Passerelle par défaut
+cours: res-04
+
+## Table de routage
+syn: routing table; routes
+simple: Liste des chemins connus par un routeur ou un poste pour atteindre chaque réseau.
+tech: Chaque entrée contient réseau de destination, masque, prochain saut, interface, métrique. Codes Cisco : C (connecté), S (statique), O (OSPF). La route 0.0.0.0/0 est la route par défaut.
+cas: Après ajout d'un réseau, on vérifie la table de routage du cœur de réseau pour s'assurer que le nouveau sous-réseau est connu.
+cmd: cisco | show ip route | Affiche la table de routage du routeur | Vérifie la présence de la route attendue et son prochain saut
+voir: Routage; Passerelle par défaut
+cours: res-04
+
+## OSPF
+sigle: Open Shortest Path First
+syn: protocole à état de liens
+simple: Protocole qui permet aux routeurs d'apprendre automatiquement les routes et de choisir le chemin le plus rapide.
+tech: Protocole de routage interne à état de liens (algorithme de Dijkstra). Coût basé sur la bande passante, découpage en zones (zone 0 = backbone), convergence rapide après une panne.
+cas: Dans un réseau de cinq sites, OSPF évite de maintenir des dizaines de routes statiques et bascule seul sur le lien de secours.
+cmd: cisco | show ip ospf neighbor | Liste les routeurs voisins OSPF | Vérifie que les voisinages sont à l'état FULL
+voir: Routage; Table de routage; BGP
+cours: res-04
+
+## BGP
+sigle: Border Gateway Protocol
+syn: routage Internet
+simple: Protocole qui échange les routes entre les grands réseaux qui forment Internet.
+tech: Protocole à vecteur de chemins entre systèmes autonomes (AS), sur TCP 179. Sélection des routes par attributs (AS-PATH, LOCAL_PREF…). Utilisé par les opérateurs et les entreprises multi-opérateurs.
+cas: Une panne mondiale d'un service en ligne est expliquée par une mauvaise annonce BGP : ses adresses n'étaient plus joignables.
+voir: Routage; OSPF
+cours: res-04
+
+## NAT
+sigle: Network Address Translation
+syn: translation d'adresses; PAT; masquerade
+simple: Technique qui remplace les adresses privées des appareils par une adresse publique pour sortir sur Internet.
+tech: Le routeur réécrit l'adresse source des paquets sortants et garde une table de correspondance pour les réponses. Le PAT (NAT avec ports) permet à des centaines de postes de partager une seule IP publique. La DNAT (redirection de port) publie un service interne.
+cas: Pour rendre accessible le serveur web interne, on crée une redirection du port 443 public vers 192.168.10.20:443.
+cmd: cisco | show ip nat translations | Affiche les traductions NAT en cours | Vérifie qu'un poste interne est bien traduit vers l'adresse publique
+voir: Routeur; Adresse IP; Pare-feu; Redirection de port
+cours: res-04
+
+## Redirection de port
+syn: port forwarding; DNAT; ouverture de port
+simple: Règle qui envoie vers une machine interne précise les connexions arrivant sur un port de l'adresse publique.
+tech: Forme de NAT de destination : IP publique:port externe → IP privée:port interne. À limiter au strict nécessaire et à combiner avec une règle de pare-feu.
+cas: Un prestataire doit accéder au serveur de supervision : plutôt qu'une redirection RDP exposée sur Internet, on lui fournit un accès VPN.
+voir: NAT; Pare-feu; Port réseau
+cours: res-04
+
+## Port réseau
+syn: port TCP; port UDP; numéro de port
+simple: Numéro qui indique à quel service d'une machine les données sont destinées (web, messagerie…).
+tech: Entier sur 16 bits (0 à 65535) de la couche transport. Ports bien connus : 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 3389 RDP, 445 SMB. Le couple IP + port forme une socket.
+cas: Le site intranet ne répond plus : on teste si le port 443 du serveur est ouvert pour savoir si le problème vient du réseau ou du service web.
+cmd: powershell | Test-NetConnection srv-web -Port 443 | Teste l'ouverture d'un port TCP sur une machine | Vérifie TcpTestSucceeded : True (port joignable) ou False
+cmd: linux | ss -tulpn | Liste les ports en écoute et les programmes associés | Vérifie qu'un service écoute bien sur le port attendu
+voir: TCP; UDP; Pare-feu
+cours: res-01; res-05
+
+## TCP
+sigle: Transmission Control Protocol
+syn: protocole TCP; mode connecté
+simple: Protocole de transport qui garantit que toutes les données arrivent, dans l'ordre et sans erreur.
+tech: Couche 4, orienté connexion : poignée de main en trois temps (SYN, SYN-ACK, ACK), numéros de séquence, accusés de réception, retransmissions, contrôle de flux. Utilisé par HTTP, SSH, SMB, RDP.
+cas: Une capture Wireshark montre des SYN sans réponse : le pare-feu bloque le port du serveur.
+voir: UDP; Port réseau; Modèle OSI
+cours: res-01
+
+## UDP
+sigle: User Datagram Protocol
+syn: protocole UDP; mode non connecté
+simple: Protocole de transport rapide qui envoie les données sans vérifier qu'elles sont arrivées.
+tech: Couche 4, sans connexion ni retransmission : en-tête de 8 octets. Adapté au temps réel et aux requêtes courtes : DNS (53), DHCP (67/68), VoIP, streaming, NTP (123), SNMP (161).
+cas: La voix sur IP utilise UDP : mieux vaut perdre un fragment de son que de le recevoir en retard.
+voir: TCP; Port réseau; DNS
+cours: res-01
+
+## Modèle OSI
+sigle: Open Systems Interconnection
+syn: OSI; 7 couches
+simple: Modèle en sept couches qui décrit étape par étape comment les données passent d'un appareil à un autre.
+tech: 1 Physique, 2 Liaison, 3 Réseau, 4 Transport, 5 Session, 6 Présentation, 7 Application. Sert de grille commune pour situer un équipement (switch = 2, routeur = 3) et organiser un dépannage de bas en haut.
+cas: Face à un poste sans réseau, on suit les couches : câble et voyant (1), lien et VLAN (2), IP et passerelle (3), port (4), application (7).
+voir: Modèle TCP/IP; Encapsulation; Adresse MAC; Adresse IP
+cours: res-01
+
+## Modèle TCP/IP
+syn: pile TCP/IP; suite TCP/IP
+simple: Modèle en quatre couches utilisé réellement sur Internet et dans les réseaux d'entreprise.
+tech: Accès réseau, Internet (IP, ICMP), Transport (TCP, UDP), Application (HTTP, DNS, SSH…). Plus pragmatique que l'OSI, dont il regroupe certaines couches.
+cas: Pour expliquer pourquoi le ping fonctionne alors que le site ne s'affiche pas : ICMP (couche Internet) passe, mais le service applicatif ne répond pas.
+voir: Modèle OSI; TCP; UDP; ICMP
+cours: res-01
+
+## Encapsulation
+syn: désencapsulation; PDU
+simple: Ajout successif d'informations de transport aux données, comme on met une lettre dans une enveloppe puis dans un colis.
+tech: Données → segment (en-tête TCP/UDP) → paquet (en-tête IP) → trame (en-tête et fin Ethernet) → bits. Chaque couche ajoute son en-tête ; le destinataire les retire dans l'ordre inverse.
+cas: Dans Wireshark, un clic sur un paquet HTTP montre les couches empilées : Ethernet, IP, TCP puis HTTP.
+voir: Modèle OSI; Trame; Wireshark
+cours: res-01
+
+## Trame
+syn: frame; trame Ethernet
+simple: Bloc de données échangé sur le réseau local, avec l'adresse MAC de l'expéditeur et du destinataire.
+tech: Unité de couche 2. Une trame Ethernet contient MAC destination, MAC source, type (0x0800 pour IPv4), données (jusqu'à 1500 octets : la MTU) et un contrôle d'erreur (FCS).
+cas: Les compteurs d'un port de switch indiquent de nombreuses trames en erreur (CRC) : le câble est probablement abîmé.
+voir: Encapsulation; Adresse MAC; MTU
+cours: res-01; res-03
+
+## MTU
+sigle: Maximum Transmission Unit
+syn: taille maximale de paquet
+simple: Taille maximale d'un paquet qu'un lien réseau peut transporter d'un seul bloc.
+tech: 1500 octets en Ethernet standard. Un tunnel VPN ajoute des en-têtes et réduit la place disponible ; si la fragmentation est bloquée, certains sites se chargent mal.
+cas: Via le VPN, les petits pings passent mais les gros transferts échouent : un test de ping avec une taille fixe et sans fragmentation révèle la MTU réelle.
+cmd: windows | ping -f -l 1472 192.168.10.10 | Envoie un ping de 1472 octets sans autoriser la fragmentation | Vérifie si un paquet de 1500 octets au total passe (sinon : « Le paquet doit être fragmenté »)
+voir: Trame; VPN
+cours: res-01
+
+## Diffusion
+syn: broadcast; domaine de diffusion
+simple: Message envoyé à tous les appareils du réseau local en même temps.
+tech: Adresse MAC FF:FF:FF:FF:FF:FF ou dernière adresse IP du sous-réseau. Un domaine de diffusion s'arrête aux routeurs ; chaque VLAN est un domaine de diffusion distinct. Utilisée par ARP et le Discover DHCP.
+cas: Un réseau à plat de 800 postes est ralenti par les diffusions : on le découpe en plusieurs VLAN.
+voir: ARP; VLAN; DHCP
+cours: res-03
+
+## VLAN
+sigle: Virtual Local Area Network
+syn: réseau local virtuel; 802.1Q
+simple: Réseau séparé créé de façon logicielle sur un même switch, comme des cloisons dans un même bâtiment.
+tech: Chaque VLAN porte un identifiant (1 à 4094) et forme un domaine de diffusion. Ports d'accès dans un VLAN, liens trunk 802.1Q pour en transporter plusieurs. Communication entre VLAN via un routeur ou un switch de niveau 3.
+cas: On isole la téléphonie (VLAN 20), les postes (VLAN 10) et les invités (VLAN 30) sur les mêmes switchs, avec des règles de filtrage entre eux.
+cmd: cisco | show vlan brief | Liste les VLAN et les ports d'accès de chacun | Vérifie qu'un port est bien dans le VLAN prévu
+cmd: cisco | interface fa0/5 ; switchport mode access ; switchport access vlan 10 | Place le port fa0/5 en accès dans le VLAN 10 | Vérifie ensuite avec show vlan brief
+voir: Trunk; Switch; Diffusion; Sous-réseau
+cours: res-03
+
+## Trunk
+syn: lien trunk; 802.1Q; tagging
+simple: Lien entre deux switchs (ou un switch et un routeur) qui transporte plusieurs VLAN à la fois.
+tech: Chaque trame reçoit une étiquette 802.1Q de 4 octets avec le numéro de VLAN. Le VLAN natif circule sans étiquette ; il doit être identique des deux côtés.
+cas: Les postes du VLAN 20 d'un étage ne joignent pas ceux du même VLAN au rez-de-chaussée : le VLAN 20 n'est pas autorisé sur le trunk entre les deux switchs.
+cmd: cisco | show interfaces trunk | Affiche les ports trunk et les VLAN autorisés | Vérifie que le VLAN voulu figure dans « allowed and active »
+voir: VLAN; Switch
+cours: res-03
+
+## Spanning Tree
+sigle: STP – Spanning Tree Protocol
+syn: STP; RSTP; arbre recouvrant
+simple: Protocole qui empêche les boucles quand plusieurs câbles relient les mêmes switchs.
+tech: IEEE 802.1D (RSTP : 802.1w). Élection d'un pont racine, puis blocage des ports redondants. En cas de panne d'un lien, un port bloqué repasse en transmission.
+cas: Un utilisateur branche un câble entre deux prises murales : sans Spanning Tree, la tempête de diffusion paralyserait tout le réseau.
+cmd: cisco | show spanning-tree | Affiche le pont racine et l'état des ports | Vérifie quels ports sont bloqués et quel switch est racine
+voir: Switch; Diffusion
+cours: res-03
+
+## Wi-Fi
+syn: WLAN; réseau sans fil; 802.11
+simple: Technologie qui connecte les appareils au réseau par ondes radio, sans câble.
+tech: Normes IEEE 802.11 (Wi-Fi 5 = ac, Wi-Fi 6/6E = ax, Wi-Fi 7 = be), bandes 2,4, 5 et 6 GHz. Le réseau est identifié par un SSID et sécurisé par WPA2 ou WPA3.
+cas: Plaintes de lenteur dans une salle de réunion : trop d'utilisateurs sur un seul point d'accès en 2,4 GHz ; on ajoute une borne et on privilégie le 5 GHz.
+cmd: windows | netsh wlan show interfaces | Affiche le SSID, le signal, le canal et le débit de la carte Wi-Fi | Vérifie la qualité du signal (en %) et la bande utilisée
+voir: SSID; WPA3; Point d'accès
+cours: res-03
+
+## SSID
+sigle: Service Set Identifier
+syn: nom du réseau Wi-Fi
+simple: Nom du réseau Wi-Fi que l'on voit dans la liste des réseaux disponibles.
+tech: Identifiant de 32 caractères maximum diffusé par le point d'accès. Un même point d'accès peut diffuser plusieurs SSID, chacun associé à un VLAN (Personnel, Invités).
+cas: On crée le SSID « Invites » relié au VLAN 30, isolé du réseau interne.
+voir: Wi-Fi; VLAN; Point d'accès
+cours: res-03
+
+## Point d'accès
+syn: borne Wi-Fi; AP; access point
+simple: Boîtier qui diffuse le Wi-Fi et relie les appareils sans fil au réseau filaire.
+tech: Raccordé à un switch (souvent alimenté en PoE), il diffuse un ou plusieurs SSID. En entreprise, les bornes sont pilotées par un contrôleur ou un cloud pour gérer canaux, puissance et itinérance.
+cas: On place les bornes en hauteur, au centre des zones à couvrir, et sur des canaux différents pour éviter les interférences.
+voir: Wi-Fi; SSID; PoE
+cours: res-03
+
+## WPA3
+sigle: Wi-Fi Protected Access 3
+syn: WPA2; sécurité Wi-Fi; WPA
+simple: Norme de sécurité qui chiffre le Wi-Fi et protège le mot de passe du réseau.
+tech: WPA3-Personnel utilise SAE, résistant aux attaques par dictionnaire hors ligne. WPA2/WPA3-Entreprise authentifie chaque utilisateur via 802.1X et un serveur RADIUS. WEP et WPA (1) sont obsolètes.
+cas: Lors d'un audit, on remplace le mot de passe Wi-Fi partagé par un WPA2-Entreprise relié à Active Directory via NPS.
+voir: Wi-Fi; 802.1X; RADIUS
+cours: res-03; sec-01
+
+## PoE
+sigle: Power over Ethernet
+syn: alimentation par Ethernet; 802.3af; 802.3at
+simple: Technique qui fait passer le courant électrique dans le câble réseau pour alimenter un appareil.
+tech: Normes 802.3af (15,4 W), 802.3at/PoE+ (30 W), 802.3bt (60 à 90 W). Le switch dispose d'un budget PoE total à ne pas dépasser.
+cas: Un téléphone IP ne s'allume pas sur un port : le budget PoE du switch est épuisé.
+cmd: cisco | show power inline | Affiche la consommation PoE par port et le budget restant | Vérifie qu'un port délivre bien du courant
+voir: Switch; Point d'accès; Téléphonie IP
+cours: res-03
+
+## DNS
+sigle: Domain Name System
+syn: serveur DNS; résolution de noms
+simple: Annuaire qui traduit un nom facile à retenir (www.exemple.fr) en adresse IP.
+tech: Système hiérarchique (racine, TLD, domaines) en UDP/TCP 53. Serveurs faisant autorité pour une zone, serveurs récursifs qui cherchent pour les clients, cache selon le TTL. Indispensable à Active Directory (enregistrements SRV).
+cas: Les utilisateurs accèdent au serveur par son IP mais pas par son nom : le poste utilise un DNS public au lieu du DNS interne.
+cmd: windows | nslookup srv-fichiers | Interroge le DNS configuré pour un nom | Vérifie quel serveur répond et quelle adresse est renvoyée
+cmd: linux | dig +short intranet.exemple.lan | Interroge le DNS et n'affiche que la réponse | Vérifie la résolution d'un nom depuis un serveur Linux
+cmd: windows | ipconfig /flushdns | Vide le cache DNS du poste | Vérifie après correction que le poste reprend la nouvelle adresse
+voir: Enregistrement DNS; Zone DNS; Active Directory; FQDN
+cours: res-05; ad-01
+
+## Enregistrement DNS
+syn: enregistrement A; CNAME; MX; PTR; SRV; record DNS
+simple: Ligne d'une zone DNS qui associe un nom à une information (adresse, alias, serveur de messagerie…).
+tech: A (IPv4), AAAA (IPv6), CNAME (alias), MX (messagerie), PTR (inverse), SRV (service), TXT (vérifications, SPF). Chaque enregistrement a un TTL de mise en cache.
+cas: On ajoute un CNAME « intranet » pointant vers srv-web01 pour pouvoir changer de serveur sans changer le nom donné aux utilisateurs.
+cmd: powershell | Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.ad-lab.test | Recherche les enregistrements SRV des contrôleurs de domaine | Vérifie que le domaine annonce bien ses DC
+voir: DNS; Zone DNS; TTL
+cours: res-05
+
+## Zone DNS
+syn: zone directe; zone inverse; zone de recherche
+simple: Partie de l'annuaire DNS gérée par un serveur, par exemple tous les noms de « entreprise.lan ».
+tech: Zone directe (nom → IP) et zone inverse (IP → nom, in-addr.arpa). Sous Windows Server, une zone intégrée à Active Directory est répliquée entre les DC et accepte les mises à jour dynamiques sécurisées.
+cas: Pour qu'un traceroute affiche des noms, on crée la zone inverse 10.168.192.in-addr.arpa.
+voir: DNS; Enregistrement DNS
+cours: res-05
+
+## FQDN
+sigle: Fully Qualified Domain Name
+syn: nom complet; nom de domaine complet
+simple: Nom complet d'une machine, avec son domaine : srv01.entreprise.lan.
+tech: Nom d'hôte + domaine, jusqu'à la racine (point final implicite). Évite les ambiguïtés de résolution liées aux suffixes DNS.
+cas: Un script qui appelle « srv01 » échoue depuis un autre site : il faut utiliser le FQDN srv01.paris.entreprise.lan.
+voir: DNS; Nom d'hôte
+cours: res-05
+
+## TTL
+sigle: Time To Live
+syn: durée de vie
+simple: Durée de vie d'une information sur le réseau : temps de cache d'une réponse DNS ou nombre de routeurs qu'un paquet peut traverser.
+tech: En DNS : secondes pendant lesquelles une réponse peut être gardée en cache. En IP : compteur décrémenté à chaque routeur ; à 0 le paquet est détruit (évite les boucles infinies). tracert l'utilise.
+cas: Avant de migrer un site web, on baisse le TTL de l'enregistrement à 300 s pour que le changement soit vu rapidement.
+voir: DNS; Enregistrement DNS; ICMP
+cours: res-05; res-01
+
+## ICMP
+sigle: Internet Control Message Protocol
+syn: ping; echo request
+simple: Protocole de messages de contrôle, utilisé notamment par la commande ping.
+tech: Accompagne IP (couche 3) : echo request/reply (ping), destination inaccessible, délai dépassé (utilisé par tracert). Souvent bloqué par les pare-feux, ce qui fausse les tests.
+cas: Le ping vers un serveur échoue alors que son site web fonctionne : le pare-feu Windows du serveur bloque l'ICMP entrant.
+cmd: windows | ping -n 4 192.168.10.1 | Envoie 4 requêtes d'écho vers la passerelle | Vérifie la connectivité et le temps de réponse
+cmd: linux | ping -c 4 192.168.10.1 | Envoie 4 requêtes d'écho | Vérifie la connectivité et le pourcentage de perte
+voir: Modèle TCP/IP; TTL; Pare-feu
+cours: res-01
+
+## IPv6
+sigle: Internet Protocol version 6
+syn: adressage IPv6
+simple: Nouvelle version des adresses IP, beaucoup plus nombreuses, pour remplacer IPv4.
+tech: 128 bits notés en hexadécimal (2001:db8::1). Pas de diffusion, découverte des voisins (NDP), autoconfiguration SLAAC, adresses de lien local en fe80::/10. Activé par défaut sous Windows.
+cas: Un poste résout un nom en adresse fe80:: : il faut savoir lire IPv6 pour interpréter ipconfig.
+voir: Adresse IP; DNS
+cours: res-02
+
+## VPN
+sigle: Virtual Private Network
+syn: réseau privé virtuel; tunnel VPN; IPsec; OpenVPN; WireGuard
+simple: Tunnel chiffré qui relie un utilisateur ou un site au réseau de l'entreprise à travers Internet.
+tech: Site à site (deux routeurs/pare-feux, souvent IPsec) ou nomade (client OpenVPN, WireGuard, SSL VPN). Assure confidentialité et authentification. Le split tunneling choisit ce qui passe par le tunnel.
+cas: Un télétravailleur se connecte au VPN pour accéder aux partages de fichiers, invisibles depuis Internet.
+voir: Pare-feu; IPsec; MTU; MFA
+cours: res-04; sec-02
+
+## IPsec
+sigle: Internet Protocol Security
+syn: tunnel IPsec; IKE
+simple: Ensemble de protocoles qui chiffrent et authentifient les échanges IP, souvent utilisé pour relier deux sites.
+tech: AH (intégrité) et ESP (chiffrement), mode transport ou tunnel. Négociation des clés par IKEv2 (UDP 500/4500). Les deux extrémités doivent avoir des paramètres identiques.
+cas: Le tunnel entre le siège et l'agence ne monte pas : les algorithmes de chiffrement de la phase 1 diffèrent entre les deux pare-feux.
+voir: VPN; Pare-feu
+cours: res-04
+
+## Pare-feu
+syn: firewall; pfSense; filtrage
+simple: Barrière qui autorise ou bloque les communications selon des règles définies par l'administrateur.
+tech: Filtrage par IP, port, protocole, état de connexion (stateful) ; les pare-feux de nouvelle génération inspectent aussi les applications. Règles lues dans l'ordre, la première correspondante s'applique. Principe : refus par défaut.
+cas: Sous pfSense, on autorise le VLAN postes à joindre le serveur de fichiers en SMB (445) et on bloque tout le reste vers les serveurs.
+cmd: powershell | Get-NetFirewallProfile | Select Name, Enabled | Affiche l'état du pare-feu Windows par profil | Vérifie que les profils Domaine, Privé et Public sont activés
+cmd: linux | sudo nft list ruleset | Affiche les règles nftables actives | Vérifie quelles règles s'appliquent réellement
+voir: NAT; DMZ; Port réseau; IDS
+cours: res-04; sec-02
+
+## DMZ
+sigle: DeMilitarized Zone
+syn: zone démilitarisée
+simple: Zone réseau intermédiaire où l'on place les serveurs accessibles depuis Internet, isolée du réseau interne.
+tech: Segment séparé par le pare-feu : Internet peut joindre la DMZ sur les ports publiés, la DMZ ne peut initier que des flux strictement nécessaires vers l'interne. Limite l'impact de la compromission d'un serveur exposé.
+cas: Le serveur web public est placé en DMZ ; s'il est piraté, l'attaquant n'accède pas directement au contrôleur de domaine.
+voir: Pare-feu; Segmentation réseau
+cours: res-04; sec-02
+
+## Proxy
+syn: serveur mandataire; proxy web; reverse proxy
+simple: Serveur intermédiaire qui fait les requêtes web à la place des utilisateurs, pour filtrer ou accélérer.
+tech: Proxy direct : filtrage d'URL, cache, journalisation (Squid). Reverse proxy : placé devant des serveurs web pour répartir la charge et gérer le TLS (Nginx, HAProxy). Configuration du navigateur par GPO ou fichier PAC.
+cas: Certains sites ne s'ouvrent pas sur un poste : les paramètres de proxy imposés par GPO ne sont pas appliqués.
+cmd: windows | netsh winhttp show proxy | Affiche le proxy système WinHTTP | Vérifie si un proxy est configuré pour les services système
+voir: Pare-feu; HTTPS
+cours: res-05
+
+## HTTPS
+sigle: HyperText Transfer Protocol Secure
+syn: HTTP; TLS; SSL
+simple: Version sécurisée du protocole web : les échanges entre le navigateur et le site sont chiffrés.
+tech: HTTP encapsulé dans TLS, port 443. Le serveur présente un certificat signé par une autorité de certification ; le navigateur vérifie nom, validité et chaîne de confiance.
+cas: Les utilisateurs voient « connexion non sécurisée » sur l'intranet : le certificat du serveur a expiré.
+cmd: multi | curl -vI https://intranet.exemple.lan | Affiche l'échange TLS et les en-têtes HTTP | Vérifie le certificat présenté et le code de réponse (200, 301, 404…)
+voir: Certificat numérique; TLS; Port réseau
+cours: res-05; sec-01
+
+## SNMP
+sigle: Simple Network Management Protocol
+syn: supervision SNMP; MIB; trap
+simple: Protocole qui permet à un outil de supervision d'interroger l'état des équipements réseau.
+tech: UDP 161 (requêtes) et 162 (alertes « traps »). Les valeurs sont décrites dans des MIB et identifiées par des OID. SNMPv3 ajoute authentification et chiffrement ; v1/v2c reposent sur une simple « communauté ».
+cas: Le logiciel de supervision alerte quand un port de switch passe à l'état down grâce à un trap SNMP.
+voir: Supervision; Switch
+cours: res-05; sec-02
+
+## NTP
+sigle: Network Time Protocol
+syn: synchronisation horaire; serveur de temps
+simple: Protocole qui met toutes les machines à la même heure.
+tech: UDP 123, hiérarchie de strates. Dans un domaine AD, le DC émulateur PDC se synchronise sur une source externe et les autres machines sur la hiérarchie du domaine. Kerberos refuse un écart de plus de 5 minutes.
+cas: Un poste n'arrive plus à ouvrir de session sur le domaine : son horloge a 12 minutes d'avance.
+cmd: windows | w32tm /query /status | Affiche la source de temps et l'état de synchronisation | Vérifie la source utilisée et la dernière synchronisation réussie
+cmd: linux | timedatectl | Affiche l'heure système et l'état de synchronisation NTP | Vérifie « System clock synchronized: yes »
+voir: Kerberos; Contrôleur de domaine
+cours: res-05; ad-01
+
+## Wireshark
+syn: analyseur de trames; capture réseau; sniffer
+simple: Logiciel qui capture et affiche en détail tout ce qui passe sur une carte réseau.
+tech: Capture au format pcapng, filtres de capture et filtres d'affichage (ip.addr==, tcp.port==, dns). Décode des centaines de protocoles. À utiliser avec autorisation : il peut afficher des données sensibles.
+cas: Pour comprendre une lenteur applicative, on capture le trafic et on repère de nombreuses retransmissions TCP vers un serveur.
+voir: Encapsulation; TCP; Trame
+cours: res-01
+
+## Téléphonie IP
+sigle: VoIP – Voice over IP
+syn: VoIP; ToIP; SIP
+simple: Téléphonie qui fait passer la voix sur le réseau informatique au lieu des lignes téléphoniques classiques.
+tech: Signalisation SIP, voix en RTP sur UDP. Nécessite une qualité de service (QoS), souvent un VLAN voix dédié et des switchs PoE. Serveurs IPBX (3CX, Asterisk) ou offres cloud (Teams Phone).
+cas: Les appels hachent aux heures de pointe : on active la QoS pour prioriser le VLAN voix.
+voir: PoE; QoS; VLAN
+cours: res-03
+
+## QoS
+sigle: Quality of Service
+syn: qualité de service; priorisation de trafic
+simple: Réglages qui donnent la priorité aux flux sensibles, comme la voix, quand le réseau est chargé.
+tech: Classification et marquage (DSCP, 802.1p), files d'attente prioritaires, limitation de débit. N'a d'effet qu'en cas de congestion.
+cas: Pendant les sauvegardes du soir, la visioconférence reste fluide grâce à la QoS qui limite les flux de sauvegarde.
+voir: Téléphonie IP; Bande passante
+cours: res-04
+
+## Bande passante
+syn: débit; bandwidth
+simple: Quantité de données qu'un lien réseau peut transporter par seconde.
+tech: Exprimée en bit/s (Mbit/s, Gbit/s). À distinguer du débit réellement mesuré et de la latence (délai). Les goulots d'étranglement se situent souvent sur les liens Internet ou inter-sites.
+cas: Une agence de 30 personnes sur un lien de 20 Mbit/s sature dès que Windows Update télécharge : on configure un cache de distribution.
+cmd: multi | iperf3 -c 192.168.10.10 | Mesure le débit TCP vers un serveur iperf3 | Vérifie le débit réel entre deux points du réseau
+voir: QoS; Latence
+cours: res-01
+
+## Latence
+syn: ping; délai; temps de réponse réseau
+simple: Temps que met une donnée pour faire l'aller-retour entre deux appareils.
+tech: Mesurée en millisecondes (RTT). Dépend de la distance, du nombre d'équipements et de la charge. La gigue (variation de latence) dégrade la voix et la vidéo.
+cas: Une application métier hébergée à l'étranger est lente malgré un gros débit : la latence de 180 ms pénalise chaque échange.
+voir: Bande passante; ICMP; QoS
+cours: res-01
+
+## Câble à paires torsadées
+syn: câble RJ45; câble Ethernet; Cat 6; câble droit
+simple: Câble réseau standard, terminé par des prises RJ45, qui relie postes, switchs et prises murales.
+tech: Huit fils torsadés par paires. Catégories : Cat 5e (1 Gbit/s), Cat 6 (10 Gbit/s sur 55 m), Cat 6A (10 Gbit/s sur 100 m). Longueur maximale d'un lien : 100 m. Normes de câblage T568A/B.
+cas: Un poste ne négocie qu'en 100 Mbit/s : le testeur de câble montre une paire coupée dans la prise murale.
+voir: Fibre optique; Brassage; Switch
+cours: res-01
+
+## Fibre optique
+syn: fibre; monomode; multimode; SFP
+simple: Câble qui transporte les données sous forme de lumière, sur de longues distances et à très haut débit.
+tech: Multimode (courtes distances, liaisons entre baies) et monomode (kilomètres, opérateurs). Raccordée aux switchs par des modules SFP/SFP+. Insensible aux perturbations électromagnétiques.
+cas: Deux bâtiments distants de 300 m sont reliés en fibre, la paire cuivre étant limitée à 100 m.
+voir: Câble à paires torsadées; Switch
+cours: res-01
+
+## Brassage
+syn: baie de brassage; panneau de brassage; cordon de brassage
+simple: Organisation des câbles dans l'armoire réseau, qui relie les prises des bureaux aux ports des switchs.
+tech: Les câbles des bureaux arrivent sur un panneau de brassage ; de courts cordons relient le panneau aux switchs. Un plan de brassage à jour et un étiquetage clair évitent les erreurs d'intervention.
+cas: Pour déplacer un utilisateur, on brasse sa nouvelle prise murale vers un port du bon VLAN et on met à jour le plan.
+voir: Câble à paires torsadées; Switch
+cours: res-03
+
+## 802.1X
+syn: NAC; authentification de port; dot1x
+simple: Contrôle qui oblige un appareil à s'authentifier avant d'avoir accès au réseau, filaire ou Wi-Fi.
+tech: Trois acteurs : le client (supplicant), le switch ou la borne (authenticator) et le serveur RADIUS. Protocoles EAP (PEAP, EAP-TLS avec certificats). Peut placer l'appareil dans un VLAN selon son identité.
+cas: Un visiteur branche son portable sur une prise du bureau : sans identifiants du domaine, le port reste fermé.
+voir: RADIUS; WPA3; VLAN
+cours: res-03; sec-02
+
+## RADIUS
+sigle: Remote Authentication Dial-In User Service
+syn: NPS; serveur RADIUS; FreeRADIUS
+simple: Serveur qui vérifie l'identité des utilisateurs pour les accès réseau (Wi-Fi, VPN, switchs).
+tech: UDP 1812/1813, modèle AAA (authentification, autorisation, traçabilité). Sous Windows, le rôle NPS s'appuie sur Active Directory ; sous Linux, FreeRADIUS.
+cas: Les commerciaux se connectent au Wi-Fi d'entreprise avec leur compte du domaine grâce à NPS.
+voir: 802.1X; Active Directory; VPN
+cours: res-03; srv-01
+
+## Segmentation réseau
+syn: cloisonnement; micro-segmentation
+simple: Découpage du réseau en zones séparées pour limiter la propagation d'un problème ou d'une attaque.
+tech: Réalisée par VLAN, sous-réseaux et règles de filtrage entre zones (serveurs, postes, administration, invités, IoT). Recommandation forte de l'ANSSI contre la propagation des rançongiciels.
+cas: Les caméras IP sont isolées dans leur propre VLAN sans accès aux serveurs de fichiers.
+voir: VLAN; Pare-feu; DMZ
+cours: res-03; sec-02
+
+## Nom d'hôte
+syn: hostname; nom NetBIOS; nom de l'ordinateur
+simple: Nom donné à une machine pour la reconnaître sur le réseau.
+tech: Sous Windows, 15 caractères maximum pour la compatibilité NetBIOS. On suit une convention de nommage (site, rôle, numéro) pour retrouver facilement les équipements.
+cas: Le parc adopte la convention PAR-PC-COMPTA-01 : un coup d'œil au nom suffit pour savoir où se trouve le poste.
+cmd: windows | hostname | Affiche le nom de l'ordinateur | Vérifie le nom réel avant de l'inventorier ou de le joindre au domaine
+cmd: powershell | Rename-Computer -NewName "PAR-PC-01" -Restart | Renomme l'ordinateur et redémarre | Vérifie après redémarrage avec hostname
+voir: FQDN; DNS
+cours: res-05; win-01

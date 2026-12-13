@@ -1,0 +1,157 @@
+@dom dev
+
+## Langage de programmation
+syn: langage informatique; compilé; interprété
+simple: Langage qui permet d'écrire des instructions qu'un ordinateur exécute.
+tech: Compilés (C, Go, Rust : transformés en exécutable) ou interprétés (Python, PowerShell, Bash, JavaScript : lus à l'exécution). Un technicien TSSR lit et adapte surtout des scripts d'administration.
+cas: Pour automatiser l'inventaire, le technicien choisit PowerShell sous Windows et Bash ou Python sous Linux.
+voir: Python; Script PowerShell; Script Bash
+cours: dev-01
+
+## Python
+syn: python3; pip; script Python
+simple: Langage de programmation simple à lire, très utilisé pour l'automatisation, l'analyse de données et le web.
+tech: Interprété, multiplateforme, riche bibliothèque standard et paquets (pip). Environnements virtuels (venv) pour isoler les dépendances. Utilisé par Ansible et de nombreux outils d'administration.
+cas: Un script Python lit un fichier CSV d'arrivants et génère les commandes de création de comptes.
+cmd: multi | python3 --version | Affiche la version de Python installée | Vérifie qu'une version compatible est disponible avant de lancer un script
+cmd: multi | python3 -m venv .venv | Crée un environnement virtuel isolé dans le dossier .venv | Vérifie la présence du dossier .venv puis l'activer
+voir: Langage de programmation; Ansible
+cours: dev-01; aut-01
+
+## Variable
+syn: variable de script; affectation
+simple: Nom qui sert à stocker une valeur (texte, nombre, liste) dans un programme ou un script.
+tech: PowerShell : $nom = "valeur" ; Bash : nom="valeur" (sans espaces) puis $nom ; Python : nom = "valeur". Les variables d'environnement (PATH, HOME, %USERNAME%) sont partagées par le système.
+cas: Dans un script, le chemin du dossier de sauvegarde est stocké dans une variable : on le modifie à un seul endroit.
+cmd: powershell | $env:USERNAME; $env:COMPUTERNAME | Affiche des variables d'environnement Windows | Vérifie le compte et la machine sur lesquels s'exécute le script
+cmd: linux | echo $HOME $PATH | Affiche des variables d'environnement Linux | Vérifie le dossier personnel et les chemins de recherche des commandes
+voir: Boucle; Condition
+cours: dev-01; aut-01
+
+## Condition
+syn: if; else; test conditionnel
+simple: Instruction qui exécute une action seulement si une situation est vraie.
+tech: if/elseif/else (PowerShell, Python), if [ ... ]; then ... fi (Bash). Opérateurs de comparaison : -eq, -ne, -gt (PowerShell, Bash numériques), ==, != (Python). Base de la gestion des erreurs.
+cas: Le script vérifie si le dossier de destination existe ; si non, il le crée avant de copier.
+cmd: powershell | if (-not (Test-Path D:\Sauvegardes)) { New-Item -ItemType Directory D:\Sauvegardes } | Crée le dossier s'il n'existe pas | Vérifie avec Test-Path que le dossier est présent
+voir: Variable; Boucle
+cours: dev-01; aut-01
+
+## Boucle
+syn: for; foreach; while; itération
+simple: Instruction qui répète une action pour chaque élément d'une liste ou tant qu'une condition est vraie.
+tech: foreach / ForEach-Object (PowerShell), for ... in ... do ... done (Bash), for / while (Python). Permet de traiter des centaines de comptes, fichiers ou machines.
+cas: Une boucle parcourt la liste des 30 serveurs et teste leur réponse au ping.
+cmd: powershell | "srv1","srv2" | ForEach-Object { Test-Connection $_ -Count 1 -Quiet } | Teste la joignabilité de chaque serveur de la liste | Vérifie True ou False pour chaque serveur
+cmd: linux | for h in 192.168.10.10 192.168.10.30; do ping -c1 -W1 $h >/dev/null && echo "$h OK" || echo "$h KO"; done | Teste chaque adresse et affiche OK ou KO | Vérifie quelles machines répondent
+voir: Variable; Condition; Script PowerShell
+cours: dev-01; aut-01
+
+## Fonction
+syn: function; procédure; sous-programme
+simple: Bloc de code réutilisable, auquel on donne un nom et qu'on appelle quand on en a besoin.
+tech: Accepte des paramètres et renvoie un résultat. Évite de répéter le code et facilite les tests. En PowerShell, les fonctions avancées se comportent comme des cmdlets (paramètres, aide).
+cas: Une fonction « Write-Journal » écrit date + message dans le fichier de log ; tout le script l'utilise.
+voir: Variable; Script PowerShell
+cours: dev-01; aut-01
+
+## API
+sigle: Application Programming Interface
+syn: interface de programmation; API REST; endpoint
+simple: Porte d'entrée qui permet à un programme de demander des informations ou des actions à un autre logiciel.
+tech: Une API REST s'utilise en HTTP (GET lire, POST créer, PUT/PATCH modifier, DELETE supprimer), répond souvent en JSON et s'authentifie par jeton ou clé. Codes de réponse : 200 OK, 401 non authentifié, 403 interdit, 404 introuvable, 500 erreur serveur.
+cas: Un script interroge l'API de GLPI pour créer automatiquement un ticket quand la supervision détecte une panne.
+cmd: powershell | Invoke-RestMethod -Uri "https://api.exemple.fr/v1/status" | Appelle une API et convertit la réponse JSON en objet | Vérifie la réponse et l'état du service
+cmd: multi | curl -s -H "Accept: application/json" https://api.exemple.fr/v1/status | Appelle une API en ligne de commande | Vérifie le contenu JSON renvoyé
+voir: JSON; HTTPS; Jeton d'accès
+cours: dev-01
+
+## JSON
+sigle: JavaScript Object Notation
+syn: format JSON; fichier JSON
+simple: Format de texte simple pour échanger des données structurées entre programmes.
+tech: Objets {"clé": valeur}, tableaux [..], chaînes, nombres, booléens, null. Utilisé par les API, les fichiers de configuration et les exports. PowerShell : ConvertTo-Json / ConvertFrom-Json ; Linux : jq.
+cas: L'export de la configuration d'un équipement en JSON permet de comparer deux versions facilement.
+cmd: linux | curl -s https://api.exemple.fr/v1/status | jq '.services[] | {nom, etat}' | Extrait certains champs d'une réponse JSON | Vérifie l'état de chaque service listé
+voir: API; YAML
+cours: dev-01
+
+## YAML
+syn: fichier YAML; .yml
+simple: Format de fichier lisible, basé sur l'indentation, utilisé pour les configurations (Ansible, Docker Compose, Netplan).
+tech: Paires clé: valeur, listes avec « - », structure par indentation en espaces (jamais de tabulations). Une erreur d'indentation rend le fichier invalide.
+cas: La configuration réseau Netplan d'Ubuntu ne s'applique pas : une ligne est décalée d'un espace.
+cmd: linux | sudo netplan try | Teste la configuration réseau YAML avec retour arrière automatique | Vérifie qu'elle s'applique sans couper l'accès
+voir: JSON; Ansible; Docker Compose
+cours: dev-01; dvo-01
+
+## Expression régulière
+sigle: regex
+syn: regex; regexp; motif de recherche
+simple: Motif de texte qui permet de rechercher ou de vérifier des chaînes complexes (adresses IP, e-mails…).
+tech: Symboles : . (tout caractère), * + ? (répétitions), [ ] (classes), ^ $ (début/fin), \d (chiffre). Utilisées par grep, sed, PowerShell (-match), Python (re).
+cas: Pour extraire toutes les adresses IP d'un journal, on utilise une expression régulière avec grep -oE.
+cmd: linux | grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}" /var/log/auth.log | sort | uniq -c | sort -nr | head | Extrait et compte les adresses IP présentes dans le journal | Vérifie quelles IP apparaissent le plus (tentatives répétées)
+voir: grep
+cours: dev-01
+
+## Encodage des caractères
+syn: UTF-8; ANSI; accents mal affichés
+simple: Façon de représenter les lettres en octets ; un mauvais encodage fait apparaître des caractères bizarres à la place des accents.
+tech: UTF-8 est la norme actuelle ; Windows utilise encore parfois Windows-1252 (ANSI) ou UTF-16. Préciser l'encodage à l'import/export (Import-Csv -Encoding UTF8). Le BOM est un marqueur en début de fichier.
+cas: Les noms « Hélène » deviennent « HÃ©lÃ¨ne » lors de l'import CSV : le fichier est en UTF-8 lu comme de l'ANSI.
+cmd: linux | file -i export.csv | Affiche l'encodage détecté du fichier | Vérifie s'il est en utf-8 avant import
+voir: CSV
+cours: dev-01
+
+## CSV
+sigle: Comma-Separated Values
+syn: fichier CSV; valeurs séparées par des virgules
+simple: Fichier texte qui représente un tableau, chaque ligne étant un enregistrement et chaque valeur séparée par un délimiteur.
+tech: Séparateur virgule ou point-virgule (Excel en français). Première ligne d'en-têtes. Très utilisé pour les imports massifs (utilisateurs AD, inventaire). Attention à l'encodage et aux séparateurs.
+cas: Un fichier CSV de 50 arrivants alimente un script PowerShell qui crée tous les comptes AD.
+cmd: powershell | Import-Csv .\arrivants.csv -Delimiter ";" | Format-Table | Lit le fichier CSV et l'affiche sous forme de tableau | Vérifie que les colonnes sont correctement reconnues avant le traitement
+voir: Encodage des caractères; Script PowerShell
+cours: dev-01; aut-01
+
+## Jeton d'accès
+syn: token; clé d'API; bearer token
+simple: Code secret qu'un programme présente pour prouver qu'il a le droit d'utiliser une API.
+tech: Clé d'API statique ou jeton temporaire (OAuth 2.0, JWT) transmis dans l'en-tête Authorization. À stocker dans un coffre ou des variables d'environnement, jamais dans le code ni dans Git, et à révoquer en cas de fuite.
+cas: Une clé d'API a été publiée par erreur sur un dépôt public : on la révoque immédiatement et on en génère une nouvelle.
+voir: API; Gestion des secrets
+cours: dev-01; sec-01
+
+## Gestion des secrets
+syn: coffre-fort de secrets; vault; gestionnaire de mots de passe d'équipe
+simple: Stockage sécurisé des mots de passe, clés et jetons utilisés par les équipes et les scripts.
+tech: Outils : gestionnaires de mots de passe d'équipe, HashiCorp Vault, Azure Key Vault, SecretManagement PowerShell. Accès contrôlé, journalisé, rotation des secrets.
+cas: Les scripts de sauvegarde récupèrent leur mot de passe depuis le coffre au lieu de l'avoir écrit en clair.
+voir: Jeton d'accès; Mot de passe
+cours: dev-01; sec-01
+
+## Débogage
+syn: debug; deboguer; trace
+simple: Recherche et correction des erreurs dans un programme ou un script.
+tech: Lire attentivement le message d'erreur et la ligne indiquée, afficher les variables, exécuter pas à pas (Set-PSDebug, bash -x, points d'arrêt dans VS Code), isoler la partie fautive.
+cas: Un script Bash échoue en silence : bash -x script.sh affiche chaque commande exécutée et révèle une variable vide.
+cmd: linux | bash -x ./sauvegarde.sh | Exécute le script en affichant chaque commande avec ses valeurs | Vérifie à quelle ligne et avec quelle valeur le script échoue
+voir: Script Bash; Gestion des erreurs
+cours: dev-01; aut-01
+
+## Gestion des erreurs
+syn: try catch; code de retour; exit code
+simple: Façon de prévoir dans un script ce qui doit se passer quand une étape échoue.
+tech: PowerShell : try { } catch { } avec -ErrorAction Stop ; Bash : code de retour $? (0 = succès), set -e pour arrêter au premier échec. Toujours journaliser l'erreur et renvoyer un code d'échec.
+cas: Le script de sauvegarde envoie un mail d'alerte si la copie échoue, au lieu de continuer comme si tout allait bien.
+cmd: powershell | try { Copy-Item C:\data D:\backup -Recurse -ErrorAction Stop } catch { Write-Error "Échec : $_" ; exit 1 } | Copie et intercepte toute erreur | Vérifie le code de sortie ($LASTEXITCODE) dans la tâche planifiée
+voir: Débogage; Script PowerShell
+cours: dev-01; aut-01
+
+## Visual Studio Code
+syn: VS Code; éditeur de code; IDE
+simple: Éditeur de code gratuit de Microsoft, pratique pour écrire des scripts PowerShell, Bash, Python ou YAML.
+tech: Extensions (PowerShell, Python, YAML, Remote-SSH), coloration syntaxique, détection d'erreurs, terminal intégré, débogueur, intégration Git.
+cas: Avec l'extension Remote-SSH, le technicien modifie directement les fichiers de configuration du serveur Linux depuis VS Code.
+voir: Débogage; Git
+cours: dev-01

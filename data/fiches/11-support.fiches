@@ -1,0 +1,190 @@
+@dom support
+
+## Support de niveau 1
+sigle: N1
+syn: N1; niveau 1; helpdesk; hotline
+simple: Premier contact de l'utilisateur avec le support : prise d'appel, diagnostic simple et résolution rapide.
+tech: Enregistrement du ticket, qualification (catégorie, urgence, impact), résolution par procédures et base de connaissances (mots de passe, imprimantes, accès), sinon escalade documentée vers le N2.
+cas: Un utilisateur a verrouillé son compte : le N1 vérifie son identité, déverrouille le compte et clôt le ticket en quelques minutes.
+voir: Support de niveau 2; Ticket; Escalade
+cours: sup-01
+
+## Support de niveau 2
+sigle: N2
+syn: N2; niveau 2; support technique avancé
+simple: Techniciens qui traitent les problèmes que le niveau 1 n'a pas pu résoudre, souvent avec une intervention plus poussée.
+tech: Diagnostic approfondi, intervention sur postes et serveurs, déplacement sur site, administration courante. Escalade vers le N3 (experts, éditeurs, constructeurs) si nécessaire.
+cas: Un poste plante régulièrement : le N2 analyse les journaux, met à jour le BIOS et remplace la mémoire défectueuse.
+voir: Support de niveau 1; Escalade
+cours: sup-01
+
+## Escalade
+syn: escalade fonctionnelle; escalade hiérarchique; transfert de ticket
+simple: Transfert d'un ticket vers une équipe plus compétente ou vers un responsable lorsque c'est nécessaire.
+tech: Fonctionnelle (vers un niveau plus technique) ou hiérarchique (vers un responsable, pour un enjeu important ou un SLA menacé). Le ticket doit contenir tout le diagnostic déjà réalisé.
+cas: Le N1 escalade un ticket avec : symptômes, captures, tests déjà faits, poste concerné ; le N2 n'a pas à tout redemander.
+voir: Support de niveau 1; SLA; Ticket
+cours: sup-01
+
+## Ticket
+syn: demande d'assistance; incident; ticket d'incident
+simple: Fiche qui enregistre une demande ou un problème d'utilisateur et son suivi jusqu'à la résolution.
+tech: Contient demandeur, date, catégorie, priorité, description, actions, temps passé, solution. Cycle : nouveau, attribué, en cours, en attente, résolu, clos. Permet le suivi, les statistiques et la base de connaissances.
+cas: Le technicien note dans le ticket chaque test effectué et la solution finale, ce qui servira pour le prochain cas identique.
+voir: GLPI; Incident; Demande de service
+cours: sup-01; glpi-01
+
+## ITIL
+sigle: Information Technology Infrastructure Library
+syn: ITSM; bonnes pratiques ITIL
+simple: Ensemble de bonnes pratiques pour organiser les services informatiques et le support.
+tech: ITIL 4 décrit des pratiques : gestion des incidents, des demandes, des problèmes, des changements, des configurations (CMDB), des niveaux de service. Vocabulaire commun aux équipes et aux outils comme GLPI.
+cas: L'équipe distingue désormais incidents et demandes de service dans GLPI, comme le recommande ITIL, pour mieux mesurer ses délais.
+voir: Incident; Problème ITIL; Gestion des changements; SLA
+cours: sup-01
+
+## Incident
+syn: panne; dysfonctionnement; incident ITIL
+simple: Interruption ou dégradation imprévue d'un service informatique.
+tech: Objectif ITIL : rétablir le service le plus vite possible, même par contournement. Priorité = impact (nombre de personnes, criticité) × urgence.
+cas: L'imprimante du service paie ne fonctionne plus la veille de l'édition des bulletins : impact limité mais urgence élevée, priorité haute.
+voir: Demande de service; Problème ITIL; Priorité
+cours: sup-01
+
+## Demande de service
+syn: requête; service request; demande utilisateur
+simple: Demande d'un utilisateur pour obtenir quelque chose de prévu : un accès, un logiciel, un matériel.
+tech: Ne correspond pas à une panne. Traitée selon un catalogue de services et un processus standard, parfois avec validation hiérarchique.
+cas: Un nouvel arrivant a besoin d'un poste, d'un compte et d'un accès au dossier commercial : c'est une demande, pas un incident.
+voir: Incident; Catalogue de services
+cours: sup-01
+
+## Problème ITIL
+syn: gestion des problèmes; cause racine
+simple: Cause, souvent inconnue au départ, d'un ou plusieurs incidents qui se répètent.
+tech: La gestion des problèmes recherche la cause racine (méthode des 5 pourquoi, analyse de journaux), documente les erreurs connues et propose une solution définitive via un changement.
+cas: Le Wi-Fi coupe tous les lundis : au lieu de redémarrer la borne à chaque fois, on ouvre un problème et on découvre une sauvegarde qui sature le lien.
+voir: Incident; Gestion des changements
+cours: sup-01
+
+## Gestion des changements
+syn: changement; RFC; CAB
+simple: Organisation des modifications du système informatique pour éviter qu'elles ne provoquent des pannes.
+tech: Demande de changement, évaluation des risques, planification, plan de retour arrière, validation (CAB), communication, revue après mise en œuvre. Changements standard (pré-approuvés), normaux et urgents.
+cas: La mise à jour du pare-feu est planifiée un mardi soir, avec sauvegarde de la configuration et procédure de retour arrière.
+voir: ITIL; Problème ITIL
+cours: sup-01
+
+## SLA
+sigle: Service Level Agreement
+syn: accord de niveau de service; engagement de service; OLA
+simple: Engagement sur les délais de prise en charge et de résolution des demandes.
+tech: Fixe des délais selon la priorité (ex. P1 : prise en charge 15 min, résolution 4 h). Suivi par l'outil de ticketing, avec alertes avant dépassement. L'OLA engage les équipes internes entre elles.
+cas: GLPI affiche en rouge les tickets dont le délai SLA sera dépassé dans l'heure : le technicien les traite en priorité.
+voir: Priorité; Ticket; Escalade
+cours: sup-01; glpi-01
+
+## Priorité
+syn: matrice impact urgence; criticité
+simple: Ordre de traitement d'un ticket, calculé selon le nombre de personnes touchées et l'urgence.
+tech: Matrice impact × urgence donnant P1 (critique) à P4/P5 (faible). Une panne de messagerie pour toute l'entreprise est P1 ; un fond d'écran à changer, P4.
+cas: Deux tickets arrivent : un serveur de fichiers indisponible pour 50 personnes passe avant une souris défectueuse.
+voir: SLA; Incident
+cours: sup-01
+
+## Base de connaissances
+syn: KB; FAQ; knowledge base; procédures
+simple: Recueil de solutions et de procédures rédigées pour résoudre plus vite les problèmes déjà rencontrés.
+tech: Articles internes (pour les techniciens) et publics (pour les utilisateurs), liés aux tickets, mis à jour et relus. Réduit le temps de résolution et facilite la formation des nouveaux.
+cas: Après avoir résolu trois fois le même souci de VPN, le technicien rédige une fiche dans la base de connaissances de GLPI.
+voir: Ticket; GLPI; Documentation technique
+cours: sup-01; glpi-01
+
+## Documentation technique
+syn: procédure; dossier d'exploitation; schéma réseau
+simple: Documents qui décrivent l'installation, la configuration et les procédures d'un système informatique.
+tech: Schémas réseau, plan d'adressage, inventaire, procédures pas à pas avec captures, comptes de service, dossier d'exploitation, journal des changements. Doit être tenue à jour et accessible en cas de panne.
+cas: Pendant les vacances de l'administrateur, son remplaçant redémarre correctement le serveur grâce à la procédure documentée.
+voir: Base de connaissances; Plan d'adressage
+cours: sup-01
+
+## Plan d'adressage
+syn: tableau d'adressage IP; IPAM
+simple: Tableau qui recense les réseaux, les adresses IP et les équipements qui les utilisent.
+tech: Pour chaque sous-réseau : VLAN, plage, passerelle, DHCP, réservations et adresses fixes (serveurs, imprimantes). Les outils IPAM automatisent ce suivi.
+cas: Avant de fixer l'adresse d'une nouvelle imprimante, le technicien consulte le plan d'adressage pour éviter un conflit.
+voir: Adresse IP; Sous-réseau; Documentation technique
+cours: sup-01; res-02
+
+## Inventaire du parc
+syn: gestion de parc; parc informatique; asset management
+simple: Liste à jour de tous les matériels et logiciels de l'entreprise.
+tech: Collecte automatique par agents (GLPI Agent) ou par scan réseau, complétée manuellement (achats, garanties, affectations). Base de la sécurité (savoir quoi corriger) et de la gestion des licences.
+cas: Une faille touche une version de navigateur : grâce à l'inventaire, on sait en deux minutes quels postes sont concernés.
+voir: GLPI; Agent GLPI; CMDB
+cours: sup-01; glpi-01
+
+## Communication avec l'utilisateur
+syn: relation utilisateur; savoir-être; écoute active
+simple: Façon d'échanger avec l'utilisateur pour comprendre son problème, le rassurer et l'informer.
+tech: Écoute active, questions ouvertes puis fermées, reformulation, vocabulaire adapté, information régulière sur l'avancement, confirmation de la résolution avant clôture. La satisfaction se mesure par enquête.
+cas: L'utilisateur dit « Internet ne marche plus » : le technicien reformule et découvre que seule la messagerie est en cause.
+voir: Support de niveau 1; Ticket
+cours: sup-01
+
+## Méthode de diagnostic
+syn: dépannage; troubleshooting; démarche de résolution
+simple: Démarche ordonnée pour trouver la cause d'une panne au lieu de tester au hasard.
+tech: Recueillir les symptômes, reproduire, définir le périmètre (un poste ou tous ?), formuler une hypothèse, tester une seule chose à la fois, vérifier, documenter. Pour le réseau, suivre les couches du modèle OSI.
+cas: Seul un poste n'a pas Internet : le problème est local (câble, IP, carte) ; si tout l'étage est touché, on regarde le switch ou le DHCP.
+voir: Modèle OSI; Ticket
+cours: sup-01; win-02
+
+## Catalogue de services
+syn: offre de services; portail de services
+simple: Liste des services que le support informatique propose aux utilisateurs, avec leurs conditions.
+tech: Chaque service a une description, un délai, un circuit de validation et un formulaire. Facilite les demandes et la mesure de la charge. GLPI permet de créer des formulaires de demande.
+cas: L'utilisateur choisit « Demande d'accès à un dossier partagé » dans le portail : le formulaire demande automatiquement la validation du responsable.
+voir: Demande de service; GLPI
+cours: sup-01; glpi-01
+
+## CMDB
+sigle: Configuration Management DataBase
+syn: base de gestion des configurations; éléments de configuration
+simple: Base qui décrit les éléments du système informatique et leurs liens (ce serveur héberge cette application…).
+tech: Éléments de configuration (CI) et relations, utile pour l'analyse d'impact d'une panne ou d'un changement. GLPI fournit une base d'inventaire qui peut servir de CMDB.
+cas: Avant de redémarrer un serveur, on consulte la CMDB pour savoir quelles applications et quels utilisateurs seront impactés.
+voir: Inventaire du parc; Gestion des changements
+cours: sup-01; glpi-01
+
+## Astreinte
+syn: permanence; on-call
+simple: Disponibilité d'un technicien en dehors des heures de travail pour intervenir en cas de panne grave.
+tech: Planning, procédure d'appel, périmètre (incidents P1 uniquement), outils d'accès distant, rémunération encadrée. Les alertes de supervision déclenchent l'appel.
+cas: Un samedi, la supervision détecte l'arrêt du serveur de messagerie : le technicien d'astreinte est appelé automatiquement.
+voir: Supervision; Priorité
+cours: sup-01
+
+## Supervision
+syn: monitoring; Zabbix; Centreon; Nagios; PRTG
+simple: Surveillance automatique des serveurs, équipements et services, avec alertes en cas de problème.
+tech: Collecte de métriques (CPU, mémoire, disque, trafic) via agents, SNMP ou API, seuils d'alerte, tableaux de bord, historiques. Outils : Zabbix, Centreon, Nagios, PRTG, Uptime Kuma.
+cas: Une alerte prévient que le disque du serveur de fichiers est rempli à 90 % : on agit avant que les utilisateurs ne soient bloqués.
+voir: SNMP; Astreinte; SIEM
+cours: sup-01; sec-02
+
+## Gestion des licences
+syn: licence logicielle; conformité logicielle; SAM
+simple: Suivi des droits d'utilisation des logiciels pour être en règle et ne pas payer en trop.
+tech: Types : par utilisateur, par appareil, par cœur, abonnement, licences libres. Rapprochement entre inventaire installé et licences achetées. GLPI gère les licences et leurs affectations.
+cas: L'inventaire montre 52 installations d'un logiciel pour 40 licences : on désinstalle les postes inutilisés et on achète le complément.
+voir: Inventaire du parc; Licence d'accès client
+cours: sup-01; glpi-01
+
+## Licence logicielle
+syn: licence; EULA; logiciel libre; open source
+simple: Contrat qui fixe les conditions d'utilisation d'un logiciel.
+tech: Propriétaire (droits limités, souvent payants) ou libre (GPL, MIT, Apache : utilisation, étude, modification, redistribution). Les licences libres peuvent imposer des obligations (copyleft).
+cas: Avant d'installer un utilitaire gratuit, on vérifie que sa licence autorise un usage commercial.
+voir: Gestion des licences
+cours: sup-01

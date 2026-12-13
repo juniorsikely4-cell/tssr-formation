@@ -1,0 +1,89 @@
+# Fiches complémentaires utilisées par le parcours pas à pas
+
+## Système d'information
+sigle: SI
+syn: SI; système informatique; infrastructure informatique
+dom: support
+simple: Ensemble des moyens (personnes, matériels, logiciels, données, procédures) qui permettent à une entreprise de gérer et faire circuler son information.
+tech: Comprend l'infrastructure (réseau, serveurs, stockage, postes), les applications (messagerie, ERP, outils métiers), les données et l'organisation (support, sécurité, procédures). Le technicien TSSR en maintient surtout la partie technique, en lien avec les utilisateurs.
+cas: Le premier jour en entreprise, le technicien demande le schéma du SI : sites, réseau, serveurs, applications critiques et contacts, pour savoir ce qu'il devra maintenir.
+voir: Documentation technique; Inventaire du parc; CMDB
+cours: sup-01
+
+## Dette technique
+syn: obsolescence; legacy; système vieillissant
+dom: support
+simple: Accumulation de solutions provisoires ou d'équipements trop vieux qui finissent par coûter cher en pannes et en temps de support.
+tech: Exemples : systèmes hors support (sans correctifs), scripts non documentés, configurations bricolées, matériel en fin de vie. Elle augmente les incidents, les risques de sécurité et le temps de dépannage. On la réduit par l'inventaire, la planification des renouvellements et la documentation.
+cas: Trois postes sous un Windows qui ne reçoit plus de correctifs génèrent des tickets chaque semaine : leur remplacement est planifié pour réduire la dette technique.
+voir: Cycle de vie du matériel; Gestion des correctifs; Documentation technique
+cours: sup-01
+
+## Suite bureautique
+syn: bureautique; Office; LibreOffice; outils collaboratifs
+dom: support
+simple: Ensemble de logiciels de travail quotidien : traitement de texte, tableur, présentation, messagerie.
+tech: Microsoft 365 (Word, Excel, PowerPoint, Outlook, Teams) ou LibreOffice. Les versions en ligne permettent la coédition et le partage. Le support gère installations, licences, compatibilité des formats et formation des utilisateurs.
+cas: Un utilisateur n'arrive pas à ouvrir un fichier .odt : le technicien lui montre comment l'ouvrir dans Word ou installer LibreOffice selon la politique de l'entreprise.
+voir: Microsoft 365; Teams; OneDrive
+cours: sup-01; cld-01
+
+## IA dans le support
+sigle: IA – intelligence artificielle
+syn: IA; intelligence artificielle; IA générative; assistant IA; chatbot
+dom: support
+simple: Utilisation d'outils d'intelligence artificielle pour aider le support : répondre aux questions simples, résumer des tickets, proposer des solutions.
+tech: Assistants conversationnels, classement automatique des tickets, suggestion d'articles de la base de connaissances, aide à l'écriture de scripts. Règles : ne jamais y copier de mots de passe ni de données personnelles ou confidentielles, vérifier chaque réponse avant de l'appliquer, respecter la politique de l'entreprise.
+cas: Le technicien demande à un assistant IA d'expliquer un message d'erreur, puis vérifie la solution dans la documentation officielle avant de l'appliquer sur le poste.
+voir: Base de connaissances; Ticket; RGPD
+cours: sup-01
+
+## BIND
+syn: bind9; named; serveur DNS Linux
+dom: linux
+simple: Logiciel de serveur DNS le plus utilisé sous Linux.
+tech: Paquet bind9 (service named). Configuration dans /etc/bind : named.conf.options (redirecteurs, récursion), named.conf.local (déclaration des zones) et fichiers de zone (SOA, NS, A, PTR). named-checkconf et named-checkzone vérifient la syntaxe avant redémarrage.
+cas: Pour le labo Linux, on installe bind9 et on crée la zone labo.lan afin que les machines se joignent par leur nom.
+cmd: linux | sudo named-checkconf && sudo named-checkzone labo.lan /etc/bind/db.labo.lan | Vérifie la configuration et le fichier de zone | Vérifie l'absence d'erreur et le message « OK » avant de redémarrer bind9
+cmd: linux | dig @127.0.0.1 srv1.labo.lan | Interroge le serveur DNS local | Vérifie que le nom est bien résolu par le serveur
+voir: DNS; Zone DNS; Enregistrement DNS
+cours: lin-02; res-05
+
+## Kea DHCP
+syn: isc-kea; isc-dhcp-server; serveur DHCP Linux; dhcpd
+dom: linux
+simple: Serveur DHCP sous Linux, successeur de l'ancien isc-dhcp-server.
+tech: Kea (ISC) se configure en JSON (/etc/kea/kea-dhcp4.conf) : interfaces, sous-réseaux, plages, options (routeurs, DNS). L'ancien isc-dhcp-server (dhcpd.conf) n'est plus maintenu par l'ISC mais reste très présent dans les tutoriels et les labos.
+cas: Dans le labo Debian, le serveur Kea distribue les adresses 192.168.10.100 à 200 avec la passerelle et le DNS du réseau.
+cmd: linux | sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf | Teste la syntaxe de la configuration Kea | Vérifie l'absence d'erreur avant de redémarrer le service
+cmd: linux | journalctl -u kea-dhcp4-server -f | Suit en direct les journaux du serveur DHCP | Vérifie les échanges DORA quand un client demande une adresse
+voir: DHCP; Étendue DHCP; Bail DHCP
+cours: lin-02; res-02
+
+## VLAN dynamique
+syn: affectation dynamique de VLAN; VLAN par utilisateur
+dom: reseaux
+simple: VLAN choisi automatiquement pour un appareil selon son identité, au moment où il se connecte.
+tech: Avec 802.1X, le serveur RADIUS renvoie au switch l'attribut de VLAN à appliquer au port (Tunnel-Private-Group-ID). Un poste de la comptabilité arrive dans le VLAN Compta, un invité dans le VLAN Invités, quelle que soit la prise utilisée.
+cas: Un commercial change de bureau : son portable s'authentifie et se retrouve automatiquement dans le VLAN Commercial, sans intervention sur le switch.
+voir: VLAN; 802.1X; RADIUS
+cours: res-03
+
+## MDT
+sigle: Microsoft Deployment Toolkit
+syn: Microsoft Deployment Toolkit; Lite Touch
+dom: windows
+simple: Ancien outil gratuit de Microsoft pour automatiser l'installation de Windows sur de nombreux postes.
+tech: Partage de déploiement contenant images, pilotes, applications et séquences de tâches, démarrage via WinPE (clé ou PXE avec WDS). Microsoft l'a officiellement retiré en janvier 2026 : il fonctionne encore mais ne reçoit plus de correctifs. Les alternatives sont Windows Autopilot, Configuration Manager ou des outils tiers.
+cas: En formation, on déploie un Windows 11 par MDT pour comprendre les séquences de tâches ; en entreprise, on vérifie si l'outil est encore utilisé et on prépare sa migration.
+voir: Déploiement de postes; PXE; Sysprep; Intune
+cours: win-01
+
+## Interruption planifiée
+syn: fenêtre de maintenance; maintenance programmée; arrêt planifié
+dom: support
+simple: Coupure volontaire d'un service, annoncée à l'avance, pour faire une maintenance.
+tech: Planifiée en dehors des heures critiques, validée par la gestion des changements, annoncée aux utilisateurs, avec plan de retour arrière et vérifications après redémarrage. Elle évite les coupures imprévues, plus coûteuses.
+cas: La mise à jour du serveur de fichiers est prévue samedi de 8 h à 10 h ; les utilisateurs sont prévenus mardi par mail et un rappel est envoyé vendredi.
+voir: Gestion des changements; PCA; Astreinte
+cours: sup-01

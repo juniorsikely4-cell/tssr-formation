@@ -1,0 +1,193 @@
+@dom sauvegarde
+
+## Sauvegarde
+syn: backup; copie de sauvegarde
+simple: Copie des données conservée ailleurs, pour pouvoir les récupérer après une perte, une panne ou une attaque.
+tech: Définie par son périmètre, sa fréquence, son type (complète, incrémentielle, différentielle), sa rétention, son support et son emplacement. Une sauvegarde n'a de valeur que si la restauration a été testée.
+cas: Un utilisateur supprime par erreur un dossier : la sauvegarde de la nuit permet de le restaurer en dix minutes.
+voir: Restauration; Règle 3-2-1; Sauvegarde incrémentielle
+cours: sav-01
+
+## Restauration
+syn: restore; récupération de données
+simple: Récupération de données depuis une sauvegarde pour les remettre en place.
+tech: Restauration de fichiers, de VM complètes, d'applications (base de données, AD) ou de systèmes entiers (bare metal). Des tests réguliers vérifient que les données sont exploitables et que le temps de restauration respecte le RTO.
+cas: Chaque trimestre, l'équipe restaure une VM de production dans un réseau isolé pour vérifier qu'elle démarre.
+voir: Sauvegarde; RTO; Test de restauration
+cours: sav-01
+
+## Test de restauration
+syn: essai de restauration; vérification de sauvegarde
+simple: Restauration volontaire d'une sauvegarde pour s'assurer qu'elle fonctionne vraiment.
+tech: Planifié, documenté (date, durée, résultat). Vérifie l'intégrité, la complétude et le temps nécessaire. Certains logiciels automatisent le démarrage de VM restaurées dans un environnement isolé.
+cas: Le test révèle que la base de données sauvegardée était incohérente depuis trois semaines : on corrige la méthode (sauvegarde applicative).
+voir: Restauration; Sauvegarde
+cours: sav-01
+
+## Sauvegarde complète
+syn: full backup; sauvegarde totale
+simple: Copie de la totalité des données sélectionnées, à chaque fois.
+tech: Restauration la plus simple (un seul jeu), mais durée et volume importants. Sert de base aux sauvegardes incrémentielles et différentielles.
+cas: Une sauvegarde complète est faite chaque week-end ; les jours de semaine, seules les modifications sont sauvegardées.
+voir: Sauvegarde incrémentielle; Sauvegarde différentielle
+cours: sav-01
+
+## Sauvegarde incrémentielle
+syn: incrémentale; incremental backup
+simple: Sauvegarde qui ne copie que ce qui a changé depuis la dernière sauvegarde, quelle qu'elle soit.
+tech: Rapide et économe en place, mais la restauration nécessite la dernière complète et toute la chaîne d'incrémentielles. Les logiciels modernes consolident les chaînes (incrémentielle permanente, synthèse).
+cas: Pour restaurer le jeudi, il faut la complète du dimanche et les incrémentielles de lundi, mardi, mercredi et jeudi.
+voir: Sauvegarde complète; Sauvegarde différentielle
+cours: sav-01
+
+## Sauvegarde différentielle
+syn: différentielle; differential backup
+simple: Sauvegarde qui copie tout ce qui a changé depuis la dernière sauvegarde complète.
+tech: Grossit chaque jour jusqu'à la complète suivante, mais la restauration ne demande que deux jeux : la complète et la dernière différentielle.
+cas: Pour restaurer le jeudi : complète du dimanche + différentielle du jeudi.
+voir: Sauvegarde complète; Sauvegarde incrémentielle
+cours: sav-01
+
+## Règle 3-2-1
+syn: 3-2-1; 3-2-1-1-0
+simple: Règle de base : 3 copies des données, sur 2 supports différents, dont 1 hors site.
+tech: Variante 3-2-1-1-0 : + 1 copie hors ligne ou immuable, + 0 erreur constatée lors des tests de restauration. Protège contre les pannes, les sinistres et les rançongiciels.
+cas: Données sur le serveur, copie sur un NAS local, copie externalisée dans le cloud avec verrouillage : la règle est respectée.
+voir: Sauvegarde immuable; Sauvegarde hors site
+cours: sav-01
+
+## Sauvegarde immuable
+syn: immutabilité; WORM; sauvegarde non modifiable; air gap
+simple: Sauvegarde qui ne peut être ni modifiée ni supprimée pendant une durée définie, même par un administrateur.
+tech: Stockage objet avec verrouillage (object lock), dépôt Linux durci, bande déconnectée (air gap). Protège contre les rançongiciels qui cherchent à détruire les sauvegardes.
+cas: L'attaquant a obtenu les droits d'administration et supprimé les sauvegardes du NAS, mais pas la copie immuable : l'entreprise redémarre en 48 h.
+voir: Rançongiciel; Règle 3-2-1; Stockage objet
+cours: sav-01; sec-02
+
+## Sauvegarde hors site
+syn: externalisation; copie externalisée; off-site
+simple: Copie des sauvegardes conservée dans un autre lieu que les données d'origine.
+tech: Cloud, second site, coffre ou bandes transportées. Protège contre l'incendie, l'inondation ou le vol. Tenir compte du débit nécessaire et du chiffrement des données externalisées.
+cas: Après un dégât des eaux dans la salle serveur, seules les sauvegardes externalisées permettent de reconstruire.
+voir: Règle 3-2-1; PRA
+cours: sav-01
+
+## RPO
+sigle: Recovery Point Objective
+syn: perte de données maximale admissible; PDMA
+simple: Quantité maximale de données qu'on accepte de perdre, exprimée en durée (par exemple 24 heures).
+tech: Détermine la fréquence de sauvegarde ou de réplication. RPO de 1 h = sauvegarde ou réplication au moins toutes les heures. Fixé avec les métiers selon la criticité.
+cas: La comptabilité accepte de perdre une demi-journée de saisie : RPO de 4 h, avec deux sauvegardes par jour.
+voir: RTO; PRA
+cours: sav-01
+
+## RTO
+sigle: Recovery Time Objective
+syn: durée maximale d'interruption admissible; DMIA
+simple: Temps maximal acceptable pour remettre un service en marche après un incident.
+tech: Détermine la technologie : restauration classique (heures), restauration instantanée de VM, réplication avec bascule (minutes), haute disponibilité (secondes).
+cas: La messagerie doit être rétablie en moins de 4 heures : le test de restauration doit prouver que c'est réalisable.
+voir: RPO; PRA; Haute disponibilité
+cours: sav-01
+
+## PRA
+sigle: Plan de Reprise d'Activité
+syn: DRP; disaster recovery; plan de reprise
+simple: Document et organisation qui décrivent comment redémarrer l'informatique après un sinistre majeur.
+tech: Inventaire des services prioritaires, RPO/RTO, site de secours, procédures pas à pas, contacts, ordre de redémarrage (réseau, AD/DNS, stockage, applications). Testé régulièrement.
+cas: Le PRA indique de restaurer d'abord le contrôleur de domaine et le DNS, puis le serveur de fichiers, puis l'ERP.
+voir: PCA; RPO; RTO
+cours: sav-01
+
+## PCA
+sigle: Plan de Continuité d'Activité
+syn: BCP; continuité d'activité
+simple: Organisation qui permet à l'entreprise de continuer à travailler, même en mode dégradé, pendant une crise.
+tech: Plus large que le PRA : couvre aussi les locaux, les personnes, les procédures manuelles de secours. Repose sur la redondance (haute disponibilité, site miroir) pour éviter l'interruption.
+cas: Pendant une coupure prolongée du site, les commerciaux continuent à travailler depuis le cloud et prennent les commandes sur un formulaire de secours.
+voir: PRA; Haute disponibilité
+cours: sav-01
+
+## Rétention
+syn: durée de conservation; politique de rétention; GFS
+simple: Durée pendant laquelle on garde chaque sauvegarde avant de la supprimer.
+tech: Schéma GFS (grand-père, père, fils) : quotidiennes gardées 1 à 2 semaines, hebdomadaires 1 à 2 mois, mensuelles 1 an, annuelles plusieurs années. Équilibre entre besoins de restauration, obligations légales et coût.
+cas: Un fichier corrompu il y a 5 semaines n'est récupérable que grâce à la sauvegarde mensuelle conservée un an.
+voir: Sauvegarde; Archivage
+cours: sav-01
+
+## VSS
+sigle: Volume Shadow Copy Service
+syn: cliché instantané de volume; sauvegarde cohérente
+simple: Service Windows qui fige un instant les fichiers ouverts pour qu'ils puissent être sauvegardés correctement.
+tech: Coordonne les « writers » des applications (SQL Server, Exchange, AD) pour obtenir une copie cohérente. Utilisé par Windows Server Backup, les logiciels tiers et les clichés instantanés.
+cas: La sauvegarde d'un serveur SQL échoue : un writer VSS est en erreur ; on redémarre le service concerné.
+cmd: windows | vssadmin list writers | Liste les writers VSS et leur état | Vérifie qu'aucun n'est en état d'erreur avant la sauvegarde
+voir: Clichés instantanés; Sauvegarde applicative
+cours: sav-01
+
+## Sauvegarde applicative
+syn: sauvegarde cohérente avec l'application; application-aware
+simple: Sauvegarde qui tient compte du fonctionnement d'une application (base de données, messagerie) pour que la copie soit utilisable.
+tech: Utilise VSS ou les outils de l'éditeur (mysqldump, sauvegarde SQL), tronque les journaux de transactions, permet la restauration d'éléments fins (une boîte aux lettres, une table).
+cas: Copier les fichiers d'une base MariaDB en cours d'utilisation donne une sauvegarde incohérente : on utilise un export mysqldump.
+voir: VSS; mysqldump
+cours: sav-01; bdd-01
+
+## Windows Server Backup
+syn: wbadmin; sauvegarde Windows Server
+simple: Outil de sauvegarde intégré à Windows Server pour sauvegarder volumes, état du système ou serveur complet.
+tech: Fonctionnalité à installer ; sauvegarde vers disque dédié, volume ou partage réseau ; sauvegarde de l'état du système (utile pour un contrôleur de domaine). Planification simple, mais sans gestion centralisée.
+cas: Sur un petit DC, on planifie une sauvegarde quotidienne de l'état du système vers un disque dédié.
+cmd: windows | wbadmin get versions | Liste les sauvegardes disponibles | Vérifie la date et l'heure de la dernière sauvegarde réussie
+voir: Sauvegarde; VSS
+cours: sav-01; srv-01
+
+## Logiciel de sauvegarde
+syn: Veeam; solution de sauvegarde; Proxmox Backup Server
+simple: Logiciel qui planifie, réalise, surveille et restaure les sauvegardes de tout le système d'information.
+tech: Agents ou sauvegarde au niveau de l'hyperviseur, déduplication, chiffrement, copies secondaires, dépôts immuables, restauration instantanée de VM, rapports. Exemples : Veeam, Proxmox Backup Server, Bacula, UrBackup.
+cas: Chaque matin, le technicien consulte le rapport de sauvegarde et ouvre un ticket pour chaque tâche en échec.
+voir: Sauvegarde; Déduplication; Sauvegarde immuable
+cours: sav-01
+
+## Bande magnétique
+syn: LTO; sauvegarde sur bande; tape
+simple: Cassette de stockage à grande capacité et faible coût, utilisée pour les sauvegardes longues et hors ligne.
+tech: Format LTO (LTO-9 : 18 To natifs). Débit élevé en séquentiel, longue durée de conservation, déconnectée du réseau une fois retirée : protection naturelle contre les rançongiciels.
+cas: Chaque vendredi, une bande est éjectée et stockée dans un coffre hors site.
+voir: Archivage; Sauvegarde immuable
+cours: sav-01
+
+## Réplication
+syn: réplication de VM; copie synchrone; copie asynchrone
+simple: Copie continue ou très fréquente de données ou de machines vers un autre emplacement.
+tech: Synchrone (écriture validée des deux côtés, distance courte) ou asynchrone (léger décalage, longue distance). Réduit le RPO et le RTO, mais réplique aussi les erreurs et les chiffrements : ne remplace pas la sauvegarde.
+cas: Les VM critiques sont répliquées toutes les 15 minutes vers le second site pour pouvoir y basculer.
+voir: RPO; PRA; Sauvegarde
+cours: sav-01; vir-01
+
+## rsync
+syn: synchronisation de fichiers; copie incrémentale Linux
+simple: Outil Linux qui copie ou synchronise des fichiers en ne transférant que ce qui a changé.
+tech: Fonctionne en local ou via SSH, conserve droits et dates (-a), compresse (-z), supprime à la destination ce qui n'existe plus à la source (--delete, à utiliser avec prudence). Base de nombreux scripts de sauvegarde.
+cas: Un script nocturne synchronise /var/www vers le NAS par SSH avec rsync.
+cmd: linux | rsync -avz --dry-run /var/www/ backup@nas:/sauvegardes/www/ | Simule la synchronisation sans rien copier | Vérifie la liste des fichiers qui seraient transférés avant de lancer pour de bon
+voir: Sauvegarde; Script Bash; SSH
+cours: sav-01; aut-01
+
+## Sauvegarde des postes
+syn: sauvegarde des ordinateurs; protection des postes de travail
+simple: Protection des données stockées sur les ordinateurs des utilisateurs, souvent oubliées.
+tech: Stratégies : redirection des dossiers vers le serveur, synchronisation OneDrive, agent de sauvegarde sur le poste. L'objectif est qu'aucune donnée importante ne reste uniquement sur le disque local.
+cas: Un portable est volé : comme ses dossiers Documents et Bureau étaient synchronisés, l'utilisateur retrouve tout sur un nouveau poste.
+voir: OneDrive; Redirection de dossiers
+cours: sav-01; win-01
+
+## Redirection de dossiers
+syn: folder redirection; dossiers redirigés
+simple: Réglage qui enregistre automatiquement les dossiers Documents ou Bureau d'un utilisateur sur un serveur au lieu du poste.
+tech: Configurée par GPO (Configuration utilisateur > Redirection de dossiers) vers un partage avec droits adaptés. Les données sont ainsi sauvegardées avec le serveur. Alternative cloud : redirection des dossiers connus vers OneDrive.
+cas: Le dossier Documents de chaque commercial est redirigé vers \\srv-fichiers\Utilisateurs\%username%.
+voir: GPO; Profil utilisateur; Sauvegarde des postes
+cours: sav-01; ad-02

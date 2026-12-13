@@ -1,0 +1,159 @@
+@dom devops
+
+## DevOps
+syn: culture DevOps; Dev et Ops
+simple: Façon de travailler qui rapproche développeurs et équipes d'exploitation pour livrer plus vite et plus sûrement.
+tech: Pratiques : versionnement de tout (code, configuration), intégration et déploiement continus, infrastructure as code, supervision, petites livraisons fréquentes, collaboration et retours rapides.
+cas: Au lieu d'une grosse mise en production par trimestre, l'équipe livre de petites évolutions chaque semaine, testées automatiquement.
+voir: CI/CD; Infrastructure as Code; Git
+cours: dvo-01
+
+## Git
+syn: gestion de versions; versionnement; dépôt Git
+simple: Outil qui garde l'historique de toutes les modifications d'un projet et permet de travailler à plusieurs.
+tech: Dépôt local et distant (GitHub, GitLab, Gitea). Commandes : clone, status, add, commit, push, pull, branch, merge. Chaque commit est un instantané identifié. Idéal aussi pour versionner scripts et configurations.
+cas: Un script modifié ne fonctionne plus : grâce à Git, on compare avec la version précédente et on revient en arrière.
+cmd: git | git status | Affiche les fichiers modifiés et non enregistrés | Vérifie l'état du dépôt avant de valider
+cmd: git | git log --oneline -10 | Affiche les 10 derniers commits | Vérifie l'historique des modifications
+voir: Commit; Branche Git; Dépôt distant
+cours: dvo-01
+
+## Commit
+syn: validation Git; git commit
+simple: Enregistrement d'un ensemble de modifications dans l'historique Git, avec un message qui les explique.
+tech: On prépare les fichiers (git add), puis on valide (git commit -m "message"). Message clair et commit centré sur une seule modification. Un commit peut être annulé (git revert) sans réécrire l'historique.
+cas: « Ajout du test d'espace disque dans le script de supervision » : un message clair permet de retrouver la modification des mois plus tard.
+cmd: git | git add script.ps1 && git commit -m "Ajoute la journalisation des erreurs" | Prépare et enregistre la modification | Vérifie avec git log -1 que le commit existe
+voir: Git; Branche Git
+cours: dvo-01
+
+## Branche Git
+syn: branche; merge; fusion; pull request
+simple: Copie de travail parallèle dans Git pour modifier un projet sans toucher à la version principale.
+tech: La branche principale (main) reste stable ; on crée une branche par évolution, puis on la fusionne après relecture (merge request / pull request). Les conflits apparaissent quand deux branches modifient les mêmes lignes.
+cas: Le technicien teste une nouvelle version du playbook dans une branche ; une fois validée, elle est fusionnée dans main.
+cmd: git | git switch -c amelioration-logs | Crée une branche et s'y place | Vérifie avec git branch la branche courante
+voir: Git; Commit
+cours: dvo-01
+
+## Dépôt distant
+syn: GitHub; GitLab; remote; git push
+simple: Copie centrale d'un projet Git hébergée sur un serveur, partagée par toute l'équipe.
+tech: Synchronisation par push (envoyer) et pull (récupérer). Hébergement sur GitHub, GitLab (y compris auto-hébergé), Gitea. Gestion des droits, revues, pipelines CI/CD intégrés. Jamais de secret dans un dépôt.
+cas: Les scripts d'administration de l'équipe sont centralisés dans un dépôt GitLab interne avec revue obligatoire.
+cmd: git | git remote -v | Affiche les dépôts distants configurés | Vérifie l'adresse vers laquelle les modifications seront envoyées
+voir: Git; Gestion des secrets
+cours: dvo-01
+
+## CI/CD
+sigle: Continuous Integration / Continuous Delivery
+syn: intégration continue; déploiement continu; pipeline
+simple: Chaîne automatique qui teste puis déploie une application ou une configuration à chaque modification.
+tech: CI : à chaque commit, construction et tests automatiques. CD : livraison ou déploiement automatisé vers les environnements. Outils : GitLab CI, GitHub Actions, Jenkins. Décrit en YAML dans le dépôt.
+cas: Chaque modification d'un playbook Ansible déclenche un pipeline qui vérifie la syntaxe et le teste sur une VM avant validation.
+voir: Pipeline CI/CD; Git; DevOps
+cours: dvo-01
+
+## Pipeline CI/CD
+syn: pipeline; job; étape de pipeline; runner
+simple: Suite d'étapes automatiques (tester, construire, déployer) exécutées par un outil de CI/CD.
+tech: Étapes (stages) et tâches (jobs) exécutées par des agents (runners), artefacts transmis entre étapes, variables et secrets protégés, validations manuelles avant la production.
+cas: Le pipeline échoue à l'étape « lint » : une erreur d'indentation YAML est détectée avant d'atteindre les serveurs.
+voir: CI/CD; YAML
+cours: dvo-01
+
+## Infrastructure as Code
+sigle: IaC
+syn: IaC; infrastructure en tant que code; Terraform
+simple: Description de l'infrastructure (serveurs, réseaux, règles) dans des fichiers texte, versionnés et appliqués automatiquement.
+tech: Approche déclarative (Terraform, OpenTofu, Bicep) ou procédurale. Avantages : reproductibilité, revue de code, historique, environnements identiques. Terraform garde un fichier d'état de ce qu'il gère.
+cas: L'environnement de test est recréé à l'identique en dix minutes à partir des fichiers Terraform.
+cmd: multi | terraform plan | Affiche les changements que Terraform appliquerait | Vérifie qu'aucune suppression inattendue n'est prévue avant terraform apply
+voir: Ansible; Idempotence; Git
+cours: dvo-01
+
+## Docker
+syn: conteneur Docker; moteur Docker
+simple: Outil qui emballe une application avec tout ce dont elle a besoin dans un conteneur qui fonctionne partout de la même manière.
+tech: Images construites à partir d'un Dockerfile, conteneurs isolés partageant le noyau de l'hôte, volumes pour les données persistantes, réseaux, registres d'images (Docker Hub). Plus léger qu'une VM.
+cas: Pour tester une application de supervision sans l'installer sur le serveur, le technicien la lance dans un conteneur en une commande.
+cmd: docker | docker ps -a | Liste tous les conteneurs (démarrés ou arrêtés) | Vérifie l'état et le nom de chaque conteneur
+cmd: docker | docker logs --tail 50 nom_conteneur | Affiche les 50 dernières lignes de journal d'un conteneur | Vérifie pourquoi un conteneur s'arrête
+voir: Conteneur; Image de conteneur; Docker Compose
+cours: dvo-01
+
+## Conteneur
+syn: container; conteneurisation
+simple: Environnement isolé et léger dans lequel s'exécute une application avec ses dépendances.
+tech: S'appuie sur les namespaces et cgroups du noyau Linux. Démarre en secondes, mais partage le noyau de l'hôte (isolation moindre qu'une VM). Conteneurs applicatifs (Docker, Podman) ou système (LXC).
+cas: Deux applications qui demandent des versions différentes de PHP cohabitent sur le même serveur grâce aux conteneurs.
+voir: Docker; Conteneur LXC; Machine virtuelle
+cours: dvo-01; vir-01
+
+## Image de conteneur
+syn: image Docker; Dockerfile; registre d'images
+simple: Modèle en lecture seule à partir duquel on lance des conteneurs.
+tech: Construite en couches depuis un Dockerfile (FROM, RUN, COPY, CMD), identifiée par nom:tag, stockée dans un registre. Préférer des images officielles, à jour et analysées (scan de vulnérabilités).
+cas: Une image téléchargée sans vérification contenait un logiciel de minage : l'équipe n'utilise plus que des images officielles.
+cmd: docker | docker images | Liste les images présentes localement | Vérifie le tag et la date des images utilisées
+voir: Docker; Vulnérabilité
+cours: dvo-01
+
+## Docker Compose
+syn: docker compose; compose.yaml
+simple: Outil qui décrit et lance ensemble plusieurs conteneurs d'une application (site web + base de données) avec un seul fichier.
+tech: Fichier compose.yaml : services, images, ports, volumes, variables, réseaux. Commandes docker compose up -d, ps, logs, down.
+cas: GLPI et sa base MariaDB sont lancés pour un test en une commande grâce à un fichier Compose.
+cmd: docker | docker compose up -d | Démarre en arrière-plan tous les services du fichier compose | Vérifie avec docker compose ps qu'ils sont « running »
+voir: Docker; YAML
+cours: dvo-01
+
+## Kubernetes
+sigle: K8s
+syn: K8s; orchestrateur de conteneurs
+simple: Plateforme qui gère automatiquement de nombreux conteneurs sur plusieurs serveurs : déploiement, redémarrage, montée en charge.
+tech: Cluster de nœuds, pods (un ou plusieurs conteneurs), déploiements, services, ingress, stockage persistant. Décrit en YAML, piloté par kubectl. Offres managées : AKS, EKS, GKE.
+cas: Un service web passe automatiquement de 3 à 10 pods pendant un pic de trafic, puis redescend.
+cmd: multi | kubectl get pods -A | Liste tous les pods de tous les espaces de noms | Vérifie qu'aucun pod n'est en erreur (CrashLoopBackOff)
+voir: Conteneur; Docker; Élasticité
+cours: dvo-01
+
+## Environnements
+syn: développement; recette; préproduction; production
+simple: Copies séparées d'un système pour développer, tester, puis utiliser réellement sans risque pour les utilisateurs.
+tech: Développement, test/recette, préproduction (identique à la production), production. Les changements passent dans cet ordre. Données de test anonymisées.
+cas: La mise à jour de l'ERP est testée en préproduction pendant une semaine avant d'être appliquée en production.
+voir: Gestion des changements; CI/CD
+cours: dvo-01; sup-01
+
+## Observabilité
+syn: métriques; traces; logs; Prometheus; Grafana
+simple: Capacité à comprendre ce qui se passe dans un système grâce à ses métriques, journaux et traces.
+tech: Trois piliers : métriques (Prometheus), journaux (Loki, Elastic), traces distribuées (OpenTelemetry), visualisées dans Grafana. Alertes basées sur des seuils et des objectifs de service.
+cas: Un tableau Grafana montre que les lenteurs coïncident avec un pic de requêtes vers la base de données.
+voir: Supervision; Journalisation
+cours: dvo-01; sec-02
+
+## Répartiteur de charge
+syn: load balancer; équilibrage de charge; HAProxy
+simple: Équipement ou logiciel qui répartit les connexions entre plusieurs serveurs identiques.
+tech: Algorithmes : round-robin, moins de connexions, hachage IP. Vérifie la santé des serveurs et retire ceux en panne. Logiciels : HAProxy, Nginx ; services cloud managés.
+cas: Deux serveurs web derrière un répartiteur : la maintenance de l'un n'interrompt pas le site.
+voir: Haute disponibilité; Nginx; Élasticité
+cours: dvo-01; res-04
+
+## Déploiement bleu-vert
+syn: blue-green; canary; déploiement progressif
+simple: Méthode de mise en production qui prépare la nouvelle version à côté de l'ancienne, puis bascule le trafic d'un coup.
+tech: Bleu = version actuelle, vert = nouvelle. Bascule au niveau du répartiteur ou du DNS, retour arrière immédiat. Variante canary : envoyer d'abord une petite partie des utilisateurs sur la nouvelle version.
+cas: La nouvelle version du portail plante au bout de 10 minutes : on rebascule sur la version bleue sans interruption longue.
+voir: Répartiteur de charge; Environnements
+cours: dvo-01
+
+## Registre de conteneurs
+syn: Docker Hub; registry; Harbor
+simple: Serveur qui stocke et distribue les images de conteneurs.
+tech: Public (Docker Hub, GitHub Container Registry) ou privé (Harbor, registre GitLab, registres cloud). Gestion des droits, signature et analyse des images, politique de rétention.
+cas: L'entreprise publie ses images internes dans un registre privé pour ne pas dépendre d'Internet ni exposer son code.
+voir: Image de conteneur; Docker
+cours: dvo-01

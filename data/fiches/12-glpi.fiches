@@ -1,0 +1,153 @@
+@dom glpi
+
+## GLPI
+sigle: Gestionnaire Libre de Parc Informatique
+syn: logiciel de gestion de parc; outil de ticketing
+simple: Logiciel libre français qui gère l'inventaire du parc informatique et les tickets du support.
+tech: Application web PHP avec base MariaDB/MySQL : inventaire, assistance (tickets, SLA, base de connaissances), gestion financière, contrats, licences, projets. Version 11 actuelle ; extensible par plugins.
+cas: Dans le labo, GLPI est installé sur le serveur Debian ; les postes y remontent leur inventaire et les utilisateurs y créent leurs tickets.
+cmd: glpi | php bin/console glpi:system:check_requirements | Vérifie les prérequis techniques de GLPI (depuis le dossier de GLPI) | Vérifie que les extensions PHP et la configuration sont conformes
+voir: Agent GLPI; Ticket; Inventaire du parc
+cours: glpi-01
+
+## Installation de GLPI
+syn: installer GLPI; LAMP; prérequis GLPI
+simple: Mise en place de GLPI sur un serveur web avec sa base de données.
+tech: Serveur Linux + Apache/Nginx + PHP (avec extensions requises) + MariaDB. Créer une base et un utilisateur dédiés, faire pointer le site vers le dossier public, lancer l'assistant web, puis supprimer install/install.php et changer les mots de passe par défaut.
+cas: Après l'installation, un bandeau rouge signale que les comptes par défaut ont toujours leur mot de passe d'origine : on les change immédiatement.
+cmd: sql | CREATE DATABASE glpi; CREATE USER 'glpi'@'localhost' IDENTIFIED BY '********'; GRANT ALL ON glpi.* TO 'glpi'@'localhost'; | Crée la base et son utilisateur dédié | Vérifie la connexion avec mysql -u glpi -p glpi
+cmd: glpi | php bin/console db:install -L fr_FR -H localhost -d glpi -u glpi -p '********' | Installe la base GLPI en ligne de commande | Vérifie le message de fin et la connexion à l'interface web
+voir: GLPI; Apache; MariaDB
+cours: glpi-01; lin-02
+
+## Agent GLPI
+syn: GLPI Agent; inventaire automatique; FusionInventory
+simple: Petit programme installé sur les postes qui envoie automatiquement leur inventaire matériel et logiciel à GLPI.
+tech: Successeur de FusionInventory, il collecte matériel, logiciels, réseau et envoie au serveur GLPI (inventaire natif depuis GLPI 10). Déployable par GPO, script ou outil de déploiement. Peut aussi faire de la découverte réseau et de l'inventaire SNMP.
+cas: Une fois l'agent déployé par GPO sur les 60 postes, leurs fiches ordinateur apparaissent et se mettent à jour chaque jour dans GLPI.
+cmd: windows | "C:\Program Files\GLPI-Agent\glpi-agent.bat" --force | Force l'envoi immédiat de l'inventaire à GLPI | Vérifie la date du dernier inventaire dans la fiche de l'ordinateur
+cmd: linux | sudo glpi-agent --force | Force l'inventaire d'un poste Linux | Vérifie la remontée dans GLPI
+voir: GLPI; Inventaire du parc
+cours: glpi-01
+
+## Profil GLPI
+syn: Self-Service; Technicien; Super-Admin; Supervisor; droits GLPI
+simple: Ensemble de droits qui détermine ce qu'un utilisateur peut voir et faire dans GLPI.
+tech: Profils par défaut : Self-Service (déclarer et suivre ses tickets), Observer, Technician, Supervisor, Admin, Super-Admin. Attribués par entité, éventuellement de façon récursive. Règles d'habilitation pour les attribuer automatiquement (ex. via LDAP).
+cas: Les utilisateurs importés d'Active Directory reçoivent automatiquement le profil Self-Service grâce à une règle d'habilitation.
+voir: Entité GLPI; Annuaire LDAP GLPI
+cours: glpi-01
+
+## Entité GLPI
+syn: entités; multi-entités
+simple: Division de GLPI (site, filiale, client) qui sépare les données et les droits.
+tech: Organisation arborescente. Chaque objet appartient à une entité ; la visibilité dépend du profil et de la récursivité. Permet à un prestataire de gérer plusieurs clients dans un même GLPI.
+cas: Un groupe avec trois agences crée une entité par agence ; chaque technicien local ne voit que son parc.
+voir: Profil GLPI; GLPI
+cours: glpi-01
+
+## Annuaire LDAP GLPI
+syn: authentification LDAP GLPI; import AD dans GLPI
+simple: Liaison entre GLPI et Active Directory pour que les utilisateurs se connectent avec leur compte de l'entreprise.
+tech: Configuration > Authentification > Annuaires LDAP : serveur, port 389/636, base DN, compte de liaison en lecture, filtre de connexion, champ identifiant (samaccountname). Synchronisation et import des utilisateurs.
+cas: Les salariés se connectent à GLPI avec leur identifiant Windows, sans mot de passe supplémentaire à retenir.
+voir: LDAP; Active Directory; Profil GLPI
+cours: glpi-01; ad-01
+
+## Catégorie de ticket
+syn: catégorie ITIL; classification des tickets
+simple: Classement des tickets par thème (matériel, réseau, logiciel, accès) pour les orienter et les mesurer.
+tech: Arborescence de catégories, associée à des groupes techniques, des modèles de tickets et des SLA. Permet des statistiques fiables par type de demande.
+cas: Les tickets « Imprimante » sont automatiquement attribués au groupe Proximité grâce à leur catégorie.
+voir: Ticket; Règle métier GLPI
+cours: glpi-01
+
+## Règle métier GLPI
+syn: règles d'attribution; business rules
+simple: Automatisme qui modifie un ticket à sa création selon des critères (catégorie, demandeur, mots-clés).
+tech: Critères et actions : attribuer un groupe ou un technicien, fixer une priorité, ajouter un observateur, appliquer un SLA. Ordre des règles important (arrêt possible après correspondance).
+cas: Tout ticket contenant « VPN » est automatiquement affecté au groupe Réseau avec une priorité moyenne.
+voir: Catégorie de ticket; SLA
+cours: glpi-01
+
+## Collecteur de mails GLPI
+syn: récepteur de courriels; mail collector
+simple: Fonction qui transforme automatiquement les e-mails reçus sur une adresse du support en tickets GLPI.
+tech: Connexion IMAP/POP à une boîte (support@), création de tickets à partir des mails, ajout des réponses aux tickets existants. Nécessite les actions automatiques (cron) de GLPI actives.
+cas: Les utilisateurs écrivent à support@entreprise.fr : chaque mail devient un ticket, et la réponse du technicien leur est renvoyée par mail.
+voir: Ticket; Notifications GLPI; Action automatique GLPI
+cours: glpi-01
+
+## Notifications GLPI
+syn: notifications par mail; modèles de notification
+simple: Messages envoyés automatiquement par GLPI (création, suivi, résolution de ticket).
+tech: Configuration du serveur d'envoi (SMTP), activation des notifications, modèles personnalisables et destinataires. File d'attente envoyée par une action automatique.
+cas: Les utilisateurs ne reçoivent aucun mail : la file d'attente des notifications est bloquée car le cron de GLPI n'est pas planifié.
+voir: Action automatique GLPI; Collecteur de mails GLPI
+cours: glpi-01
+
+## Action automatique GLPI
+syn: cron GLPI; tâches automatiques
+simple: Tâches que GLPI exécute régulièrement en arrière-plan : envoi des mails, collecte, nettoyage, calcul des SLA.
+tech: Mode GLPI (déclenché par les visites) ou mode CLI (recommandé) : une tâche cron système lance front/cron.php toutes les minutes.
+cas: On ajoute la ligne cron pour exécuter le planificateur de GLPI chaque minute ; les notifications partent enfin.
+cmd: linux | * * * * * www-data /usr/bin/php /var/www/glpi/front/cron.php | Ligne à placer dans /etc/cron.d/glpi pour lancer les tâches GLPI chaque minute | Vérifie dans Configuration > Actions automatiques la date de dernière exécution
+voir: cron; Notifications GLPI
+cours: glpi-01
+
+## Fiche ordinateur
+syn: actif; élément d'inventaire; asset
+simple: Page de GLPI qui décrit un ordinateur : matériel, logiciels, utilisateur, emplacement, tickets liés.
+tech: Composants, systèmes d'exploitation, logiciels installés, connexions réseau, informations financières (achat, garantie), historique. Mise à jour par l'agent ou manuellement. Liée aux tickets et contrats.
+cas: Un utilisateur appelle pour son PC : le technicien ouvre sa fiche et voit qu'il est encore sous garantie, puis lance une intervention constructeur.
+voir: Agent GLPI; Inventaire du parc
+cours: glpi-01
+
+## Gestion financière GLPI
+syn: garanties; contrats; fournisseurs; budget
+simple: Partie de GLPI qui suit les achats, garanties, contrats et fournisseurs des équipements.
+tech: Informations financières par actif (date d'achat, valeur, amortissement, garantie), contrats de maintenance avec alertes de renouvellement, budgets et fournisseurs.
+cas: GLPI alerte 30 jours avant la fin du contrat de maintenance du copieur.
+voir: Fiche ordinateur; Gestion des licences
+cours: glpi-01
+
+## Formulaires GLPI
+syn: FormCreator; formulaires de demande; catalogue de services GLPI
+simple: Formulaires simples qui guident les utilisateurs pour faire une demande précise au support.
+tech: Intégrés nativement à GLPI 11 (auparavant plugin FormCreator) : questions conditionnelles, validation, génération de tickets ciblés. Améliore la qualité des informations reçues.
+cas: Le formulaire « Arrivée d'un salarié » collecte nom, date, service et matériel nécessaire, puis crée les tickets pour chaque équipe.
+voir: Catalogue de services; Ticket
+cours: glpi-01
+
+## Plugin GLPI
+syn: extensions GLPI; marketplace GLPI
+simple: Module complémentaire qui ajoute des fonctions à GLPI.
+tech: Installé depuis la Marketplace ou le dossier plugins, puis activé dans Configuration > Plugins. Vérifier la compatibilité avec la version de GLPI avant une mise à jour.
+cas: Avant de passer à une nouvelle version de GLPI, on vérifie que chaque plugin utilisé est compatible.
+voir: GLPI; Mise à jour de GLPI
+cours: glpi-01
+
+## Mise à jour de GLPI
+syn: upgrade GLPI; migration GLPI
+simple: Passage de GLPI à une version plus récente, en conservant les données.
+tech: Sauvegarder la base et les fichiers (config, files, marketplace), remplacer les fichiers de l'application, puis lancer la migration (interface ou db:update). Lire les notes de version et tester d'abord sur une copie.
+cas: Avant la mise à jour, snapshot de la VM et export de la base : en cas de problème, retour arrière en quelques minutes.
+cmd: glpi | php bin/console db:update | Lance la migration de la base après remplacement des fichiers | Vérifie l'absence d'erreur et la nouvelle version dans « À propos »
+voir: Snapshot; mysqldump; Plugin GLPI
+cours: glpi-01
+
+## Problème GLPI
+syn: objet Problème; gestion des problèmes GLPI
+simple: Objet de GLPI qui regroupe plusieurs tickets ayant la même cause, pour la rechercher et la corriger.
+tech: Lien entre tickets et problème, analyse des causes, symptômes, solution, puis éventuel changement associé. Applique la pratique ITIL de gestion des problèmes.
+cas: Quinze tickets « session lente » sont liés au même problème ; sa résolution clôt tous les tickets d'un coup.
+voir: Problème ITIL; Ticket
+cours: glpi-01; sup-01
+
+## Statistiques GLPI
+syn: tableaux de bord GLPI; rapports GLPI
+simple: Indicateurs de GLPI sur l'activité du support : nombre de tickets, délais, satisfaction.
+tech: Tableaux de bord personnalisables (tickets par statut, par technicien, retard SLA), statistiques par période et catégorie, enquêtes de satisfaction.
+cas: Le tableau de bord montre que 40 % des tickets concernent les mots de passe : on met en place la réinitialisation en libre-service.
+voir: Ticket; SLA
+cours: glpi-01

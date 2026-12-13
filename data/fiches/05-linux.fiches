@@ -1,0 +1,288 @@
+@dom linux
+
+## Linux
+syn: GNU/Linux; système Linux; noyau Linux
+simple: Système d'exploitation libre très utilisé sur les serveurs, les équipements réseau et le cloud.
+tech: Noyau Linux associé à des outils GNU, distribué sous forme de distributions (Debian, Ubuntu, Red Hat Enterprise Linux, Rocky Linux). Administration majoritairement en ligne de commande, configuration en fichiers texte dans /etc.
+cas: Dans le labo, un serveur Debian héberge GLPI (Apache, PHP, MariaDB) pendant que Windows Server gère l'annuaire.
+cmd: linux | cat /etc/os-release | Affiche le nom et la version de la distribution | Vérifie sur quel système on travaille avant d'appliquer une procédure
+cmd: linux | uname -r | Affiche la version du noyau | Vérifie le noyau en cours après une mise à jour
+voir: Distribution Linux; Shell; Arborescence Linux
+cours: lin-01
+
+## Distribution Linux
+syn: distro; Debian; Ubuntu; Red Hat; Rocky Linux
+simple: Version « prête à l'emploi » de Linux, avec ses outils, son installateur et son gestionnaire de paquets.
+tech: Famille Debian (Debian, Ubuntu : apt, .deb) et famille Red Hat (RHEL, Rocky, AlmaLinux, Fedora : dnf, .rpm). Choix selon le support, la durée de vie (LTS) et les habitudes de l'entreprise.
+cas: Pour un serveur de production devant durer 5 ans, on choisit une version LTS (Ubuntu LTS ou Debian stable).
+voir: Linux; Gestionnaire de paquets
+cours: lin-01
+
+## Shell
+syn: Bash; terminal Linux; interpréteur de commandes; console
+simple: Programme qui lit les commandes tapées au clavier et les fait exécuter par le système.
+tech: Bash est le plus courant (zsh, sh, dash existent aussi). Gère variables, redirections (> >> <), tubes (|), historique (flèche haut, Ctrl+R), complétion (Tab). Le prompt indique utilisateur, machine et dossier ($ utilisateur, # root).
+cas: Le prompt affiche « root@srv-lin:~# » : on travaille en root, il faut redoubler de prudence.
+cmd: linux | echo $SHELL ; history | tail -5 | Affiche le shell utilisé et les 5 dernières commandes | Vérifie l'environnement et les dernières actions réalisées
+voir: Script Bash; Tube; Redirection
+cours: lin-01; aut-01
+
+## Arborescence Linux
+syn: FHS; /etc; /var; /home; racine
+simple: Organisation des dossiers de Linux, qui part tous d'une racine unique notée « / ».
+tech: /etc configuration, /var données variables (logs dans /var/log), /home dossiers personnels, /root dossier de l'administrateur, /usr programmes, /tmp temporaire, /dev périphériques, /proc et /sys informations du noyau. Pas de lettres de lecteur : les disques sont montés dans l'arborescence.
+cas: Pour comprendre pourquoi Apache ne démarre pas, on va lire ses journaux dans /var/log/apache2.
+cmd: linux | ls -l /etc | Liste le contenu du dossier de configuration | Vérifie la présence d'un fichier de configuration
+cmd: linux | pwd ; cd /var/log ; ls -lt | head | Affiche le dossier courant, va dans les journaux et liste les plus récents | Vérifie quels journaux viennent d'être modifiés
+voir: Montage; Journalisation
+cours: lin-01
+
+## sudo
+syn: superutilisateur; root; élévation Linux
+simple: Commande qui permet d'exécuter une action en tant qu'administrateur (root) de manière contrôlée.
+tech: Les droits sont définis dans /etc/sudoers et /etc/sudoers.d (à éditer avec visudo). Chaque utilisation est journalisée. Bonne pratique : ne pas travailler en root en permanence et désactiver la connexion SSH directe de root.
+cas: « Permission denied » en modifiant /etc/hosts : on relance la commande avec sudo.
+cmd: linux | sudo -l | Liste les commandes autorisées pour l'utilisateur via sudo | Vérifie ses droits d'administration
+cmd: linux | sudo usermod -aG sudo stagiaire | Ajoute l'utilisateur au groupe sudo (Debian) | Vérifie avec id stagiaire après reconnexion
+voir: Utilisateurs et groupes Linux; Principe du moindre privilège
+cours: lin-01
+
+## Droits Linux
+syn: chmod; permissions rwx; droits Unix
+simple: Règles qui indiquent qui peut lire, modifier ou exécuter un fichier sous Linux.
+tech: Trois catégories (propriétaire, groupe, autres) × trois droits (r=4, w=2, x=1). 755 = rwxr-xr-x. Sur un dossier, x permet d'y entrer. Droits spéciaux : SUID, SGID, sticky bit (sur /tmp).
+cas: Un script ne se lance pas (« Permission denied ») : il lui manque le droit d'exécution.
+cmd: linux | ls -l script.sh | Affiche les droits, le propriétaire et le groupe du fichier | Vérifie la présence du x d'exécution
+cmd: linux | chmod 750 script.sh | Donne rwx au propriétaire, r-x au groupe, rien aux autres | Vérifie le résultat avec ls -l
+voir: chown; Utilisateurs et groupes Linux
+cours: lin-01
+
+## chown
+syn: propriétaire de fichier; chgrp
+simple: Commande qui change le propriétaire et le groupe d'un fichier ou d'un dossier.
+tech: chown utilisateur:groupe fichier, -R pour tout un dossier. Les services web tournent souvent sous www-data : leurs fichiers doivent lui appartenir ou lui être accessibles.
+cas: GLPI n'arrive pas à écrire ses fichiers : on donne le dossier files à www-data.
+cmd: linux | sudo chown -R www-data:www-data /var/www/glpi/files | Donne le dossier et son contenu à l'utilisateur du serveur web | Vérifie avec ls -ld /var/www/glpi/files
+voir: Droits Linux; Apache
+cours: lin-01; glpi-01
+
+## Utilisateurs et groupes Linux
+syn: useradd; adduser; /etc/passwd; /etc/shadow
+simple: Comptes qui permettent aux personnes et aux services d'utiliser un système Linux.
+tech: Comptes dans /etc/passwd, mots de passe hachés dans /etc/shadow, groupes dans /etc/group. UID 0 = root. Les services ont leur propre compte système sans shell de connexion.
+cas: On crée un compte nominatif pour chaque technicien au lieu de partager le compte root.
+cmd: linux | sudo adduser tech1 | Crée un utilisateur avec son dossier personnel (Debian) | Vérifie avec id tech1
+cmd: linux | getent group sudo | Affiche les membres du groupe sudo | Vérifie qui peut administrer la machine
+voir: sudo; Droits Linux
+cours: lin-01
+
+## Gestionnaire de paquets
+syn: apt; dnf; paquet logiciel; dépôt
+simple: Outil qui installe, met à jour et supprime les logiciels en gérant automatiquement leurs dépendances.
+tech: apt (Debian/Ubuntu) et dnf (Red Hat/Rocky) téléchargent depuis des dépôts signés. Toujours rafraîchir l'index avant d'installer. Les dépôts sont définis dans /etc/apt/sources.list(.d) ou /etc/yum.repos.d.
+cas: Avant d'installer Apache sur Debian, on met à jour la liste des paquets puis le système.
+cmd: linux | sudo apt update && sudo apt upgrade -y | Met à jour l'index des paquets puis installe les mises à jour | Vérifie qu'aucune erreur de dépôt n'apparaît
+cmd: linux | apt list --installed | grep apache2 | Liste les paquets installés contenant apache2 | Vérifie qu'un logiciel est installé et sa version
+voir: Distribution Linux; Dépôt
+cours: lin-01
+
+## systemd
+syn: systemctl; service Linux; unité systemd
+simple: Programme qui démarre Linux et gère les services (démarrage, arrêt, redémarrage automatique).
+tech: Les services sont des unités (.service) ; systemctl start/stop/restart/status, enable pour le démarrage automatique. journalctl lit les journaux associés. Les fichiers d'unité se trouvent dans /etc/systemd/system et /lib/systemd/system.
+cas: Après un redémarrage, le site web ne répond plus : le service Apache n'était pas « enabled ».
+cmd: linux | systemctl status apache2 | Affiche l'état du service et ses derniers messages | Vérifie « active (running) » et d'éventuelles erreurs
+cmd: linux | sudo systemctl enable --now apache2 | Démarre le service et l'active au démarrage | Vérifie avec systemctl is-enabled apache2
+voir: journalctl; Démon
+cours: lin-02
+
+## journalctl
+syn: journald; journaux systemd
+simple: Commande qui affiche les journaux du système et des services Linux.
+tech: Filtrage par service (-u), période (--since), priorité (-p err), démarrage (-b), suivi en direct (-f). Complète les fichiers classiques de /var/log et rsyslog.
+cas: Le service MariaDB s'arrête seul : journalctl -u mariadb montre une erreur de disque plein.
+cmd: linux | journalctl -u ssh --since "1 hour ago" | Affiche les journaux du service SSH de la dernière heure | Vérifie les connexions et les échecs récents
+cmd: linux | journalctl -p err -b | Affiche les erreurs depuis le dernier démarrage | Vérifie s'il y a des erreurs système
+voir: systemd; syslog; Journalisation
+cours: lin-02
+
+## syslog
+syn: rsyslog; journal système; serveur syslog
+simple: Système standard qui collecte les messages des services et des équipements, localement ou sur un serveur central.
+tech: Messages avec une facilité (auth, daemon, kern…) et une gravité (0 urgence à 7 debug), transport UDP/TCP 514. Les switchs, pare-feux et serveurs Linux peuvent envoyer leurs journaux à un serveur syslog ou un SIEM.
+cas: On configure tous les switchs pour envoyer leurs journaux vers le serveur syslog central afin d'analyser une coupure.
+cmd: linux | tail -f /var/log/syslog | Affiche en direct les nouveaux messages du journal système (Debian) | Vérifie qu'un événement se produit au moment d'un test
+voir: journalctl; SIEM; Journalisation
+cours: lin-02; sec-02
+
+## SSH
+sigle: Secure Shell
+syn: OpenSSH; connexion SSH; terminal distant
+simple: Protocole qui permet d'administrer une machine à distance de façon chiffrée.
+tech: TCP 22, serveur sshd configuré dans /etc/ssh/sshd_config. Authentification par mot de passe ou par clé (recommandé). Permet aussi la copie de fichiers (scp, sftp) et les tunnels. Disponible sur Windows (client et serveur OpenSSH).
+cas: Le technicien administre le serveur GLPI depuis son poste Windows avec « ssh admin@192.168.10.30 ».
+cmd: multi | ssh admin@192.168.10.30 | Ouvre un terminal chiffré sur le serveur distant | Vérifie l'accès et l'empreinte du serveur à la première connexion
+cmd: linux | sudo sshd -t | Teste la syntaxe de la configuration du serveur SSH | Vérifie qu'il n'y a pas d'erreur avant de redémarrer le service
+voir: Clé SSH; Pare-feu; fail2ban
+cours: lin-02
+
+## Clé SSH
+syn: authentification par clé; ssh-keygen; clé publique SSH
+simple: Paire de fichiers (une clé privée gardée secrète et une clé publique copiée sur le serveur) qui remplace le mot de passe pour se connecter en SSH.
+tech: Générée par ssh-keygen (algorithme ed25519 conseillé), la clé publique est ajoutée dans ~/.ssh/authorized_keys. On protège la clé privée par une phrase de passe, puis on peut désactiver l'authentification par mot de passe (PasswordAuthentication no).
+cas: Pour sécuriser un serveur exposé, on passe à l'authentification par clé et on interdit les mots de passe.
+cmd: multi | ssh-keygen -t ed25519 -C "tech1@poste" | Génère une paire de clés SSH | Vérifie la création des fichiers id_ed25519 et id_ed25519.pub
+cmd: linux | ssh-copy-id admin@192.168.10.30 | Copie la clé publique sur le serveur | Vérifie que la connexion suivante ne demande plus le mot de passe
+voir: SSH; Cryptographie asymétrique
+cours: lin-02; sec-01
+
+## fail2ban
+syn: bannissement d'IP; protection force brute
+simple: Outil qui bloque automatiquement les adresses IP qui ratent trop de connexions.
+tech: Surveille les journaux (SSH, web…), et ajoute une règle de pare-feu temporaire après un nombre d'échecs. Configuration dans /etc/fail2ban/jail.local (maxretry, bantime, findtime).
+cas: Le serveur SSH exposé subit des milliers de tentatives par jour : fail2ban bannit les adresses attaquantes pendant une heure.
+cmd: linux | sudo fail2ban-client status sshd | Affiche l'état de la protection SSH et les IP bannies | Vérifie que la protection est active
+voir: SSH; Attaque par force brute; Pare-feu
+cours: lin-02; sec-02
+
+## cron
+syn: crontab; tâche planifiée Linux
+simple: Service Linux qui exécute automatiquement des commandes à des heures programmées.
+tech: Syntaxe : minute heure jour-du-mois mois jour-de-semaine commande (ex. 30 2 * * * = tous les jours à 2 h 30). crontab -e édite les tâches de l'utilisateur ; /etc/cron.d pour le système. Les timers systemd sont une alternative.
+cas: Une sauvegarde de la base GLPI est lancée chaque nuit à 2 h par une tâche cron.
+cmd: linux | crontab -l | Liste les tâches planifiées de l'utilisateur | Vérifie l'horaire et la commande de chaque tâche
+cmd: linux | grep CRON /var/log/syslog | tail | Affiche les dernières exécutions de cron | Vérifie qu'une tâche s'est bien lancée
+voir: Planificateur de tâches; Script Bash
+cours: lin-02; aut-01
+
+## Montage
+syn: mount; point de montage; fstab
+simple: Action qui rend accessible un disque ou un partage réseau dans un dossier de l'arborescence Linux.
+tech: mount /dev/sdb1 /mnt/data monte une partition ; /etc/fstab rend le montage permanent (de préférence par UUID). Les partages NFS ou SMB se montent de la même façon. Une erreur dans fstab peut bloquer le démarrage.
+cas: On ajoute un disque de données au serveur et on le monte dans /srv/donnees au démarrage via fstab.
+cmd: linux | lsblk -f | Affiche les disques, partitions, systèmes de fichiers et points de montage | Vérifie qu'un nouveau disque est détecté
+cmd: linux | df -h | Affiche l'espace utilisé et libre par point de montage | Vérifie qu'aucun système de fichiers n'est plein
+cmd: linux | sudo mount -a | Monte tout ce qui est déclaré dans /etc/fstab | Vérifie qu'il n'y a aucune erreur avant de redémarrer
+voir: Partition; Système de fichiers; NFS
+cours: lin-01; sto-01
+
+## Processus
+syn: ps; top; htop; PID; kill
+simple: Programme en cours d'exécution, identifié par un numéro appelé PID.
+tech: ps aux liste les processus, top/htop affichent la consommation en direct, kill envoie un signal (15 = arrêt propre, 9 = arrêt forcé). La charge moyenne (load average) indique la demande processeur.
+cas: Le serveur est saturé : top montre un processus PHP à 100 % de processeur ; on l'identifie avant de redémarrer le service concerné.
+cmd: linux | ps aux --sort=-%mem | head | Liste les processus les plus gourmands en mémoire | Vérifie lequel consomme le plus
+cmd: linux | top | Affiche en direct la charge, la mémoire et les processus | Vérifie la charge moyenne et le processus le plus actif
+voir: Gestionnaire des tâches; systemd
+cours: lin-01
+
+## grep
+syn: recherche de texte; filtre
+simple: Commande qui cherche un mot ou un motif dans des fichiers ou dans le résultat d'une autre commande.
+tech: Options : -i (sans casse), -r (récursif), -n (numéros de ligne), -v (inverse), -E (expressions régulières étendues). Souvent combiné par tube avec d'autres commandes.
+cas: Pour trouver les échecs de connexion SSH, on filtre le journal d'authentification avec grep.
+cmd: linux | grep -i "failed password" /var/log/auth.log | tail -20 | Cherche les échecs d'authentification SSH | Vérifie s'il y a des tentatives répétées et leurs IP
+cmd: linux | grep -rn "DocumentRoot" /etc/apache2/ | Cherche un paramètre dans toute la configuration Apache | Vérifie dans quel fichier et à quelle ligne il est défini
+voir: Tube; Expression régulière; Shell
+cours: lin-01
+
+## Tube
+syn: pipe; pipeline; |
+simple: Symbole « | » qui envoie le résultat d'une commande vers la commande suivante.
+tech: Sous Linux, transmet du texte (sortie standard) ; sous PowerShell, transmet des objets. Permet de composer des traitements : ps aux | grep apache | wc -l.
+cas: Pour compter les connexions établies sur le port 443 : ss -tn | grep :443 | wc -l.
+cmd: linux | ss -tn state established | grep -c ":443" | Compte les connexions HTTPS établies | Vérifie la charge d'un serveur web
+voir: Redirection; grep; Pipeline PowerShell
+cours: lin-01; aut-01
+
+## Redirection
+syn: > ; >> ; 2> ; sortie standard
+simple: Façon d'envoyer le résultat d'une commande dans un fichier au lieu de l'écran.
+tech: > écrase le fichier, >> ajoute à la fin, 2> redirige les erreurs, &> redirige tout, < lit depuis un fichier. /dev/null est une « poubelle » qui absorbe la sortie.
+cas: Dans un script de sauvegarde, on ajoute chaque résultat au journal avec >> pour garder l'historique.
+cmd: linux | df -h > /tmp/espace.txt 2>&1 | Enregistre l'espace disque (et les erreurs) dans un fichier | Vérifie le contenu avec cat /tmp/espace.txt
+voir: Tube; Script Bash
+cours: lin-01
+
+## Éditeur nano
+syn: nano; vim; vi; éditeur de texte en console
+simple: Éditeur de texte simple qui s'utilise dans le terminal pour modifier les fichiers de configuration.
+tech: nano : raccourcis affichés en bas (Ctrl+O enregistrer, Ctrl+X quitter, Ctrl+W rechercher). vim est plus puissant mais demande un apprentissage (Échap puis :wq pour enregistrer et quitter). Toujours copier un fichier de configuration avant de le modifier.
+cas: Avant de modifier la configuration SSH, on en fait une copie : sudo cp sshd_config sshd_config.bak, puis on l'édite avec nano.
+cmd: linux | sudo nano /etc/ssh/sshd_config | Ouvre la configuration du serveur SSH | Vérifie les paramètres PermitRootLogin et PasswordAuthentication
+voir: Shell; SSH
+cours: lin-01
+
+## Configuration réseau Linux
+syn: ip addr; netplan; /etc/network/interfaces; NetworkManager
+simple: Réglages qui donnent à un serveur Linux son adresse IP, sa passerelle et ses serveurs DNS.
+tech: Debian : /etc/network/interfaces (ifupdown) ; Ubuntu : Netplan (/etc/netplan/*.yaml) ; Red Hat : NetworkManager (nmcli). Le DNS se lit dans /etc/resolv.conf (souvent géré par systemd-resolved). La commande ip remplace ifconfig.
+cas: Le serveur Debian du labo doit avoir l'adresse fixe 192.168.10.30 : on édite /etc/network/interfaces puis on redémarre le réseau.
+cmd: linux | ip -br addr ; ip route ; cat /etc/resolv.conf | Affiche adresses, routes et serveurs DNS | Vérifie toute la configuration réseau d'un coup
+cmd: linux | sudo systemctl restart networking | Recharge la configuration réseau (Debian, ifupdown) | Vérifie ensuite avec ip -br addr
+voir: Adresse IP; DNS; Passerelle par défaut
+cours: lin-01; res-02
+
+## Apache
+syn: Apache HTTP Server; apache2; httpd; serveur web Linux
+simple: Logiciel serveur web très répandu qui affiche les sites et applications web, comme GLPI.
+tech: Paquet apache2 (Debian) ou httpd (Red Hat). Sites virtuels dans /etc/apache2/sites-available, activés par a2ensite ; modules par a2enmod. Journaux access.log et error.log. Nginx est l'alternative principale.
+cas: Après installation de GLPI, on crée un hôte virtuel pointant vers /var/www/glpi/public et on recharge Apache.
+cmd: linux | sudo apachectl configtest | Vérifie la syntaxe de la configuration Apache | Vérifie « Syntax OK » avant de recharger le service
+cmd: linux | sudo tail -f /var/log/apache2/error.log | Affiche en direct les erreurs du serveur web | Vérifie la cause d'une page blanche ou d'une erreur 500
+voir: HTTPS; GLPI; Nginx
+cours: lin-02; glpi-01
+
+## Nginx
+syn: serveur web Nginx; reverse proxy Nginx
+simple: Serveur web rapide, souvent utilisé comme intermédiaire devant d'autres serveurs.
+tech: Configuration par blocs server dans /etc/nginx/sites-available ou conf.d. Très utilisé en reverse proxy, répartition de charge et terminaison TLS. PHP passe par PHP-FPM.
+cas: On place Nginx devant deux serveurs applicatifs pour répartir la charge et gérer les certificats HTTPS à un seul endroit.
+cmd: linux | sudo nginx -t | Teste la configuration Nginx | Vérifie « syntax is ok » et « test is successful »
+voir: Apache; Proxy; Répartiteur de charge
+cours: lin-02
+
+## Samba
+syn: serveur SMB Linux; smbd
+simple: Logiciel qui permet à un serveur Linux de partager des fichiers avec des postes Windows.
+tech: Implémente SMB/CIFS ; configuration dans /etc/samba/smb.conf ; peut rejoindre un domaine AD ou même jouer le rôle de contrôleur de domaine. Comptes Samba gérés par smbpasswd en mode autonome.
+cas: Un NAS maison sous Debian partage un dossier « Scans » accessible aux postes Windows via \\nas\Scans.
+cmd: linux | testparm | Vérifie la syntaxe de smb.conf et affiche les partages | Vérifie qu'il n'y a pas d'erreur de configuration
+voir: SMB; Partage de fichiers Windows
+cours: lin-02; sto-01
+
+## NFS
+sigle: Network File System
+syn: partage NFS; export NFS
+simple: Protocole de partage de fichiers en réseau, surtout utilisé entre machines Linux et pour les hyperviseurs.
+tech: Le serveur déclare ses dossiers partagés dans /etc/exports ; le client les monte comme un disque local. NFSv4 sur TCP 2049, avec authentification Kerberos possible. Très utilisé comme datastore VMware ou Proxmox.
+cas: Les sauvegardes des VM Proxmox sont stockées sur un partage NFS du NAS.
+cmd: linux | showmount -e 192.168.10.40 | Liste les dossiers exportés par le serveur NFS | Vérifie qu'un partage est visible depuis le client
+voir: NAS; Montage; SMB
+cours: lin-02; sto-01
+
+## Démon
+syn: daemon; service d'arrière-plan
+simple: Programme Linux qui tourne en arrière-plan en permanence pour rendre un service.
+tech: Par convention, leur nom finit souvent par « d » : sshd, httpd, crond. Ils sont lancés et surveillés par systemd et n'ont pas de terminal attaché.
+cas: Le démon sshd est arrêté : plus aucune connexion distante n'est possible, il faut passer par la console de la VM.
+voir: systemd; Service Windows
+cours: lin-02
+
+## Lien symbolique
+syn: ln -s; raccourci Linux; symlink
+simple: Fichier spécial qui pointe vers un autre fichier ou dossier, comme un raccourci.
+tech: ln -s cible nom crée un lien symbolique ; ls -l l'affiche avec une flèche. Utilisé pour activer des configurations (sites-enabled → sites-available) ou gérer des versions. Un lien vers une cible supprimée devient « cassé ».
+cas: a2ensite crée en réalité un lien symbolique dans sites-enabled vers le fichier de site.
+cmd: linux | ls -l /etc/apache2/sites-enabled/ | Liste les liens des sites activés et leur cible | Vérifie quels sites Apache sont réellement actifs
+voir: Apache; Arborescence Linux
+cours: lin-01
+
+## Archive tar
+syn: tar; tar.gz; compression Linux; gzip
+simple: Fichier qui regroupe (et compresse souvent) plusieurs fichiers et dossiers en un seul.
+tech: tar -czf archive.tar.gz dossier crée une archive compressée ; tar -xzf l'extrait ; tar -tzf liste son contenu. Option -p pour conserver les droits. Base de nombreux scripts de sauvegarde.
+cas: Avant une mise à jour de GLPI, on archive le dossier de l'application avec la date dans le nom.
+cmd: linux | tar -czf /sauvegardes/glpi-$(date +%F).tar.gz /var/www/glpi | Crée une archive datée du dossier GLPI | Vérifie avec tar -tzf que l'archive contient bien les fichiers
+voir: Sauvegarde; Script Bash
+cours: lin-01; sav-01

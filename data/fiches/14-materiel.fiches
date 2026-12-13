@@ -1,0 +1,203 @@
+@dom materiel
+
+## Carte mère
+syn: motherboard; carte principale
+simple: Grande carte électronique de l'ordinateur sur laquelle se branchent tous les autres composants.
+tech: Supporte le processeur (socket), la mémoire (slots DIMM), le stockage (SATA, M.2), les cartes d'extension (PCIe), les ports d'entrée/sortie et le firmware UEFI. Son chipset détermine les compatibilités.
+cas: Un PC ne s'allume plus du tout après un orage : alimentation testée bonne, la carte mère est suspectée.
+cmd: windows | wmic baseboard get product,manufacturer,serialnumber | Affiche le modèle, le fabricant et le numéro de série de la carte mère | Vérifie la référence exacte avant de télécharger un BIOS
+voir: Processeur; Mémoire vive; UEFI
+cours: mat-01
+
+## Processeur
+sigle: CPU – Central Processing Unit
+syn: CPU; microprocesseur; cœur
+simple: Composant qui exécute les instructions des programmes : le « cerveau » de l'ordinateur.
+tech: Caractérisé par nombre de cœurs et de threads, fréquence, cache, génération, enveloppe thermique (TDP), instructions de virtualisation. Architectures x86-64 (Intel, AMD) et ARM.
+cas: Un serveur de virtualisation a besoin de nombreux cœurs ; un poste bureautique, d'un processeur récent mais modeste.
+cmd: powershell | Get-CimInstance Win32_Processor | Select Name, NumberOfCores, NumberOfLogicalProcessors | Affiche le modèle et le nombre de cœurs | Vérifie la capacité du processeur
+cmd: linux | lscpu | Affiche les caractéristiques du processeur | Vérifie le nombre de cœurs et la prise en charge de la virtualisation
+voir: Carte mère; Hyperviseur
+cours: mat-01
+
+## Mémoire vive
+sigle: RAM – Random Access Memory
+syn: RAM; barrette mémoire; DDR4; DDR5
+simple: Mémoire rapide et temporaire où l'ordinateur place les programmes en cours d'utilisation ; elle s'efface à l'extinction.
+tech: Barrettes DDR4 ou DDR5 (DIMM ou SO-DIMM portable), fréquence, capacité, double canal. Les serveurs utilisent de la mémoire ECC qui corrige les erreurs. Manque de RAM = utilisation du fichier d'échange sur disque, donc lenteur.
+cas: Un poste avec 8 Go est saturé par le navigateur et Teams : passer à 16 Go supprime les ralentissements.
+cmd: windows | mdsched | Lance l'outil de diagnostic mémoire Windows au redémarrage | Vérifie la présence d'erreurs mémoire en cas d'écrans bleus aléatoires
+cmd: linux | free -h | Affiche la mémoire totale, utilisée et le swap | Vérifie si le serveur manque de RAM
+voir: Carte mère; Fichier d'échange
+cours: mat-01
+
+## Fichier d'échange
+syn: swap; mémoire virtuelle; pagefile
+simple: Espace sur le disque utilisé comme mémoire de secours quand la RAM est pleine, beaucoup plus lent.
+tech: pagefile.sys sous Windows, partition ou fichier swap sous Linux. Une utilisation intensive (pagination) dégrade fortement les performances et révèle un manque de RAM.
+cas: Un serveur Linux répond lentement : free -h montre le swap utilisé à 90 % ; il faut ajouter de la mémoire.
+voir: Mémoire vive
+cours: mat-01
+
+## Alimentation
+sigle: PSU – Power Supply Unit
+syn: bloc d'alimentation; PSU
+simple: Composant qui transforme le courant du secteur en tensions utilisables par l'ordinateur.
+tech: Puissance en watts, rendement (certification 80 PLUS), connecteurs. Les serveurs ont souvent deux alimentations redondantes branchées sur deux circuits.
+cas: Un serveur continue de fonctionner malgré la panne d'une alimentation grâce à la seconde, puis on remplace la défectueuse à chaud.
+voir: Onduleur; Redondance
+cours: mat-01
+
+## Onduleur
+sigle: UPS – Uninterruptible Power Supply
+syn: UPS; alimentation sans interruption
+simple: Appareil avec batterie qui alimente les équipements pendant une coupure de courant et protège des surtensions.
+tech: Technologies off-line, line-interactive, on-line (double conversion). Autonomie selon la charge. Relié aux serveurs (USB, réseau) pour déclencher un arrêt propre avant la fin de la batterie. Batteries à remplacer tous les 3 à 5 ans.
+cas: Lors d'une coupure de 20 minutes, l'onduleur maintient les serveurs puis lance leur arrêt propre automatiquement.
+voir: Alimentation; Haute disponibilité
+cours: mat-01
+
+## UEFI
+sigle: Unified Extensible Firmware Interface
+syn: BIOS; firmware; setup
+simple: Logiciel intégré à la carte mère qui démarre l'ordinateur et permet de régler le matériel ; successeur du BIOS.
+tech: Gère l'ordre de démarrage, les disques GPT, Secure Boot, le TPM, la virtualisation, le démarrage réseau (PXE). Accès par une touche au démarrage (F2, Suppr, F10…). Les mises à jour corrigent bugs et failles.
+cas: Pour installer un hyperviseur, on active Intel VT-x dans l'UEFI, sinon les VM 64 bits refusent de démarrer.
+voir: Secure Boot; TPM; GPT
+cours: mat-01
+
+## Secure Boot
+syn: démarrage sécurisé
+simple: Fonction de l'UEFI qui n'autorise au démarrage que des programmes signés de confiance.
+tech: Vérifie les signatures du chargeur de démarrage et des pilotes de démarrage, bloque les bootkits. Requis pour Windows 11. Certaines distributions Linux utilisent un chargeur signé (shim).
+cas: Une clé USB de dépannage ancienne ne démarre pas : Secure Boot la bloque ; on utilise une version récente signée.
+voir: UEFI; TPM
+cours: mat-01; sec-01
+
+## TPM
+sigle: Trusted Platform Module
+syn: puce TPM; TPM 2.0
+simple: Puce de sécurité qui stocke des clés de chiffrement et vérifie l'intégrité du démarrage.
+tech: Composant matériel ou intégré au processeur (fTPM, PTT). Utilisé par BitLocker, Windows Hello, l'attestation d'intégrité. TPM 2.0 requis par Windows 11.
+cas: L'outil de migration Windows 11 signale « TPM non détecté » : il est simplement désactivé dans l'UEFI.
+cmd: powershell | Get-Tpm | Affiche l'état de la puce TPM | Vérifie TpmPresent et TpmReady à True
+voir: BitLocker; UEFI; Windows 11
+cours: mat-01; sec-01
+
+## Carte réseau
+sigle: NIC – Network Interface Card
+syn: NIC; interface réseau; carte Ethernet
+simple: Composant qui relie l'ordinateur au réseau, par câble ou en Wi-Fi.
+tech: Possède une adresse MAC, une vitesse (1, 2,5, 10 Gbit/s), un mode duplex. Les serveurs en ont plusieurs, souvent agrégées (teaming) pour la redondance et le débit. Le réveil à distance (Wake-on-LAN) permet d'allumer un poste par le réseau.
+cas: Un poste est bloqué à 100 Mbit/s : la négociation automatique échoue à cause d'un câble défectueux.
+cmd: powershell | Get-NetAdapter | Select Name, Status, LinkSpeed, MacAddress | Liste les cartes réseau avec leur état et leur vitesse | Vérifie la vitesse négociée et l'état « Up »
+voir: Adresse MAC; Câble à paires torsadées
+cours: mat-01; res-01
+
+## Carte graphique
+sigle: GPU – Graphics Processing Unit
+syn: GPU; chipset graphique; carte vidéo
+simple: Composant qui calcule et affiche les images à l'écran.
+tech: Intégrée au processeur (iGPU) ou dédiée. Les GPU dédiés servent aussi au calcul (IA, rendu). Les problèmes d'affichage se diagnostiquent souvent par la mise à jour ou le retour arrière du pilote.
+cas: Après une mise à jour, l'écran externe ne s'affiche plus : on revient à la version précédente du pilote graphique.
+voir: Pilote; Écran
+cours: mat-01
+
+## Écran
+syn: moniteur; affichage; double écran
+simple: Périphérique qui affiche l'image produite par l'ordinateur.
+tech: Taille, résolution (Full HD, QHD, 4K), dalle (IPS, VA), connectique (HDMI, DisplayPort, USB-C). Réglages de mise à l'échelle et de positionnement multi-écrans dans Windows.
+cas: Un utilisateur ne voit plus sa fenêtre : elle s'ouvre sur un second écran débranché ; Win+Maj+flèche la ramène.
+voir: Carte graphique; Station d'accueil
+cours: mat-01
+
+## Station d'accueil
+syn: dock; réplicateur de ports; dock USB-C
+simple: Boîtier qui permet de brancher en une seule fois écrans, clavier, réseau et chargeur à un ordinateur portable.
+tech: Connectée par USB-C/Thunderbolt. Les problèmes courants (écrans, réseau) se règlent par la mise à jour du firmware du dock et des pilotes.
+cas: Les écrans du dock clignotent à chaque réveil : la mise à jour du firmware de la station corrige le problème.
+voir: USB; Écran
+cours: mat-01
+
+## USB
+sigle: Universal Serial Bus
+syn: port USB; USB-C; Thunderbolt
+simple: Prise universelle pour brancher clés, claviers, souris, disques et périphériques divers.
+tech: Versions USB 2.0 (480 Mbit/s), USB 3.x (5 à 20 Gbit/s), USB4/Thunderbolt (40 Gbit/s et plus) ; connecteurs Type-A et Type-C. Peut être bloqué par GPO pour des raisons de sécurité.
+cas: Par sécurité, les clés USB sont bloquées par GPO sur les postes de production ; seuls claviers et souris restent autorisés.
+voir: Gestionnaire de périphériques; GPO
+cours: mat-01
+
+## Imprimante réseau
+syn: copieur; multifonction; MFP
+simple: Imprimante branchée sur le réseau, partagée par plusieurs utilisateurs, souvent multifonction (copie, scan).
+tech: Adresse IP fixe ou réservée, protocoles IPP/RAW 9100, gestion par interface web, numérisation vers dossier (SMB) ou e-mail (SMTP). Pilote universel ou spécifique. Mettre à jour le firmware et changer le mot de passe d'administration.
+cas: La numérisation vers dossier ne fonctionne plus : le mot de passe du compte utilisé par le copieur pour écrire sur le partage a expiré.
+voir: Serveur d'impression; Réservation DHCP; SMB
+cours: mat-01; srv-02
+
+## Périphérique
+syn: périphérique d'entrée; périphérique de sortie; accessoire
+simple: Matériel branché à l'ordinateur : clavier, souris, écran, imprimante, webcam, casque.
+tech: Entrée (clavier, souris, scanner), sortie (écran, imprimante), entrée-sortie (casque micro, disque externe). Reconnu grâce à un pilote, visible dans le Gestionnaire de périphériques.
+cas: Un casque n'est pas reconnu en réunion Teams : on vérifie le périphérique par défaut dans Windows et dans Teams.
+voir: Pilote; USB
+cours: mat-01
+
+## Serveur rack
+syn: serveur 1U; baie serveur; rack 19 pouces
+simple: Serveur conçu pour être monté dans une armoire normalisée de 19 pouces dans la salle informatique.
+tech: Hauteur en unités (1U = 4,45 cm), alimentations et disques redondants remplaçables à chaud, carte de gestion à distance (iDRAC, iLO). La baie inclut aussi switchs, panneaux de brassage et onduleurs.
+cas: Pour installer un nouveau serveur 2U, on vérifie l'espace libre, la charge électrique et le refroidissement de la baie.
+voir: Gestion hors bande; Onduleur; Brassage
+cours: mat-01
+
+## Gestion hors bande
+syn: iDRAC; iLO; IPMI; BMC
+simple: Carte intégrée au serveur qui permet de le contrôler à distance, même éteint ou planté.
+tech: Contrôleur BMC avec sa propre interface réseau : console graphique distante, montage d'ISO, allumage/extinction, journaux matériels, capteurs. À placer sur un réseau d'administration isolé et à mettre à jour.
+cas: Le serveur est figé un dimanche : via l'iDRAC, le technicien voit l'écran bleu et redémarre le serveur à distance.
+voir: Serveur rack; Segmentation réseau
+cours: mat-01
+
+## PXE
+sigle: Preboot eXecution Environment
+syn: démarrage réseau; boot PXE; WDS
+simple: Démarrage d'un ordinateur par le réseau, pour installer un système sans clé USB.
+tech: La carte réseau obtient une adresse et un fichier de démarrage via DHCP (options 66/67 ou relais) et TFTP. Utilisé par WDS, MDT, FOG, les serveurs de déploiement.
+cas: Pour réinstaller 20 postes, on les démarre en PXE (F12) et ils récupèrent l'image Windows depuis le serveur de déploiement.
+voir: Déploiement de postes; DHCP; UEFI
+cours: mat-01; win-01
+
+## Électricité statique
+syn: ESD; bracelet antistatique
+simple: Décharge électrique invisible qui peut détruire un composant quand on le touche.
+tech: Précautions : travailler hors tension (alimentation débranchée), porter un bracelet antistatique relié à la masse, manipuler les composants par les bords, utiliser des sachets antistatiques.
+cas: Avant d'ajouter une barrette mémoire, le technicien débranche le poste, appuie sur le bouton d'alimentation pour vider les condensateurs et met son bracelet.
+voir: Mémoire vive; Carte mère
+cours: mat-01
+
+## Refroidissement
+syn: ventilation; température; surchauffe; pâte thermique
+simple: Évacuation de la chaleur produite par les composants pour éviter qu'ils ne surchauffent.
+tech: Ventilateurs, dissipateurs, pâte thermique, flux d'air de la baie (allée froide/allée chaude), climatisation de la salle. La surchauffe provoque ralentissements (throttling) et arrêts.
+cas: Un portable s'éteint seul en charge : ses ventilateurs sont encrassés de poussière ; un nettoyage règle le problème.
+cmd: linux | sensors | Affiche les températures et vitesses de ventilateurs (paquet lm-sensors) | Vérifie si un composant dépasse sa température normale
+voir: Processeur; Serveur rack
+cours: mat-01
+
+## Redondance
+syn: matériel redondant; double alimentation; tolérance de panne matérielle
+simple: Doublement d'un élément pour qu'un service continue si l'un des deux tombe en panne.
+tech: Alimentations doubles, disques en RAID, cartes réseau agrégées, switchs empilés, liens Internet multiples, serveurs en cluster. Supprime les points uniques de défaillance.
+cas: Le cœur de réseau comprend deux switchs : la panne de l'un n'interrompt pas le service.
+voir: Haute disponibilité; RAID; Alimentation
+cours: mat-01; vir-01
+
+## Cycle de vie du matériel
+syn: renouvellement du parc; fin de vie; recyclage DEEE
+simple: Étapes de la vie d'un équipement : achat, installation, maintenance, renouvellement puis recyclage.
+tech: Planification du renouvellement (souvent 4 à 5 ans pour un poste), suivi des garanties, effacement sécurisé des données avant réemploi ou recyclage (filière DEEE), mise à jour de l'inventaire.
+cas: Avant de donner d'anciens PC à une association, le technicien efface les disques de façon sécurisée et les sort de l'inventaire GLPI.
+voir: Inventaire du parc; Gestion financière GLPI
+cours: mat-01; sup-01

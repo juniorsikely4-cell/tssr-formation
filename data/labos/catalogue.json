@@ -1,0 +1,182 @@
+{
+ "prerequis": {
+  "vmware": [
+   "VMware Workstation Pro (gratuit) installé sur ton ordinateur",
+   "Virtualisation activée dans le BIOS/UEFI (Intel VT-x ou AMD-V)",
+   "16 Go de RAM conseillés (avec 8 Go, n'allume que 2 VM à la fois), un SSD avec au moins 150 Go libres",
+   "Les images ISO téléchargées depuis les sites officiels de l'éditeur (versions d'évaluation gratuites pour Windows)"
+  ],
+  "packet-tracer": [
+   "Cisco Packet Tracer (version 8.2 ou plus récente), téléchargeable gratuitement avec un compte Cisco Networking Academy",
+   "Aucune configuration matérielle particulière"
+  ]
+ },
+ "segments": {
+  "etapes": [
+   "Dans VMware Workstation, ouvre les paramètres d'une VM (Modifier les paramètres de la machine virtuelle) puis sélectionne la carte réseau",
+   "Choisis « Segment LAN » puis clique sur « Segments LAN… » et « Ajouter »",
+   "Nomme le segment {nom} : c'est un switch virtuel isolé, sans DHCP ni accès Internet, partagé par toutes les VM qui y sont reliées",
+   "Le réseau IP {reseau} sera configuré sur les machines elles-mêmes (adresses fixes ou serveur DHCP du labo)"
+  ],
+  "nat": "Le réseau « NAT » (VMnet8) de VMware donne Internet à une VM en passant par ton ordinateur : dans ces labos, seule la carte WAN du pare-feu y est reliée."
+ },
+ "vmware": {
+  "pfsense": {
+   "titre": "Pare-feu pfSense",
+   "iso": "pfSense CE (ISO AMD64, site de Netgate)",
+   "type_os": "Autre > FreeBSD 14 64 bits",
+   "cpu": 1,
+   "ram": "1 Go",
+   "disque": "16 Go",
+   "firmware": "BIOS",
+   "creation": [
+    "Ajoute une 2e carte réseau : Modifier les paramètres > Ajouter > Carte réseau",
+    "Carte réseau 1 = NAT (WAN, vers Internet) ; carte réseau 2 = segment LAN {segment}"
+   ],
+   "installation": [
+    "Démarre sur l'ISO et choisis « Install pfSense », options par défaut (ZFS, disque unique)",
+    "Au redémarrage, retire l'ISO puis attribue les interfaces : WAN = em0 (NAT), LAN = em1",
+    "Option 2 du menu console : adresse LAN {ip}/{prefixe}, pas de passerelle sur le LAN, serveur DHCP LAN {dhcp}",
+    "Depuis une VM du LAN, ouvre https://{ip} (identifiants par défaut admin / pfsense) et change immédiatement le mot de passe dans l'assistant"
+   ],
+   "verification": "ping 9.9.9.9   (depuis le menu console, option 7)"
+  },
+  "winsrv": {
+   "titre": "Windows Server 2025",
+   "iso": "Windows Server 2025 – version d'évaluation 180 jours (Microsoft Evaluation Center)",
+   "type_os": "Microsoft Windows > Windows Server 2022 (ou version la plus récente proposée)",
+   "cpu": 2,
+   "ram": "4 Go",
+   "disque": "60 Go",
+   "firmware": "UEFI",
+   "creation": [
+    "Carte réseau : segment LAN {segment}"
+   ],
+   "installation": [
+    "Démarre sur l'ISO (appuie sur une touche à l'invite « Press any key »)",
+    "Choisis « Windows Server 2025 Standard Evaluation (Expérience de bureau) », installation personnalisée sur le disque vide",
+    "Définis le mot de passe du compte Administrateur (long et noté dans ton cahier de labo)",
+    "Menu VM > Installer VMware Tools, puis redémarre"
+   ],
+   "configuration": [
+    "Renomme le serveur : Rename-Computer -NewName {nom} -Restart",
+    "Adresse IP fixe : New-NetIPAddress -InterfaceAlias Ethernet0 -IPAddress {ip} -PrefixLength {prefixe} -DefaultGateway {passerelle}",
+    "Serveur DNS de la carte : {dns} — commande : Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses <adresse>",
+    "Vérifie l'heure et le fuseau (Paris), puis installe les mises à jour si le labo a Internet"
+   ],
+   "verification": "Get-NetIPConfiguration\nhostname"
+  },
+  "win11": {
+   "titre": "Windows 11 Entreprise",
+   "iso": "Windows 11 Entreprise – version d'évaluation 90 jours (Microsoft Evaluation Center)",
+   "type_os": "Microsoft Windows > Windows 11 x64",
+   "cpu": 2,
+   "ram": "4 Go",
+   "disque": "64 Go",
+   "firmware": "UEFI + démarrage sécurisé",
+   "creation": [
+    "Windows 11 exige un TPM : à l'assistant, accepte le chiffrement de la VM proposé par VMware (note bien le mot de passe), puis vérifie la présence du « Trusted Platform Module » dans le matériel",
+    "Carte réseau : segment LAN {segment}"
+   ],
+   "installation": [
+    "Démarre sur l'ISO, choisis « Windows 11 Entreprise », installation personnalisée",
+    "À l'écran de connexion : « Options de connexion » > « Joindre un domaine à la place » pour créer un compte local (laboadmin)",
+    "Menu VM > Installer VMware Tools, puis redémarre"
+   ],
+   "configuration": [
+    "Renomme le poste : Rename-Computer -NewName {nom} -Restart (PowerShell en administrateur)",
+    "{adressage}",
+    "DNS : {dns}"
+   ],
+   "verification": "ipconfig /all\nping {passerelle}"
+  },
+  "debian": {
+   "titre": "Debian 13",
+   "iso": "Debian 13 « trixie » – image netinst amd64 (debian.org)",
+   "type_os": "Linux > Debian 12.x 64 bits (ou plus récent)",
+   "cpu": 1,
+   "ram": "2 Go",
+   "disque": "20 Go",
+   "firmware": "UEFI",
+   "creation": [
+    "Carte réseau : segment LAN {segment}"
+   ],
+   "installation": [
+    "Démarre sur l'ISO et choisis « Install » (mode texte)",
+    "Langue français, clavier français, nom de machine {nom_min}, domaine laissé vide",
+    "Mot de passe root vide (sudo sera alors configuré) et création de l'utilisateur tech",
+    "Partitionnement assisté, disque entier, tout dans une seule partition",
+    "Logiciels : décoche les environnements de bureau, coche uniquement « serveur SSH » et « utilitaires usuels du système »",
+    "Installe GRUB sur le disque principal, puis redémarre en retirant l'ISO"
+   ],
+   "configuration": [
+    "Adresse IP fixe : édite /etc/network/interfaces (sudo nano) : iface ens33 inet static / address {ip}/{prefixe} / gateway {passerelle}",
+    "DNS : nameserver {dns} dans /etc/resolv.conf",
+    "sudo systemctl restart networking",
+    "sudo apt update && sudo apt full-upgrade -y && sudo apt install -y open-vm-tools"
+   ],
+   "verification": "ip -br address\nping -c 2 {passerelle}"
+  },
+  "proxmox": {
+   "titre": "Proxmox VE 9",
+   "iso": "Proxmox VE 9 – ISO installer (proxmox.com)",
+   "type_os": "Linux > Debian 12.x 64 bits (ou plus récent)",
+   "cpu": 2,
+   "ram": "6 Go (4 Go minimum)",
+   "disque": "64 Go",
+   "firmware": "UEFI",
+   "creation": [
+    "Processeurs : coche « Virtualiser Intel VT-x/EPT ou AMD-V/RVI », sinon aucune VM ne pourra démarrer dans Proxmox",
+    "Carte réseau : segment LAN {segment}"
+   ],
+   "installation": [
+    "Démarre sur l'ISO, « Install Proxmox VE (Graphical) »",
+    "Disque cible : le disque de 64 Go (ext4 ou ZFS)",
+    "Pays France, fuseau Europe/Paris, mot de passe root et e-mail",
+    "Réseau : nom {nom_min}.lab.lan, adresse {ip}/{prefixe}, passerelle {passerelle}, DNS {dns}"
+   ],
+   "configuration": [
+    "Depuis une autre VM du LAN : https://{ip}:8006, utilisateur root, royaume « Linux PAM »",
+    "Ignore le message d'abonnement (version gratuite) ; ajoute le dépôt « no-subscription » dans Updates > Repositories pour recevoir les mises à jour"
+   ],
+   "verification": "pveversion\negrep -c '(vmx|svm)' /proc/cpuinfo"
+  }
+ },
+ "packet-tracer": {
+  "router": {
+   "titre": "Routeur Cisco 2911",
+   "emplacement": "Network Devices > Routers > 2911",
+   "base": "enable\nconfigure terminal\nhostname {nom}\nno ip domain-lookup\nenable secret Lab-Enable-2026\nservice password-encryption\nbanner motd #Acces reserve#\nline console 0\n logging synchronous\nexit"
+  },
+  "switch": {
+   "titre": "Switch Cisco 2960",
+   "emplacement": "Network Devices > Switches > 2960",
+   "base": "enable\nconfigure terminal\nhostname {nom}\nno ip domain-lookup\nenable secret Lab-Enable-2026\nservice password-encryption\nbanner motd #Acces reserve#"
+  },
+  "switch-l3": {
+   "titre": "Switch multicouche Cisco 3650",
+   "emplacement": "Network Devices > Switches > 3650-24PS (ajoute le module d'alimentation AC-POWER-SUPPLY dans l'onglet Physical)",
+   "base": "enable\nconfigure terminal\nhostname {nom}\nno ip domain-lookup\nenable secret Lab-Enable-2026\nip routing"
+  },
+  "pc": {
+   "titre": "PC",
+   "emplacement": "End Devices > PC",
+   "base": "Desktop > IP Configuration : adresse, masque, passerelle et DNS (ou DHCP)"
+  },
+  "laptop": {
+   "titre": "Ordinateur portable",
+   "emplacement": "End Devices > Laptop",
+   "base": "Onglet Physical : éteins le portable, remplace la carte Ethernet par une carte Wi-Fi (WPC300N), rallume-le"
+  },
+  "server": {
+   "titre": "Serveur",
+   "emplacement": "End Devices > Server",
+   "base": "Desktop > IP Configuration (adresse fixe), puis onglet Services pour activer DNS, DHCP, AAA, Syslog…"
+  },
+  "ap": {
+   "titre": "Point d'accès Wi-Fi",
+   "emplacement": "Network Devices > Wireless Devices > AccessPoint-PT",
+   "base": "Onglet Config > Port 1 : SSID, sécurité et clé"
+  }
+ }
+}

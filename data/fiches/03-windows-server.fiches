@@ -1,0 +1,247 @@
+@dom windows-server
+
+## Windows Server
+syn: serveur Windows; Windows Server 2022; Windows Server 2025
+simple: Version de Windows conçue pour les serveurs : elle fournit des services aux postes du réseau (comptes, fichiers, impression…).
+tech: Éditions Standard et Datacenter (droits de virtualisation différents), installation avec interface (Expérience de bureau) ou Core. Rôles installables : AD DS, DNS, DHCP, fichiers, IIS, Hyper-V, WSUS, RDS. Licences par cœur + licences d'accès client (CAL).
+cas: Dans le labo de formation, on installe Windows Server 2025 dans une VM, on lui fixe une IP statique puis on le promeut contrôleur de domaine.
+cmd: powershell | Get-ComputerInfo | Select WindowsProductName, OsVersion | Affiche l'édition et la version du serveur | Vérifie la version exacte installée
+voir: Rôle Windows Server; Server Core; Active Directory
+cours: srv-01
+
+## Rôle Windows Server
+syn: rôle serveur; fonctionnalité Windows Server; Install-WindowsFeature
+simple: Service principal qu'un serveur rend au réseau, ajouté selon les besoins (DNS, DHCP, fichiers…).
+tech: Les rôles (AD DS, DHCP, DNS, IIS…) et les fonctionnalités (sauvegarde, BitLocker, RSAT…) s'ajoutent par le Gestionnaire de serveur ou PowerShell. -IncludeManagementTools ajoute les consoles d'administration.
+cas: On ajoute le rôle DHCP au serveur, puis on autorise le serveur DHCP dans Active Directory pour qu'il distribue des adresses.
+cmd: powershell | Get-WindowsFeature | Where Installed | Liste les rôles et fonctionnalités installés | Vérifie ce que fait réellement le serveur
+cmd: powershell | Install-WindowsFeature DHCP -IncludeManagementTools | Installe le rôle DHCP et sa console | Vérifie « Success : True » dans le résultat
+voir: Windows Server; Gestionnaire de serveur
+cours: srv-01
+
+## Gestionnaire de serveur
+syn: Server Manager; servermanager
+simple: Console principale de Windows Server pour ajouter des rôles et surveiller l'état des serveurs.
+tech: Tableau de bord, ajout de rôles, gestion de plusieurs serveurs regroupés, affichage des événements et services critiques. Pour les serveurs Core, on l'utilise à distance ou on lui préfère Windows Admin Center.
+cas: Depuis un serveur d'administration, le technicien ajoute les trois serveurs du site au Gestionnaire de serveur pour surveiller leurs alertes.
+voir: Rôle Windows Server; Windows Admin Center; RSAT
+cours: srv-01
+
+## Server Core
+syn: installation minimale; Windows Server sans interface
+simple: Installation de Windows Server sans interface graphique, administrée en ligne de commande ou à distance.
+tech: Moins de composants, donc moins de mises à jour et une surface d'attaque réduite. Configuration initiale avec sconfig, puis PowerShell, RSAT ou Windows Admin Center.
+cas: Le nouveau contrôleur de domaine de l'agence est installé en Core pour limiter les risques et les redémarrages.
+cmd: windows | sconfig | Ouvre le menu texte de configuration de Server Core | Vérifie nom, IP, domaine et mises à jour du serveur
+voir: Windows Server; Windows Admin Center; PowerShell
+cours: srv-01
+
+## Windows Admin Center
+syn: WAC; console web d'administration
+simple: Console d'administration dans le navigateur pour gérer serveurs et postes Windows.
+tech: Application web installée sur un serveur de gestion ; gère services, fichiers, mises à jour, Hyper-V, certificats et clusters. S'appuie sur PowerShell Remoting/WinRM.
+cas: On administre les serveurs Core de l'agence depuis le navigateur grâce à Windows Admin Center.
+voir: Server Core; WinRM; Gestionnaire de serveur
+cours: srv-01
+
+## RSAT
+sigle: Remote Server Administration Tools
+syn: outils d'administration de serveur distant
+simple: Ensemble de consoles à installer sur un poste pour administrer les serveurs sans s'y connecter.
+tech: Fonctionnalités à la demande sur Windows 10/11 : Utilisateurs et ordinateurs AD, DNS, DHCP, GPMC, etc. Bonne pratique : administrer depuis un poste dédié plutôt qu'en ouvrant une session sur le DC.
+cas: Le technicien installe RSAT sur son poste d'administration pour créer des comptes AD sans ouvrir de session RDP sur le contrôleur.
+cmd: powershell | Get-WindowsCapability -Online -Name RSAT* | Select Name, State | Liste les outils RSAT disponibles sur le poste | Vérifie lesquels sont installés
+voir: Gestionnaire de serveur; Active Directory
+cours: srv-01; ad-01
+
+## WinRM
+sigle: Windows Remote Management
+syn: PowerShell Remoting; Enter-PSSession; gestion à distance
+simple: Service qui permet d'exécuter des commandes PowerShell sur des machines distantes.
+tech: Basé sur WS-Management, ports 5985 (HTTP) et 5986 (HTTPS). Activé par défaut sur Windows Server. Enter-PSSession ouvre une session interactive, Invoke-Command exécute un bloc sur plusieurs machines.
+cas: Le technicien redémarre un service sur 15 serveurs en une seule commande Invoke-Command.
+cmd: powershell | Invoke-Command -ComputerName srv1,srv2 -ScriptBlock { Get-Service W32Time } | Exécute une commande sur deux serveurs | Vérifie l'état du service de temps sur chacun
+cmd: powershell | Test-WSMan srv1 | Teste la disponibilité de WinRM | Vérifie que le serveur répond à la gestion à distance
+voir: PowerShell; Windows Admin Center
+cours: srv-01; aut-01
+
+## Adresse IP statique
+syn: IP fixe; configuration manuelle IP
+simple: Adresse IP saisie à la main sur une machine, qui ne change jamais.
+tech: Indispensable pour les serveurs (DC, DNS, DHCP), imprimantes réseau et équipements. On saisit adresse, masque, passerelle et DNS, et on exclut l'adresse de l'étendue DHCP pour éviter les conflits.
+cas: Avant de promouvoir le serveur en contrôleur de domaine, on lui fixe 192.168.10.10/24 avec comme DNS sa propre adresse.
+cmd: powershell | New-NetIPAddress -InterfaceAlias Ethernet0 -IPAddress 192.168.10.10 -PrefixLength 24 -DefaultGateway 192.168.10.1 | Fixe l'adresse IP du serveur | Vérifie ensuite avec Get-NetIPConfiguration
+cmd: powershell | Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.10 | Configure le serveur DNS de la carte | Vérifie la résolution avec Resolve-DnsName
+voir: Adresse IP; DHCP; Contrôleur de domaine
+cours: srv-01; res-02
+
+## Serveur de fichiers
+syn: file server; rôle Services de fichiers
+simple: Serveur qui stocke les documents de l'entreprise et les partage aux utilisateurs selon leurs droits.
+tech: Rôle Services de fichiers et de stockage : partages SMB, droits NTFS, quotas et filtres (FSRM), clichés instantanés, DFS, déduplication. Les droits sont donnés à des groupes.
+cas: Chaque service dispose d'un dossier sur le serveur de fichiers, accessible uniquement aux membres de son groupe.
+voir: Partage de fichiers Windows; Droits NTFS; DFS; FSRM
+cours: srv-02
+
+## Droits NTFS
+syn: permissions NTFS; ACL; autorisations de sécurité
+simple: Règles qui indiquent qui peut lire, modifier ou supprimer un fichier ou un dossier.
+tech: Liste de contrôle d'accès (ACL) composée d'entrées (ACE) : Contrôle total, Modification, Lecture et exécution, Lecture, Écriture. Héritage du dossier parent, refus explicite prioritaire. Combinés aux droits de partage, le plus restrictif s'applique.
+cas: Les stagiaires doivent consulter les procédures sans les modifier : on donne Lecture au groupe GG_Stagiaires sur le dossier.
+cmd: windows | icacls "D:\Partages\Compta" | Affiche les droits NTFS du dossier | Vérifie quels groupes ont quels droits et s'ils sont hérités (I)
+cmd: powershell | Get-Acl D:\Partages\Compta | Format-List | Affiche l'ACL et le propriétaire | Vérifie le propriétaire et les règles d'accès
+voir: Partage de fichiers Windows; AGDLP; Groupe AD
+cours: srv-02
+
+## AGDLP
+syn: AGUDLP; méthode des groupes imbriqués
+simple: Méthode Microsoft pour attribuer les droits : on met les comptes dans des groupes, jamais directement sur les dossiers.
+tech: Accounts → Global groups (par métier) → Domain Local groups (par ressource et niveau de droit) → Permissions. AGUDLP ajoute les groupes Universels en multi-domaines. Facilite l'audit et les arrivées/départs.
+cas: Un nouveau comptable arrive : on l'ajoute à GG_Compta, membre de DL_Compta_RW ; il obtient tous les accès sans toucher aux dossiers.
+voir: Groupe AD; Droits NTFS
+cours: srv-02; ad-01
+
+## DFS
+sigle: Distributed File System
+syn: DFS-N; DFS-R; espace de noms DFS; réplication DFS
+simple: Service qui regroupe plusieurs partages sous un seul chemin et peut copier les données entre serveurs.
+tech: DFS Namespaces présente \\domaine\partages quel que soit le serveur réel. DFS Replication synchronise des dossiers entre serveurs (aussi utilisé pour répliquer SYSVOL).
+cas: Lors du remplacement d'un serveur de fichiers, les utilisateurs ne voient aucun changement car ils accèdent via l'espace de noms DFS.
+voir: Serveur de fichiers; SYSVOL
+cours: srv-02
+
+## FSRM
+sigle: File Server Resource Manager
+syn: quotas; filtrage de fichiers; gestionnaire de ressources du serveur de fichiers
+simple: Outil qui limite la place utilisée sur un partage et interdit certains types de fichiers.
+tech: Quotas stricts ou d'avertissement par dossier, filtres de fichiers (bloquer .mp4, .exe), rapports de stockage, classification. Peut aussi détecter des extensions typiques de rançongiciel.
+cas: Le partage commun déborde : on applique un quota de 50 Go avec alerte par e-mail à 85 %.
+voir: Serveur de fichiers; Quota disque
+cours: srv-02
+
+## Clichés instantanés
+syn: shadow copies; VSS; versions précédentes
+simple: Copies automatiques d'un volume à certains moments, qui permettent de récupérer une ancienne version d'un fichier.
+tech: Basés sur le service VSS. Planification par volume (par exemple 7 h et 12 h). Les utilisateurs restaurent via « Versions précédentes ». Ne remplace pas une sauvegarde : les copies sont sur le même disque.
+cas: Un utilisateur a écrasé un tableau ce matin : il récupère lui-même la version de midi d'hier.
+cmd: windows | vssadmin list shadows | Liste les clichés instantanés existants | Vérifie la date du dernier cliché disponible
+voir: VSS; Sauvegarde
+cours: srv-02; sav-01
+
+## Serveur d'impression
+syn: print server; gestion de l'impression; printmanagement.msc
+simple: Serveur qui centralise les imprimantes, leurs pilotes et leurs files d'attente.
+tech: Rôle Services d'impression et de numérisation, console Gestion de l'impression. Déploiement des imprimantes aux postes par GPO. Pilotes de type 4 ou universels conseillés ; isolement des pilotes pour éviter qu'un pilote fasse planter tout le spouleur.
+cas: Pour changer le modèle d'imprimante d'un étage, on modifie uniquement le serveur d'impression ; les postes récupèrent automatiquement le nouveau pilote.
+voir: Spouleur d'impression; GPO
+cours: srv-02
+
+## WSUS
+sigle: Windows Server Update Services
+syn: serveur de mises à jour; Windows Update local
+simple: Serveur qui télécharge une seule fois les mises à jour Microsoft et les distribue aux postes après validation.
+tech: Synchronisation avec Microsoft Update, approbation par groupes d'ordinateurs, rapports de conformité. Les postes sont dirigés vers WSUS par GPO. Microsoft a annoncé l'arrêt de son développement : les solutions cloud (Windows Update for Business, Intune) prennent le relais.
+cas: On approuve le correctif du mois pour le groupe « Pilotes », puis pour « Production » une semaine plus tard.
+cmd: windows | gpresult /r | findstr WSUS | Recherche une GPO liée à WSUS appliquée au poste | Vérifie que la stratégie de mise à jour est reçue
+voir: Windows Update; Gestion des correctifs; GPO
+cours: srv-02
+
+## IIS
+sigle: Internet Information Services
+syn: serveur web Microsoft
+simple: Serveur web de Windows Server, qui héberge des sites et des applications web.
+tech: Sites, pools d'applications (processus isolés), liaisons (IP, port, nom d'hôte, certificat). Utilisé aussi par d'autres rôles (WSUS, services de certificats). Journaux dans C:\inetpub\logs.
+cas: L'intranet renvoie une erreur 503 : le pool d'applications est arrêté après des plantages répétés.
+cmd: powershell | Get-IISAppPool | Affiche les pools d'applications et leur état | Vérifie qu'aucun pool n'est arrêté
+voir: HTTPS; Certificat numérique
+cours: srv-01
+
+## Hyper-V
+syn: hyperviseur Microsoft
+simple: Logiciel de virtualisation de Microsoft, intégré à Windows Server et Windows Pro, pour créer des machines virtuelles.
+tech: Hyperviseur de type 1. Commutateurs virtuels externes, internes ou privés, points de contrôle, réplication Hyper-V, migration dynamique en cluster. Administration par la console Hyper-V ou PowerShell.
+cas: On crée sur un poste Windows 11 Pro un labo avec trois VM reliées par un commutateur privé.
+cmd: powershell | Get-VM | Liste les machines virtuelles et leur état | Vérifie quelles VM sont démarrées et leur mémoire
+voir: Hyperviseur; Machine virtuelle; Point de contrôle
+cours: vir-01; srv-01
+
+## Services Bureau à distance
+sigle: RDS – Remote Desktop Services
+syn: RDS; TSE; serveur de sessions; RemoteApp
+simple: Service qui permet à plusieurs utilisateurs de travailler en même temps sur un serveur, à distance.
+tech: Rôles : Hôte de session, Service Broker, Accès web, Passerelle, Licences. RemoteApp publie une application seule. Chaque utilisateur nécessite une licence d'accès RDS.
+cas: Un logiciel métier ancien est installé une seule fois sur un serveur RDS et publié aux utilisateurs en RemoteApp.
+voir: Bureau à distance; Licence logicielle
+cours: srv-01
+
+## Services de certificats
+sigle: AD CS – Active Directory Certificate Services
+syn: AD CS; PKI; autorité de certification
+simple: Rôle qui permet à l'entreprise de fabriquer ses propres certificats numériques de confiance.
+tech: Autorité de certification racine (souvent hors ligne) et autorité émettrice. Modèles de certificats, inscription automatique par GPO, liste de révocation (CRL). Sert au Wi-Fi 802.1X, au HTTPS interne, au chiffrement.
+cas: L'intranet affiche une erreur de certificat : on lui délivre un certificat émis par la PKI interne, déjà approuvée par tous les postes du domaine.
+voir: Certificat numérique; PKI; 802.1X
+cours: srv-01; sec-01
+
+## Licence d'accès client
+sigle: CAL – Client Access License
+syn: CAL; licence utilisateur; licence périphérique
+simple: Droit d'accès qu'il faut acheter pour chaque utilisateur ou appareil qui utilise un serveur Windows.
+tech: CAL utilisateur ou périphérique, en plus de la licence du serveur (par cœur). Des CAL spécifiques existent pour RDS. Un audit de licences peut réclamer la preuve d'achat.
+cas: L'entreprise passe de 30 à 45 salariés : il faut acheter 15 CAL utilisateur supplémentaires.
+voir: Licence logicielle; Services Bureau à distance
+cours: srv-01
+
+## Cluster de basculement
+syn: failover cluster; haute disponibilité Windows
+simple: Groupe de serveurs qui se surveillent : si l'un tombe, un autre reprend ses services.
+tech: Nœuds reliés par un réseau de pulsation, stockage partagé (SAN, CSV, S2D) et témoin pour le quorum. Héberge VM Hyper-V, serveurs de fichiers, SQL Server.
+cas: Pendant la maintenance d'un nœud, les VM migrent à chaud sur l'autre nœud sans interruption pour les utilisateurs.
+voir: Haute disponibilité; Hyper-V; SAN
+cours: vir-01; srv-01
+
+## Journalisation
+syn: logs; journaux; traces
+simple: Enregistrement de ce qui se passe sur un système pour pouvoir comprendre un problème ou une attaque.
+tech: Journaux Windows (événements), syslog et journald sous Linux, journaux applicatifs. On définit une politique d'audit, une durée de conservation et une centralisation (collecteur, SIEM) pour corréler les événements.
+cas: Pour savoir qui a supprimé un dossier, l'audit des accès aux objets doit avoir été activé au préalable sur le serveur de fichiers.
+cmd: windows | auditpol /get /category:* | Affiche la politique d'audit appliquée | Vérifie quelles catégories sont auditées (succès/échec)
+voir: Observateur d'événements; SIEM; syslog
+cours: srv-01; sec-02
+
+## Rôle DNS Windows
+syn: serveur DNS Windows; dnsmgmt.msc
+simple: Service DNS de Windows Server, presque toujours installé avec Active Directory.
+tech: Zones intégrées à AD, mises à jour dynamiques sécurisées, redirecteurs vers les DNS externes, vieillissement et nettoyage des enregistrements obsolètes.
+cas: Les postes résolvent les noms internes mais pas Internet : aucun redirecteur n'est configuré sur le DNS du DC.
+cmd: powershell | Get-DnsServerForwarder | Affiche les redirecteurs DNS du serveur | Vérifie vers quels DNS externes partent les requêtes
+cmd: windows | dcdiag /test:dns | Teste la configuration DNS d'un contrôleur de domaine | Vérifie que tous les tests DNS sont « passed »
+voir: DNS; Zone DNS; Contrôleur de domaine
+cours: srv-01; res-05
+
+## Rôle DHCP Windows
+syn: serveur DHCP Windows; dhcpmgmt.msc
+simple: Service DHCP de Windows Server, qui distribue les adresses aux postes du domaine.
+tech: Doit être autorisé dans Active Directory. Étendues, réservations, options, filtres MAC, basculement DHCP entre deux serveurs (failover) pour la haute disponibilité.
+cas: Après installation, aucun poste ne reçoit d'adresse : le serveur DHCP n'a pas été autorisé dans AD.
+cmd: powershell | Get-DhcpServerInDC | Liste les serveurs DHCP autorisés dans AD | Vérifie que le nouveau serveur figure dans la liste
+voir: DHCP; Étendue DHCP; Réservation DHCP
+cours: srv-01; res-02
+
+## Gestion de l'ordinateur
+syn: compmgmt.msc; console MMC
+simple: Console qui regroupe les principaux outils d'administration d'une machine Windows.
+tech: Snap-ins MMC : Planificateur de tâches, Observateur d'événements, Dossiers partagés, Utilisateurs et groupes locaux, Gestionnaire de périphériques, Gestion des disques, Services. Peut se connecter à un ordinateur distant.
+cas: Sans se déplacer, le technicien ouvre Gestion de l'ordinateur sur le poste distant pour vérifier les sessions ouvertes sur ses dossiers partagés.
+voir: Observateur d'événements; Gestion des disques; Service Windows
+cours: win-01; srv-01
+
+## Gestion des disques
+syn: diskmgmt.msc; partitions Windows
+simple: Outil Windows qui permet de créer, formater et agrandir les partitions des disques.
+tech: Initialisation MBR ou GPT, volumes simples, extension d'un volume dans l'espace contigu libre, attribution de lettres, montage de disques virtuels VHDX. En ligne de commande : diskpart ou PowerShell.
+cas: Après avoir agrandi le disque d'une VM, on étend le volume D: dans la Gestion des disques pour utiliser le nouvel espace.
+cmd: powershell | Get-Volume | Liste les volumes avec leur espace libre | Vérifie l'espace restant sur chaque lecteur
+cmd: windows | diskpart | Ouvre l'outil de partitionnement en ligne de commande | Vérifie avec list disk et list volume la structure des disques
+voir: Partition; GPT; Système de fichiers
+cours: sto-01; win-01

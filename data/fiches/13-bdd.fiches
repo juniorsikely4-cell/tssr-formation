@@ -1,0 +1,160 @@
+@dom bdd
+
+## Base de données
+syn: BDD; base de données relationnelle; database
+simple: Ensemble organisé de données, stocké de façon à pouvoir être consulté et modifié facilement.
+tech: Bases relationnelles (tables liées, langage SQL) ou NoSQL (documents, clé-valeur). Gérée par un SGBD qui assure stockage, accès concurrent, droits, intégrité et sauvegarde.
+cas: GLPI stocke tous ses tickets et son inventaire dans une base MariaDB : sans elle, l'application est vide.
+voir: SGBD; SQL; Table
+cours: bdd-01
+
+## SGBD
+sigle: Système de Gestion de Base de Données
+syn: DBMS; moteur de base de données
+simple: Logiciel qui gère une ou plusieurs bases de données : MariaDB, MySQL, PostgreSQL, SQL Server.
+tech: Gère stockage, requêtes, transactions (ACID), verrous, comptes et privilèges, journaux, réplication. Chaque SGBD a ses outils de sauvegarde et d'administration.
+cas: Le serveur de l'ERP utilise SQL Server ; celui de GLPI, MariaDB : le technicien doit connaître les commandes de base des deux.
+voir: MariaDB; PostgreSQL; SQL Server
+cours: bdd-01
+
+## SQL
+sigle: Structured Query Language
+syn: langage SQL; requête SQL
+simple: Langage qui permet d'interroger et de modifier les données d'une base relationnelle.
+tech: Lecture (SELECT), modification (INSERT, UPDATE, DELETE), structure (CREATE, ALTER, DROP), droits (GRANT, REVOKE). Clauses WHERE, ORDER BY, GROUP BY, JOIN.
+cas: Pour compter les tickets ouverts par catégorie, on écrit une requête SELECT avec GROUP BY.
+cmd: sql | SELECT COUNT(*) FROM glpi_tickets WHERE status < 5; | Compte les tickets GLPI non résolus (statuts 1 à 4) | Vérifie le volume de tickets en cours
+voir: Requête SELECT; Table; Jointure
+cours: bdd-01
+
+## Table
+syn: relation; enregistrement; colonne; ligne
+simple: Tableau d'une base de données, composé de colonnes (les champs) et de lignes (les enregistrements).
+tech: Chaque colonne a un type (INT, VARCHAR, DATE…) et des contraintes (NOT NULL, UNIQUE). Une clé primaire identifie chaque ligne de façon unique.
+cas: La table glpi_computers contient une ligne par ordinateur inventorié.
+cmd: sql | SHOW TABLES LIKE 'glpi_comp%'; DESCRIBE glpi_computers; | Liste les tables dont le nom commence ainsi et affiche la structure de l'une d'elles | Vérifie les colonnes disponibles avant d'écrire une requête
+voir: Clé primaire; SQL
+cours: bdd-01
+
+## Clé primaire
+syn: primary key; identifiant unique; clé étrangère
+simple: Colonne qui identifie chaque ligne d'une table de façon unique, comme un numéro de dossier.
+tech: Unique et non nulle, souvent un entier auto-incrémenté. Une clé étrangère référence la clé primaire d'une autre table et garantit la cohérence des liens (intégrité référentielle).
+cas: Chaque ticket a un identifiant unique ; la table des suivis le référence par une clé étrangère.
+voir: Table; Jointure
+cours: bdd-01
+
+## Requête SELECT
+syn: SELECT; lecture de données; WHERE
+simple: Instruction SQL qui lit des données dans une ou plusieurs tables.
+tech: SELECT colonnes FROM table WHERE condition ORDER BY colonne LIMIT n. Ne modifie rien : idéale pour vérifier une condition avant un UPDATE ou un DELETE.
+cas: Avant de supprimer les vieux comptes inactifs, on lance d'abord un SELECT avec la même condition pour voir exactement ce qui sera supprimé.
+cmd: sql | SELECT name, date_mod FROM glpi_computers ORDER BY date_mod DESC LIMIT 10; | Liste les 10 ordinateurs modifiés le plus récemment | Vérifie que l'inventaire se met bien à jour
+voir: SQL; UPDATE et DELETE
+cours: bdd-01
+
+## UPDATE et DELETE
+syn: modification de données; suppression de données
+simple: Instructions SQL qui modifient ou suppriment des lignes ; elles sont dangereuses sans condition WHERE.
+tech: UPDATE table SET colonne=valeur WHERE condition ; DELETE FROM table WHERE condition. Sans WHERE, toute la table est touchée. Utiliser une transaction (BEGIN … COMMIT/ROLLBACK) et une sauvegarde préalable.
+cas: Un DELETE sans WHERE vide une table de production : seule la sauvegarde de la nuit permet de récupérer les données.
+cmd: sql | START TRANSACTION; UPDATE users SET actif=0 WHERE derniere_connexion < '2025-01-01'; SELECT ROW_COUNT(); ROLLBACK; | Teste une modification dans une transaction puis l'annule | Vérifie le nombre de lignes concernées avant de valider pour de bon
+voir: Requête SELECT; Transaction
+cours: bdd-01
+
+## Jointure
+syn: JOIN; INNER JOIN; LEFT JOIN
+simple: Opération SQL qui combine les données de plusieurs tables liées entre elles.
+tech: INNER JOIN (lignes ayant une correspondance dans les deux tables), LEFT JOIN (toutes les lignes de gauche, même sans correspondance). La condition ON relie clé étrangère et clé primaire.
+cas: Pour lister chaque ordinateur avec le nom de son utilisateur, on joint la table des ordinateurs et celle des utilisateurs.
+cmd: sql | SELECT c.name, u.name FROM glpi_computers c LEFT JOIN glpi_users u ON u.id = c.users_id; | Associe chaque ordinateur à son utilisateur | Vérifie les postes sans utilisateur affecté (valeur NULL)
+voir: Clé primaire; SQL
+cours: bdd-01
+
+## Transaction
+syn: ACID; COMMIT; ROLLBACK
+simple: Groupe d'opérations sur une base qui réussissent toutes ensemble ou sont toutes annulées.
+tech: Propriétés ACID : Atomicité, Cohérence, Isolation, Durabilité. COMMIT valide, ROLLBACK annule. Indispensable pour les opérations financières ou les modifications multiples.
+cas: Un virement débite un compte et en crédite un autre : si la seconde opération échoue, la transaction annule aussi la première.
+voir: UPDATE et DELETE; SGBD
+cours: bdd-01
+
+## MariaDB
+syn: MySQL; serveur MySQL
+simple: Système de base de données libre, très utilisé pour les applications web comme GLPI ou WordPress.
+tech: Fork de MySQL, compatible. Service mariadb, client mysql/mariadb, sécurisation initiale avec mariadb-secure-installation. Port 3306, à n'ouvrir qu'aux serveurs applicatifs.
+cas: Après installation, on lance mariadb-secure-installation pour supprimer les comptes anonymes et la base de test.
+cmd: linux | sudo mariadb -e "SHOW DATABASES;" | Liste les bases présentes sur le serveur | Vérifie que la base de l'application existe
+cmd: linux | systemctl status mariadb | Affiche l'état du service | Vérifie qu'il est démarré
+voir: SGBD; mysqldump; GLPI
+cours: bdd-01; glpi-01
+
+## PostgreSQL
+syn: Postgres; psql
+simple: Système de base de données libre, réputé pour sa robustesse et ses fonctions avancées.
+tech: Client psql, sauvegarde par pg_dump/pg_dumpall, port 5432, authentification réglée dans pg_hba.conf. Utilisé par de nombreuses applications métier et outils de supervision.
+cas: Un outil de supervision refuse de démarrer : pg_hba.conf n'autorise pas la connexion depuis le serveur applicatif.
+cmd: linux | sudo -u postgres psql -c "\l" | Liste les bases PostgreSQL | Vérifie la présence et le propriétaire des bases
+voir: SGBD; MariaDB
+cours: bdd-01
+
+## SQL Server
+syn: Microsoft SQL Server; MSSQL; SSMS
+simple: Système de base de données de Microsoft, très présent dans les logiciels métier sous Windows.
+tech: Instances (par défaut MSSQLSERVER ou nommées), port 1433, authentification Windows ou SQL, administration avec SQL Server Management Studio, sauvegardes .bak, modes de récupération (simple, complet). Édition Express gratuite (base limitée à 10 Go).
+cas: Le logiciel de paie ne démarre plus : le service de l'instance SQL Express est arrêté sur le serveur.
+cmd: powershell | Get-Service MSSQL* | Liste les services d'instances SQL Server | Vérifie que l'instance utilisée est démarrée
+voir: SGBD; Sauvegarde applicative
+cours: bdd-01
+
+## mysqldump
+syn: export de base; dump SQL; mariadb-dump
+simple: Commande qui exporte une base MariaDB/MySQL dans un fichier texte de requêtes SQL, pour la sauvegarder.
+tech: --single-transaction donne un export cohérent sans bloquer les tables InnoDB. La restauration se fait en réinjectant le fichier. À combiner avec compression, rotation et copie hors serveur.
+cas: Chaque nuit, un script cron exporte la base GLPI avec mysqldump et garde 14 jours d'historique.
+cmd: linux | mysqldump --single-transaction -u root -p glpi | gzip > /sauvegardes/glpi-$(date +%F).sql.gz | Exporte et compresse la base GLPI | Vérifie que le fichier n'est pas vide (ls -lh)
+cmd: linux | gunzip < glpi-sauvegarde.sql.gz | mysql -u root -p glpi | Restaure la base depuis un export | Vérifie ensuite dans GLPI que les données sont présentes
+voir: Sauvegarde applicative; MariaDB; cron
+cours: bdd-01; sav-01
+
+## Privilèges SQL
+syn: GRANT; REVOKE; utilisateur de base de données
+simple: Droits accordés à un compte sur une base de données (lire, écrire, administrer).
+tech: GRANT SELECT, INSERT… ON base.* TO 'compte'@'hôte'. Un compte par application, limité à sa base et à l'hôte qui s'y connecte. Ne jamais utiliser root pour une application.
+cas: Un outil de reporting n'a besoin que de lire la base GLPI : on lui crée un compte avec le seul droit SELECT.
+cmd: sql | CREATE USER 'reporting'@'192.168.10.50' IDENTIFIED BY '********'; GRANT SELECT ON glpi.* TO 'reporting'@'192.168.10.50'; | Crée le compte et lui donne un accès en lecture seule à la base depuis une adresse précise | Vérifie avec SHOW GRANTS FOR 'reporting'@'192.168.10.50';
+voir: Principe du moindre privilège; SQL
+cours: bdd-01
+
+## Index de base de données
+syn: index SQL; optimisation de requête
+simple: Structure qui accélère la recherche dans une table, comme l'index à la fin d'un livre.
+tech: Généralement en arbre B ; accélère WHERE, JOIN et ORDER BY sur les colonnes indexées, mais ralentit légèrement les écritures et occupe de l'espace. EXPLAIN montre si une requête utilise un index.
+cas: Une recherche dans une table de 2 millions de lignes prend 8 secondes ; après création d'un index sur la colonne filtrée, elle prend 20 ms.
+cmd: sql | EXPLAIN SELECT * FROM glpi_tickets WHERE users_id_recipient = 42; | Affiche le plan d'exécution de la requête | Vérifie si un index est utilisé (colonne key) ou si toute la table est parcourue
+voir: Table; SQL
+cours: bdd-01
+
+## NoSQL
+syn: MongoDB; Redis; base orientée documents; clé-valeur
+simple: Bases de données qui ne suivent pas le modèle des tables relationnelles, adaptées à certains usages (cache, documents, très gros volumes).
+tech: Familles : documents (MongoDB), clé-valeur (Redis), colonnes (Cassandra), graphes (Neo4j). Schéma souple, montée en charge horizontale, cohérence parfois relâchée.
+cas: Une application web utilise Redis comme cache des sessions pour soulager sa base MariaDB.
+voir: Base de données; JSON
+cours: bdd-01
+
+## Réplication de base de données
+syn: réplication MariaDB; primaire et réplica; maître esclave
+simple: Copie automatique des données d'un serveur de base vers un ou plusieurs autres serveurs.
+tech: Un serveur primaire reçoit les écritures, les réplicas appliquent ses journaux (binlog). Sert à la haute disponibilité, à la répartition des lectures et aux sauvegardes sans charger le primaire. Ne protège pas d'une erreur (elle est répliquée).
+cas: Les sauvegardes nocturnes sont réalisées sur le réplica pour ne pas ralentir l'application en production.
+voir: Réplication; Haute disponibilité
+cours: bdd-01
+
+## Injection SQL
+syn: SQLi; SQL injection
+simple: Attaque qui insère du code SQL dans un formulaire pour lire ou modifier la base de données d'un site.
+tech: Possible quand l'application construit ses requêtes en concaténant les saisies. Parades : requêtes préparées (paramétrées), validation des entrées, comptes de base aux droits limités, WAF.
+cas: Un formulaire de connexion accepte « ' OR '1'='1 » comme mot de passe : le développeur doit utiliser des requêtes préparées.
+voir: Pare-feu applicatif; Privilèges SQL
+cours: bdd-01; sec-02

@@ -1,0 +1,4 @@
+data/tssr.db*
+dist/
+__pycache__/
+*.pyc

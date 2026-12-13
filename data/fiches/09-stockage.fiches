@@ -1,0 +1,190 @@
+@dom stockage
+
+## Disque dur
+sigle: HDD – Hard Disk Drive
+syn: HDD; disque mécanique; disque magnétique
+simple: Support de stockage à plateaux tournants, de grande capacité et peu coûteux, mais plus lent qu'un SSD.
+tech: Vitesse de rotation (5 400, 7 200, 10 000 tr/min), interface SATA ou SAS, temps d'accès de plusieurs millisecondes. Sensible aux chocs. Adapté aux NAS et à l'archivage. L'état se suit avec SMART.
+cas: Un serveur de sauvegarde utilise des disques HDD de 16 To : la capacité compte plus que la vitesse.
+voir: SSD; SMART; RAID
+cours: sto-01; mat-01
+
+## SSD
+sigle: Solid State Drive
+syn: disque SSD; mémoire flash; NVMe
+simple: Disque sans pièce mobile, basé sur de la mémoire flash, beaucoup plus rapide qu'un disque dur.
+tech: Interface SATA (environ 550 Mo/s) ou NVMe sur PCIe (plusieurs Go/s). Usure limitée par le nombre d'écritures (TBW). La commande TRIM maintient les performances.
+cas: Remplacer le disque dur d'un vieux portable par un SSD réduit le démarrage de 2 minutes à 20 secondes.
+cmd: powershell | Get-PhysicalDisk | Select FriendlyName, MediaType, BusType, HealthStatus | Liste les disques et leur type | Vérifie s'il s'agit d'un SSD ou HDD et son état de santé
+voir: Disque dur; NVMe; SMART
+cours: sto-01; mat-01
+
+## NVMe
+sigle: Non-Volatile Memory Express
+syn: SSD M.2; PCIe
+simple: Technologie de SSD très rapide, branchée directement sur le bus PCI Express.
+tech: Protocole conçu pour la mémoire flash, faible latence, files d'attente parallèles. Format M.2 ou U.2. Débits de 3 à plus de 10 Go/s selon la génération PCIe.
+cas: Les bases de données d'un serveur sont placées sur des disques NVMe pour réduire les temps de réponse.
+voir: SSD; Carte mère
+cours: sto-01; mat-01
+
+## Partition
+syn: partitionnement; volume; diskpart; fdisk
+simple: Découpage d'un disque en plusieurs zones indépendantes, chacune avec son système de fichiers.
+tech: Table de partitions MBR (4 partitions principales, 2 To max) ou GPT (128 partitions, très gros disques, requis en UEFI). Sous Linux : fdisk, parted, gdisk ; sous Windows : Gestion des disques, diskpart.
+cas: Sur un serveur, on sépare le système (C:) des données (D:) pour qu'un remplissage des données ne bloque pas Windows.
+cmd: linux | sudo fdisk -l | Liste les disques et leurs partitions | Vérifie la table de partitions et la taille de chaque partition
+voir: GPT; Système de fichiers; Gestion des disques
+cours: sto-01
+
+## GPT
+sigle: GUID Partition Table
+syn: MBR; table de partitions
+simple: Format moderne d'organisation des partitions d'un disque, qui remplace l'ancien MBR.
+tech: Gère les disques de plus de 2 To, jusqu'à 128 partitions, avec une copie de secours de la table. Obligatoire pour démarrer en mode UEFI. MBR reste lié au mode BIOS hérité.
+cas: Un disque de 4 To initialisé en MBR n'affiche que 2 To utilisables : il faut le convertir en GPT (après sauvegarde).
+voir: Partition; UEFI
+cours: sto-01
+
+## Système de fichiers
+syn: NTFS; ext4; XFS; FAT32; exFAT; formatage
+simple: Méthode d'organisation des fichiers sur un disque ; formater, c'est créer ce système.
+tech: NTFS (Windows : droits, chiffrement, journalisation), ReFS (serveurs), ext4 et XFS (Linux), FAT32 (compatibilité, fichiers de 4 Go max), exFAT (clés et disques externes). Le choix dépend de l'OS et des fonctions nécessaires.
+cas: Une vidéo de 6 Go ne se copie pas sur une clé USB : celle-ci est en FAT32 ; on la reformate en exFAT.
+cmd: linux | sudo mkfs.ext4 /dev/sdb1 | Crée un système de fichiers ext4 sur la partition (efface les données) | Vérifie avec lsblk -f le type obtenu
+voir: Partition; Montage; Droits NTFS
+cours: sto-01
+
+## RAID
+sigle: Redundant Array of Independent Disks
+syn: RAID 1; RAID 5; RAID 6; RAID 10; grappe de disques
+simple: Regroupement de plusieurs disques qui fonctionnent ensemble pour aller plus vite et/ou supporter la panne d'un disque.
+tech: RAID 0 (performances, aucune tolérance), RAID 1 (miroir), RAID 5 (parité, 1 panne), RAID 6 (2 pannes), RAID 10 (miroirs agrégés). Matériel (contrôleur) ou logiciel (mdadm, Storage Spaces, ZFS). Le RAID n'est pas une sauvegarde.
+cas: Un disque d'un RAID 5 tombe en panne : le serveur continue de fonctionner en mode dégradé ; on remplace le disque au plus vite pour lancer la reconstruction.
+cmd: linux | cat /proc/mdstat | Affiche l'état des RAID logiciels Linux | Vérifie si une grappe est dégradée ([U_] au lieu de [UU])
+voir: Disque dur; Reconstruction RAID; Sauvegarde
+cours: sto-01
+
+## Reconstruction RAID
+syn: rebuild; mode dégradé; disque de secours
+simple: Recopie des données sur un nouveau disque après le remplacement d'un disque en panne dans un RAID.
+tech: Pendant la reconstruction, les performances baissent et le risque est maximal (une seconde panne en RAID 5 fait tout perdre). Les disques de secours (hot spare) démarrent la reconstruction automatiquement.
+cas: Une alerte signale un RAID dégradé : le technicien remplace le disque fautif à chaud et surveille la reconstruction.
+voir: RAID; Disque dur
+cours: sto-01
+
+## NAS
+sigle: Network Attached Storage
+syn: serveur de stockage en réseau; Synology; QNAP; TrueNAS
+simple: Boîtier de stockage branché sur le réseau qui partage des fichiers aux ordinateurs.
+tech: Partage en mode fichier via SMB, NFS, AFP, FTP. Contient plusieurs disques en RAID, des fonctions de sauvegarde, de snapshots et parfois d'hébergement d'applications. Ne doit pas être exposé directement sur Internet.
+cas: Une petite entreprise centralise ses documents sur un NAS en RAID 1 et le sauvegarde chaque nuit vers un stockage externe.
+voir: SAN; SMB; NFS; RAID
+cours: sto-01
+
+## SAN
+sigle: Storage Area Network
+syn: réseau de stockage; baie de stockage
+simple: Réseau dédié qui fournit aux serveurs des espaces disque comme s'ils étaient branchés directement.
+tech: Accès en mode bloc via Fibre Channel ou iSCSI. La baie présente des volumes (LUN) aux serveurs, qui les formatent. Utilisé pour la virtualisation et les bases de données, avec chemins redondants (multipath).
+cas: Les hôtes de virtualisation partagent un même LUN sur la baie SAN, ce qui permet la migration à chaud des VM.
+voir: NAS; iSCSI; LUN; Datastore
+cours: sto-01; vir-01
+
+## iSCSI
+sigle: Internet Small Computer System Interface
+syn: initiateur iSCSI; cible iSCSI
+simple: Protocole qui permet d'utiliser un disque distant à travers le réseau Ethernet comme un disque local.
+tech: Transport de commandes SCSI sur TCP (port 3260). Un initiateur (serveur) se connecte à une cible (baie, NAS). On dédie un VLAN ou un réseau au stockage et on active le multipath.
+cas: Un serveur Windows se connecte à une cible iSCSI du NAS pour obtenir un volume dédié aux sauvegardes.
+cmd: powershell | Get-IscsiSession | Affiche les sessions iSCSI établies | Vérifie que le serveur est connecté à la cible
+voir: SAN; LUN
+cours: sto-01
+
+## LUN
+sigle: Logical Unit Number
+syn: volume logique; unité logique
+simple: Espace disque découpé dans une baie de stockage et attribué à un ou plusieurs serveurs.
+tech: Identifié par un numéro, présenté via iSCSI ou Fibre Channel, protégé par masquage (seuls les serveurs autorisés le voient). Peut être alloué en thin ou thick.
+cas: On crée un LUN de 500 Go pour la base de données ERP, visible uniquement par les deux nœuds du cluster SQL.
+voir: SAN; iSCSI; Datastore
+cours: sto-01
+
+## SMB
+sigle: Server Message Block
+syn: CIFS; partage SMB; SMB3
+simple: Protocole de partage de fichiers et d'imprimantes utilisé par Windows.
+tech: TCP 445. SMB 3 apporte chiffrement et performances ; SMB 1 est obsolète et dangereux (WannaCry), à désactiver. Utilisé aussi par Samba et les NAS.
+cas: Un ancien copieur ne peut plus déposer ses numérisations : il ne parle que SMB 1, désactivé sur le serveur ; on le configure en SMB 2 ou on passe par un autre mode d'envoi.
+voir: Partage de fichiers Windows; Samba; Durcissement
+cours: sto-01; srv-02
+
+## Quota disque
+syn: quota; limitation d'espace
+simple: Limite de place disque qu'un utilisateur ou un dossier ne peut pas dépasser.
+tech: Sous Windows : FSRM (par dossier) ou quotas NTFS (par utilisateur et volume). Sous Linux : quotas par utilisateur ou groupe sur le système de fichiers. Quotas stricts ou d'avertissement.
+cas: Les dossiers personnels sont limités à 10 Go avec un avertissement à 9 Go, pour éviter qu'un utilisateur remplisse le serveur.
+voir: FSRM; Serveur de fichiers
+cours: sto-01; srv-02
+
+## Déduplication
+syn: dédup; réduction de données
+simple: Technique qui n'enregistre qu'une seule fois les données identiques pour économiser de la place.
+tech: Découpage en blocs, calcul d'empreintes, remplacement des blocs en double par des références. Très efficace pour les sauvegardes et les disques de VM. Disponible sous Windows Server, ZFS et dans les logiciels de sauvegarde.
+cas: 30 VM Windows quasiment identiques occupent 3 fois moins de place sur le stockage de sauvegarde grâce à la déduplication.
+voir: Sauvegarde; Stockage objet
+cours: sto-01; sav-01
+
+## LVM
+sigle: Logical Volume Manager
+syn: volumes logiques Linux; lvextend
+simple: Système Linux qui permet de regrouper plusieurs disques et d'agrandir facilement les volumes.
+tech: Volumes physiques (PV) → groupe de volumes (VG) → volumes logiques (LV). Extension à chaud (lvextend puis agrandissement du système de fichiers), snapshots LVM.
+cas: La partition /var du serveur est pleine : on ajoute un disque au groupe de volumes et on agrandit le volume sans arrêt.
+cmd: linux | sudo lvs ; sudo vgs | Affiche les volumes logiques et groupes de volumes | Vérifie l'espace libre disponible pour agrandir un volume
+cmd: linux | sudo lvextend -r -L +10G /dev/vg0/var | Ajoute 10 Go au volume et agrandit son système de fichiers | Vérifie le résultat avec df -h
+voir: Partition; Système de fichiers
+cours: sto-01; lin-01
+
+## SMART
+sigle: Self-Monitoring, Analysis and Reporting Technology
+syn: santé du disque; smartctl
+simple: Système intégré aux disques qui surveille leur santé et peut annoncer une panne.
+tech: Attributs : secteurs réalloués, secteurs en attente, erreurs de lecture, heures de fonctionnement, usure SSD. Lecture par smartctl (smartmontools) ou outils constructeurs.
+cas: Un poste devient lent et fait des bruits : SMART indique de nombreux secteurs réalloués ; on sauvegarde les données et on remplace le disque.
+cmd: linux | sudo smartctl -a /dev/sda | Affiche l'état SMART complet du disque | Vérifie « PASSED » et les secteurs réalloués ou en attente
+voir: Disque dur; SSD
+cours: sto-01; mat-01
+
+## Stockage hiérarchisé
+syn: tiering; stockage chaud et froid
+simple: Placement automatique des données fréquemment utilisées sur des disques rapides et des données rarement utilisées sur des disques lents.
+tech: Niveaux : SSD/NVMe (chaud), HDD (tiède), bande ou cloud archive (froid). Déplacement automatique selon la fréquence d'accès (Storage Spaces, baies, cloud).
+cas: Les projets de l'année restent sur SSD ; les archives de plus de trois ans passent sur un stockage objet froid moins cher.
+voir: SSD; Stockage objet; Archivage
+cours: sto-01
+
+## ZFS
+syn: OpenZFS; pool ZFS
+simple: Système de fichiers avancé qui gère à la fois les disques, la redondance, les snapshots et la vérification des données.
+tech: Pools (zpool) en miroir ou RAID-Z, sommes de contrôle sur toutes les données (détection de corruption), snapshots instantanés, compression, réplication. Utilisé par TrueNAS et Proxmox.
+cas: Une vérification (scrub) du pool ZFS détecte et corrige des blocs corrompus sur un disque vieillissant.
+cmd: linux | zpool status | Affiche l'état des pools ZFS et des disques | Vérifie « state: ONLINE » et l'absence d'erreurs
+voir: RAID; Snapshot; NAS
+cours: sto-01
+
+## Capacité de stockage
+syn: Go; To; Gio; unités de stockage
+simple: Quantité de données qu'un support peut contenir, exprimée en gigaoctets ou téraoctets.
+tech: Fabricants en base 10 (1 To = 10^12 octets), systèmes souvent en base 2 (1 Tio = 2^40 octets), d'où un disque « 1 To » affiché 931 Go. Le RAID et le système de fichiers réduisent aussi la capacité utile.
+cas: Un utilisateur pense qu'il manque de l'espace sur son disque neuf de 1 To affiché à 931 Go : on lui explique la différence d'unités.
+voir: RAID; Disque dur
+cours: sto-01
+
+## Archivage
+syn: archive; conservation légale
+simple: Conservation à long terme de données qui ne sont plus modifiées mais doivent être gardées.
+tech: Différent de la sauvegarde : l'archive est la copie de référence conservée pour des raisons légales ou historiques, avec durée de conservation, intégrité et support adapté (bande, stockage froid).
+cas: Les factures doivent être conservées 10 ans : elles sont archivées sur un stockage non modifiable avec une durée de rétention définie.
+voir: Sauvegarde; Stockage hiérarchisé; Bande magnétique
+cours: sto-01; sav-01
