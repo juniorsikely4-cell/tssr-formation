@@ -46,6 +46,19 @@ def main():
     open(os.path.join(out, ".nojekyll"), "w").close()  # GitHub Pages : servir les fichiers tels quels
     for f in ("index.html", "app.js", "styles.css"):
         shutil.copy(os.path.join(ROOT, "static", f), out)
+    # Mesure d'audience facultative, sans cookies (GoatCounter) : data/site.json
+    with open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8") as fh:
+        site = json.load(fh)
+    code = (site.get("goatcounter") or "").strip()
+    if code:
+        if not code.replace("-", "").isalnum():
+            sys.exit("Nom GoatCounter invalide dans data/site.json")
+        idx = os.path.join(out, "index.html")
+        html = open(idx, encoding="utf-8").read()
+        tag = (f'<script data-goatcounter="https://{code}.goatcounter.com/count" '
+               'data-goatcounter-settings=\'{"no_onload": true}\' async src="https://gc.zgo.at/count.js"></script>\n</body>')
+        open(idx, "w", encoding="utf-8").write(html.replace("</body>", tag, 1))
+        print(f"Compteur GoatCounter activé : https://{code}.goatcounter.com")
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"Version autonome écrite dans {out} ({len(terms)} fiches, {len(links)} liens)")

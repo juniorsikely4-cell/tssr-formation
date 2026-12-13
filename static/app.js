@@ -199,6 +199,8 @@ async function render(opts = {}) {
     bindView(r);
     if (!opts.keepFocus) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     document.title = (main.querySelector("h1")?.textContent || "TSSR Formation") + " – TSSR Formation";
+    // Mesure d'audience sans cookies (GoatCounter), si elle est activée à la publication
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "/" + (location.hash || "#/").slice(1).split("?")[0], title: document.title }); } catch (e) {}
   } catch (e) {
     if (token !== renderToken) return;
     main.innerHTML = `<div class="card empty"><h1>${e.status === 404 ? "Introuvable" : "Erreur"}</h1>

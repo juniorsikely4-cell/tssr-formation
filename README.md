@@ -28,6 +28,12 @@ Le dépôt contient `.github/workflows/pages.yml`. Une fois le dépôt sur GitHu
 2. Chaque envoi sur la branche `main` reconstruit et publie le site.
 3. Toutes les 6 heures, le workflow récupère les flux RSS de la veille et republie le site : la veille reste à jour sans serveur.
 
+### Statistiques de visite (facultatif)
+
+Crée un compte gratuit sur https://www.goatcounter.com, puis indique le nom choisi dans `data/site.json`
+(`"goatcounter": "tssr-formation"`). La publication suivante ajoute un compteur sans cookies ; les visites
+(pages vues, pays, appareils) se consultent sur `https://<nom>.goatcounter.com`.
+
 ### Version autonome, sans serveur
 
 `python scripts/export_static.py` crée le dossier `dist/`, que n'importe quel hébergement de pages statiques peut servir.
