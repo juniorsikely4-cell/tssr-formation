@@ -1092,6 +1092,14 @@
     {
      "title": "Projet d'administration complet (infrastructure, réseau, sécurité, sauvegarde, supervision, déploiement)",
      "text": "Étapes conseillées : 1) plan d'adressage et schéma ; 2) réseau (VLAN, routage, pare-feu) ; 3) AD, DNS, DHCP ; 4) serveurs Linux et services ; 5) GLPI ; 6) sauvegarde testée ; 7) supervision ; 8) déploiement des postes ; 9) documentation technique avec captures et procédures. Chaque étape est vérifiée avant de passer à la suivante."
+    },
+    {
+     "title": "Exploitabilité et diagnostic des dépendances",
+     "text": "Mesurer le fonctionnement des services avant et après une modification."
+    },
+    {
+     "title": "Recette, transfert et reprise",
+     "text": "Valider les accès, la sauvegarde et la remise à l’équipe d’exploitation."
     }
    ],
    "termes": [
@@ -1127,6 +1135,14 @@
      "title": "Conception d'une architecture réseau locale avec serveur AD, DNS, DHCP",
      "text": "Exemple pour 40 postes : VLAN Postes, Serveurs et Invités ; deux contrôleurs de domaine qui sont aussi DNS ; DHCP avec étendue par VLAN et relais ; nommage des machines ; OU et groupes par service ; GPO de base. Livrables : schéma, plan d'adressage, procédures d'installation et de vérification.",
      "code": "dcdiag\nGet-DhcpServerv4Scope\nResolve-DnsName srv-dc01.ad-lab.test"
+    },
+    {
+     "title": "Relais DHCP et résolution DNS",
+     "text": "Prévoir une étendue par sous-réseau et tester les noms du domaine."
+    },
+    {
+     "title": "Validation des droits et de la segmentation",
+     "text": "Vérifier réseau, domaine et permissions avec des comptes pilotes."
     }
    ],
    "termes": [
@@ -1160,6 +1176,14 @@
      "title": "Installation et sécurisation des services Linux dans une architecture réseau",
      "text": "Serveur placé dans le VLAN Serveurs avec IP fixe et nom dans le DNS ; services (web, GLPI, partage, supervision) installés depuis les dépôts ; pare-feu limité aux réseaux clients ; SSH par clé depuis le réseau d'administration ; journaux envoyés au serveur central ; sauvegarde intégrée au plan.",
      "code": "sudo ufw allow from 192.168.10.0/24 to any port 443\nsudo ufw allow from 192.168.99.0/24 to any port 22\nsudo ufw enable && sudo ufw status verbose"
+    },
+    {
+     "title": "Durcissement et accès d’administration",
+     "text": "Limiter chaque accès au segment et au service nécessaires."
+    },
+    {
+     "title": "Supervision, sauvegarde et réception",
+     "text": "Vérifier le service depuis le réseau utilisateur et tester sa reprise."
     }
    ],
    "termes": [
@@ -1192,6 +1216,14 @@
      "title": "Solution de virtualisation avec sauvegarde et déploiement de postes",
      "text": "Hôte Proxmox (ou Hyper-V) hébergeant DC, serveur de fichiers et serveur de déploiement ; sauvegardes des VM planifiées vers un stockage séparé et restauration testée ; image de poste déployée en PXE puis jointe au domaine. On documente l'architecture et la procédure de reprise.",
      "code": "vzdump 101 --storage backup-nfs --mode snapshot\nqmrestore /mnt/pve/backup-nfs/dump/vzdump-qemu-101-*.vma.zst 901"
+    },
+    {
+     "title": "Sauvegarde indépendante et test de restauration",
+     "text": "Préparer une restauration de VM en réseau isolé."
+    },
+    {
+     "title": "Déploiement pilote et recette",
+     "text": "Vérifier l’amorçage réseau et contrôler un poste installé."
     }
    ],
    "termes": [
