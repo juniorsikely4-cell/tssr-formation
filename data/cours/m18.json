@@ -1,0 +1,58 @@
+{
+  "module": "m18",
+  "sections": [
+    {
+      "titre": "Notions de continuité de service",
+      "blocs": [
+        {
+          "p": "La continuité de service décrit comment maintenir le travail malgré une panne. Identifie les métiers prioritaires et les solutions temporaires réalistes. Un service arrêté trente minutes pendant les heures de pointe n’a pas le même effet hors production. Pour chaque besoin, indique le délai, les moyens nécessaires et la personne qui peut accepter le contournement."
+        },
+        {
+          "exemple": {
+            "titre": "Panne de partage avant la clôture comptable",
+            "texte": "Le plan peut prévoir l’accès à une copie en lecture et un moyen temporaire de tracer les nouvelles opérations. Note qui peut autoriser ce fonctionnement, qui tient le registre des changements et comment consolider après reprise. Si chaque utilisateur modifie sa propre copie, la perte d’information peut augmenter malgré la disponibilité des fichiers. Précise le rôle de l’équipe informatique et la responsabilité du métier pendant cette période. La continuité doit être testée comme une activité réelle."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Analyse des risques système",
+      "blocs": [
+        {
+          "p": "Un risque associe une situation redoutée et ses conséquences. Pour un stockage unique, relève la probabilité d’indisponibilité, les dépendances et la durée de rétablissement. Compare les mesures disponibles, par exemple duplication, sauvegarde externe ou procédure dégradée. Garde une trace des risques restants et de leur responsable."
+        },
+        {
+          "p": "Une analyse simple précise actif, événement, conséquence, probabilité, protection et priorité. Demande à quelle fréquence le problème s’est produit et combien de personnes ont été touchées. Distingue une estimation d’un fait relevé. Pour un équipement unique, un deuxième matériel peut réduire le temps d’arrêt, tandis que des copies permettent de récupérer l’état. Le scénario peut exiger les deux. Associe un test et une personne à chaque mesure, pour que le tableau de risques mène à des actions suivies."
+        }
+      ]
+    },
+    {
+      "titre": "Gestion des interruptions planifiées",
+      "blocs": [
+        {
+          "p": "Une interruption planifiée doit préciser périmètre, créneau, tests et retour arrière. Avant un changement, vérifie que les copies et contacts sont disponibles. Fixe l’heure limite à laquelle tu décides de revenir en arrière pour rester dans la fenêtre. Informe les utilisateurs et recueille un résultat après remise en service."
+        },
+        {
+          "exemple": {
+            "titre": "Changer une règle de routage à 19 h",
+            "texte": "Prévois un créneau de 90 minutes et décide avant l’intervention de l’heure de retour arrière si les tests échouent. Conserve la configuration initiale et une voie d’administration indépendante de la règle. Vérifie la connectivité depuis le bon réseau, les services critiques et les flux qui doivent rester interdits. Note l’heure et le résultat après chaque test. Une maintenance peut réussir techniquement tout en dépassant le temps disponible, d’où une décision de retour déclenchée par l’horloge."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Plan d'urgence informatique",
+      "blocs": [
+        {
+          "p": "Un plan d’urgence doit rester lisible lorsque les moyens habituels sont indisponibles. Prépare les contacts, critères d’activation et priorités de reprise. Après un exercice sur table, relève les informations introuvables, décisions ambiguës et dépendances omises. Attribue des corrections et vérifie-les lors d’un exercice ultérieur."
+        },
+        {
+          "p": "La procédure d’urgence doit dire qui active le plan et qui informe chaque équipe. Si la messagerie tombe, indique un canal de secours et conserve les coordonnées dans un emplacement protégé mais accessible aux personnes habilitées. Dans un exercice, retire volontairement un accès ordinaire, puis laisse une autre personne suivre la procédure. Note les étapes où elle doit improviser et complète le document. Mesure le premier service utile rétabli et compare le délai aux objectifs."
+        },
+        {
+          "p": "Teste les voies de communication avec les personnes qui pourraient devoir les utiliser. Un numéro périmé ou une liste de diffusion inaccessible coûtent du temps avant même de commencer la reprise technique."
+        }
+      ]
+    }
+  ]
+}

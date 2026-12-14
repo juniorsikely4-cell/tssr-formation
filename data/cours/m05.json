@@ -1,0 +1,99 @@
+{
+  "module": "m05",
+  "sections": [
+    {
+      "titre": "L'univers Linux et les distributions",
+      "blocs": [
+        {
+          "p": "Linux désigne le noyau chargé notamment de gérer la mémoire, les processus et les périphériques. Une distribution assemble ce noyau avec des outils, un gestionnaire de paquets et des règles de mise à jour. Dans Debian, APT utilise des dépôts configurés et prend en charge les dépendances. Une documentation pour une autre distribution peut décrire des noms de services ou des chemins différents. Avant une opération, consulte /etc/os-release et identifie la version pour sélectionner la bonne procédure. Une version stable privilégie la prévisibilité des mises à jour."
+        },
+        {
+          "exemple": {
+            "titre": "Un service introuvable",
+            "texte": "Debian et une autre distribution peuvent empaqueter le même projet sous des noms distincts. Vérifie le paquet installé et les unités systemd disponibles avant d’en conclure que l’installation a échoué."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Les commandes de base",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "pwd ; ls -l ; cd /etc\ncat /etc/os-release\ncp fichier fichier.bak ; mv ; rm\ngrep -i erreur /var/log/syslog\nman ls"
+          }
+        },
+        {
+          "p": "Un chemin absolu commence à la racine /, tandis qu’un chemin relatif dépend du dossier courant. Vérifie pwd avant une commande qui modifie des fichiers. Les répertoires /etc, /var/log et /home regroupent généralement configuration, journaux et données personnelles. ls -l affiche le type, les droits et le propriétaire. less permet de lire un fichier et de rechercher un mot avec la touche /. La redirection peut remplacer un fichier, donc vérifie la destination et travaille sur une copie de test lorsque le résultat est incertain."
+        },
+        {
+          "exemple": {
+            "titre": "Retrouver les logs d’un service",
+            "texte": "Commence par identifier son unité dans systemd, puis lis le journal associé avec journalctl -u suivi du nom de l’unité. Certains services ont aussi un journal dédié dans /var/log."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Gestion des utilisateurs et groupes",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "sudo adduser tech\nsudo usermod -aG sudo tech\nid tech"
+          }
+        },
+        {
+          "p": "Chaque processus et fichier sont associés à des identités numériques. Les noms d’utilisateur et de groupe rendent ces identités lisibles. Un groupe secondaire peut donner un accès de travail sans donner de privilèges administratifs. Après une modification des groupes d’un utilisateur, reconnecte sa session avant le test. Sur un répertoire, le droit de lecture permet de lister les noms et le droit d’exécution permet de traverser le répertoire. Pour accéder à un fichier, il faut pouvoir traverser tous les répertoires du chemin, puis disposer du droit requis sur le fichier."
+        },
+        {
+          "exemple": {
+            "titre": "Dossier d’équipe",
+            "texte": "Un membre lit les fichiers mais ne peut pas les créer. Examine les droits du répertoire, le groupe effectif avec id et l’objectif de partage. Teste avec l’utilisateur concerné."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Installation et configuration des services simples",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "sudo apt update && sudo apt install apache2\nsystemctl status apache2\nsudo systemctl enable --now apache2"
+          }
+        },
+        {
+          "p": "Un gestionnaire de paquets sépare la mise à jour de la liste des versions disponibles et l’installation. Sur Debian, apt update renouvelle la liste des index. Pour un service, installation, démarrage immédiat, activation au démarrage et configuration sont des étapes différentes. Consulte systemctl status pour voir si le service tourne puis ss -lnt pour identifier les ports TCP en écoute. Une écoute sur 127.0.0.1 est accessible localement. Un service destiné à plusieurs utilisateurs a besoin d’une écoute sur une adresse joignable et d’une politique réseau adaptée."
+        },
+        {
+          "exemple": {
+            "titre": "Application disponible seulement en local",
+            "texte": "Vérifie le port, l’adresse d’écoute et l’état du pare-feu. Un résultat HTTP correct sur localhost isole le problème mais ne valide pas l’accès depuis le réseau client."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Sécurité de base et journalisation",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "journalctl -p err -b\nsudo tail -f /var/log/auth.log"
+          }
+        },
+        {
+          "p": "Le moindre privilège consiste à limiter les droits aux actions attendues. sudo permet d’élever ponctuellement une commande dans le cadre prévu. Une règle de pare-feu filtre un flux selon son origine, sa destination et le service. Pour administrer via SSH, teste les nouveaux réglages dans une seconde session avant de fermer ta session de secours. Un journal utile indique quelle unité a produit l’événement, quand et avec quelle erreur. Compare l’heure du journal à celle de ton test pour éviter de lire une ancienne tentative."
+        },
+        {
+          "exemple": {
+            "titre": "Redémarrage refusé",
+            "texte": "Valide d’abord la configuration avec l’outil prévu pour le service. Lis les erreurs de l’unité, corrige une seule cause à la fois et vérifie de nouveau le fonctionnement depuis un client."
+          }
+        }
+      ]
+    }
+  ]
+}

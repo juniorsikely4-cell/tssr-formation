@@ -1,0 +1,70 @@
+{
+  "module": "m15",
+  "sections": [
+    {
+      "titre": "Cycle de vie des postes",
+      "blocs": [
+        {
+          "p": "Un poste suit un cycle depuis l’inventaire et la configuration jusqu’à son remplacement. Repère les versions du matériel, l’état de garantie et le propriétaire métier. À la réaffectation, protège les données de l’ancien utilisateur et vérifie le provisionnement du nouvel utilisateur. La sortie du parc doit aussi retirer les entrées de gestion et les accès concernés."
+        },
+        {
+          "exemple": {
+            "titre": "Réaffecter un portable de comptabilité",
+            "texte": "Rapproche le numéro de série du registre et identifie qui valide la récupération des documents. Sauvegarde les données prévues, puis utilise la procédure de réinstallation ou d’effacement autorisée. Mets à jour le propriétaire et les groupes de gestion du nouvel utilisateur. Vérifie qu’il ouvre une session et qu’aucune donnée de l’ancien utilisateur ne reste accessible. Cette vérification protège les deux personnes et clôture le changement d’affectation."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Mises à jour Windows",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-HotFix | Sort-Object InstalledOn -Descending | Select -First 5"
+          }
+        },
+        {
+          "p": "Une mise à jour doit être analysée, testée puis diffusée. Choisis des postes pilotes qui utilisent les applications sensibles. Observe les redémarrages et mesure la réussite réelle au-delà du téléchargement. Définis des critères d’arrêt si un pilote ou une application clé échoue. Note les versions avant et après pour faciliter le rapprochement avec les incidents."
+        },
+        {
+          "p": "Construis des groupes de diffusion avec des fonctions différentes. Le lot pilote doit inclure du matériel et des logiciels représentatifs. Pour chaque lot, fixe un contrôle après redémarrage, une fenêtre de déploiement et un interlocuteur métier. Si un problème apparaît, relève le numéro de version et l’heure du premier échec avant de suspendre la diffusion. Définis la reprise après validation du correctif avec le même lot pilote."
+        },
+        {
+          "p": "Si le correctif doit être suspendu, indique le lot concerné dans l’outil de suivi et reprends contact avec les utilisateurs du pilote. Vérifie que le blocage a bien arrêté les installations suivantes."
+        }
+      ]
+    },
+    {
+      "titre": "Déploiement automatisé avec MDT",
+      "blocs": [
+        {
+          "p": "Dans un labo équipé de MDT, une séquence de tâches organise le déploiement, les pilotes et les étapes de finition. L’ordre compte, notamment avant la jonction au domaine et après les redémarrages. Observe l’étape exacte figurant dans le journal en cas d’échec. La recette vérifie aussi l’identité du poste, les droits et le retour des données utilisateur."
+        },
+        {
+          "p": "Dans une séquence de tâches, chaque étape produit un état nécessaire à la suivante. L’absence de réseau au démarrage et l’échec d’activation après installation orientent vers deux diagnostics différents. Trouve l’étape qui a réellement échoué et conserve le message exact. Un redéploiement immédiat peut détruire la trace utile. Si le poste démarre, relève les pilotes manquants et compare l’identifiant matériel au lot prévu pour ce modèle."
+        }
+      ]
+    },
+    {
+      "titre": "Surveillance et audit des postes",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-MpComputerStatus | Select AntivirusEnabled, AntivirusSignatureLastUpdated\nmanage-bde -status C:"
+          }
+        },
+        {
+          "p": "Un audit compare un état observé à une exigence. Une liste de postes sans remontée récente peut représenter des machines hors ligne, sorties du parc ou dont l’agent ne fonctionne plus. Vérifie auprès des données d’inventaire avant de conclure. Pour une non-conformité, consigne le périmètre, le test, le plan de correction et la validation."
+        },
+        {
+          "exemple": {
+            "titre": "Inventaire incomplet",
+            "texte": "Sur 40 machines, 5 n’ont pas envoyé de données depuis deux semaines. Vérifie si elles sont encore attribuées, hors service ou distantes. Pour une machine en exploitation, contrôle la présence de l’agent et l’accès au serveur de gestion, puis compare le dernier horodatage après réparation. Sépare le nombre total de postes du nombre de postes effectivement contrôlés dans ton bilan."
+          }
+        }
+      ]
+    }
+  ]
+}

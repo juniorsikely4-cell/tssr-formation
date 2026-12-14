@@ -1,0 +1,64 @@
+{
+  "module": "m14",
+  "sections": [
+    {
+      "titre": "Protocoles IP avancés",
+      "blocs": [
+        {
+          "p": "IPv4 et IPv6 peuvent cohabiter. Une application peut résoudre un enregistrement A ou AAAA et se connecter par une famille différente selon l’environnement. Contrôle les routes, les adresses réellement utilisées et les filtres par famille. Pour IPv4, le paquet rejoint la passerelle quand sa destination est hors réseau local. Le masque et la table de routage déterminent ce choix."
+        },
+        {
+          "exemple": {
+            "titre": "L’application marche en IPv4, le navigateur échoue",
+            "texte": "Le nom peut publier A et AAAA. Interroge les deux types d’enregistrement, relève la destination choisie et vérifie la route pour la famille concernée. Confirme que le service écoute sur l’adresse correspondant au DNS. Le navigateur et la commande de test peuvent retenir des chemins différents. Un résultat positif avec une adresse IPv4 explicite ne valide pas IPv6."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Configuration d'un serveur DHCP avancé",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "interface vlan 30\n ip helper-address 192.168.10.10"
+          }
+        },
+        {
+          "p": "Une étendue DHCP décrit un réseau et ses options. Les réservations associent un client à une adresse connue, alors que les exclusions protègent des adresses hors distribution. Vérifie les baux et leur durée avant une migration. En cas de relais, situe précisément l’interface côté clients et vérifie la correspondance avec l’étendue choisie par le serveur."
+        },
+        {
+          "p": "Lors d’un remplacement DHCP, relève les étendues, exclusions, réservations, baux et options DNS. Un changement de serveur peut laisser temporairement des clients avec leur bail précédent. Planifie la transition et vérifie depuis au moins un poste de chaque segment. Depuis le client, compare serveur de bail, passerelle et DNS. Depuis le serveur, retrouve la même adresse attribuée et identifie le relais si le segment est distant."
+        },
+        {
+          "p": "Observe aussi les renouvellements après modification d’une option. Un poste qui conserve un ancien bail peut fonctionner temporairement avec des paramètres différents de ceux d’un poste qui vient d’arriver. En labo, renouvelle le bail d’un seul client témoin, puis compare les options et sa capacité à accéder aux services métier. Évite de généraliser la vérification d’après un seul sous-réseau."
+        }
+      ]
+    },
+    {
+      "titre": "VLAN dynamiques et 802.1X",
+      "blocs": [
+        {
+          "p": "802.1X contrôle l’admission sur un port via un client, un équipement réseau et en général un serveur d’authentification. Un VLAN peut être attribué après décision selon une politique de l’organisation. Prépare le scénario d’échec et le traitement des équipements qui ne prennent pas 802.1X en charge. Vérifie le résultat du poste dans le VLAN attendu et son accès aux services."
+        },
+        {
+          "exemple": {
+            "titre": "Un portable authentifié rejoint le mauvais VLAN",
+            "texte": "Observe le résultat du service d’authentification, la politique qui correspond au compte ou au certificat et le VLAN appliqué par le switch. Les noms de stratégies et numéros de VLAN doivent correspondre à la documentation. Distingue le succès de l’identification, l’affectation du segment et l’obtention DHCP. Chacune peut réussir ou échouer indépendamment."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Outils de défense réseau",
+      "blocs": [
+        {
+          "p": "Pour évaluer la défense réseau, pars d’un flux métier concret. Le pare-feu applique les règles, les journaux montrent des décisions, et les sondes signalent des conditions à investiguer. Relie chaque exception à un besoin et une échéance. Mesure un cas légitime et un cas refusé avec les mêmes adresses sources que les futurs utilisateurs."
+        },
+        {
+          "p": "La surveillance des flux doit couvrir aussi les refus utiles. Un journal de pare-feu permet de comparer le port attendu et l’adresse source réellement vue. Pour inventorier les accès d’un service, rassemble les usages d’administration et les usages métier. Prépare deux tests pour chaque règle importante, l’un depuis un réseau autorisé et l’autre depuis un réseau qui ne doit pas joindre le service. Conserve la preuve et l’heure du changement avec une méthode de retour visant la règle concernée."
+        }
+      ]
+    }
+  ]
+}

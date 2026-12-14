@@ -1,0 +1,56 @@
+{
+  "module": "m02",
+  "sections": [
+    {
+      "titre": "Le rôle du support utilisateur (N1, N2, N3)",
+      "blocs": [
+        {
+          "p": "Un centre de services devient le point d’entrée pour les incidents et les demandes. Il qualifie l’appel, cherche une solution connue, informe l’utilisateur et garde la trace de l’intervention. Le niveau 1 traite les cas courants et collecte les preuves. Le niveau 2 approfondit selon son périmètre, par exemple Windows ou le réseau. Le niveau 3 intervient sur les cas qui exigent un expert, une modification d’architecture ou l’éditeur. Les frontières varient selon l’organisation. On escalade lorsqu’une compétence, une autorisation ou une échéance l’exige."
+        },
+        {
+          "p": "La priorité associe impact et urgence. Un problème concernant une seule personne peut être urgent si cette personne assure la paie dans une fenêtre courte. Une panne constatée par plusieurs collègues peut devenir prioritaire même si chacun dispose d’un contournement. Mentionne les services touchés, la prochaine échéance métier et la durée du contournement. Les engagements de service donnent des repères pour la prise en charge et le suivi."
+        },
+        {
+          "exemple": {
+            "titre": "Demande transmise à l’équipe messagerie",
+            "texte": "Écris « Depuis 9 h 10, quatre personnes reçoivent le message 550 en envoyant vers le même domaine. L’envoi interne fonctionne. Voici les heures et les identifiants de messages autorisés à partager. » Le collègue peut immédiatement chercher les événements appropriés et comparer ce flux aux autres."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Outils de gestion de parc informatique",
+      "blocs": [
+        {
+          "p": "L’inventaire décrit l’existant. Pour un portable, conserve un identifiant stable, le numéro de série, son service, le système, la date de garantie et le statut du matériel. Le nom de la machine ou l’utilisateur peut changer après une réaffectation. Dans GLPI, rattache le ticket au bon équipement avant de tirer des conclusions. Les anciennes pannes, les changements récents et la fréquence des incidents donnent un contexte que le message seul n’apporte pas."
+        },
+        {
+          "p": "Une gestion de parc suit l’arrivée, l’affectation, la maintenance et la sortie. À la réception, associe l’équipement à l’inventaire. Lors d’un prêt, indique à qui il a été remis et quand il doit revenir. À la sortie, vérifie le transfert des fichiers et applique la procédure de traitement des données. Dans un même lot, un modèle semblable peut contenir deux cartes réseau différentes. Relève aussi l’identifiant matériel si tu dois comparer les pilotes concernés."
+        },
+        {
+          "exemple": {
+            "titre": "Remplacements reliés à des mesures",
+            "texte": "Cinq portables du même type perdent le Wi-Fi après une mise à jour. Compare la version du pilote, la date d’apparition et les appareils hors lot. Mets un poste témoin de côté et teste la correction avec un pilote validé. Rattache ensuite les incidents au problème commun et mesure combien de machines nécessitent réellement le changement."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Usages de l'IA dans le support IT",
+      "blocs": [
+        {
+          "p": "L’IA peut reformuler un ticket, résumer une procédure ou proposer une liste d’hypothèses à contrôler. Son texte doit rester une piste de travail. Elle peut confondre deux versions d’un outil ou inventer un paramètre. Vérifie les propositions dans la documentation applicable à ton environnement, puis dans un labo ou sur un poste pilote avant de conseiller une action. Pour aider à diagnostiquer, précise le symptôme, les tests déjà effectués et la différence entre le résultat attendu et observé."
+        },
+        {
+          "p": "La confidentialité dépend du contexte d’utilisation. Un ticket contient souvent des identités, des chemins privés, des captures et parfois des jetons. Utilise seulement l’outil autorisé et conserve le minimum nécessaire. Remplace les noms et adresses sensibles par des valeurs fictives qui conservent le sens du problème. Une adresse personnelle ou une clé dans les logs peut être révélée par une simple copie. Relis le ticket final pour retirer tout détail superflu."
+        },
+        {
+          "exemple": {
+            "titre": "Préparer une procédure",
+            "texte": "Demande un brouillon expliquant comment recueillir la version du système, le code d’erreur et l’heure du dernier échec. Contrôle chaque écran sur une VM, adapte les menus français et ajoute la marche à suivre si l’utilisateur n’a pas les droits requis. La procédure publiée doit être attribuée et datée pour que l’équipe puisse la maintenir."
+          }
+        }
+      ]
+    }
+  ]
+}

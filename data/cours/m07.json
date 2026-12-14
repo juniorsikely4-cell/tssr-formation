@@ -1,0 +1,81 @@
+{
+  "module": "m07",
+  "sections": [
+    {
+      "titre": "Stratégies de sauvegarde",
+      "blocs": [
+        {
+          "p": "Une sauvegarde dépend de trois décisions, le périmètre, la fréquence et la durée de conservation. Une copie quotidienne peut convenir pour une documentation et être trop espacée pour une base saisie toute la journée. Détermine le point de reprise acceptable avant de planifier. Une copie inutilisable ou stockée dans le même domaine de panne peut échouer au moment où elle devient nécessaire. Prévois une destination distincte et un test avec les identités qui devront accéder aux fichiers restaurés."
+        },
+        {
+          "exemple": {
+            "titre": "Répartir deux besoins",
+            "texte": "Une petite équipe peut tolérer la perte d’une journée de documentation, tandis qu’une application tarifaire tolère quatre heures de saisie perdue. Prévois deux fréquences adaptées. Puis classe les copies par horizon. Quelques points récents facilitent le retour après effacement accidentel. Des points espacés et conservés plus longtemps permettent de traiter une erreur découverte tardivement. Le volume de stockage doit être calculé à partir du volume initial, du rythme des changements et de la politique de conservation."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Outils de sauvegarde Linux",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "tar -czf /sauvegardes/etc-$(date +%F).tar.gz /etc\nrsync -avz --dry-run /var/www/ backup@nas:/sauvegardes/www/"
+          }
+        },
+        {
+          "p": "tar regroupe des fichiers dans une archive. rsync copie des données et peut limiter les transferts en comparant source et destination. Ces outils répondent à des besoins différents. Une synchronisation qui réplique une suppression demande un mécanisme de conservation de versions si l’objectif est de revenir à hier. Évalue aussi les permissions, propriétaires et liens à préserver avant de choisir les options. Essaie le retour de quelques fichiers avant de promettre une reprise complète."
+        },
+        {
+          "exemple": {
+            "titre": "Vérifier le retour d’une archive",
+            "texte": "Dans un dossier de test, liste d’abord le contenu de l’archive. Extrais ensuite vers une destination vide et compare les fichiers attendus. Pour les fichiers sensibles, vérifie les permissions obtenues avec un compte standard. Si la restauration comporte des droits trop larges, elle n’est pas encore prête même si le contenu est lisible."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Principes de supervision",
+      "blocs": [
+        {
+          "p": "La supervision mesure un service à intervalles réguliers. La disponibilité d’une machine ne prouve pas l’utilisabilité de l’application. Un contrôle HTTP ou une vérification d’accès au partage donne un indice plus proche de l’utilisateur. Définis la source du contrôle et son délai maximal. Une sonde placée à l’intérieur du serveur peut réussir alors que les clients échouent à cause d’un filtre réseau."
+        },
+        {
+          "p": "Le contrôle quotidien doit distinguer disponibilité et rapidité. Une API qui renvoie un succès après vingt secondes est disponible mais peut être inutilisable pour l’équipe. Mesure la durée et fixe un nombre de contrôles échoués avant d’alerter. Pour une panne importante, une alerte rapide prime sur un lissage trop long. Ajuste le seuil après observation."
+        }
+      ]
+    },
+    {
+      "titre": "Analyse des métriques système",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "uptime        # charge moyenne\nfree -h       # mémoire et swap\ndf -h         # espace disque\ntop           # processus les plus actifs"
+          }
+        },
+        {
+          "p": "Une métrique isolée mérite un contexte. Un processeur à 95 % pendant une compression planifiée peut être normal. Le même taux pendant une heure avec des demandes web lentes appelle une investigation. Compare avec la ligne de base, la plage horaire et les processus actifs. Relève aussi latence disque, pression mémoire ou débit réseau selon le symptôme. Une alerte sur tendance est parfois plus exploitable qu’une valeur maximale unique."
+        },
+        {
+          "exemple": {
+            "titre": "Disque à 85 %",
+            "texte": "Une hausse de 1 % par mois demande une réponse différente d’une hausse de 10 % par heure. Vérifie le rythme, le volume concerné et les tâches qui écrivent. Une croissance régulière oriente vers la capacité, un pic soudain vers un traitement récent. Date la mesure et précise l’unité."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Procédures de backup et supervision",
+      "blocs": [
+        {
+          "p": "Décris chaque sauvegarde par une source, une destination, une fréquence, un responsable et un contrôle. Si le volume de sauvegarde se remplit, une alerte doit désigner la tâche touchée et son dernier succès. Un exercice de restauration doit tester la lisibilité et la durée. Après test, note l’heure de reprise, le point de restauration et les dépendances manquantes relevées pendant l’exercice."
+        },
+        {
+          "p": "Conserve aussi la durée de la dernière restauration. Elle permet de savoir si les besoins restent tenables lorsque les données grandissent. Ajoute dans la procédure une étape de choix du point de restauration, une validation des droits et une règle pour éviter d’écraser la source pendant un test."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "module": "lin-01",
+  "sections": [
+    {
+      "titre": "Arborescence",
+      "blocs": [
+        {
+          "p": "Sur Debian en labo, /etc contient principalement la configuration, /var/log des journaux, et /home les dossiers des utilisateurs. Un chemin absolu commence par /. Un chemin relatif commence depuis ton répertoire actuel. Utilise pwd puis ls -la avant une intervention sur un fichier. Pour lire un journal long, less offre une recherche avec /. Avant d’éditer une configuration, conserve une copie identifiable et note la modification prévue."
+        }
+      ]
+    },
+    {
+      "titre": "Droits",
+      "blocs": [
+        {
+          "p": "Dans la notation octale, lecture vaut 4, écriture 2 et exécution 1. Le mode 640 donne 6 au propriétaire, 4 au groupe et 0 aux autres. Sur un répertoire, exécution sert à traverser et écriture sert à créer ou supprimer sous réserve des autres règles. Vérifie les parents du fichier si l’accès est refusé. Ne conclus pas à partir d’un test root, car les privilèges du compte peuvent masquer l’erreur constatée par l’utilisateur."
+        }
+      ]
+    },
+    {
+      "titre": "Paquets",
+      "blocs": [
+        {
+          "p": "apt update actualise la liste des paquets. apt install installe le paquet choisi et ses dépendances. Une application peut installer une unité systemd dont le nom diffère de celui du paquet. Après installation, contrôle l’état du service, son activation au démarrage et le port attendu. Journalctl -u suivi du nom de l’unité aide à identifier l’erreur de configuration au démarrage. Termine par un test depuis la source d’accès normale."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Que signifie 640 sur un fichier ?",
+      "choix": [
+        "Tout le monde lit",
+        "Propriétaire lit et écrit, groupe lit",
+        "Propriétaire exécute seulement"
+      ],
+      "bonne": 1,
+      "explication": "6 = lecture et écriture, 4 = lecture, 0 = aucun droit."
+    },
+    {
+      "q": "Que fait apt update ?",
+      "choix": [
+        "Actualise l’index",
+        "Redémarre les services",
+        "Installe toutes les versions"
+      ],
+      "bonne": 0,
+      "explication": "Il récupère les index des dépôts configurés."
+    }
+  ],
+  "travaux": [
+    {
+      "titre": "Atelier d’application",
+      "niveau": "Pratique",
+      "consigne": "Dans un dossier de labo, configure un fichier dont le groupe peut lire le contenu sans pouvoir l’écrire. Vérifie-le avec un membre et un non-membre.",
+      "attendu": "Le mode 640 donne la lecture seule au groupe et aucun droit aux autres. Les répertoires parents permettent le parcours prévu. Teste avec des comptes standards."
+    }
+  ]
+}

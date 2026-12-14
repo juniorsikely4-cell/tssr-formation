@@ -1,0 +1,61 @@
+{
+  "module": "m09",
+  "sections": [
+    {
+      "titre": "Concepts de la virtualisation",
+      "blocs": [
+        {
+          "p": "Une machine virtuelle fournit un système invité qui utilise du matériel présenté par l’hyperviseur. Une VM peut voir un processeur, ses interfaces et des disques virtuels, alors que l’hôte gère les ressources physiques. Une configuration de labo doit laisser assez de RAM et d’espace pour l’hôte et les invités. Lors d’une lenteur, compare consommation de la VM et contention sur l’hôte."
+        },
+        {
+          "exemple": {
+            "titre": "Deux VM Debian et une VM Windows sur un portable",
+            "texte": "Commence par additionner la mémoire prévue pour les invités. L’hôte doit conserver sa propre marge pour le navigateur, les outils et le système. Observe la mémoire réellement utilisée lorsque les trois VM sont en charge. Si l’hôte échange massivement avec le disque, augmenter les allocations pourrait empirer la lenteur. Réduis le nombre d’invités simultanés ou adapte les tailles selon les besoins de chaque service. Distingue la limite de mémoire physique, la lenteur du stockage et le temps CPU avant de modifier les réglages."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Comparaison des solutions de virtualisation",
+      "blocs": [
+        {
+          "p": "VMware Workstation fournit un environnement adapté aux labs sur poste. Proxmox et Hyper-V peuvent être employés sur une infrastructure qui héberge plusieurs services et demande une exploitation centralisée. Compare les besoins réseau, l’export des VM, la maintenance, le stockage et les méthodes de restauration. Le bon choix dépend aussi des compétences de maintenance et des ressources existantes."
+        },
+        {
+          "p": "Un réseau hôte seul convient pour isoler un labo accessible depuis le PC. Un réseau NAT facilite les sorties des VM par la connexion de l’hôte. Un réseau ponté peut placer la VM sur le réseau physique selon la configuration et la politique. Oriente le choix avec deux questions. Qui doit atteindre la VM et de quoi la VM a-t-elle besoin pour sortir ? Vérifie aussi si le service DHCP de l’hyperviseur pourrait distribuer des adresses à la place du serveur de labo."
+        }
+      ]
+    },
+    {
+      "titre": "Gestion des snapshots et du stockage",
+      "blocs": [
+        {
+          "p": "Un snapshot capture un état à un instant donné au moyen d’une chaîne de disques ou d’un mécanisme du stockage. Il peut augmenter la consommation et la latence. Surveille la taille des deltas et planifie leur consolidation avec assez d’espace libre. Une sauvegarde de VM placée sur un stockage distinct permet de tester une reprise après perte de l’hôte ou de ses volumes."
+        },
+        {
+          "exemple": {
+            "titre": "Snapshot avant une mise à jour",
+            "texte": "Crée un point de retour à durée définie, note le service et teste l’application après modification. Si tout fonctionne, retire le snapshot via l’hyperviseur et contrôle la consolidation. Si tu dois revenir, prends en compte les modifications de données enregistrées depuis le point. Un serveur en activité peut contenir des changements métier nécessaires. Le retour disque doit donc faire partie d’un plan validé, en particulier quand plusieurs services échangent des données."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Introduction à Proxmox VE",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "qm list\npct list\npvesm status"
+          }
+        },
+        {
+          "p": "Dans Proxmox VE, repère le nœud, le stockage et le pont réseau avant de créer la VM. L’adresse de gestion de l’hôte et celle de l’invité répondent à des services séparés. Valide console, réseau de la VM et stockage après installation. Lors d’une restauration, choisis un identifiant et un réseau de test qui n’entrent pas en conflit avec l’original."
+        },
+        {
+          "p": "Le stockage d’un hyperviseur peut contenir images ISO, disques virtuels, modèles et archives de sauvegarde. Sépare les usages selon les capacités disponibles. Contrôle le type de contenu autorisé et l’espace libre avant import ou sauvegarde. Lors d’une reprise, reconstruis également le réseau et vérifie le démarrage du service, car le succès de l’import ne dit pas si les dépendances sont disponibles. Rédige une procédure reproductible avec identifiant, source de copie, destination et test."
+        }
+      ]
+    }
+  ]
+}

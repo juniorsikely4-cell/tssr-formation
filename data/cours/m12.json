@@ -1,0 +1,64 @@
+{
+  "module": "m12",
+  "sections": [
+    {
+      "titre": "Stratégie de sauvegarde adaptée",
+      "blocs": [
+        {
+          "p": "Le point de reprise fixe la perte de données maximale acceptable. Le temps de reprise fixe la durée acceptable avant remise en service. Les besoins diffèrent selon les services, même s’ils partagent le même outil de sauvegarde. Par exemple, une perte acceptable de deux heures exige des points de reprise plus rapprochés qu’une copie nocturne unique. Une restauration rapide suppose des dépendances accessibles."
+        },
+        {
+          "exemple": {
+            "titre": "Objectif de reprise de la facturation",
+            "texte": "L’équipe accepte deux heures de transactions perdues et trois heures d’arrêt. Une copie quotidienne échoue à tenir le premier objectif pour une panne en milieu de journée, même si sa restauration dure trente minutes. Évalue des sauvegardes plus fréquentes ou une reprise applicative cohérente. Chronomètre le retour créant la première transaction valide, car le délai inclut la préparation de la VM, l’accès à la base et la validation métier."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "La restauration de données",
+      "blocs": [
+        {
+          "p": "Une restauration commence par identifier la version et la destination. Pour un fichier, utilise un dossier alternatif puis vérifie nom, taille, date, accès et contenu. Pour une base ou une application, vérifie aussi la cohérence des données et les comptes de service. Après acceptation, prépare la bascule avec le responsable métier et note quels changements survenus depuis la copie doivent être réintégrés."
+        },
+        {
+          "p": "La restauration à part aide à décider précisément ce qui doit revenir en production. Si le dossier possède des modifications utiles postérieures à la copie, compare-les avec les versions sauvegardées. Il est parfois préférable de fusionner seulement quelques fichiers avec l’aide de leur propriétaire. Consigne la décision et l’identité des fichiers restaurés. Lors d’une base de données, vérifie les outils natifs d’intégrité et les dépendances avant toute bascule vers la copie."
+        },
+        {
+          "p": "Un test doit aussi vérifier quelle version l’utilisateur identifie comme correcte avant remise en production."
+        }
+      ]
+    },
+    {
+      "titre": "Automatisation des sauvegardes critiques",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "0 2 * * * /opt/scripts/sauvegarde-glpi.sh || logger -t sauvegarde \"ECHEC sauvegarde GLPI\""
+          }
+        },
+        {
+          "p": "Une exécution automatisée doit alerter sur une absence de nouveau point de reprise, même si aucun message d’erreur n’arrive. Contrôle l’espace libre, les codes de retour et la protection des copies. Évite qu’une rotation efface la dernière bonne sauvegarde avant d’avoir vérifié la suivante. Planifie des tests d’intégrité et des restaurations périodiques sur un échantillon adapté."
+        },
+        {
+          "exemple": {
+            "titre": "Destination pleine",
+            "texte": "Prévois une alerte à l’équipe avant la saturation puis mesure l’espace utilisé par les dernières exécutions. Si un traitement échoue faute de place, protège le dernier point de reprise validé. Vérifie la politique de rétention avant de modifier les copies et contrôle qu’un espace libéré suffit pour une nouvelle exécution complète. Rejoue l’opération et vérifie un retour réel d’un échantillon de données."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Continuité d'activité & PRA",
+      "blocs": [
+        {
+          "p": "Un plan de continuité prévoit la poursuite d’une activité pendant une interruption. Un plan de reprise organise le retour des services informatiques. Détermine l’ordre des dépendances, les décisions de bascule et la manière d’informer les utilisateurs. Teste sur un scénario, par exemple un hôte indisponible avec un stockage de sauvegarde accessible, puis compare les temps mesurés aux objectifs."
+        },
+        {
+          "p": "Un exercice de PRA se prépare comme une interruption contrôlée. Imprime ou rends accessible autrement la procédure que tu pourrais perdre avec le serveur principal. Indique les rôles, l’heure de décision et le canal alternatif. Une fois la restauration simulée, établis une chronologie séparant attente, récupération et validation. Ainsi, un retard dû à une clé introuvable peut être traité sans changer toute l’infrastructure."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "module": "m01",
+  "sections": [
+    {
+      "titre": "Comprendre les outils bureautiques et collaboratifs",
+      "blocs": [
+        {
+          "p": "Un document, son application et son emplacement répondent à trois questions différentes. Le fichier contient les données, Word ou LibreOffice permet de les modifier, et le disque ou l’espace partagé détermine qui peut le retrouver. Une fenêtre ouverte dans Teams peut afficher un fichier hébergé dans SharePoint. Pour diagnostiquer un problème, récupère le lien exact et le compte utilisé. Deux personnes qui disent « le fichier du service » peuvent avoir ouvert une copie locale et un document partagé sous le même nom. Leurs modifications ne se rejoindront pas automatiquement."
+        },
+        {
+          "p": "Le partage par lien sert à maîtriser l’accès. Un lien de lecture suffit pour diffuser une procédure. Un lien de modification convient aux rédacteurs, et un lien destiné à des personnes précises limite sa réutilisation. La synchronisation garde une copie locale pour faciliter le travail, parfois même hors ligne. À la reconnexion, des modifications concurrentes peuvent aboutir à un conflit. Avant d’effacer une copie, vérifie l’historique des versions, l’heure des modifications et la présence du document dans le navigateur."
+        },
+        {
+          "exemple": {
+            "titre": "Un tableau « disparu »",
+            "texte": "Le fichier apparaît dans SharePoint mais manque dans l’Explorateur. Compare l’emplacement exact et l’état du client de synchronisation. Une croix rouge oriente vers une erreur de synchronisation. Préserve les changements locaux, ouvre la version web pour rétablir l’accès et réconcilie les copies seulement après avoir identifié laquelle contient les dernières données."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Découvrir le SI et ses composants",
+      "blocs": [
+        {
+          "p": "Le système d’information regroupe les applications, les données, les équipements, les personnes et les règles qui permettent à l’entreprise de travailler. Le poste utilisateur accède à divers services. Le réseau transporte les échanges, le DNS aide à trouver les serveurs et un annuaire identifie les utilisateurs. Les données restent souvent sur un service distinct du poste. Redémarrer un ordinateur peut donc résoudre un état local mais laisse intacte une panne du service central."
+        },
+        {
+          "p": "Une dépendance en cache une autre. Pour ouvrir un logiciel de comptabilité hébergé sur un serveur, le poste doit atteindre le réseau, obtenir une configuration IP cohérente, résoudre le nom du serveur, puis établir une connexion et présenter une identité acceptée. Une erreur de date peut perturber l’authentification alors que la connexion réseau fonctionne. Un diagnostic solide identifie le premier maillon qui échoue et vérifie si le même maillon échoue aussi pour les postes voisins."
+        },
+        {
+          "exemple": {
+            "titre": "L’imprimante apparaît hors ligne",
+            "texte": "Vérifie si l’incident touche un seul utilisateur, un groupe ou tous les postes. Si le serveur d’impression voit l’équipement et les collègues peuvent imprimer, regarde d’abord la configuration du poste et l’état de sa file. Si toute l’équipe est bloquée, contrôle la file du serveur et sa connexion vers l’imprimante. Conserve le nom de la file et le code d’erreur dans le ticket."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Dette technique et support utilisateur",
+      "blocs": [
+        {
+          "p": "La dette technique s’accumule quand une décision pratique à court terme rend l’exploitation future plus coûteuse. Une application conservée sur un poste ancien pour sa compatibilité simplifie une journée de travail mais peut empêcher une migration de système. Une configuration manuelle connue d’une seule personne accélère la mise en service mais complique la reprise en cas d’absence. Pour décrire la dette, estime la fréquence des incidents, le temps perdu et l’impact d’une panne prolongée."
+        },
+        {
+          "p": "Le support doit parfois rétablir le service avant de supprimer la cause. Un utilisateur peut travailler temporairement depuis le navigateur pendant que le technicien analyse le client local. Documente la solution temporaire, l’effet observé et la personne chargée du problème durable. Un contournement enregistré comme une résolution définitive fait disparaître le signal qui permettrait de traiter les incidents répétitifs. Une base de connaissances datée aide les collègues à reconnaître le cas et à appliquer rapidement la procédure validée."
+        },
+        {
+          "exemple": {
+            "titre": "Trois incidents le même mois",
+            "texte": "Une application se déconnecte après chaque remplacement de mot de passe. Rapproche les trois tickets, relève la version du client et le scénario qui reproduit la panne. Propose un test sur un poste pilote après mise à jour. Présente au responsable le temps de support évitable et indique comment mesurer le résultat en suivant les tickets sur le mois suivant."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "module": "m19",
+  "sections": [
+    {
+      "titre": "Analyse d'une infrastructure à sécuriser",
+      "blocs": [
+        {
+          "p": "Commence le projet par un état observé et une liste de besoins. Dresse la carte des services, des échanges et des comptes avec droits élevés. Associe chaque mesure à un risque et à une preuve. Par exemple, une restriction du réseau invité doit être contrôlée avec un vrai client invité, tout en vérifiant que le service interne reste accessible aux salariés."
+        },
+        {
+          "exemple": {
+            "titre": "Service interne utilisable depuis le réseau invité",
+            "texte": "Liste les réseaux, les flux destinés au service et les exceptions. Définis le besoin avec le responsable. Après correction, compare un client invité et un client salarié. Enregistre l’adresse source et le service vérifié pour distinguer le refus voulu d’une panne générale. Ajoute un test des dépendances autorisées comme le DNS. L’objectif du projet est de montrer qu’on améliore la protection tout en conservant les usages approuvés."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Préparation d'un plan de sauvegarde",
+      "blocs": [
+        {
+          "p": "Les données, la configuration et les identités de service ne se restaurent pas toujours de la même façon. Inventorie chaque source, choisis la fréquence et organise les tests. Une sauvegarde de données peut rester insuffisante si les clés ou les configurations requises sont perdues. Confirme ce qui doit être récupéré pour remettre le service en usage."
+        },
+        {
+          "p": "Le plan de sauvegarde associe le périmètre et la séquence de récupération. Pour un service web avec base de données, la copie de la page, celle de la configuration et celle de la base nécessitent parfois des outils différents. Lors d’un test, recrée un compte technique et valide les chemins et droits nécessaires. Si des secrets doivent être récupérés, décris la procédure de conservation autorisée sans les inscrire en clair dans la documentation. Teste le retour d’une donnée métier."
+        }
+      ]
+    },
+    {
+      "titre": "Déploiement d'un service de postes clients",
+      "blocs": [
+        {
+          "p": "Un déploiement de postes sécurisés doit produire une configuration homogène et vérifiée. Prépare un poste pilote, contrôle les mises à jour et l’intégration au domaine, puis mesure la compatibilité des logiciels. Récupère les données des postes existants avant leur réinstallation. Vérifie la procédure de récupération et documente les exceptions approuvées."
+        },
+        {
+          "exemple": {
+            "titre": "Installer dix postes avec un pilote commun",
+            "texte": "Identifie un poste pilote et définis les paramètres attendus par l’entreprise. La recette vérifie applications, mises à jour, accès, sécurité et récupération des documents. Teste avec une personne métier. Une activité critique indisponible sur le pilote justifie l’arrêt avant les autres postes. Le support doit pouvoir retrouver l’heure d’installation, la version de l’image et la procédure de retour dans le dossier du changement."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Préparation d'une supervision de l'infra",
+      "blocs": [
+        {
+          "p": "La recette de supervision couvre les équipements, les services, les sauvegardes et les cas de perte de visibilité. Pour chaque alerte, décide qui répond et en combien de temps. Déclenche un événement contrôlé sur le labo puis vérifie réception, diagnostic et clôture. Un test de reprise doit mesurer le retour à l’usage et produire des preuves faciles à relire."
+        },
+        {
+          "p": "Pour finir, relie chaque preuve à une exigence, par exemple « Wi-Fi invité isolé », « un fichier restauré avec les bons droits » et « l’astreinte reçoit une alerte utile ». Garde une trace des points à vérifier de nouveau plus tard, comme la capacité des volumes qui évolue. Prépare un dossier de remise avec schéma, plan IP, procédures et résultats. Le projet peut encore comporter un risque résiduel. Indique qui l’accepte et quels tests vont permettre de le suivre."
+        },
+        {
+          "p": "Une preuve datée doit préciser le résultat attendu, le résultat observé et le compte utilisé pour le test sur le réseau."
+        }
+      ]
+    }
+  ]
+}

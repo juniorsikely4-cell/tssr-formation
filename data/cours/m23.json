@@ -1,0 +1,62 @@
+{
+  "module": "m23",
+  "sections": [
+    {
+      "titre": "Solution de virtualisation avec sauvegarde et déploiement de postes",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "vzdump 101 --storage backup-nfs --mode snapshot\nqmrestore /mnt/pve/backup-nfs/dump/vzdump-qemu-101-*.vma.zst 901"
+          }
+        },
+        {
+          "p": "Un hyperviseur répartit mémoire, calcul, stockage et accès réseau entre ses machines virtuelles. Dimensionne chaque VM par rôle et réserve de la marge à l’hôte. Vérifie la capacité et la latence des volumes, car plusieurs VM peuvent solliciter le même disque. Un pont virtuel relie les interfaces virtuelles au réseau prévu. Repère quel réseau porte l’administration, le trafic des VM et les sauvegardes. Une erreur de sélection du réseau dans un modèle peut rendre tous les postes déployés injoignables."
+        },
+        {
+          "exemple": {
+            "titre": "Pilote d’architecture",
+            "texte": "Présente l’hôte et le volume de sauvegarde distinct, puis nomme le serveur de domaine, le partage et le déploiement. Démarre une seule VM pilote et valide l’adresse, la résolution DNS et les droits avant de démarrer le reste du lot."
+          }
+        },
+        {
+          "p": "La capacité d’accueil dépend du profil réel des VM. Plusieurs VM peu chargées peuvent partager un hôte, tandis qu’une tâche qui écrit beaucoup peut ralentir la plupart des invités. Relève les pointes pendant le déploiement et pendant une sauvegarde. Documente la marge de stockage et la façon de la surveiller. Le pont, les VLAN et le réseau de gestion doivent apparaître sur le schéma pour qu’une autre personne puisse reconnecter une VM restaurée."
+        }
+      ]
+    },
+    {
+      "titre": "Sauvegarde indépendante et test de restauration",
+      "blocs": [
+        {
+          "p": "Un snapshot facilite le retour rapide sur l’état disque d’une VM et dépend généralement de la chaîne de disques d’origine. Une sauvegarde exploitable doit pouvoir servir après perte du stockage principal. Planifie une copie séparée, mesure le temps de reprise et vérifie que le réseau de test isole les identités restaurées. Une VM clonée avec le même nom et la même adresse que la production peut perturber le domaine ou le réseau si elle démarre sur le même segment."
+        },
+        {
+          "exemple": {
+            "titre": "Vérifier une restauration",
+            "texte": "Restaure une VM dans le réseau isolé, sans écraser sa VM source. Vérifie le démarrage, le volume, les journaux et la réponse du service. Documente le point de sauvegarde utilisé et la durée du test. Teste aussi l’accès aux données avec les permissions prévues."
+          }
+        },
+        {
+          "p": "Pour comparer une restauration de fichier et une restauration de VM, écris les preuves attendues. Un retour de fichier se juge sur le contenu et l’accès. Une restauration de VM doit aussi présenter un démarrage et des services utilisables. Quand le stockage ou l’hôte tombe, il faut disposer de la copie et de la procédure sur des ressources séparées. Exerce ce scénario dans un réseau isolé en gardant l’adresse et le nom de production hors du segment actif."
+        }
+      ]
+    },
+    {
+      "titre": "Déploiement pilote et recette",
+      "blocs": [
+        {
+          "p": "Le déploiement industrialise l’installation. PXE permet un amorçage réseau quand le firmware, le serveur de déploiement et le chemin réseau le permettent. L’image ou la séquence de tâches doit gérer matériel, pilotes, applications, identité et stratégie. Lance d’abord un poste pilote, et conserve des preuves des paramètres réellement reçus. En cas d’échec, distingue l’accès au service d’amorçage, la récupération du programme de démarrage et le déroulement de l’installation."
+        },
+        {
+          "exemple": {
+            "titre": "Retour arrière prévu",
+            "texte": "Sauvegarde les données du poste pilote et vérifie leur restauration avant de lancer une réinstallation. Après la jonction au domaine, contrôle l’OU, les GPO, les pilotes et l’ouverture de session. Définis les motifs d’arrêt, notamment la perte d’une donnée, l’échec généralisé de l’amorçage ou l’absence d’un logiciel requis."
+          }
+        },
+        {
+          "p": "Lorsque PXE démarre, le poste obtient une configuration et les paramètres nécessaires au chargement du programme d’amorçage. Le firmware sélectionne un mode compatible avec ce programme. Si le poste télécharge correctement la première étape mais échoue plus tard, relève le journal de la séquence et la source qu’elle ne peut plus atteindre. Dans le bilan pilote, consigne le modèle, le mode de démarrage et la version de l’image afin qu’un collègue puisse reproduire le résultat."
+        }
+      ]
+    }
+  ]
+}

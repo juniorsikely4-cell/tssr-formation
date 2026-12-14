@@ -1,0 +1,59 @@
+{
+  "module": "ad-01",
+  "sections": [
+    {
+      "titre": "Le domaine",
+      "blocs": [
+        {
+          "p": "Une forêt contient un ou plusieurs domaines. Le domaine regroupe et gère des identités et des ordinateurs. Le contrôleur valide des authentifications et héberge une copie de l’annuaire. DNS permet au poste de localiser les contrôleurs. Prépare le nom et le DNS du poste avant la jonction puis vérifie la résolution SRV, par exemple pour _ldap._tcp.dc._msdcs.ad-lab.test dans un domaine laboratoire nommé ad-lab.test."
+        }
+      ]
+    },
+    {
+      "titre": "Objets et OU",
+      "blocs": [
+        {
+          "p": "Une OU regroupe des objets pour l’administration et l’application des stratégies. Un groupe peut, lui, recevoir des droits. Dans AGDLP, les comptes entrent dans un groupe global métier puis dans un groupe local de domaine qui reçoit une permission. Par exemple, GG_Comptabilite appartient à DL_Compta_Lecture, qui reçoit le droit de lecture sur le dossier. Teste avec deux comptes standards, un membre et un non-membre, et note le résultat côté partage et côté NTFS."
+        }
+      ]
+    },
+    {
+      "titre": "Authentification",
+      "blocs": [
+        {
+          "p": "Pour diagnostiquer une authentification, vérifie le contexte du compte, le DNS, la date et l’accès au contrôleur. Kerberos dépend d’une heure cohérente. Un utilisateur peut ouvrir une session à l’aide du cache quand il est hors réseau, puis échouer à ouvrir un service du domaine. Une mise à jour des groupes nécessite souvent une nouvelle session pour obtenir un nouveau contexte d’accès. Vérifie la session réelle avec whoami et les groupes avec whoami /groups."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Quel objet est prévu pour recevoir les droits sur un partage ?",
+      "choix": [
+        "Une OU",
+        "Un groupe",
+        "La forêt"
+      ],
+      "bonne": 1,
+      "explication": "Une OU organise les objets. Les permissions s’appliquent à des identités ou groupes."
+    },
+    {
+      "q": "Quel service aide un poste à localiser les contrôleurs de domaine ?",
+      "choix": [
+        "DNS",
+        "DHCP uniquement",
+        "HTTP"
+      ],
+      "bonne": 0,
+      "explication": "Les contrôleurs publient des enregistrements SRV utilisés par les clients."
+    }
+  ],
+  "travaux": [
+    {
+      "titre": "Atelier d’application",
+      "niveau": "Pratique",
+      "consigne": "Crée deux comptes de labo et un partage de test. Donne la lecture au groupe local de domaine et ajoute un seul compte par l’intermédiaire d’un groupe global métier.",
+      "attendu": "Après nouvelle ouverture de session, seul le membre doit pouvoir lire le partage. Compare les droits NTFS et de partage si le résultat diffère."
+    }
+  ]
+}

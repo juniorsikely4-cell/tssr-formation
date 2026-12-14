@@ -1,0 +1,70 @@
+{
+  "module": "res-02",
+  "sections": [
+    {
+      "titre": "Adresse, masque, passerelle",
+      "blocs": [
+        {
+          "p": "Le masque coupe les 32 bits de l’adresse en préfixe réseau et partie hôte. Sur 192.168.10.25/24, les 24 premiers bits décrivent le réseau. Le poste tente de joindre directement une destination locale, en découvrant son adresse MAC. Pour une destination distante, il transmet au prochain routeur selon sa table. La passerelle doit donc être joignable sur le segment du poste. Si elle est configurée en .1 avec un poste en .70/26, elle se trouve dans un autre sous-réseau et la configuration habituelle ne fonctionne pas."
+        }
+      ]
+    },
+    {
+      "titre": "Sous-réseaux (CIDR)",
+      "blocs": [
+        {
+          "p": "On choisit d’abord le nombre d’adresses nécessaires en comptant la passerelle. Avec 40 postes et une passerelle, /27 donne 30 adresses utilisables et /26 en donne 62. Le masque /26 vaut 255.255.255.192. La taille d’un bloc est 256 − 192 = 64. Les réseaux d’un /24 découpé en /26 démarrent donc en .0, .64, .128 et .192."
+        },
+        {
+          "exemple": {
+            "titre": "192.168.10.70/26",
+            "texte": "L’octet 70 tombe dans le bloc 64 à 127. Le réseau est 192.168.10.64, la diffusion 192.168.10.127 et les hôtes vont de .65 à .126. La première et la dernière adresse sont réservées dans ce type de sous-réseau."
+          }
+        },
+        {
+          "exemple": {
+            "titre": "Le préfixe traverse un autre octet",
+            "texte": "Avec 172.16.35.19/20, le masque vaut 255.255.240.0. Le pas est 16 dans le troisième octet. 35 appartient à 32–47. Le réseau est 172.16.32.0, la diffusion 172.16.47.255 et les hôtes vont de 172.16.32.1 à 172.16.47.254. Il y a 2¹² − 2 = 4 094 hôtes."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "DHCP et APIPA",
+      "blocs": [
+        {
+          "p": "DHCP échange découverte, offre, demande et accusé de réception. Outre l’adresse, le bail peut fournir un masque, une passerelle et des serveurs DNS. Sur un poste Windows configuré pour DHCP, une adresse automatique 169.254.x.x indique souvent l’absence du bail attendu. Contrôle le lien, le VLAN, le relais éventuel et l’étendue. Sur VMware, vérifie aussi que le DHCP du réseau virtuel ne répond pas à la place du serveur de labo. Une fois le problème corrigé, rapproche le bail client et le bail enregistré sur le serveur."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Quel est le réseau de 192.168.10.70/26 ?",
+      "choix": [
+        "192.168.10.0",
+        "192.168.10.64",
+        "192.168.10.70"
+      ],
+      "bonne": 1,
+      "explication": "Le pas de 64 place 70 dans le bloc 64 à 127."
+    },
+    {
+      "q": "Un /27 peut-il accueillir 40 postes et leur passerelle ?",
+      "choix": [
+        "Oui",
+        "Non"
+      ],
+      "bonne": 1,
+      "explication": "Un /27 a 30 adresses utilisables. Il faut au moins un /26."
+    }
+  ],
+  "travaux": [
+    {
+      "titre": "Atelier d’application",
+      "niveau": "Pratique",
+      "consigne": "Découpe 10.20.0.0/24 pour un groupe de 50 postes, un de 20 et un de 10. Ajoute une passerelle par groupe et donne les plages.",
+      "attendu": "10.20.0.0/26, hôtes .1 à .62, diffusion .63. Puis .64/27, hôtes .65 à .94, diffusion .95. Puis .96/28, hôtes .97 à .110, diffusion .111. Une adresse de chaque plage est réservée à sa passerelle."
+    }
+  ]
+}

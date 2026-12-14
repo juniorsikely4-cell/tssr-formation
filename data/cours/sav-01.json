@@ -1,0 +1,58 @@
+{
+  "module": "sav-01",
+  "sections": [
+    {
+      "titre": "Types de sauvegarde",
+      "blocs": [
+        {
+          "p": "Une sauvegarde complète recopie les données sélectionnées. Une incrémentale enregistre les changements depuis le dernier point de sauvegarde conformément à l’outil utilisé. Une différentielle part de la dernière complète. Pour restaurer un point incrémental, il faut la chaîne nécessaire à ce point. Pour restaurer à partir d’une différentielle classique, il faut la complète et la différentielle choisie. Vérifie les dépendances avant de retirer d’anciens jeux."
+        }
+      ]
+    },
+    {
+      "titre": "Règle 3-2-1",
+      "blocs": [
+        {
+          "p": "Le repère 3-2-1 invite à disposer de trois copies en comptant les données source, sur deux types de supports ou domaines de stockage distincts, avec une copie hors site. Une copie isolée ou immuable peut aider à résister à une erreur ou à un incident affectant les accès. Vérifie concrètement que la destination dépend de comptes distincts et qu’elle reste joignable dans le scénario de reprise prévu."
+        }
+      ]
+    },
+    {
+      "titre": "RPO, RTO, PRA",
+      "blocs": [
+        {
+          "p": "Le RPO quantifie la perte de données acceptable et le RTO le délai acceptable de rétablissement du service. Exemple, un incident survient à 14 h et le dernier point exploitable date de 11 h. La perte possible est de trois heures. Si la restauration est terminée à 15 h mais que les utilisateurs ne peuvent reprendre qu’à 15 h 30, la reprise a pris une heure et demie. Le PRA décrit qui décide, l’ordre des services et comment la reprise est vérifiée. Le PCA couvre l’organisation de l’activité pendant la panne."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Le RTO mesure quelle contrainte ?",
+      "choix": [
+        "La perte maximale de données",
+        "Le délai de reprise",
+        "Le nombre de copies"
+      ],
+      "bonne": 1,
+      "explication": "Le RTO fixe un délai. Le RPO fixe la perte de données acceptable."
+    },
+    {
+      "q": "Une copie valide doit-elle être testée par restauration ?",
+      "choix": [
+        "Oui",
+        "Non"
+      ],
+      "bonne": 0,
+      "explication": "La restauration permet de vérifier la lisibilité et la durée de reprise."
+    }
+  ],
+  "travaux": [
+    {
+      "titre": "Atelier d’application",
+      "niveau": "Pratique",
+      "consigne": "Sur deux fichiers de labo, prends une copie à 10 h fictive puis modifie un document. Restaure les deux fichiers dans un dossier distinct et mesure la durée.",
+      "attendu": "La copie restaurée contient la version de 10 h et le dossier source est intact. Vérifie le contenu et calcule le temps jusqu’à l’accès effectif."
+    }
+  ]
+}

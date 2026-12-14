@@ -1,0 +1,78 @@
+{
+  "module": "m13",
+  "sections": [
+    {
+      "titre": "Les rôles d'un serveur Windows",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-WindowsFeature | Where Installed"
+          }
+        },
+        {
+          "p": "Attribuer un rôle à Windows Server revient à installer les fonctions utiles, puis à vérifier leurs dépendances. Un contrôleur de domaine dépend notamment du DNS et de la synchronisation horaire. Un serveur de fichiers dépend du volume, des droits et du réseau. Documente le rôle et le test réel, par exemple ouvrir un fichier avec un compte standard autorisé."
+        },
+        {
+          "p": "Le contrôle des rôles concerne aussi la reprise. Un serveur qui fournit deux services demande une procédure pour chacun, même si la VM est commune. Sur le serveur de fichiers, distingue stockage disponible et permissions effectives. Sur l’annuaire, vérifie DNS et authentification depuis le client. Après maintenance, répète au moins un test par service et conserve l’heure et le résultat."
+        }
+      ]
+    },
+    {
+      "titre": "Gestion des utilisateurs et groupes AD",
+      "blocs": [
+        {
+          "p": "Le compte, le groupe, l’OU et l’autorisation servent à des buts différents. Lorsqu’un utilisateur change d’équipe, ajuste ses groupes métier et vérifie la prise en compte après renouvellement de session. Contrôle l’accès voulu et un refus attendu. Pour une suppression ou désactivation, explique la rétention, les dépendances applicatives et la procédure de récupération."
+        },
+        {
+          "exemple": {
+            "titre": "Employé muté",
+            "texte": "Reproduis l’accès aux ressources de son ancien et de son nouveau service avec des comptes de test. Vérifie le retrait des droits devenus inutiles et l’attribution des nouveaux. Documente les groupes modifiés, le responsable qui a validé le changement et le résultat après renouvellement de session."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Administration Linux",
+      "blocs": [
+        {
+          "p": "Sur Linux, commence avec l’identité du serveur, son adresse, l’espace libre et les services essentiels. Sur une erreur au démarrage, rapproche l’état systemd de la première erreur dans les journaux. Un statut actif peut correspondre à un service défaillant pour le client. Croise-le avec une écoute et un test fonctionnel depuis le bon réseau."
+        },
+        {
+          "exemple": {
+            "titre": "Disque Linux plein",
+            "texte": "Vérifie le volume signalé par df -h puis situe le dossier qui grossit en utilisant des mesures adaptées. Consulte les journaux et regarde les rotations, les sauvegardes et les tâches récentes. Détermine le propriétaire des fichiers avant suppression. Après traitement, mesure à nouveau l’espace et vérifie que le service peut écrire."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Supervision des serveurs avec outils intégrés",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-Counter '\\Processor(_Total)\\% Processor Time'\njournalctl -p err --since today"
+          }
+        },
+        {
+          "p": "Sous Windows, Performance Monitor et les journaux aident à suivre ressources et incidents. Sous Linux, les journaux, les statistiques système et les commandes de supervision aident à mesurer la charge. Définis une ligne de base pour les périodes normales. Prévois une source externe pour mesurer la disponibilité des éléments clés quand le serveur concerné ne répond plus."
+        },
+        {
+          "p": "Une mesure système doit indiquer la période et l’unité. Une alerte sur le disque peut signifier saturation en capacité ou temps d’attente en lecture et écriture. Si les utilisateurs signalent une lenteur, compare les temps de réponse et recherche l’heure du changement. Mesure depuis un poste utilisateur et depuis le serveur pour isoler l’origine de la lenteur."
+        }
+      ]
+    },
+    {
+      "titre": "Comparaison des gestions des OS serveur",
+      "blocs": [
+        {
+          "p": "Pour comparer les systèmes, pars du résultat attendu. Identifier un processus, valider une configuration et contrôler un démarrage existent sur les deux plateformes, avec des outils différents. Évite de transposer une commande sans vérifier ses effets. Prépare un tableau par service avec méthode de diagnostic, source de journaux et preuves de retour à la normale."
+        },
+        {
+          "p": "L’équipe gagne à décrire des tests communs aux deux systèmes. Une fiche « serveur web indisponible » peut demander de résoudre le nom, vérifier le port puis ouvrir une page de contrôle, avec un exemple Windows et Linux à chaque étape. Note les différences de commandes seulement quand elles changent l’interprétation du résultat. Cela facilite le relais entre collègues."
+        }
+      ]
+    }
+  ]
+}

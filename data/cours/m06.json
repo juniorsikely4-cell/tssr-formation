@@ -1,0 +1,96 @@
+{
+  "module": "m06",
+  "sections": [
+    {
+      "titre": "Installation et configuration d'un service DHCP",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "sudo apt install kea-dhcp4-server\nsudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf\nsudo systemctl restart kea-dhcp4-server"
+          }
+        },
+        {
+          "p": "DHCP distribue un bail avec une adresse, un masque et éventuellement une passerelle et des DNS. Construis d’abord le plan IP puis configure une étendue cohérente. Écarte du pool les adresses utilisées statiquement. Si le serveur et le client sont séparés par un routeur, un relais convient lorsque le serveur ne reçoit pas directement la diffusion initiale. Vérifie depuis le client le bail et depuis le serveur le journal et l’adresse attribuée. Une réponse émise par un autre serveur sur le même segment peut donner au client des paramètres inattendus."
+        },
+        {
+          "exemple": {
+            "titre": "Le serveur DHCP fonctionne, mais un VLAN reste hors ligne",
+            "texte": "Sur le poste, relève l’adresse, le masque et l’heure du dernier bail. Compare avec un client du VLAN qui fonctionne. Au serveur, recherche si une demande récente est arrivée pour le segment. Si aucune demande n’apparaît, vérifie le relais et la route qui y mène. Si le serveur reçoit les demandes mais ne répond pas, vérifie que l’étendue est active et dispose d’adresses. Si l’offre part sans être reçue, analyse le trajet retour. Ce diagnostic localise la panne sans attribuer une IP au hasard."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Introduction à Bash scripting",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "#!/bin/bash\nfor ip in 192.168.10.10 192.168.10.30; do\n  ping -c1 -W1 \"$ip\" >/dev/null && echo \"$ip OK\" || echo \"$ip KO\"\ndone"
+          }
+        },
+        {
+          "p": "Bash exécute des commandes dans un ordre défini. Donne un nom explicite à chaque variable, cite ses expansions quand un chemin peut contenir des espaces, et vérifie le code de sortie des actions critiques. Une commande qui produit une sortie ne garantit pas sa réussite. Sur une copie de fichier, contrôle la présence, la taille et la lisibilité attendues. Teste le comportement avec un chemin absent et avec un fichier valide pour distinguer l’erreur de la réussite."
+        },
+        {
+          "exemple": {
+            "titre": "Contrôle d’une tâche de copie",
+            "texte": "Lis séparément les codes de retour de la lecture et de l’écriture. Écris d’abord dans un fichier temporaire, puis donne le nom final quand les contrôles réussissent. Ainsi, le fichier visible par les autres tâches correspond à une exécution validée. Fixe les droits du compte d’exécution avant d’ajouter une copie automatique."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Planification des tâches avec crontab",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "crontab -e\n30 2 * * * /opt/scripts/sauvegarde.sh >> /var/log/sauvegarde.log 2>&1"
+          }
+        },
+        {
+          "p": "Cron déclenche une commande selon cinq champs horaires puis l’action à exécuter. Son environnement peut différer de ta session interactive. Utilise des chemins explicites, fixe le répertoire de travail et dirige les sorties vers le journal prévu. Vérifie le fuseau du serveur avant d’interpréter l’heure et prévois un mécanisme qui empêche deux exécutions de se chevaucher si la tâche dure longtemps. Contrôle une exécution réelle sur une planification courte avant de définir l’heure définitive."
+        },
+        {
+          "exemple": {
+            "titre": "2 h sur le papier",
+            "texte": "Une tâche prévue à 2 h doit pouvoir être vérifiée le lendemain. Dans un labo, déclenche-la dans quelques minutes. Suis le journal du compte qui exécute la commande et compare l’heure d’arrivée du fichier. Si le script marche à la main mais échoue en tâche, compare le dossier courant, l’environnement et les droits des deux exécutions."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Configuration d'un service DNS sur Linux",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "sudo apt install bind9\nsudo named-checkzone labo.lan /etc/bind/db.labo.lan\ndig @127.0.0.1 srv1.labo.lan"
+          }
+        },
+        {
+          "p": "Un serveur DNS peut faire autorité sur une zone, ou résoudre des noms en consultant d’autres serveurs. Sur un labo, crée une zone sous un domaine de test et vérifie les enregistrements à partir du serveur puis du client. Indique explicitement à dig quel serveur interroger pour distinguer un problème de base de données d’un mauvais résolveur configuré. Si la réponse est ancienne, contrôle le TTL, le cache et le numéro de série entre serveurs faisant autorité."
+        },
+        {
+          "exemple": {
+            "titre": "Résolution interne et externe",
+            "texte": "Le serveur publie srv-web.labo.test et résout aussi des noms externes pour ses clients. Une requête interne qui réussit confirme la zone, tandis qu’une requête externe contrôle la récursion ou le relais. En cas d’échec, relève les deux résultats et l’adresse du serveur interrogé. Ces données distinguent les services avant modification de la configuration."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Sécurisation d'un serveur Linux",
+      "blocs": [
+        {
+          "p": "Durcir un serveur revient à suivre ce qu’il doit exposer puis à vérifier les accès nécessaires à son usage. Fais l’inventaire des services, applique les mises à jour prévues et protège les comptes. Compare les ports réellement en écoute avec la matrice des flux. Lors d’un changement SSH, garde la session d’administration ouverte et vérifie une seconde connexion avant de considérer la modification validée."
+        },
+        {
+          "p": "Pour suivre le durcissement, conserve une copie des règles et indique les services qu’elles doivent laisser passer. Compare une demande légitime depuis le poste d’administration et une tentative de connexion depuis le segment utilisateur. Si une règle bloque le premier test, examine son ordre et sa portée avant de valider le changement."
+        }
+      ]
+    }
+  ]
+}

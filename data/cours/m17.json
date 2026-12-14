@@ -1,0 +1,70 @@
+{
+  "module": "m17",
+  "sections": [
+    {
+      "titre": "Introduction à l'automatisation système",
+      "blocs": [
+        {
+          "p": "Choisis une tâche stable avant de l’automatiser. Décris ses entrées, sorties, exceptions et autorisations. Un script robuste vérifie les préconditions, journalise l’action et peut être testé deux fois sur la même cible. La deuxième exécution permet d’observer si la configuration reste cohérente et si des doublons sont créés."
+        },
+        {
+          "exemple": {
+            "titre": "Nettoyage d’un dossier de rapports",
+            "texte": "Conserve les rapports récents et traite uniquement les fichiers portant le nom et le type prévus. Commence en simulation pour afficher la liste. Fais vérifier les résultats sur un répertoire de labo qui contient un rapport ancien, un rapport récent et un fichier étranger. Ajoute un message explicite si le dossier n’existe pas. Au second lancement, la tâche peut signaler qu’il ne reste aucun fichier à traiter. Elle doit conserver un état valide et produire un statut exploitable."
+          }
+        },
+        {
+          "p": "Avant de planifier l’exécution, fais relire les paramètres et le périmètre par un collègue."
+        }
+      ]
+    },
+    {
+      "titre": "Supervision des services critiques",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "systemctl is-active apache2 || systemctl restart apache2"
+          }
+        },
+        {
+          "p": "Une supervision exploitable annonce le service touché, le lieu du test et la durée. Compare un contrôle réseau avec un contrôle applicatif. Par exemple, les réponses DNS peuvent arriver tandis qu’une API métier échoue. Teste les alertes et leur rétablissement dans un labo pour vérifier que l’équipe reçoit un message compréhensible."
+        },
+        {
+          "p": "Une alerte métier doit être compréhensible pour une personne d’astreinte. Elle donne le nom du service, le point de mesure, l’heure, le niveau de sévérité et le premier contrôle. Une panne simulée de DNS peut déclencher plusieurs alertes secondaires. Regroupe les symptômes qui partagent la même dépendance pour réduire les notifications. Après correction, vérifie aussi le retour à l’état normal. Un contrôle mal configuré qui continue d’alerter augmente le risque qu’une vraie panne passe inaperçue."
+        }
+      ]
+    },
+    {
+      "titre": "Automatisation de la configuration réseau",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "ansible-playbook -i inventaire.ini switchs.yml --check"
+          }
+        },
+        {
+          "p": "Automatiser une configuration réseau demande de connaître l’état de départ. Prépare la diff de configuration, teste sur un seul équipement de labo et garde un accès de secours. Une modification de VLAN ou de route peut interrompre l’accès de gestion. Vérifie les flux attendus depuis une autre machine avant d’élargir le périmètre."
+        },
+        {
+          "exemple": {
+            "titre": "Appliquer une modification de VLAN",
+            "texte": "Dresse la liste des équipements concernés et relève les interfaces qui servent à les administrer. Vérifie les différences attendues, teste sur un seul équipement, puis compare la configuration obtenue. Depuis un poste du VLAN, vérifie l’adresse et la connexion vers le service. Depuis l’administration, confirme que l’accès de secours reste disponible. Répartis l’intervention en lots et prévois un arrêt si la mesure ou l’inventaire change entre deux lots."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Automatisation de la sauvegarde réseau",
+      "blocs": [
+        {
+          "p": "Sauvegarder les équipements réseau implique de vérifier que la configuration capturée correspond à l’état en service. Stocke les copies avec accès restreint et nommage clair. Compare les versions pour repérer les changements et teste une restauration sur un équipement de labo. Une erreur de version ou de modèle peut empêcher de réutiliser une sauvegarde pourtant lisible."
+        },
+        {
+          "p": "Une sauvegarde automatique de configuration peut produire un fichier vide ou incomplet si une session se ferme avant la fin. Vérifie l’identité de l’équipement, le format et la taille minimale attendue, puis garde une trace des échecs. Compare la dernière version validée avec la précédente pour examiner les changements inattendus. Vérifie aussi les accès à la destination et teste un retour sur du matériel ou une VM appropriés. En exploitation, note la version du système requise pour suivre la procédure."
+        }
+      ]
+    }
+  ]
+}

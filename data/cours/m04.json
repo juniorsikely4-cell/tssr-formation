@@ -1,0 +1,76 @@
+{
+  "module": "m04",
+  "sections": [
+    {
+      "titre": "Le rôle d'un annuaire",
+      "blocs": [
+        {
+          "p": "Un annuaire stocke les identités et des objets représentant par exemple les ordinateurs et les groupes. Active Directory Domain Services permet à des serveurs appelés contrôleurs de domaine de vérifier l’identité des utilisateurs et de rendre les objets consultables. Un utilisateur prouve qui il est, puis les services s’appuient sur les droits qui lui sont accordés. La première étape est l’authentification et la seconde l’autorisation. Un compte peut ainsi ouvrir sa session et être refusé sur un partage métier. Le DNS du domaine joue un rôle central car les clients découvrent les contrôleurs au moyen d’enregistrements SRV."
+        },
+        {
+          "exemple": {
+            "titre": "Session locale ou domaine",
+            "texte": "Après la jonction d’un poste, une personne ouvre parfois une session avec le compte local du même nom. Contrôle le contexte avec whoami et vérifie que le poste découvre bien le domaine. Une session locale valide ne prouve pas que le compte existe dans AD, ni que la machine peut joindre un contrôleur."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Utilisateurs/groupes dans AD",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "New-ADUser -Name \"Awa Diallo\" -SamAccountName adiallo -Path \"OU=Compta,DC=ad-lab,DC=test\" -Enabled $true -AccountPassword (Read-Host -AsSecureString)\nAdd-ADGroupMember GG_Compta -Members adiallo"
+          }
+        },
+        {
+          "p": "L’organisation en unités d’organisation sert à regrouper les objets pour appliquer des stratégies et déléguer des tâches. Une OU Comptabilité peut contenir des comptes sans leur donner un accès aux fichiers comptables. Pour cet accès, utilise les groupes. Dans un domaine simple, la méthode AGDLP relie comptes, groupes globaux représentant des rôles, groupes locaux de domaine représentant des ressources et permissions. Lorsque quelqu’un change de poste, l’équipe met à jour son rôle et garde les permissions associées à la ressource."
+        },
+        {
+          "p": "Les comptes privilégiés doivent être séparés des comptes bureautiques. Si une personne utilise quotidiennement son compte administrateur pour consulter sa messagerie, une erreur affectant ce compte peut toucher tout le domaine. Déléguer la réinitialisation de mots de passe dans une OU est un exemple de droit ciblé, vérifiable avec un compte support dédié. Documente la procédure de création et de retrait de ces accès."
+        }
+      ]
+    },
+    {
+      "titre": "GPO",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "gpupdate /force\ngpresult /r"
+          }
+        },
+        {
+          "p": "Une GPO applique des paramètres à des utilisateurs ou des ordinateurs. La liaison à une OU définit un périmètre de départ et les filtres peuvent le restreindre. Les paramètres ordinateur visent la machine, qu’importe la personne connectée. Les paramètres utilisateur suivent le compte dans le traitement habituel. Certaines modifications nécessitent un redémarrage ou une nouvelle ouverture de session. Garde une OU pilote pour observer le résultat avant une liaison générale. Note les valeurs initiales et la manière de retirer la modification."
+        },
+        {
+          "exemple": {
+            "titre": "Verrouillage de session",
+            "texte": "L’OU pilote contient deux postes de test. Vérifie la partie utilisateur ou ordinateur correspondant au réglage, applique la stratégie puis lis gpresult. Si elle apparaît dans la liste des GPO refusées, relève la raison indiquée. Cela évite de modifier à l’aveugle l’héritage ou les autorisations du domaine."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Logs et audits",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "auditpol /get /category:*\nGet-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 10"
+          }
+        },
+        {
+          "p": "Les journaux donnent des faits datés. Sur Windows, les journaux Système, Application et Sécurité couvrent des événements différents. Pour un échec d’ouverture de session, relève l’heure, le poste, le type d’ouverture et le compte réellement présenté. L’événement 4625 indique un échec sous réserve que la stratégie d’audit produise l’événement. Les codes de statut aident à distinguer un compte inexistant d’un mot de passe incorrect ou d’un autre motif. Une accumulation d’échecs peut aussi venir d’un service qui réutilise un ancien mot de passe."
+        },
+        {
+          "exemple": {
+            "titre": "Compte verrouillé chaque matin",
+            "texte": "Corrèle l’heure du verrouillage avec les connexions récurrentes et les tâches planifiées autorisées. Vérifie le nom de la source dans les journaux disponibles. Après intervention, surveille le prochain déclenchement et documente ce qui prouve que le verrouillage a cessé. Une réinitialisation isolée peut masquer le symptôme le temps d’une session."
+          }
+        }
+      ]
+    }
+  ]
+}

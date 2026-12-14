@@ -1,0 +1,61 @@
+{
+  "module": "m11",
+  "sections": [
+    {
+      "titre": "Le rôle des services réseau",
+      "blocs": [
+        {
+          "p": "Le DNS résout des noms, DHCP configure les clients et NTP aide à maintenir une heure cohérente. Répertorie les dépendances et la portée de chaque service. Une connexion DNS qui répond ne suffit pas si le client interroge le mauvais serveur. Vérifie la réponse côté client et la configuration reçue, puis la résolution des noms internes qui sont utiles à l’entreprise."
+        },
+        {
+          "p": "Le DHCP permet souvent au client de découvrir le résolveur et la passerelle. Si le bail reçu est correct mais que le nom recherché n’existe que dans une zone interne, un DNS public ne pourra pas répondre. À l’inverse, un résolveur interne doit aussi traiter les noms externes nécessaires à l’activité selon la politique de filtrage. Dans un ticket, distingue le nom demandé, le DNS interrogé, le résultat et l’application concernée par l’échec."
+        }
+      ]
+    },
+    {
+      "titre": "Configuration d'une interconnexion réseau",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "ip route 10.2.0.0 255.255.0.0 10.0.0.2\nshow ip route"
+          }
+        },
+        {
+          "p": "Une interconnexion relie des réseaux qui ont chacun leur plan IP. Superposer deux plages privées rend le routage ambigu. Identifie les préfixes locaux et distants, vérifie les routes aller et retour et contrôle le filtrage après routage. Un échange qui fonctionne dans un seul sens peut signaler une route de retour manquante ou asymétrique. Écris le trajet attendu avant le test."
+        },
+        {
+          "exemple": {
+            "titre": "Relier siège et agence",
+            "texte": "Le siège utilise 10.10.10.0/24 et l’agence 10.20.10.0/24. Un poste de l’agence doit atteindre un serveur du siège. Le routeur de l’agence doit savoir vers où envoyer le réseau du siège et celui du siège doit savoir où retourner les réponses. Vérifie chaque table depuis la bonne interface et examine le filtrage sur le trajet. Le test doit concerner la destination réelle, un accès au routeur de proximité prouve seulement que le premier saut fonctionne."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Sécurisation des accès réseau",
+      "blocs": [
+        {
+          "p": "Un tunnel protège les échanges entre ses extrémités selon la configuration et l’authentification choisies. Il faut également définir quels réseaux et services s’y trouvent. Un tunnel déclaré actif peut ne transporter aucun trafic si les routes ou règles de filtrage sont incorrectes. Teste depuis le poste qui utilisera le service et documente les adresses réellement observées."
+        },
+        {
+          "p": "Distingue l’établissement du tunnel de la politique d’accès. Les extrémités doivent s’identifier et négocier les paramètres prévus. Ensuite, seuls les flux autorisés rejoignent le réseau distant. Écris une matrice des flux, par exemple le poste agence vers le partage et le DNS interne. Observe aussi un flux qui doit être refusé depuis l’agence. Un test effectué depuis le routeur n’utilise pas toujours la même adresse source que le poste utilisateur."
+        }
+      ]
+    },
+    {
+      "titre": "Surveillance réseau et QoS",
+      "blocs": [
+        {
+          "p": "La QoS sert à gérer les flux quand une ressource devient limitée. Pour la voix, observe délai, gigue et pertes en période chargée. Une règle de priorité ne crée pas de capacité et doit respecter le besoin des autres usages. Compare une mesure avant et après le changement et note sur quelle interface la saturation se produit."
+        },
+        {
+          "exemple": {
+            "titre": "Voix hachée pendant les sauvegardes",
+            "texte": "Compare l’heure des appels touchés au planning de sauvegarde. Observe la saturation sur le lien où circulent les deux flux et mesure la gigue pendant les transferts. Une action possible consiste à déplacer ou limiter la sauvegarde, puis à vérifier les appels et la fin effective du traitement. Une politique de QoS se vérifie dans les deux usages, car améliorer un service en retardant excessivement les copies crée un autre incident."
+          }
+        }
+      ]
+    }
+  ]
+}

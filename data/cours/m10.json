@@ -1,0 +1,79 @@
+{
+  "module": "m10",
+  "sections": [
+    {
+      "titre": "Utilisation des structures avancées en Bash",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "#!/bin/bash\nset -euo pipefail\nlog() { echo \"$(date '+%F %T') $*\" >> /var/log/monscript.log; }\nwhile IFS=';' read -r login nom; do\n  log \"Traitement de $login\"\ndone < comptes.csv"
+          }
+        },
+        {
+          "p": "Une structure conditionnelle décide selon un état observable. En Bash, vérifie les paramètres au début, traite une erreur avec un message et laisse un code de sortie pertinent. Un script doit pouvoir être relancé sans effacer des données valides. Une boucle de traitement de fichiers doit gérer les espaces dans les chemins et les cas où aucun fichier ne correspond."
+        },
+        {
+          "exemple": {
+            "titre": "Traitement d’un dossier d’inventaire",
+            "texte": "Prévois trois entrées, un dossier présent contenant plusieurs fichiers, un dossier vide et un chemin absent. Pour chacun, définis ce que le script doit afficher et retourner. Un dossier vide peut être valide si aucun appareil n’a été ajouté. Un dossier absent appelle une erreur. Contrôler cette différence évite un rapport annonçant zéro appareil alors que la saisie est inaccessible. Vérifie aussi qu’un nom comportant un espace est traité comme un seul chemin."
+          }
+        },
+        {
+          "p": "Une action qui modifie plusieurs machines doit limiter sa portée. Commence avec une liste explicite de cibles et traite chaque résultat séparément. Si une machine ne répond pas, note son état et conserve les actions déjà validées. Prévois que l’équipe puisse relancer seulement les échecs."
+        }
+      ]
+    },
+    {
+      "titre": "Introduction à PowerShell",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-Command *service*\nGet-Service | Where-Object Status -eq 'Stopped'\nGet-Help Get-Service -Examples"
+          }
+        },
+        {
+          "p": "PowerShell transmet souvent des objets entre commandes. Sélectionne leurs propriétés et filtre-les avant l’affichage. La mise en forme au milieu d’un pipeline peut faire perdre les données utiles à une autre étape. Avant une opération de changement, compare les résultats avec un petit périmètre et utilise le mode de simulation si la commande le propose. Contrôle la version de PowerShell et les modules requis."
+        },
+        {
+          "exemple": {
+            "titre": "Rapport de services Windows",
+            "texte": "Récupère les services, filtre ceux qui t’intéressent, puis sélectionne nom, état et mode de démarrage. Sur un poste pilote, compare la liste avec l’outil graphique. Un export CSV doit recevoir les objets sélectionnés avant l’étape de présentation. Une fois le rapport validé, ajoute une information sur le poste interrogé et l’heure de collecte."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Gestion de fichiers et logs avec scripts",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-ChildItem C:\\Logs -Recurse | Where LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item -WhatIf\nfind /var/log/monapp -name '*.log' -mtime +30 -delete"
+          }
+        },
+        {
+          "p": "Un journal explique quand une tâche a commencé, ce qu’elle a traité et pourquoi elle a échoué. Écris un statut lisible et un identifiant de traitement. Évite de journaliser des secrets ou le contenu complet de fichiers métier. Un résultat produit dans un fichier temporaire peut être renommé après validation pour éviter qu’un autre traitement lise un résultat partiel."
+        },
+        {
+          "p": "Prévois un journal destiné à l’exploitation. Une erreur utile comporte la destination et le motif renvoyé par le système, avec un identifiant permettant de relier le message au fichier de sortie. Par exemple, « copie impossible » devient exploitable en distinguant dossier absent, accès refusé ou volume plein. En cas d’échec, le script doit laisser l’ancien résultat valide en place. Teste la relance après correction avec des données de test."
+        }
+      ]
+    },
+    {
+      "titre": "Déploiement automatisé d'OS",
+      "blocs": [
+        {
+          "p": "Une installation automatisée doit définir la cible matérielle, les sources et les contrôles attendus. Au premier démarrage, vérifie le réseau, les pilotes, le domaine et les applications métier. Valide sur un lot pilote avant généralisation. Si un poste contient des données, prépare leur sauvegarde avant toute réinstallation et teste leur retour. Observe le moment exact de l’échec pour distinguer amorçage, image et finition."
+        },
+        {
+          "exemple": {
+            "titre": "Déploiement d’un petit lot",
+            "texte": "Choisis deux modèles représentatifs et contrôle leur inventaire de pilotes après installation. Vérifie que le nom de poste est unique, que la jonction produit le compte ordinateur prévu et que l’utilisateur peut ouvrir sa session. Teste le cas d’un poste qui ne reçoit pas de configuration réseau. La supervision doit permettre de retrouver l’étape de l’installation avant de relancer. Conserve une procédure de retour avec les données et le service qui validaient l’usage initial."
+          }
+        }
+      ]
+    }
+  ]
+}

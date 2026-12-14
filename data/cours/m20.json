@@ -1,0 +1,56 @@
+{
+  "module": "m20",
+  "sections": [
+    {
+      "titre": "Projet d'administration complet (infrastructure, réseau, sécurité, sauvegarde, supervision, déploiement)",
+      "blocs": [
+        {
+          "p": "Cadrer une administration complète commence par inventer le moins possible. Recense postes, réseaux, services et contraintes, puis indique les hypothèses encore à confirmer. Un schéma doit situer commutation, routage, filtrage, DNS, annuaire et sauvegarde. Sépare la responsabilité d’un serveur de son adresse, pour savoir quel rôle restaurer et quelles dépendances vérifier en cas de panne. Pour chaque lot, indique le service attendu, le test qui démontre sa présence et la marche à suivre si le test échoue."
+        },
+        {
+          "exemple": {
+            "titre": "Livrable de conception",
+            "texte": "Construis un petit tableau avec rôle, nom, adresse, VLAN, clients autorisés et contrôle attendu. Si le serveur de sauvegarde démarre mais que son compte ne peut plus lire la source, la sauvegarde doit lever une erreur identifiable. Ce test a plus de valeur qu’une capture montrant seulement que l’interface d’administration s’ouvre."
+          }
+        },
+        {
+          "p": "Si le dossier de projet mentionne un déploiement automatisé, ajoute les prérequis matériels, l’image utilisée, les sources et les droits nécessaires. Pour un poste neuf, vérifie son inventaire, son adresse et le système final. Pour un poste réinstallé, ajoute le contrôle des données avant et après. Pour chaque contrôle, précise la preuve et l’emplacement où elle sera conservée. Le responsable doit pouvoir reprendre la procédure si le technicien qui a fait le pilote est absent."
+        }
+      ]
+    },
+    {
+      "titre": "Exploitabilité et diagnostic des dépendances",
+      "blocs": [
+        {
+          "p": "L’exploitation quotidienne consiste à rendre une intervention reproductible. Établis une ligne de base avec les services actifs, la disponibilité des ports attendus, l’espace libre et le comportement de la sauvegarde. Une alerte après modification se compare à cet état initial. Commence les contrôles par les dépendances partagées. Si deux services cessent de fonctionner ensemble, regarde la résolution DNS, l’horloge, le réseau ou un volume commun. Distingue la panne applicative de l’indisponibilité d’un accès d’administration."
+        },
+        {
+          "exemple": {
+            "titre": "Deux services en échec",
+            "texte": "Le partage Windows et la page Linux sont tous deux inaccessibles par nom. Interroge le DNS avec leurs noms complets et teste les adresses depuis un poste du VLAN prévu. Si les deux services restent accessibles par IP, cherche la cause du côté des noms avant de réinstaller les services."
+          }
+        },
+        {
+          "p": "Construis un ticket de test pour contrôler la traçabilité. Inscris le symptôme ressenti, la portée, l’heure et l’écart mesuré. Indique les tests réseau et applicatifs effectués, puis le résultat après le correctif. Associe le ticket aux équipements et aux services concernés. Si un retour arrière est nécessaire, explique ce qu’il rétablit et quel test doit réussir ensuite. Une ligne avec l’heure de reprise relie le ticket au rapport de disponibilité."
+        }
+      ]
+    },
+    {
+      "titre": "Recette, transfert et reprise",
+      "blocs": [
+        {
+          "p": "La recette consiste à vérifier que le besoin initial est satisfait du point de vue du bon utilisateur. Vérifie les accès autorisés, les refus attendus et le comportement après restauration ou redémarrage. Remets une procédure d’exploitation comprenant points de contrôle, seuils, rôle chargé de l’alerte et contact d’escalade. Le registre de changements doit indiquer l’état initial, le changement, sa validation et un retour arrière. Une preuve doit pouvoir être relue plusieurs jours après sans que son auteur soit présent."
+        },
+        {
+          "exemple": {
+            "titre": "Reprise d’un service",
+            "texte": "Restaure un fichier de test dans un emplacement séparé et valide sa date et son contenu. Mesure le temps écoulé jusqu’à l’accès pour un utilisateur standard. Puis simule un ticket simple pour vérifier que l’équipe sait joindre le bon interlocuteur et retrouver la preuve."
+          }
+        },
+        {
+          "p": "Une procédure de reprise se lit dans l’ordre des dépendances. Vérifie d’abord stockage, réseau et identité, puis l’application et ses données si le service les utilise. Confirme avec l’utilisateur que le retour donne accès à la bonne version des informations. Chronomètre depuis le début de l’exercice et compare aux exigences. Si le laboratoire repose sur des services simplifiés, documente ce que tu as pu vérifier et ce qui demanderait une validation supplémentaire en entreprise."
+        }
+      ]
+    }
+  ]
+}

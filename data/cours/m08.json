@@ -1,0 +1,78 @@
+{
+  "module": "m08",
+  "sections": [
+    {
+      "titre": "Notions de base en sécurité",
+      "blocs": [
+        {
+          "p": "La sécurité protège notamment la confidentialité, l’intégrité et la disponibilité. Une facture lue par une personne sans droit relève de la confidentialité. Une modification non autorisée du montant concerne l’intégrité. Une plateforme inaccessible avant échéance relève de la disponibilité. Ces besoins orientent les contrôles. Sur un partage, teste les droits, la protection des données et le retour du service après un incident."
+        },
+        {
+          "p": "Toute mesure a une portée. Le chiffrement d’un portable protège les données au repos en cas de perte, selon la gestion des clés et l’état de l’appareil au moment de la perte. Les permissions limitent les accès lors de l’usage courant. Une sauvegarde testée aide à récupérer les données. Ces contrôles se complètent, car chacun répond à un scénario différent."
+        }
+      ]
+    },
+    {
+      "titre": "Politique de mot de passe",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "Get-ADDefaultDomainPasswordPolicy"
+          }
+        },
+        {
+          "p": "Le mot de passe protège un compte, et la MFA ajoute une preuve indépendante. Un portail de réinitialisation doit vérifier l’identité du demandeur. Privilégie les règles approuvées par l’organisation et les accès nominatifs. En cas de doute sur la validité d’une demande urgente, rappelle le demandeur sur un canal connu. Dans un ticket, indique le type d’action et son résultat sans consigner le nouveau secret."
+        },
+        {
+          "exemple": {
+            "titre": "Téléphone remplacé",
+            "texte": "Un salarié perd son moyen MFA. Le technicien suit la procédure d’identification et consigne la révocation de l’ancien moyen, l’enrôlement du nouveau et une connexion de validation. Sur un compte à privilèges, l’équipe peut imposer une approbation supplémentaire. Dans le doute, mets la demande en attente sur un canal vérifié."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Bonnes pratiques utilisateurs",
+      "blocs": [
+        {
+          "p": "Le signalement rapide facilite la réponse. Lorsqu’un message paraît douteux, l’utilisateur peut conserver le message et contacter le support par le canal habituel. Le technicien demande si un lien a été ouvert, si une pièce a été lancée et si des identifiants ont été saisis. Ces réponses définissent les actions de confinement. Évite de demander à l’utilisateur de reproduire le clic pour obtenir une capture."
+        },
+        {
+          "p": "Un signalement doit rester praticable. Donne à l’utilisateur un destinataire clair et propose une formule simple pour transmettre l’heure et le contexte. Explique ensuite ce qu’il doit faire de son poste pendant l’analyse. Après clôture, indique les signes qui justifieraient un nouvel appel, par exemple un message MFA inattendu ou une règle de messagerie inconnue."
+        }
+      ]
+    },
+    {
+      "titre": "Mesures correctives de base",
+      "blocs": [
+        {
+          "p": "Une remédiation ciblée corrige une faiblesse et doit être vérifiée. Après une mise à jour, relève la version, teste l’usage métier et vérifie les journaux. Si une machine doit être isolée selon la procédure, note l’heure et les services affectés. Un retour arrière doit préserver la trace des éléments déjà recueillis. L’équipe incident décide ensuite si la remise en service est autorisée."
+        },
+        {
+          "exemple": {
+            "titre": "Poste à mettre à jour",
+            "texte": "Relève la version et les applications sensibles. Teste le correctif sur un poste pilote, vérifie le redémarrage, puis fais contrôler l’application métier. Si la nouvelle version corrige la faiblesse mais bloque la paie, documente la décision d’arrêt et la mesure temporaire décidée avec le responsable."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Évaluation de l'exposition d'un système",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "ss -tulpn\nnmap -sV 192.168.10.30"
+          }
+        },
+        {
+          "p": "L’exposition décrit les services accessibles depuis un point de vue donné. Un port utile depuis le réseau d’administration peut être interdit depuis le réseau invité. Compare l’inventaire local des écoutes et la matrice de flux approuvée. Une mesure ponctuelle ne couvre que le segment et le moment choisis. Documente l’origine et le service contrôlé pour rendre la vérification reproductible."
+        },
+        {
+          "p": "L’inventaire d’exposition change avec les versions et les routes. Un service arrêté aujourd’hui peut redémarrer après une mise à jour si l’unité est activée. Recoupe l’état instantané avec la configuration de démarrage et le contrôle depuis le segment réel. Date les résultats et enregistre le nom du propriétaire du service pour traiter les écarts."
+        }
+      ]
+    }
+  ]
+}

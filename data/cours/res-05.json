@@ -1,0 +1,58 @@
+{
+  "module": "res-05",
+  "sections": [
+    {
+      "titre": "Résoudre un nom",
+      "blocs": [
+        {
+          "p": "La résolution peut passer par un cache, le fichier hosts et un résolveur DNS selon le système. Un résolveur récursif peut rechercher la réponse auprès de serveurs faisant autorité. Dans un domaine AD, les postes doivent interroger les résolveurs capables de connaître les zones internes. Compare la réponse normale du poste et la réponse obtenue lorsque tu choisis explicitement le serveur. Cette comparaison tient compte du cache et permet de situer l’erreur."
+        }
+      ]
+    },
+    {
+      "titre": "Enregistrements",
+      "blocs": [
+        {
+          "p": "A et AAAA donnent respectivement une adresse IPv4 et IPv6. CNAME relie un alias à un nom canonique. PTR fait la résolution inverse quand la zone inverse le prévoit. MX indique les serveurs de réception du courrier du domaine et SRV décrit la localisation d’un service, notamment pour AD. Le TTL donne une durée de mise en cache. Après un changement d’adresse, deux clients peuvent recevoir des valeurs différentes jusqu’à l’expiration de leur cache."
+        }
+      ]
+    },
+    {
+      "titre": "Protocoles applicatifs courants",
+      "blocs": [
+        {
+          "p": "Distingue NXDOMAIN, expiration et adresse incorrecte. NXDOMAIN indique qu’un serveur a répondu que le nom n’existe pas. Une expiration indique que le client n’a pas reçu de réponse dans le délai. Une adresse incorrecte peut venir d’une zone obsolète ou d’un cache. Après une réponse correcte, teste le protocole attendu, par exemple HTTPS sur le port 443. La résolution correcte ne valide pas le service applicatif. DNS utilise le port 53 en UDP et aussi en TCP selon la taille de réponse ou l’opération."
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Quel type d’enregistrement associe un nom à une adresse IPv6 ?",
+      "choix": [
+        "A",
+        "AAAA",
+        "PTR"
+      ],
+      "bonne": 1,
+      "explication": "AAAA est utilisé pour IPv6 et A pour IPv4."
+    },
+    {
+      "q": "Un délai d’attente DNS signifie-t-il que le nom n’existe pas ?",
+      "choix": [
+        "Oui",
+        "Non"
+      ],
+      "bonne": 1,
+      "explication": "Une expiration traduit l’absence de réponse dans le délai. NXDOMAIN est une réponse explicite."
+    }
+  ],
+  "travaux": [
+    {
+      "titre": "Atelier d’application",
+      "niveau": "Pratique",
+      "consigne": "Sur ton labo, crée un enregistrement A et un alias CNAME pour un service. Depuis un client, interroge le DNS par défaut et le DNS du labo explicitement.",
+      "attendu": "L’alias mène au nom principal et permet d’obtenir l’adresse attendue. Note quel serveur a répondu et distingue la résolution du test de connexion au service."
+    }
+  ]
+}

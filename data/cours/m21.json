@@ -1,0 +1,62 @@
+{
+  "module": "m21",
+  "sections": [
+    {
+      "titre": "Conception d'une architecture réseau locale avec serveur AD, DNS, DHCP",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "dcdiag\nGet-DhcpServerv4Scope\nResolve-DnsName srv-dc01.ad-lab.test"
+          }
+        },
+        {
+          "p": "Pars de la matrice des besoins. Les postes de travail accèdent à l’annuaire et aux services internes, les serveurs ne doivent exposer que les services attendus, et les visiteurs appartiennent à un segment distinct. Taille chaque réseau en comptant les postes, la passerelle, les équipements fixes, les imprimantes et la marge. Un /26 offre 62 adresses utilisables. Il peut donc accueillir 40 postes avec une passerelle si les autres équipements et l’extension prévue restent dans cette capacité. Le VLAN et le sous-réseau sont généralement alignés pour faciliter l’exploitation, tout en restant deux notions distinctes."
+        },
+        {
+          "exemple": {
+            "titre": "Trois segments",
+            "texte": "Prévois 192.168.10.0/26 pour les postes, 192.168.10.64/27 pour les serveurs et 192.168.10.96/27 pour les invités. Note les limites et vérifie que les plages ne se recouvrent pas avant de configurer les équipements."
+          }
+        },
+        {
+          "p": "Une grille de conception indique aussi les portes du réseau. Repère les ports utilisateurs en accès et les liens entre équipements qui doivent transporter plusieurs VLAN. Sur un lien inter-switch, contrôle la liste des VLAN autorisés des deux côtés. Documente où chaque passerelle existe et le chemin jusqu’au pare-feu. Un client peut obtenir une adresse et rester incapable d’atteindre le serveur central si son réseau est absent d’un lien nécessaire ou si le flux est filtré."
+        }
+      ]
+    },
+    {
+      "titre": "Relais DHCP et résolution DNS",
+      "blocs": [
+        {
+          "p": "DHCP attribue les paramètres de connexion. Le serveur distingue les clients appartenant à des sous-réseaux différents grâce au relais lorsqu’il est nécessaire. L’étendue doit correspondre au préfixe du réseau client. Réserve les adresses de passerelle et les IP fixes hors du pool. Le DNS utilisé par les postes du domaine doit connaître les zones et enregistrements qui permettent de localiser Active Directory. Pour obtenir un accès à Internet, le résolveur interne peut transmettre les requêtes externes selon la politique du site."
+        },
+        {
+          "exemple": {
+            "titre": "Postes sans bail dans un seul VLAN",
+            "texte": "Contrôle le port du poste, le VLAN, l’interface de couche 3, le relais, puis l’état de l’étendue. Un poste qui reçoit 169.254.x.x n’a pas obtenu le bail attendu. Vérifie le chemin aller et retour et confirme avec un bail enregistré côté serveur."
+          }
+        },
+        {
+          "p": "Pour le DNS du domaine, vérifie le nom principal et au moins un enregistrement de service. Si le nom principal répond mais que la jonction échoue, observe la découverte des contrôleurs et l’état de l’heure. Deux DNS correctement configurés pour le domaine peuvent augmenter la disponibilité. Une adresse DNS externe sur un poste du domaine ne tient pas le même rôle. Teste aussi les enregistrements métiers utilisés dans la recette, par exemple un serveur de fichiers."
+        }
+      ]
+    },
+    {
+      "titre": "Validation des droits et de la segmentation",
+      "blocs": [
+        {
+          "p": "La validation doit couvrir les droits et la segmentation. Place un utilisateur dans un groupe métier, applique les autorisations au partage et vérifie avec un compte standard. Un second compte hors groupe doit être refusé. Pour la résilience, prévois un second contrôleur de domaine quand le contexte l’exige, avec des DNS distribués correctement et une surveillance de la réplication. Vérifie ce scénario en donnant un rôle explicite à chaque serveur et en contrôlant un cas de bascule simulée dans le labo."
+        },
+        {
+          "exemple": {
+            "titre": "Remettre le projet au responsable",
+            "texte": "Présente le schéma, le tableau IP, les VLAN et la liste des flux contrôlés. Pour un incident DNS, la procédure doit indiquer le nom à tester, l’adresse du résolveur et le comportement attendu depuis chaque segment."
+          }
+        },
+        {
+          "p": "La recette doit comprendre un contrôle depuis chaque VLAN et un tableau des accès refusés attendus. Vérifie les permissions métier après ouverture de session avec le compte témoin. Depuis le réseau invité, teste les accès prévus vers Internet et le refus vers les ressources privées. Donne les adresses utilisées et le résultat du test. Si un test échoue, date la correction puis répète les vérifications associées à la modification."
+        }
+      ]
+    }
+  ]
+}

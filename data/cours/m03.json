@@ -21,7 +21,7 @@
         {"p": "OSI est un modèle théorique pour expliquer. Internet et les réseaux d'entreprise fonctionnent avec le modèle TCP/IP, qui regroupe les couches en quatre : Accès réseau (OSI 1 et 2), Internet (OSI 3), Transport (OSI 4) et Application (OSI 5, 6 et 7). En entretien, on parle souvent des couches OSI par leur numéro : « un switch travaille en couche 2 », « un routeur en couche 3 »."},
         {"h": "L'encapsulation : chaque couche ajoute son étiquette"},
         {"etapes": [
-          "Le navigateur prépare la demande de page web (couche 7 : données HTTP).",
+          "Le navigateur prépare la demande HTTP. Dans cet exemple HTTPS sur TCP, TLS protège les données avant leur remise au transport.",
           "TCP ajoute un en-tête avec le port de destination 443 : on obtient un segment (couche 4).",
           "IP ajoute l'adresse IP source et destination : on obtient un paquet (couche 3).",
           "Ethernet ajoute l'adresse MAC source et celle du prochain équipement : on obtient une trame (couche 2).",
@@ -32,7 +32,7 @@
         {"tableau": {"colonnes": ["", "TCP", "UDP"], "lignes": [
           ["Principe", "Connexion établie avant d'envoyer (poignée de main SYN, SYN-ACK, ACK)", "Envoi direct, sans connexion"],
           ["Fiabilité", "Vérifie la réception et renvoie ce qui est perdu", "Aucune vérification"],
-          ["Vitesse", "Plus lent", "Plus rapide"],
+          ["Compromis", "Gestion des pertes et de l’ordre intégrée", "Moins de mécanismes intégrés, délai variable selon l’application et le réseau"],
           ["Exemples", "Web (443), SSH (22), RDP (3389), e-mail", "DNS (53), DHCP (67/68), voix sur IP, streaming"]
         ]}},
         {"h": "Dépanner en suivant les couches"},
@@ -75,7 +75,7 @@
           ["/28", "255.255.255.240", "16", "14"],
           ["/30", "255.255.255.252", "4", "2"]
         ]}},
-        {"p": "Dans chaque réseau, deux adresses sont réservées : la première est l'adresse du réseau lui-même, la dernière est l'adresse de diffusion (broadcast), qui sert à parler à toutes les machines du réseau en même temps. C'est pourquoi un /24 offre 256 adresses mais seulement 254 machines. La formule : 2 puissance (32 moins le préfixe), moins 2."},
+        {"p": "Dans les sous-réseaux IPv4 ordinaires jusqu’au /30, deux adresses sont réservées : la première est l'adresse du réseau lui-même, la dernière est l'adresse de diffusion (broadcast), qui sert à parler à toutes les machines du réseau en même temps. C'est pourquoi un /24 offre 256 adresses mais seulement 254 machines. La formule : 2 puissance (32 moins le préfixe), moins 2."},
         {"h": "Calculer un sous-réseau, pas à pas"},
         {"p": "Exemple : un poste a l'adresse 192.168.10.70/26. Dans quel réseau est-il, et quelles adresses peuvent être ses voisins ?"},
         {"etapes": [

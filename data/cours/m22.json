@@ -1,0 +1,62 @@
+{
+  "module": "m22",
+  "sections": [
+    {
+      "titre": "Installation et sécurisation des services Linux dans une architecture réseau",
+      "blocs": [
+        {
+          "code": {
+            "titre": "Commandes de la partie",
+            "code": "sudo ufw allow from 192.168.10.0/24 to any port 443\nsudo ufw allow from 192.168.99.0/24 to any port 22\nsudo ufw enable && sudo ufw status verbose"
+          }
+        },
+        {
+          "p": "Un service a besoin d’un système maintenu, d’une identité d’exécution, de fichiers de configuration et d’un moyen d’accès. Installe depuis les dépôts prévus dans le projet et relève quelle version tourne sur ta VM Debian. Sur le VLAN serveur, fixe une adresse hors plage DHCP et enregistre un nom DNS. Valide les paramètres du service avant son redémarrage. Un test local indique si le processus peut répondre depuis la machine, puis un test distant montre si le réseau client atteint réellement le service."
+        },
+        {
+          "exemple": {
+            "titre": "Mise en service web",
+            "texte": "Contrôle l’état systemd, l’adresse d’écoute et le code HTTP. Si la réponse locale est correcte et que la connexion extérieure échoue, observe la règle de filtrage et la route entre réseaux. Une page renvoyant une erreur HTTP prouve déjà qu’une application a répondu."
+          }
+        },
+        {
+          "p": "Un fichier de configuration doit pouvoir être repris et comparé à la version précédente. Avant changement, identifie le fichier effectivement lu et l’identité avec laquelle le processus l’ouvre. Une configuration peut être valide mais ignorée si elle se trouve dans un dossier non inclus par le service. Après rechargement, vérifie le comportement attendu et la version observée. Fais un test négatif adapté, par exemple accéder au service depuis un réseau qui devrait être refusé."
+        }
+      ]
+    },
+    {
+      "titre": "Durcissement et accès d’administration",
+      "blocs": [
+        {
+          "p": "La réduction de surface consiste à garder les services utiles, prévoir les mises à jour et limiter les droits des comptes techniques. Sépare les réseaux d’administration et d’usage lorsque le labo le permet. Pour SSH, teste la connexion avec le mécanisme d’authentification prévu et vérifie une seconde session avant de fermer la première. Dans les règles, précise l’origine, la destination et le port. Une restriction trop large bloque les clients légitimes et une restriction trop permissive augmente l’exposition."
+        },
+        {
+          "exemple": {
+            "titre": "Contrôle d’accès",
+            "texte": "Depuis ton poste d’administration, vérifie que la connexion SSH fonctionne. Depuis un poste utilisateur, confirme que le service web passe et que SSH est refusé. Note les adresses sources réelles afin de ne pas confondre une erreur de routage avec un refus conforme à la politique."
+          }
+        },
+        {
+          "p": "Une règle d’administration se vérifie en tenant compte du réseau d’origine réel. Si le filtrage s’appuie sur un segment de gestion, documente le chemin et l’accès de secours. Teste par étapes et vérifie le journal des décisions. Les droits du compte déterminent aussi les actions réalisables après connexion. Pour un compte de consultation, confirme qu’il peut lire les informations nécessaires et qu’il ne peut pas modifier la configuration."
+        }
+      ]
+    },
+    {
+      "titre": "Supervision, sauvegarde et réception",
+      "blocs": [
+        {
+          "p": "L’exploitation doit aussi couvrir les incidents et la restauration. Journalise les erreurs utiles, surveille l’espace libre et teste la disponibilité depuis le réseau client. Dans une sauvegarde applicative, relève les fichiers, permissions et données nécessaires. Si le service utilise une base active, emploie la méthode de sauvegarde cohérente prévue pour cette base avant d’archiver les fichiers. Restaure dans un environnement séparé afin de vérifier les dépendances et la reprise avec un compte équivalent à l’utilisateur réel."
+        },
+        {
+          "exemple": {
+            "titre": "Procédure de réception",
+            "texte": "Livrer la liste des paquets, l’état des unités, les flux autorisés et une preuve de restauration. Indique la première action à effectuer si un service ne démarre plus. L’équipe doit pouvoir repérer la dernière action et revenir à la configuration enregistrée."
+          }
+        },
+        {
+          "p": "Un rapport de remise précise les unités actives, les ports, les droits et la fréquence de sauvegarde. Si une alerte mesure l’état d’une page depuis le serveur lui-même, ajoute un contrôle depuis un poste client. Une procédure de reprise doit indiquer comment restaurer la configuration et comment vérifier la donnée qu’elle protège. Conserve le résultat d’un test, les écarts identifiés et la personne chargée du prochain contrôle."
+        }
+      ]
+    }
+  ]
+}

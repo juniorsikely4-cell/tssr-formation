@@ -1,0 +1,61 @@
+{
+  "module": "m16",
+  "sections": [
+    {
+      "titre": "Identification des menaces en entreprise",
+      "blocs": [
+        {
+          "p": "Une menace est une cause possible d’incident, comme une tentative de fraude ou un défaut d’alimentation. Une vulnérabilité est une faiblesse, par exemple un service obsolète ou des droits excessifs. Le risque dépend aussi de l’exposition et de l’impact métier. Un serveur accessible depuis plusieurs réseaux et indispensable à la facturation n’a pas les mêmes conséquences qu’une VM de test déconnectée. Pour prioriser, relève l’actif, sa fonction, les accès et les protections disponibles. Une correction planifiée peut s’accompagner d’une réduction temporaire de l’exposition et d’une surveillance renforcée."
+        },
+        {
+          "exemple": {
+            "titre": "Compte compromis",
+            "texte": "Une personne a saisi son identifiant sur une page suspecte. Recueille les faits et l’heure, préviens le responsable sécurité, conserve les traces autorisées et applique la procédure de récupération de compte. Après révocation des sessions et réinitialisation selon la procédure, vérifie les connexions récentes et les changements visibles par l’équipe habilitée. La confirmation d’une nouvelle connexion légitime ne suffit pas à dater ou mesurer l’incident initial."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Sécurisation des flux réseau",
+      "blocs": [
+        {
+          "p": "Filtrer un réseau commence avec un inventaire de flux. Décris qui se connecte, à quel service, depuis quel segment et pour quel besoin. Un pare-feu avec suivi d’état peut reconnaître les réponses liées à une connexion autorisée. Une règle de sortie et une règle ouvrant arbitrairement l’entrée présentent donc des effets différents. En préproduction, prépare deux tests, un client autorisé qui réussit et un client interdit qui échoue. Conserve une procédure de retour arrière si la règle touche un moyen d’administration ou une dépendance métier."
+        },
+        {
+          "exemple": {
+            "titre": "Accès au serveur de fichiers",
+            "texte": "Les postes de l’entreprise peuvent accéder au partage vers le serveur dédié, tandis que le Wi-Fi invité accède à Internet seulement. Les requêtes DNS doivent rejoindre le résolveur prévu pour chaque segment. Teste aussi le cas où un invité essaie de résoudre le nom interne, puis distingue le refus DNS du refus de connexion. Documente la différence pour interpréter les futurs tickets."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Politiques de sécurité système",
+      "blocs": [
+        {
+          "p": "Une politique de sécurité traduit les risques et les besoins en règles applicables. La gestion des comptes fixe qui valide un accès, quels droits sont délivrés et quand ils sont retirés. Une base de durcissement fixe les configurations communes, les services attendus et les paramètres à vérifier. Le technicien garde une trace des exceptions, de leur responsable et de leur expiration. Un changement de GPO peut affecter plusieurs services à la fois. Commence en environnement de test, relève l’état initial, puis mesure l’application sur des machines pilotes."
+        },
+        {
+          "exemple": {
+            "titre": "Accès ponctuel d’un prestataire",
+            "texte": "Définis la ressource et la durée avec le responsable métier, utilise une identité nominative et l’authentification prévue, puis vérifie la suppression à l’échéance. Le journal de changements doit permettre de retrouver l’approbation, le périmètre et le résultat. Des permissions temporaires non révoquées deviennent progressivement permanentes."
+          }
+        }
+      ]
+    },
+    {
+      "titre": "Supervision de la sécurité réseau",
+      "blocs": [
+        {
+          "p": "La supervision rassemble les événements et les rend exploitables. Un journal sur un serveur, une connexion VPN et une alerte d’un poste peuvent raconter différentes étapes d’un même incident. Sans horloges cohérentes, la chronologie devient imprécise. Identifie la source, le fuseau et la fenêtre de recherche avant de comparer. Chaque alerte devrait expliquer ce qu’elle mesure et à qui elle est destinée. Une rafale d’échecs suivie d’une réussite appelle une investigation, car elle peut venir d’une action frauduleuse ou d’un utilisateur légitime."
+        },
+        {
+          "exemple": {
+            "titre": "Alerte sur les échecs de connexion",
+            "texte": "Commence par identifier les comptes, les machines et la période. Compare avec un déploiement récent, un service qui a changé de secret ou un incident déclaré. Préviens l’équipe appropriée en indiquant l’indice concret, les hypothèses, les actions déjà réalisées et les traces à examiner. La conclusion doit rester proportionnée aux faits disponibles."
+          }
+        }
+      ]
+    }
+  ]
+}
