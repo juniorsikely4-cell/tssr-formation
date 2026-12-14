@@ -5,6 +5,7 @@ page web ; la veille en direct et la pagination serveur n'y sont pas actives.
 
     python scripts/export_static.py
 """
+import hashlib
 import json
 import os
 import shutil
@@ -62,7 +63,32 @@ def main():
         print(f"Compteur GoatCounter activé : https://{code}.goatcounter.com")
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
+    versionner(out)
     print(f"Version autonome écrite dans {out} ({len(terms)} fiches, {len(links)} liens)")
+
+
+def versionner(out):
+    """Ajoute un numéro de version aux fichiers appelés par la page, pour qu'une mise à jour
+    du site s'affiche tout de suite au lieu de l'ancienne version gardée par le navigateur."""
+    h = hashlib.sha1()
+    for f in ("app.js", "styles.css", "data.json"):
+        with open(os.path.join(out, f), "rb") as fh:
+            h.update(fh.read())
+    v = h.hexdigest()[:10]
+    js = os.path.join(out, "app.js")
+    code = open(js, encoding="utf-8").read()
+    if 'fetch("data.json")' not in code:
+        sys.exit("export : appel de data.json introuvable dans app.js")
+    open(js, "w", encoding="utf-8").write(code.replace('fetch("data.json")', f'fetch("data.json?v={v}")', 1))
+    idx = os.path.join(out, "index.html")
+    html = open(idx, encoding="utf-8").read()
+    for f in ("styles.css", "app.js"):
+        attr = "href" if f.endswith(".css") else "src"
+        if f'{attr}="{f}"' not in html:
+            sys.exit(f"export : {f} introuvable dans index.html")
+        html = html.replace(f'{attr}="{f}"', f'{attr}="{f}?v={v}"', 1)
+    open(idx, "w", encoding="utf-8").write(html)
+
 
 
 if __name__ == "__main__":
