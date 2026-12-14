@@ -6,6 +6,8 @@ chapitres (data/chapitres.json), fiches (data/fiches/*.fiches), veille de démo.
 """
 import glob
 import json
+import re
+import unicodedata
 import os
 import sys
 
@@ -162,7 +164,7 @@ def attach_cours(chapters):
         return
     par_id = {c["id"]: c for c in chapters}
     for nom in sorted(os.listdir(dossier)):
-        if not nom.endswith(".json"):
+        if not nom.endswith(".json") or nom == "programmes.json":
             continue
         with open(os.path.join(dossier, nom), encoding="utf-8") as f:
             d = json.load(f)
@@ -180,7 +182,48 @@ def attach_cours(chapters):
                 t = b.get("tableau")
                 if t and any(len(l) != len(t["colonnes"]) for l in t["lignes"]):
                     sys.exit(f"cours/{nom} : tableau mal formé dans « {s['title']} »")
+            for b in cs["blocs"]:
+                if "h" in b:
+                    b["id"] = "n-" + slug_notion(b["h"])
             s["cours"] = cs["blocs"]
+    attach_programmes(chapters, dossier)
+
+
+def slug_notion(texte):
+    t = unicodedata.normalize("NFKD", texte.lower())
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def attach_programmes(chapters, dossier):
+    """Programme d'un module (objectif + contenus), chaque contenu relié à la notion du cours qui l'explique."""
+    chemin = os.path.join(dossier, "programmes.json")
+    if not os.path.exists(chemin):
+        return
+    par_id = {c["id"]: c for c in chapters}
+    with open(chemin, encoding="utf-8") as f:
+        progs = json.load(f)["programmes"]
+    for p in progs:
+        contenus = []
+        for ct in p["contenus"]:
+            liens = []
+            for cid, titre in ct["ou"]:
+                c = par_id.get(cid)
+                trouve = None
+                for i, s in enumerate(c["sections"] if c else []):
+                    for b in s.get("cours", []):
+                        if b.get("h") == titre:
+                            trouve = {"cours": cid, "module": c.get("module"), "id": b["id"], "partie": i + 1, "titre": titre}
+                if not trouve:
+                    sys.exit(f"programmes.json : notion « {titre} » introuvable dans {cid}")
+                liens.append(trouve)
+            contenus.append({"t": ct["t"], "ou": liens})
+        for cid in p["modules"]:
+            c = par_id.get(cid)
+            if not c:
+                sys.exit(f"programmes.json : module {cid} inconnu")
+            c.setdefault("extra", {}).setdefault("programmes", []).append(
+                {"titre": p["titre"], "objectif": p["objectif"], "contenus": contenus})
 
 
 def attach_videos(chapters, specs):

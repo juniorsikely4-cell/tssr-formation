@@ -1,0 +1,36 @@
+{
+  "programmes": [
+    {
+      "id": "mco-windows",
+      "titre": "Maintenir un environnement Windows en conditions opérationnelles",
+      "objectif": "Maintenir un environnement Windows en conditions opérationnelles.",
+      "modules": ["m15", "m20"],
+      "contenus": [
+        {"t": "Cycle de vie des mises à jour", "ou": [["m15", "Le cycle de vie des mises à jour"]]},
+        {"t": "Correctifs de sécurité", "ou": [["m15", "Les correctifs de sécurité"]]},
+        {"t": "Mises à jour Windows", "ou": [["m15", "Les mises à jour Windows sur un poste"]]},
+        {"t": "Gestion centralisée des mises à jour", "ou": [["m15", "La gestion centralisée des mises à jour"]]},
+        {"t": "Maintenance planifiée", "ou": [["m15", "La maintenance planifiée"], ["m20", "La maintenance planifiée des serveurs"]]},
+        {"t": "Tests avant déploiement", "ou": [["m15", "Les tests avant déploiement"]]},
+        {"t": "Sauvegarde avant intervention", "ou": [["m15", "La sauvegarde avant intervention"], ["m20", "La sauvegarde avant intervention"]]},
+        {"t": "Retour arrière", "ou": [["m15", "Le retour arrière"]]},
+        {"t": "Suivi des services", "ou": [["m15", "Le suivi des services"], ["m20", "Le suivi des services, sous Windows et sous Linux"]]},
+        {"t": "Analyse des journaux", "ou": [["m15", "L'analyse des journaux"], ["m20", "L'analyse des journaux et le traitement des événements"]]},
+        {"t": "Traitement des événements", "ou": [["m15", "Le traitement des événements"], ["m20", "L'analyse des journaux et le traitement des événements"]]},
+        {"t": "Contrôle des rôles", "ou": [["m20", "Le contrôle des rôles"]]},
+        {"t": "Contrôle de conformité", "ou": [["m15", "Le contrôle de conformité"]]},
+        {"t": "Durcissement des postes et serveurs", "ou": [["m15", "Le durcissement des postes"], ["m20", "Le durcissement des serveurs"]]},
+        {"t": "Limitation des privilèges", "ou": [["m15", "La limitation des privilèges"], ["m20", "La limitation des privilèges"]]},
+        {"t": "GPO de sécurité", "ou": [["m20", "Les GPO de sécurité"]]},
+        {"t": "Antivirus et protection du poste", "ou": [["m15", "L'antivirus et la protection du poste"]]},
+        {"t": "Gestion des changements", "ou": [["m20", "La gestion des changements"]]},
+        {"t": "Journal d'exploitation", "ou": [["m20", "Le journal d'exploitation"]]},
+        {"t": "Procédure d'intervention", "ou": [["m15", "La procédure d'intervention"], ["m20", "La procédure d'intervention et la preuve de réalisation"]]},
+        {"t": "Preuve de réalisation", "ou": [["m15", "La preuve de réalisation"], ["m20", "La procédure d'intervention et la preuve de réalisation"]]},
+        {"t": "Scripts PowerShell de maintenance", "ou": [["m15", "Les scripts PowerShell de maintenance"]]},
+        {"t": "Automatisation des contrôles", "ou": [["m15", "L'automatisation des contrôles"], ["m20", "Les scripts et l'automatisation des contrôles"]]},
+        {"t": "Traitement d'incidents après mise à jour", "ou": [["m15", "Le traitement d'incidents après mise à jour"]]}
+      ]
+    }
+  ]
+}

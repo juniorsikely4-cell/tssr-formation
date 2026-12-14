@@ -377,3 +377,12 @@ p.why { margin: 6px 0; }
 .cours-retenir{background:rgba(31,122,84,.09);border:1px solid rgba(31,122,84,.35)}
 .cours-ex p,.cours-attention p{margin:.3rem 0 0}
 .cours-retenir ul{margin:.3rem 0 0;padding-left:1.2rem}
+
+/* ---- programme du module ---- */
+.programme summary{cursor:pointer;font-weight:600;color:var(--accent);padding:.3rem 0}
+.programme-liste{margin:.6rem 0 0;padding-left:1.4rem}
+.programme-liste li{margin:.45rem 0}
+.programme-liste li span{font-weight:600}
+.programme-lien{display:inline-block;margin-left:.35rem;font-size:.9rem;white-space:nowrap}
+.cours-h.notion-vue{background:var(--accent-soft);border-radius:6px;transition:background 1s}
+.cours-h{scroll-margin-top:80px}

@@ -200,6 +200,8 @@ async function render(opts = {}) {
     main.innerHTML = html;
     bindView(r);
     if (!opts.keepFocus) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    const notion = r.params.get("n");
+    if (notion) allerNotion(notion);
     document.title = (main.querySelector("h1")?.textContent || "TSSR Formation") + " – TSSR Formation";
     // Mesure d'audience sans cookies (GoatCounter), si elle est activée à la publication
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "/" + (location.hash || "#/").slice(1).split("?")[0], title: document.title }); } catch (e) {}
@@ -443,7 +445,7 @@ function coursHtml(blocs, terms) {
   const lk = (t) => linkTerms(t, terms || [], done);
   const html = blocs.map((b) => {
     if (b.p) return `<p>${lk(b.p)}</p>`;
-    if (b.h) return `<h3 class="cours-h">${esc(b.h)}</h3>`;
+    if (b.h) return `<h3 class="cours-h"${b.id ? ` id="${esc(b.id)}" tabindex="-1"` : ""}>${esc(b.h)}</h3>`;
     if (b.liste) return `<ul class="cours-liste">${b.liste.map((x) => `<li>${lk(x)}</li>`).join("")}</ul>`;
     if (b.etapes) return `<ol class="cours-etapes">${b.etapes.map((x) => `<li>${lk(x)}</li>`).join("")}</ol>`;
     if (b.tableau) return table(b.tableau.colonnes, b.tableau.lignes);
@@ -458,6 +460,26 @@ function coursHtml(blocs, terms) {
 function coursTexte(blocs) {
   return (blocs || []).map((b) => b.p || b.h || b.attention || (b.exemple && `${b.exemple.titre}. ${b.exemple.texte}`)
     || (b.etapes || b.liste || b.retenir || []).join(". ")).filter(Boolean).join(". ");
+}
+
+/* ---- programme d'un module : objectif et contenus, chacun relié à la notion qui l'explique ---- */
+function allerNotion(id) {
+  const t = document.getElementById(id);
+  if (!t) return;
+  const cible = t.offsetParent ? t : t.closest("section") || t; // en lecture « l'essentiel », le détail est masqué
+  cible.scrollIntoView({ block: "start" });
+  if (cible === t) { t.classList.add("notion-vue"); t.focus({ preventScroll: true }); setTimeout(() => t.classList.remove("notion-vue"), 2500); }
+}
+function blocProgrammes(c) {
+  const progs = ((c.extra || {}).programmes) || [];
+  return progs.map((p) => `<section class="block programme"><h2>Au programme</h2>
+    <p><b>Objectif :</b> ${esc(p.objectif)}</p>
+    <details><summary>Les ${p.contenus.length} notions du programme et où les apprendre</summary>
+    <ol class="programme-liste">${p.contenus.map((ct) => `<li><span>${esc(ct.t)}</span> ${ct.ou.map((o) => {
+      const ici = o.cours === c.id;
+      const lib = ici ? `Partie ${o.partie}` : `Module ${o.module || o.cours}, partie ${o.partie}`;
+      return `<a class="programme-lien" href="#/cours/${encodeURIComponent(o.cours)}?n=${encodeURIComponent(o.id)}">${esc(lib)} →</a>`;
+    }).join(" ")}</li>`).join("")}</ol></details></section>`).join("");
 }
 
 /* ================================================================== pédagogie des modules */
@@ -1199,6 +1221,7 @@ async function viewChapter(id) {
     ${cp ? `<p class="small muted">Compétence : ${esc(cp.titre)}</p>` : ""}
     <p class="lead">${esc(c.summary)}</p>
     ${c.objectifs && c.objectifs.length ? `<section class="block block-obj"><h2>Objectifs</h2><ul>${c.objectifs.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></section>` : ""}
+    ${blocProgrammes(c)}
     ${P(c) ? blocPret(c, P(c)) : ""}
     ${isModule ? moduleLab(c) : ""}
     ${P(c) ? blocErreurs(P(c)) : ""}

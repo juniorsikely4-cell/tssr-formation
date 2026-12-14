@@ -211,7 +211,7 @@ class ApiTests(unittest.TestCase):
 
     def test_cours_detaille_m03(self):
         import glob
-        for f in glob.glob(os.path.join(ROOT, "data", "cours", "*.json")):
+        for f in glob.glob(os.path.join(ROOT, "data", "cours", "m*.json")):
             cid = os.path.basename(f)[:-5]
             st, ch = get_json(self.base + f"/api/chapters/{cid}")
             self.assertEqual(st, 200)
@@ -220,6 +220,17 @@ class ApiTests(unittest.TestCase):
                 mots = sum(len(str(b).split()) for b in s["cours"])
                 self.assertGreater(mots, 250, f"{cid} / {s['title']} trop court")
                 self.assertTrue(any("retenir" in b for b in s["cours"]))
+
+    def test_programme_relie_aux_notions(self):
+        for cid in ("m15", "m20"):
+            st, ch = get_json(self.base + f"/api/chapters/{cid}")
+            progs = ch["extra"]["programmes"]
+            self.assertEqual(len(progs[0]["contenus"]), 24)
+            ids = {b["id"] for s in ch["sections"] for b in s.get("cours", []) if "id" in b}
+            for ct in progs[0]["contenus"]:
+                for o in ct["ou"]:
+                    if o["cours"] == cid:
+                        self.assertIn(o["id"], ids)
 
     def test_fiches_visuelles_chaque_cours(self):
         st, d = get_json(self.base + "/api/chapters")
