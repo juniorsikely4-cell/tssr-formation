@@ -160,3 +160,7 @@ tests/                 tests automatisés
 
 Les contributions (nouvelles fiches, corrections, labos) sont les bienvenues : ajoutez vos fiches au format `.fiches`,
 vérifiez-les avec `python import_termes.py fichier.fiches --essai`, lancez les tests puis proposez une pull request.
+
+## Vidéos YouTube
+
+Chaque cours propose des vidéos YouTube : aide à l'installation du labo (pfSense, Windows Server, Windows 11, Debian, Proxmox, Packet Tracer) et chaînes reconnues du domaine (IT-Connect, Tech2Tech, Adrien Linuxtricks, xavki, Jeremy's IT Lab, NetworkChuck, Lawrence Systems…). Ce sont des liens de recherche, pour toujours afficher les vidéos récentes. Pour modifier les chaînes ou les mots-clés : `data/videos.json`.

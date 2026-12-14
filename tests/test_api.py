@@ -155,6 +155,24 @@ class ApiTests(unittest.TestCase):
         for mot in ("EEDN", "SIK", "2026-12", "formateur", "Période"):
             self.assertFalse(mot in blob, f"référence trouvée : {mot}")
 
+    def test_videos_youtube_chaque_cours(self):
+        st, d = get_json(self.base + "/api/chapters")
+        chaines_verifiees = set(json.load(open(os.path.join(ROOT, "data", "videos.json"), encoding="utf-8"))["chaines"])
+        self.assertGreaterEqual(len(chaines_verifiees), 8)
+        for c in d["items"]:
+            v = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"]["videos"]
+            self.assertTrue(v["recherche"].startswith("https://www.youtube.com/results?search_query="), c["id"])
+            self.assertGreaterEqual(len(v["chaines"]), 3, c["id"])
+            self.assertTrue(any(k["langue"] == "FR" for k in v["chaines"]), c["id"])
+            for k in v["chaines"]:
+                self.assertTrue(k["url"].startswith("https://www.youtube.com/"), k["url"])
+                self.assertIn("/search?query=", k["recherche"])
+            if c.get("module") is not None:
+                self.assertGreaterEqual(len(v["installation"]), 1, c["id"])
+        m15 = get_json(self.base + "/api/chapters/m15")[1]["extra"]["videos"]
+        self.assertIn("WSUS", m15["requete"])
+        self.assertIn("Installer Windows 11 dans VMware (TPM et compte local)", [i["titre"] for i in m15["installation"]])
+
     def test_fiche_inconnue_404(self):
         st, d = get_json(self.base + "/api/terms/nexiste-pas")
         self.assertEqual(st, 404)

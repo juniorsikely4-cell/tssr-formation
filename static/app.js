@@ -459,6 +459,29 @@ function moduleLab(c) {
   </section>`;
 }
 
+function videosBlock(c) {
+  const v = (c.extra || {}).videos;
+  if (!v) return "";
+  const ext = (url, txt, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${label ? ` aria-label="${esc(label)}"` : ""}>${txt}</a>`;
+  const lang = (l) => `<span class="badge badge-lang" title="${l === "FR" ? "Vidéos en français" : "Vidéos en anglais, sous-titres traduisibles"}">${esc(l)}</span>`;
+  const install = (v.installation || []).length ? `<h3>Pour monter le labo</h3><ul class="video-list">
+    ${v.installation.map((i) => `<li><b>${esc(i.titre)}</b><br><span class="small">
+      ${ext(i.recherche, "▶ Voir les vidéos sur YouTube", "Rechercher sur YouTube : " + i.titre)} ·
+      ${ext(i.recherche_chaine, "Sur la chaîne " + esc(i.chaine), "Rechercher sur la chaîne " + i.chaine)} ${lang(i.langue)}</span></li>`).join("")}</ul>` : "";
+  return `<section class="block block-videos"><h2>Vidéos YouTube pour t'aider</h2>
+    <p class="small muted">Liens de recherche vers des chaînes reconnues : tu obtiens toujours les vidéos les plus récentes. Privilégie les vidéos de moins de 2 ans, les versions des logiciels changent vite.</p>
+    ${install}
+    <h3>Pour comprendre le cours</h3>
+    <p>${ext(v.recherche, "▶ Rechercher « " + esc(v.requete) + " » sur YouTube")}</p>
+    <div class="video-chaines">${v.chaines.map((k) => `<div class="video-chaine">
+      <div class="row"><b>${esc(k.nom)}</b>${lang(k.langue)}</div>
+      <p class="small">${esc(k.theme)}</p>
+      <p class="small">${ext(k.recherche, "Chercher « " + esc(v.mot_cle) + " » sur cette chaîne")} · ${ext(k.url, "Voir la chaîne")}</p>
+    </div>`).join("")}</div>
+    <p class="small muted">Astuce pour les vidéos en anglais : active les sous-titres, puis Paramètres › Sous-titres › Traduire automatiquement › Français.</p>
+  </section>`;
+}
+
 function moduleExtras(c) {
   const x = c.extra || {};
   let html = "";
@@ -495,6 +518,7 @@ async function viewChapter(id) {
     <p class="lead">${esc(c.summary)}</p>
     ${c.objectifs && c.objectifs.length ? `<section class="block block-obj"><h2>Objectifs</h2><ul>${c.objectifs.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></section>` : ""}
     ${isModule ? moduleLab(c) : ""}
+    ${videosBlock(c)}
     ${c.sections.map((s, i) => {
       const pr = isModule && c.extra && c.extra.pratique ? c.extra.pratique[i] : null;
       return `<section class="${pr ? "objectif" : ""}"><h2><span class="step">${i + 1}</span>${esc(s.title)}</h2>

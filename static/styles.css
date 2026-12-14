@@ -230,3 +230,11 @@ a.chip { text-decoration: none; }
 
 .big-h { font-size: 1.45rem; margin-top: 18px; }
 .complementaires { margin-top: 40px; padding-top: 10px; border-top: 3px solid var(--text); }
+
+/* Vidéos YouTube */
+.video-list { padding-left: 1.1rem; }
+.video-list li { margin: .45rem 0; }
+.video-chaines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 10px 0; }
+.video-chaine { border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.video-chaine p { margin: .35rem 0; }
+.badge-lang { font-size: .72rem; }

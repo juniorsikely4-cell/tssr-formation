@@ -6,6 +6,7 @@ chapitres (data/chapitres.json), fiches (data/fiches/*.fiches), veille de démo.
 """
 import glob
 import json
+import urllib.parse
 import os
 import sys
 
@@ -42,6 +43,7 @@ def load_chapters(con):
                       "labo": resolve_lab(spec, catalogue), "pratique": pr, **en}
     parcours["prerequis"] = catalogue["prerequis"]
     chapters += parcours["modules"]
+    attach_videos(chapters, specs)
     for i, c in enumerate(chapters):
         con.execute("""INSERT OR REPLACE INTO chapters(id,title,domain,summary,sections,demo,position,cp,objectifs,module,extra)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
@@ -51,6 +53,41 @@ def load_chapters(con):
     meta = {k: v for k, v in parcours.items() if k != "modules"}
     db.set_meta(con, "parcours", json.dumps(meta, ensure_ascii=False))
     return chapters
+
+
+def _yt(q):
+    return "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(q)
+
+
+def attach_videos(chapters, specs):
+    """Ajoute à chaque cours des vidéos YouTube : aide à l'installation du labo et chaînes de référence."""
+    with open(os.path.join(ROOT, "data", "videos.json"), encoding="utf-8") as fh:
+        v = json.load(fh)
+    ch = v["chaines"]
+    for c in chapters:
+        if c["domain"] not in v["par_domaine"]:
+            sys.exit(f"Aucune chaîne YouTube pour le domaine {c['domain']}")
+        requete = v["cours"].get(c["id"], c["title"] + " tutoriel")
+        mot = v["mots_cles_chaine"].get(c["id"], c["title"])
+        chaines = [{"nom": ch[k]["nom"], "url": ch[k]["url"], "langue": ch[k]["langue"], "theme": ch[k]["theme"],
+                    "recherche": ch[k]["url"] + "/search?query=" + urllib.parse.quote(mot)} for k in v["par_domaine"][c["domain"]]]
+        installation = []
+        spec = specs.get(c["id"])
+        if spec:
+            modeles = []
+            for m in spec.get("machines", []):
+                if m["modele"] not in modeles:
+                    modeles.append(m["modele"])
+            if spec.get("appareils") or "Packet Tracer" in spec.get("outil", ""):
+                modeles.append("packet-tracer")
+            for mo in modeles:
+                i = v["installation"][mo]
+                k = ch[i["chaine"]]
+                installation.append({"titre": i["titre"], "recherche": _yt(i["requete"]), "chaine": k["nom"],
+                                     "langue": k["langue"],
+                                     "recherche_chaine": k["url"] + "/search?query=" + urllib.parse.quote(i["requete_chaine"])})
+        c.setdefault("extra", {})["videos"] = {"requete": requete, "recherche": _yt(requete), "mot_cle": mot,
+                                               "chaines": chaines, "installation": installation}
 
 
 def _fill(text, values):

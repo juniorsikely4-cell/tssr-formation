@@ -101,6 +101,8 @@ class UiTests(unittest.TestCase):
         expect(p).to_have_url(re.compile(r"d=sauvegarde%2Cstockage|d=sauvegarde,stockage"))
         expect(p).to_have_url(re.compile(r"l=S"))
         expect(p.locator('[data-dom="sauvegarde"]')).to_have_attribute("aria-pressed", "true")
+        expect(p.locator(".result h3").first).to_have_text(re.compile(r"^S", re.I))
+        p.wait_for_load_state("networkidle")
         names = p.locator(".result h3").all_text_contents()
         self.assertTrue(names)
         self.assertTrue(all(n.upper().startswith("S") for n in names), names)
@@ -193,6 +195,20 @@ class UiTests(unittest.TestCase):
         expect(p.locator("#labo")).to_contain_text("Câble les appareils")
         expect(p.locator("#labo table").nth(1).locator("tbody tr")).to_have_count(7)
         self.shot(p, "module-labo-pt")
+
+    def test_videos_youtube(self):
+        p = self.page()
+        p.goto(self.base + "/#/cours/m15")
+        bloc = p.locator(".block-videos")
+        expect(bloc).to_contain_text("Pour monter le labo")
+        expect(bloc).to_contain_text("Installer pfSense sur VMware Workstation")
+        expect(bloc.locator(".video-chaine")).to_have_count(3)
+        lien = bloc.locator("a", has_text="Chercher « WSUS » sur cette chaîne").first
+        expect(lien).to_have_attribute("href", "https://www.youtube.com/@IT-Connect/search?query=WSUS")
+        expect(lien).to_have_attribute("target", "_blank")
+        self.shot(p, "module-videos")
+        p.goto(self.base + "/#/cours/res-02")
+        expect(p.locator(".block-videos .video-chaine")).to_have_count(3)
 
     def test_lien_dans_le_texte_du_chapitre(self):
         p = self.page()
