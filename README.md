@@ -163,4 +163,4 @@ vérifiez-les avec `python import_termes.py fichier.fiches --essai`, lancez les 
 
 ## Vidéos YouTube
 
-Chaque cours propose des vidéos YouTube : aide à l'installation du labo (pfSense, Windows Server, Windows 11, Debian, Proxmox, Packet Tracer) et chaînes reconnues du domaine (IT-Connect, Tech2Tech, Adrien Linuxtricks, xavki, Jeremy's IT Lab, NetworkChuck, Lawrence Systems…). Ce sont des liens de recherche, pour toujours afficher les vidéos récentes. Pour modifier les chaînes ou les mots-clés : `data/videos.json`.
+Chaque cours intègre des vidéos YouTube vérifiées (lecteur sans cookies youtube-nocookie, lancé au clic) : aide à l’installation du labo puis vidéos du cours, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json`.

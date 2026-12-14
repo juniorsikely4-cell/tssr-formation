@@ -1,75 +1,602 @@
 {
-  "_aide": "Vidéos YouTube associées aux cours. Les adresses des chaînes ont été vérifiées. Les liens de vidéos sont des recherches YouTube (sur YouTube entier ou sur une chaîne), pour toujours proposer les vidéos les plus récentes au lieu de liens qui disparaissent. Pour ajouter une chaîne : l'ajouter dans « chaines » puis dans « par_domaine ».",
-  "chaines": {
-    "it-connect": {"nom": "IT-Connect (Florian Burnel)", "url": "https://www.youtube.com/@IT-Connect", "langue": "FR", "theme": "Administration système Microsoft, réseau, cloud et cybersécurité défensive. Florian Burnel est Microsoft MVP."},
-    "tech2tech": {"nom": "Tech2Tech", "url": "https://www.youtube.com/@Tech2TechFR", "langue": "FR", "theme": "Tutoriels pour administrateurs système et techniciens : serveurs, réseau, Wi-Fi, matériel."},
-    "linuxtricks": {"nom": "Adrien Linuxtricks", "url": "https://www.youtube.com/@AdrienLinuxtricks", "langue": "FR", "theme": "Linux et logiciels libres : installation, commandes, services."},
-    "xavki": {"nom": "xavki", "url": "https://www.youtube.com/@xavki", "langue": "FR", "theme": "Linux et outils DevOps libres (Docker, Ansible, Grafana…), plus de 1 400 vidéos."},
-    "alphorm": {"nom": "Alphorm", "url": "https://www.youtube.com/@Alphorm", "langue": "FR", "theme": "Extraits de formations : système, réseau, cybersécurité, développement."},
-    "philit": {"nom": "PHILIT", "url": "https://www.youtube.com/@phil_it", "langue": "FR", "theme": "Démonstrations du cloud Microsoft Azure en français."},
-    "grafikart": {"nom": "Grafikart", "url": "https://www.youtube.com/@grafikart", "langue": "FR", "theme": "Développement web, SQL, Git et serveurs web."},
-    "jeremys-it-lab": {"nom": "Jeremy's IT Lab", "url": "https://www.youtube.com/c/JeremysITLab", "langue": "EN", "theme": "Cours CCNA complet et gratuit, avec des labos Packet Tracer. Très clair, sous-titres disponibles."},
-    "networkchuck": {"nom": "NetworkChuck", "url": "https://www.youtube.com/@networkchuck", "langue": "EN", "theme": "Réseau, Linux, cybersécurité et homelab, expliqués de façon très dynamique pour débutants."},
-    "david-bombal": {"nom": "David Bombal", "url": "https://www.youtube.com/@davidbombal", "langue": "EN", "theme": "Réseau Cisco, virtualisation et cybersécurité, avec de nombreux invités experts."},
-    "lawrence-systems": {"nom": "Lawrence Systems (Tom Lawrence)", "url": "https://www.youtube.com/channel/UCHkYOD-3fZbuGhwsADBd9ZQ", "langue": "EN", "theme": "Référence pour pfSense, pare-feu, réseau et sauvegarde en entreprise."}
+ "_aide": "Vidéos YouTube intégrées aux cours. Chaque vidéo a été vérifiée (identifiant, titre exact et chaîne via l'API oEmbed de YouTube). Pour remplacer une vidéo devenue obsolète : changer son identifiant dans « videos », puis dans les listes qui l'utilisent.",
+ "chaines": {
+  "it-connect": {
+   "nom": "IT-Connect (Florian Burnel)",
+   "url": "https://www.youtube.com/@IT-Connect",
+   "langue": "FR",
+   "theme": "Administration système Microsoft, réseau, cloud et cybersécurité défensive. Florian Burnel est Microsoft MVP.",
+   "site": "https://www.it-connect.fr"
   },
-  "par_domaine": {
-    "reseaux": ["it-connect", "jeremys-it-lab", "networkchuck"],
-    "windows": ["it-connect", "tech2tech", "alphorm"],
-    "windows-server": ["it-connect", "tech2tech", "alphorm"],
-    "active-directory": ["it-connect", "alphorm", "tech2tech"],
-    "linux": ["linuxtricks", "xavki", "it-connect"],
-    "virtualisation": ["it-connect", "tech2tech", "david-bombal"],
-    "cybersecurite": ["it-connect", "alphorm", "networkchuck"],
-    "sauvegarde": ["it-connect", "tech2tech", "lawrence-systems"],
-    "stockage": ["it-connect", "tech2tech", "lawrence-systems"],
-    "automatisation": ["it-connect", "xavki", "alphorm"],
-    "devops": ["xavki", "grafikart", "networkchuck"],
-    "cloud": ["philit", "it-connect", "alphorm"],
-    "support": ["it-connect", "tech2tech", "alphorm"],
-    "glpi": ["it-connect", "tech2tech", "linuxtricks"],
-    "materiel": ["tech2tech", "it-connect", "alphorm"],
-    "bdd": ["grafikart", "alphorm", "it-connect"],
-    "dev": ["grafikart", "alphorm", "xavki"]
+  "tech2tech": {
+   "nom": "Tech2Tech",
+   "url": "https://www.youtube.com/@Tech2TechFR",
+   "langue": "FR",
+   "theme": "Tutoriels pour administrateurs système et techniciens : serveurs, réseau, Wi-Fi, matériel."
   },
-  "installation": {
-    "pfsense": {"titre": "Installer pfSense sur VMware Workstation", "requete": "installer pfSense VMware Workstation", "chaine": "lawrence-systems", "requete_chaine": "pfsense install"},
-    "winsrv": {"titre": "Installer Windows Server 2025 dans une VM", "requete": "installer Windows Server 2025 VMware Workstation", "chaine": "it-connect", "requete_chaine": "Windows Server 2025"},
-    "win11": {"titre": "Installer Windows 11 dans VMware (TPM et compte local)", "requete": "installer Windows 11 VMware Workstation TPM compte local", "chaine": "it-connect", "requete_chaine": "Windows 11"},
-    "debian": {"titre": "Installer Debian 13 dans une VM", "requete": "installer Debian 13 VMware Workstation", "chaine": "linuxtricks", "requete_chaine": "Debian 13 installation"},
-    "proxmox": {"titre": "Installer Proxmox VE (virtualisation imbriquée)", "requete": "installer Proxmox VE 9 VMware Workstation", "chaine": "it-connect", "requete_chaine": "Proxmox"},
-    "packet-tracer": {"titre": "Débuter avec Cisco Packet Tracer", "requete": "Cisco Packet Tracer tutoriel débutant français", "chaine": "jeremys-it-lab", "requete_chaine": "Packet Tracer"}
+  "linuxtricks": {
+   "nom": "Adrien Linuxtricks",
+   "url": "https://www.youtube.com/@AdrienLinuxtricks",
+   "langue": "FR",
+   "theme": "Linux et logiciels libres : installation, commandes, services.",
+   "site": "https://www.linuxtricks.fr"
   },
-  "cours": {
-    "m01": "support utilisateur informatique débutant poste de travail",
-    "m02": "GLPI installation gestion de parc tickets",
-    "m03": "adresse IP masque sous-réseau débutant",
-    "m04": "Active Directory débutant utilisateurs groupes GPO",
-    "m05": "Linux débutant commandes de base Debian",
-    "m06": "Linux serveur DHCP DNS bind9 script bash",
-    "m07": "sauvegarde Linux rsync supervision Zabbix",
-    "m08": "cybersécurité bases mot de passe sécurité poste",
-    "m09": "virtualisation Proxmox VE débutant",
-    "m10": "PowerShell débutant script bash",
-    "m11": "routage inter-VLAN NAT VPN Packet Tracer",
-    "m12": "plan de reprise d'activité sauvegarde restauration",
-    "m13": "Windows Server administration rôles observateur d'événements",
-    "m14": "802.1X RADIUS VLAN relais DHCP sécurité réseau",
-    "m15": "WSUS Windows Update gestion des mises à jour",
-    "m16": "sécurité système d'information pare-feu durcissement ANSSI",
-    "m17": "Ansible débutant automatisation supervision Zabbix",
-    "m18": "PCA PRA continuité d'activité informatique",
-    "m19": "sécuriser infrastructure Active Directory pfSense",
-    "m20": "lab infrastructure Windows Server Linux complet",
-    "m21": "installer Active Directory DNS DHCP Windows Server 2025",
-    "m22": "serveur Linux Apache Samba pare-feu ufw",
-    "m23": "Proxmox sauvegarde déploiement PXE"
+  "xavki": {
+   "nom": "xavki",
+   "url": "https://www.youtube.com/@xavki",
+   "langue": "FR",
+   "theme": "Linux et outils DevOps libres (Docker, Ansible, Grafana…), plus de 1 400 vidéos.",
+   "site": "https://xavki.blog"
   },
-  "mots_cles_chaine": {
-    "m01": "Windows 11", "m02": "GLPI", "m03": "adresse IP", "m04": "Active Directory", "m05": "Linux",
-    "m06": "DHCP", "m07": "sauvegarde", "m08": "sécurité", "m09": "Proxmox", "m10": "PowerShell",
-    "m11": "VLAN", "m12": "sauvegarde", "m13": "Windows Server", "m14": "802.1X", "m15": "WSUS",
-    "m16": "durcissement", "m17": "Ansible", "m18": "PRA", "m19": "sécurité Active Directory", "m20": "Windows Server",
-    "m21": "Active Directory", "m22": "Apache", "m23": "Proxmox"
+  "alphorm": {
+   "nom": "Alphorm",
+   "url": "https://www.youtube.com/@Alphorm",
+   "langue": "FR",
+   "theme": "Extraits de formations : système, réseau, cybersécurité, développement."
+  },
+  "philit": {
+   "nom": "PHILIT",
+   "url": "https://www.youtube.com/@phil_it",
+   "langue": "FR",
+   "theme": "Démonstrations du cloud Microsoft Azure en français."
+  },
+  "grafikart": {
+   "nom": "Grafikart",
+   "url": "https://www.youtube.com/@grafikart",
+   "langue": "FR",
+   "theme": "Développement web, SQL, Git et serveurs web."
+  },
+  "jeremys-it-lab": {
+   "nom": "Jeremy's IT Lab",
+   "url": "https://www.youtube.com/c/JeremysITLab",
+   "langue": "EN",
+   "theme": "Cours CCNA complet et gratuit, avec des labos Packet Tracer. Très clair, sous-titres disponibles."
+  },
+  "networkchuck": {
+   "nom": "NetworkChuck",
+   "url": "https://www.youtube.com/@networkchuck",
+   "langue": "EN",
+   "theme": "Réseau, Linux, cybersécurité et homelab, expliqués de façon très dynamique pour débutants."
+  },
+  "david-bombal": {
+   "nom": "David Bombal",
+   "url": "https://www.youtube.com/@davidbombal",
+   "langue": "EN",
+   "theme": "Réseau Cisco, virtualisation et cybersécurité, avec de nombreux invités experts."
+  },
+  "lawrence-systems": {
+   "nom": "Lawrence Systems (Tom Lawrence)",
+   "url": "https://www.youtube.com/channel/UCHkYOD-3fZbuGhwsADBd9ZQ",
+   "langue": "EN",
+   "theme": "Référence pour pfSense, pare-feu, réseau et sauvegarde en entreprise."
+  },
+  "algomius": {
+   "nom": "Algomius",
+   "url": "https://www.youtube.com/@algomius",
+   "langue": "FR",
+   "theme": "Cours d'informatique en français : Linux, serveurs, développement."
+  },
+  "leonel-awouma": {
+   "nom": "Leonel Awouma",
+   "url": "https://www.youtube.com/@LeonelAwouma",
+   "langue": "FR",
+   "theme": "Tutoriels support informatique et outils du technicien, dont GLPI."
+  },
+  "numelion": {
+   "nom": "Numelion IT",
+   "url": "https://www.youtube.com/@numelionIT",
+   "langue": "FR",
+   "theme": "Tutoriels réseau et systèmes pour techniciens : Cisco, GLPI, Windows."
+  },
+  "formip": {
+   "nom": "Formip - Certification IT",
+   "url": "https://www.youtube.com/@Formip",
+   "langue": "FR",
+   "theme": "Formations Cisco CCNA en français, avec des labos Packet Tracer.",
+   "site": "https://www.formip.com"
   }
+ },
+ "par_domaine": {
+  "reseaux": [
+   "it-connect",
+   "jeremys-it-lab",
+   "networkchuck"
+  ],
+  "windows": [
+   "it-connect",
+   "tech2tech",
+   "alphorm"
+  ],
+  "windows-server": [
+   "it-connect",
+   "tech2tech",
+   "alphorm"
+  ],
+  "active-directory": [
+   "it-connect",
+   "alphorm",
+   "tech2tech"
+  ],
+  "linux": [
+   "linuxtricks",
+   "xavki",
+   "it-connect"
+  ],
+  "virtualisation": [
+   "it-connect",
+   "tech2tech",
+   "david-bombal"
+  ],
+  "cybersecurite": [
+   "it-connect",
+   "alphorm",
+   "networkchuck"
+  ],
+  "sauvegarde": [
+   "it-connect",
+   "tech2tech",
+   "lawrence-systems"
+  ],
+  "stockage": [
+   "it-connect",
+   "tech2tech",
+   "lawrence-systems"
+  ],
+  "automatisation": [
+   "it-connect",
+   "xavki",
+   "alphorm"
+  ],
+  "devops": [
+   "xavki",
+   "grafikart",
+   "networkchuck"
+  ],
+  "cloud": [
+   "philit",
+   "it-connect",
+   "alphorm"
+  ],
+  "support": [
+   "it-connect",
+   "tech2tech",
+   "alphorm"
+  ],
+  "glpi": [
+   "it-connect",
+   "tech2tech",
+   "linuxtricks"
+  ],
+  "materiel": [
+   "tech2tech",
+   "it-connect",
+   "alphorm"
+  ],
+  "bdd": [
+   "grafikart",
+   "alphorm",
+   "it-connect"
+  ],
+  "dev": [
+   "grafikart",
+   "alphorm",
+   "xavki"
+  ]
+ },
+ "installation": {
+  "vmware": [
+   "KCeX-65ohRA",
+   "hj-deoZA4do",
+   "4OY057KMe6M"
+  ],
+  "pfsense": [
+   "Vmd9Amz524U"
+  ],
+  "winsrv": [
+   "ehkKyaNoKa0"
+  ],
+  "win11": [
+   "cmR_tbf_A04"
+  ],
+  "debian": [
+   "CzlhYdjcVgE"
+  ],
+  "proxmox": [
+   "qqjLE-8G0Bs"
+  ],
+  "packet-tracer": [
+   "ev1MVHD8NPA"
+  ]
+ },
+ "cours": {
+  "m01": [
+   "PLSuzYIVSEUT6SE-5dSZq-zbtItfHqWdqv",
+   "_D4bObLSyjE"
+  ],
+  "m02": [
+   "6ewwzRXsYKA",
+   "xmLPdNdPZ_k"
+  ],
+  "m03": [
+   "_JuY79L8_qA",
+   "qJIXgl0EjtI",
+   "tyDxzzdKnsU"
+  ],
+  "m04": [
+   "EbRTDo4rUfc",
+   "6IkkkJy5UCE",
+   "-XUO_BeGRI8"
+  ],
+  "m05": [
+   "a8M8WHBdO_M",
+   "MCQI0lLGbUw"
+  ],
+  "m06": [
+   "tyDxzzdKnsU",
+   "zCSTBEdXf0o"
+  ],
+  "m07": [
+   "xtks1mM0QfI",
+   "g2fYkPKb0vY",
+   "KcJBNljsR2E"
+  ],
+  "m08": [
+   "oQbO_z9Fvro",
+   "zCSTBEdXf0o"
+  ],
+  "m09": [
+   "YlrdJK6EbEM",
+   "IX5EsbWd8qQ",
+   "ii16mZ24p70"
+  ],
+  "m10": [
+   "Ecdl1pOMtmE",
+   "UYs8Cn-qvVg",
+   "uf0eUaPAzw4"
+  ],
+  "m11": [
+   "F1j3ZKiw7UA",
+   "dQHPj9EZCuk",
+   "pS5zp9eBeq8"
+  ],
+  "m12": [
+   "xtks1mM0QfI",
+   "Og7C5oEyYXs",
+   "aJ1grh46gyY"
+  ],
+  "m13": [
+   "b1gjdDjBnb4",
+   "dzmONPLGaME"
+  ],
+  "m14": [
+   "F1j3ZKiw7UA",
+   "QDaRpaIH4GE",
+   "2H7jZw-NAFM"
+  ],
+  "m15": [
+   "Yhfrq41M_24",
+   "72zGvBsfkMk",
+   "ILon8Quv924"
+  ],
+  "m16": [
+   "QDaRpaIH4GE",
+   "2H7jZw-NAFM",
+   "oQbO_z9Fvro"
+  ],
+  "m17": [
+   "Cisg9bLhLkk",
+   "FYrf5W82uJ4"
+  ],
+  "m18": [
+   "xtks1mM0QfI",
+   "Og7C5oEyYXs",
+   "cFnIi-JqB94"
+  ],
+  "m19": [
+   "Vmd9Amz524U",
+   "zCSTBEdXf0o",
+   "oQbO_z9Fvro"
+  ],
+  "m20": [
+   "b1gjdDjBnb4",
+   "PLSuzYIVSEUT6SE-5dSZq-zbtItfHqWdqv"
+  ],
+  "m21": [
+   "EbRTDo4rUfc",
+   "-XUO_BeGRI8",
+   "5eYTkALnbD4"
+  ],
+  "m22": [
+   "zCSTBEdXf0o",
+   "KcJBNljsR2E",
+   "MCQI0lLGbUw"
+  ],
+  "m23": [
+   "IX5EsbWd8qQ",
+   "ILon8Quv924",
+   "ii16mZ24p70"
+  ]
+ },
+ "videos": {
+  "KCeX-65ohRA": {
+   "titre": "Débuter avec VMware Workstation Pro - Episode 1 - Créer une VM",
+   "chaine": "it-connect"
+  },
+  "hj-deoZA4do": {
+   "titre": "VMware Workstation Pro - Episode 2 - Réseau NAT, Bridged, NAT, Host-only, LAN Segment",
+   "chaine": "it-connect"
+  },
+  "4OY057KMe6M": {
+   "titre": "VMware Workstation Pro - Episode 3 - Les snapshots",
+   "chaine": "it-connect"
+  },
+  "cmR_tbf_A04": {
+   "titre": "VMware Workstation Pro - Episode 5 - Chiffrer une VM",
+   "chaine": "it-connect"
+  },
+  "Vmd9Amz524U": {
+   "titre": "VMware Workstation Pro - Episode 6 - Créer un lab avec PfSense (WAN + LAN + DMZ)",
+   "chaine": "it-connect"
+  },
+  "ehkKyaNoKa0": {
+   "titre": "Windows Server 2025 : Nouveautés, installation et aperçu de l'OS",
+   "chaine": "it-connect"
+  },
+  "CzlhYdjcVgE": {
+   "titre": "Serveur Linux Debian : Installation Linux Debian",
+   "chaine": "algomius"
+  },
+  "qqjLE-8G0Bs": {
+   "titre": "Proxmox VE dans VMware Workstation Pro : comment faire ?",
+   "chaine": "it-connect"
+  },
+  "ev1MVHD8NPA": {
+   "titre": "Le Guide Ultime de Packet Tracer : De Zéro à Héros (Installez et Créez votre Premier Réseau)",
+   "chaine": "formip"
+  },
+  "_D4bObLSyjE": {
+   "titre": "Réseau : LAN, MAN, WAN et PAN pour les débutants",
+   "chaine": "it-connect"
+  },
+  "6ewwzRXsYKA": {
+   "titre": "Tout savoir sur GLPI (Gestionnaire Libre de Parc Informatique)",
+   "chaine": "leonel-awouma"
+  },
+  "xmLPdNdPZ_k": {
+   "titre": "Installer l'Agent GLPI & le Relier au Serveur GLPI [TUTORIEL]",
+   "chaine": "numelion"
+  },
+  "_JuY79L8_qA": {
+   "titre": "Les adresses IP pour les débutants",
+   "chaine": "it-connect"
+  },
+  "qJIXgl0EjtI": {
+   "titre": "Adresse IP : débuter avec le calcul des masques de sous-réseaux",
+   "chaine": "it-connect"
+  },
+  "tyDxzzdKnsU": {
+   "titre": "Le DNS pour les débutants",
+   "chaine": "it-connect"
+  },
+  "EbRTDo4rUfc": {
+   "titre": "Apprenez à créer un domaine Active Directory sous Windows Server 2019",
+   "chaine": "it-connect"
+  },
+  "6IkkkJy5UCE": {
+   "titre": "Les protocoles LDAP, DNS et Kerberos",
+   "chaine": "it-connect"
+  },
+  "-XUO_BeGRI8": {
+   "titre": "Comment ajouter un PC Windows dans un domaine Active Directory ?",
+   "chaine": "it-connect"
+  },
+  "a8M8WHBdO_M": {
+   "titre": "DEBIAN 13 \"TRIXIE\" EST LÀ !! Tour des nouveautés :-)",
+   "chaine": "linuxtricks"
+  },
+  "MCQI0lLGbUw": {
+   "titre": "Comprendre les liens physiques et symboliques sous Linux et Windows",
+   "chaine": "it-connect"
+  },
+  "zCSTBEdXf0o": {
+   "titre": "Bloquez les adresses IP malveillantes avec Fail2ban (Tuto)",
+   "chaine": "it-connect"
+  },
+  "xtks1mM0QfI": {
+   "titre": "Sauvegarde : qu'est-ce que la règle 3-2-1 ?",
+   "chaine": "it-connect"
+  },
+  "g2fYkPKb0vY": {
+   "titre": "La sauvegarde incrémentielle et différentielle",
+   "chaine": "it-connect"
+  },
+  "KcJBNljsR2E": {
+   "titre": "rsync : synchronisation et sauvegarde sous Linux",
+   "chaine": "it-connect"
+  },
+  "oQbO_z9Fvro": {
+   "titre": "Mots de passe compromis : protégez votre Active Directory (et votre entreprise)",
+   "chaine": "it-connect"
+  },
+  "YlrdJK6EbEM": {
+   "titre": "Virtualisation : les hyperviseurs de type 1 et de type 2",
+   "chaine": "it-connect"
+  },
+  "IX5EsbWd8qQ": {
+   "titre": "Bien débuter avec Proxmox VE : la virtualisation open source",
+   "chaine": "it-connect"
+  },
+  "ii16mZ24p70": {
+   "titre": "Proxmox VE : la gestion des snapshots",
+   "chaine": "it-connect"
+  },
+  "Ecdl1pOMtmE": {
+   "titre": "Débutant : comment créer son premier script PowerShell ?",
+   "chaine": "it-connect"
+  },
+  "UYs8Cn-qvVg": {
+   "titre": "15 commandes indispensables pour débuter avec PowerShell",
+   "chaine": "it-connect"
+  },
+  "uf0eUaPAzw4": {
+   "titre": "VMware Workstation : automatiser l'installation de Windows",
+   "chaine": "it-connect"
+  },
+  "F1j3ZKiw7UA": {
+   "titre": "VLAN, trunk, 802.1Q : tout comprendre pour cloisonner son réseau",
+   "chaine": "it-connect"
+  },
+  "dQHPj9EZCuk": {
+   "titre": "Routage inter-VLAN : Comprendre les SVI simplement !",
+   "chaine": "formip"
+  },
+  "pS5zp9eBeq8": {
+   "titre": "Réseau : le NAT et le PAT pour les débutants",
+   "chaine": "it-connect"
+  },
+  "Og7C5oEyYXs": {
+   "titre": "Les sauvegardes immuables pour les débutants",
+   "chaine": "it-connect"
+  },
+  "aJ1grh46gyY": {
+   "titre": "Sauvegarde Active Directory avec Windows Server Backup",
+   "chaine": "it-connect"
+  },
+  "b1gjdDjBnb4": {
+   "titre": "Windows Server : de Zero à Hero",
+   "chaine": "it-connect"
+  },
+  "dzmONPLGaME": {
+   "titre": "Serveur de fichiers - Episode 1 - Créer son premier partage sous Windows Server",
+   "chaine": "it-connect"
+  },
+  "2H7jZw-NAFM": {
+   "titre": "Installez un WAF : le pare-feu qui protège vos sites web",
+   "chaine": "it-connect"
+  },
+  "QDaRpaIH4GE": {
+   "titre": "Pfsense - Configurer un VPN client-to-site avec OpenVPN",
+   "chaine": "it-connect"
+  },
+  "Yhfrq41M_24": {
+   "titre": "Formation WSUS - Module 1 - Découverte et installation de WSUS sous Windows Server 2022",
+   "chaine": "it-connect"
+  },
+  "72zGvBsfkMk": {
+   "titre": "Formation WSUS - Module 2 - Intégration des ordinateurs dans WSUS",
+   "chaine": "it-connect"
+  },
+  "ILon8Quv924": {
+   "titre": "Déploiement de Windows - Episode 1 - Débuter avec WDS et boot PXE (BIOS / UEFI)",
+   "chaine": "it-connect"
+  },
+  "Cisg9bLhLkk": {
+   "titre": "Débuter ANSIBLE - 1. Introduction et Présentation",
+   "chaine": "xavki"
+  },
+  "FYrf5W82uJ4": {
+   "titre": "Surveillez votre réseau avec NetAlertX (c'est gratuit !)",
+   "chaine": "it-connect"
+  },
+  "cFnIi-JqB94": {
+   "titre": "Sauvegarde Windows, Linux et macOS : découvrez UrBackup (open source)",
+   "chaine": "it-connect"
+  },
+  "5eYTkALnbD4": {
+   "titre": "Comment déployer un logiciel par GPO ? # Format MSI",
+   "chaine": "it-connect"
+  },
+  "9FcNtpuUJ1c": {
+   "titre": "Déployer un domaine Active Directory dans une VM Azure",
+   "chaine": "it-connect"
+  },
+  "mViv0Spf9-g": {
+   "titre": "Azure Backup - Episode 1 : Introduction et sauvegarde de VMs Azure",
+   "chaine": "it-connect"
+  },
+  "dH8tq-WaYw8": {
+   "titre": "Clonezilla : clonez ou sauvegardez votre PC Windows/Linux",
+   "chaine": "it-connect"
+  },
+  "nWsnwDjyCg8": {
+   "titre": "Cet outil open source change la vie pour la sauvegarde des bases de données",
+   "chaine": "it-connect"
+  },
+  "PLSuzYIVSEUT6SE-5dSZq-zbtItfHqWdqv": {
+   "titre": "Débuter en administration système et réseau (série de 48 vidéos)",
+   "chaine": "it-connect",
+   "playlist": true,
+   "miniature": "F1j3ZKiw7UA"
+  }
+ },
+ "par_domaine_videos": {
+  "reseaux": [
+   "_JuY79L8_qA",
+   "F1j3ZKiw7UA"
+  ],
+  "windows": [
+   "Yhfrq41M_24",
+   "uf0eUaPAzw4"
+  ],
+  "windows-server": [
+   "b1gjdDjBnb4",
+   "dzmONPLGaME"
+  ],
+  "active-directory": [
+   "EbRTDo4rUfc",
+   "6IkkkJy5UCE"
+  ],
+  "linux": [
+   "a8M8WHBdO_M",
+   "KcJBNljsR2E"
+  ],
+  "virtualisation": [
+   "YlrdJK6EbEM",
+   "IX5EsbWd8qQ"
+  ],
+  "cybersecurite": [
+   "oQbO_z9Fvro",
+   "QDaRpaIH4GE"
+  ],
+  "sauvegarde": [
+   "xtks1mM0QfI",
+   "g2fYkPKb0vY"
+  ],
+  "stockage": [
+   "dzmONPLGaME",
+   "xtks1mM0QfI"
+  ],
+  "automatisation": [
+   "Ecdl1pOMtmE",
+   "Cisg9bLhLkk"
+  ],
+  "devops": [
+   "Cisg9bLhLkk",
+   "KcJBNljsR2E"
+  ],
+  "cloud": [
+   "9FcNtpuUJ1c",
+   "mViv0Spf9-g"
+  ],
+  "support": [
+   "6ewwzRXsYKA",
+   "xmLPdNdPZ_k"
+  ],
+  "glpi": [
+   "6ewwzRXsYKA",
+   "xmLPdNdPZ_k"
+  ],
+  "materiel": [
+   "dH8tq-WaYw8",
+   "_D4bObLSyjE"
+  ],
+  "bdd": [
+   "nWsnwDjyCg8",
+   "xtks1mM0QfI"
+  ],
+  "dev": [
+   "Ecdl1pOMtmE",
+   "UYs8Cn-qvVg"
+  ]
+ }
 }

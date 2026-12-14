@@ -201,14 +201,16 @@ class UiTests(unittest.TestCase):
         p.goto(self.base + "/#/cours/m15")
         bloc = p.locator(".block-videos")
         expect(bloc).to_contain_text("Pour monter le labo")
-        expect(bloc).to_contain_text("Installer pfSense sur VMware Workstation")
-        expect(bloc.locator(".video-chaine")).to_have_count(3)
-        lien = bloc.locator("a", has_text="Chercher « WSUS » sur cette chaîne").first
-        expect(lien).to_have_attribute("href", "https://www.youtube.com/@IT-Connect/search?query=WSUS")
-        expect(lien).to_have_attribute("target", "_blank")
+        expect(bloc).to_contain_text("Formation WSUS - Module 1")
+        abo = bloc.locator("a", has_text="S'abonner à la chaîne").first
+        expect(abo).to_have_attribute("href", re.compile(r"^https://www\.youtube\.com/@.+\?sub_confirmation=1$"))
+        expect(bloc.locator("a", has_text="Site de l'auteur").first).to_have_attribute("href", "https://www.it-connect.fr")
         self.shot(p, "module-videos")
+        bouton = bloc.locator('.video-play[data-video="Yhfrq41M_24"]')
+        bouton.click()
+        expect(bloc.locator('iframe[src*="youtube-nocookie.com/embed/Yhfrq41M_24"]')).to_have_count(1)
         p.goto(self.base + "/#/cours/res-02")
-        expect(p.locator(".block-videos .video-chaine")).to_have_count(3)
+        expect(p.locator(".block-videos .video-card").first).to_be_visible()
 
     def test_lien_dans_le_texte_du_chapitre(self):
         p = self.page()

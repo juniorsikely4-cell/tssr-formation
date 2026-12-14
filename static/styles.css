@@ -232,9 +232,13 @@ a.chip { text-decoration: none; }
 .complementaires { margin-top: 40px; padding-top: 10px; border-top: 3px solid var(--text); }
 
 /* Vidéos YouTube */
-.video-list { padding-left: 1.1rem; }
-.video-list li { margin: .45rem 0; }
-.video-chaines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 10px 0; }
-.video-chaine { border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 10px; padding: 10px 12px; min-width: 0; }
-.video-chaine p { margin: .35rem 0; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 10px 0 18px; }
+.video-card { margin: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); min-width: 0; }
+.video-play { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; background: #000; aspect-ratio: 16 / 9; }
+.video-play img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .9; }
+.video-play:hover img, .video-play:focus-visible img { opacity: 1; }
+.video-btn { position: absolute; inset: 0; margin: auto; width: 58px; height: 40px; border-radius: 10px; background: rgba(200,0,0,.9); color: #fff; display: grid; place-items: center; font-size: 18px; }
+.video-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.video-card figcaption { display: grid; gap: 4px; padding: 10px 12px; }
+.video-links a { white-space: nowrap; }
 .badge-lang { font-size: .72rem; }

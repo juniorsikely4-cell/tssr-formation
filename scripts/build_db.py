@@ -6,7 +6,6 @@ chapitres (data/chapitres.json), fiches (data/fiches/*.fiches), veille de démo.
 """
 import glob
 import json
-import urllib.parse
 import os
 import sys
 
@@ -55,39 +54,36 @@ def load_chapters(con):
     return chapters
 
 
-def _yt(q):
-    return "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(q)
-
-
 def attach_videos(chapters, specs):
-    """Ajoute à chaque cours des vidéos YouTube : aide à l'installation du labo et chaînes de référence."""
+    """Ajoute à chaque cours des vidéos YouTube vérifiées : installation du labo puis cours."""
     with open(os.path.join(ROOT, "data", "videos.json"), encoding="utf-8") as fh:
         v = json.load(fh)
-    ch = v["chaines"]
+    ch, vids = v["chaines"], v["videos"]
+
+    def fiche(vid):
+        x = vids[vid]
+        k = ch[x["chaine"]]
+        return {"id": vid, "titre": x["titre"], "playlist": bool(x.get("playlist")),
+                "miniature": x.get("miniature", vid), "chaine": k["nom"], "langue": k["langue"],
+                "chaine_url": k["url"], "abonnement": k["url"] + "?sub_confirmation=1", "site": k.get("site")}
+
     for c in chapters:
-        if c["domain"] not in v["par_domaine"]:
-            sys.exit(f"Aucune chaîne YouTube pour le domaine {c['domain']}")
-        requete = v["cours"].get(c["id"], c["title"] + " tutoriel")
-        mot = v["mots_cles_chaine"].get(c["id"], c["title"])
-        chaines = [{"nom": ch[k]["nom"], "url": ch[k]["url"], "langue": ch[k]["langue"], "theme": ch[k]["theme"],
-                    "recherche": ch[k]["url"] + "/search?query=" + urllib.parse.quote(mot)} for k in v["par_domaine"][c["domain"]]]
-        installation = []
-        spec = specs.get(c["id"])
+        if c["domain"] not in v["par_domaine_videos"]:
+            sys.exit(f"Aucune vidéo pour le domaine {c['domain']}")
+        cours = v["cours"].get(c["id"]) or v["par_domaine_videos"][c["domain"]]
+        installation, spec = [], specs.get(c["id"])
         if spec:
             modeles = []
+            if spec.get("machines"):
+                modeles.append("vmware")
             for m in spec.get("machines", []):
                 if m["modele"] not in modeles:
                     modeles.append(m["modele"])
             if spec.get("appareils") or "Packet Tracer" in spec.get("outil", ""):
                 modeles.append("packet-tracer")
             for mo in modeles:
-                i = v["installation"][mo]
-                k = ch[i["chaine"]]
-                installation.append({"titre": i["titre"], "recherche": _yt(i["requete"]), "chaine": k["nom"],
-                                     "langue": k["langue"],
-                                     "recherche_chaine": k["url"] + "/search?query=" + urllib.parse.quote(i["requete_chaine"])})
-        c.setdefault("extra", {})["videos"] = {"requete": requete, "recherche": _yt(requete), "mot_cle": mot,
-                                               "chaines": chaines, "installation": installation}
+                installation += [fiche(x) for x in v["installation"][mo] if x not in [i["id"] for i in installation]]
+        c.setdefault("extra", {})["videos"] = {"installation": installation, "cours": [fiche(x) for x in cours]}
 
 
 def _fill(text, values):

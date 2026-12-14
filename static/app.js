@@ -459,28 +459,43 @@ function moduleLab(c) {
   </section>`;
 }
 
+function videoCard(v) {
+  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(v.miniature)}/hqdefault.jpg`;
+  const watch = v.playlist ? `https://www.youtube.com/playlist?list=${encodeURIComponent(v.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+  const ext = (url, txt) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+  return `<figure class="video-card">
+    <button type="button" class="video-play" data-video="${esc(v.id)}" data-playlist="${v.playlist ? 1 : 0}" aria-label="Lire la vidéo : ${esc(v.titre)}">
+      <img src="${thumb}" alt="" loading="lazy" width="480" height="360"><span class="video-btn" aria-hidden="true">▶</span>
+    </button>
+    <figcaption><b>${esc(v.titre)}</b>
+      <span class="small">${esc(v.chaine)} <span class="badge badge-lang">${esc(v.langue)}</span></span>
+      <span class="small video-links">${ext(v.abonnement, "S'abonner à la chaîne")} · ${ext(watch, "Voir sur YouTube")}${v.site ? " · " + ext(v.site, "Site de l'auteur") : ""}</span>
+    </figcaption></figure>`;
+}
+
 function videosBlock(c) {
   const v = (c.extra || {}).videos;
   if (!v) return "";
-  const ext = (url, txt, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${label ? ` aria-label="${esc(label)}"` : ""}>${txt}</a>`;
-  const lang = (l) => `<span class="badge badge-lang" title="${l === "FR" ? "Vidéos en français" : "Vidéos en anglais, sous-titres traduisibles"}">${esc(l)}</span>`;
-  const install = (v.installation || []).length ? `<h3>Pour monter le labo</h3><ul class="video-list">
-    ${v.installation.map((i) => `<li><b>${esc(i.titre)}</b><br><span class="small">
-      ${ext(i.recherche, "▶ Voir les vidéos sur YouTube", "Rechercher sur YouTube : " + i.titre)} ·
-      ${ext(i.recherche_chaine, "Sur la chaîne " + esc(i.chaine), "Rechercher sur la chaîne " + i.chaine)} ${lang(i.langue)}</span></li>`).join("")}</ul>` : "";
+  const grid = (list) => `<div class="video-grid">${list.map(videoCard).join("")}</div>`;
   return `<section class="block block-videos"><h2>Vidéos YouTube pour t'aider</h2>
-    <p class="small muted">Liens de recherche vers des chaînes reconnues : tu obtiens toujours les vidéos les plus récentes. Privilégie les vidéos de moins de 2 ans, les versions des logiciels changent vite.</p>
-    ${install}
-    <h3>Pour comprendre le cours</h3>
-    <p>${ext(v.recherche, "▶ Rechercher « " + esc(v.requete) + " » sur YouTube")}</p>
-    <div class="video-chaines">${v.chaines.map((k) => `<div class="video-chaine">
-      <div class="row"><b>${esc(k.nom)}</b>${lang(k.langue)}</div>
-      <p class="small">${esc(k.theme)}</p>
-      <p class="small">${ext(k.recherche, "Chercher « " + esc(v.mot_cle) + " » sur cette chaîne")} · ${ext(k.url, "Voir la chaîne")}</p>
-    </div>`).join("")}</div>
-    <p class="small muted">Astuce pour les vidéos en anglais : active les sous-titres, puis Paramètres › Sous-titres › Traduire automatiquement › Français.</p>
+    <p class="small muted">Vidéos de créateurs reconnus, à regarder ici même. Soutiens-les en t'abonnant à leur chaîne.</p>
+    ${v.installation && v.installation.length ? `<h3>Pour monter le labo</h3>${grid(v.installation)}` : ""}
+    <h3>Pour comprendre le cours</h3>${grid(v.cours)}
   </section>`;
 }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".video-play");
+  if (!b) return;
+  const id = encodeURIComponent(b.dataset.video);
+  const src = b.dataset.playlist === "1" ? `https://www.youtube-nocookie.com/embed/videoseries?list=${id}&autoplay=1`
+    : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+  const f = document.createElement("iframe");
+  f.src = src; f.title = b.getAttribute("aria-label"); f.loading = "lazy";
+  f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+  f.allowFullscreen = true; f.className = "video-frame";
+  b.replaceWith(f);
+});
 
 function moduleExtras(c) {
   const x = c.extra || {};

@@ -1,5 +1,6 @@
 """Tests de l'API et des données (python -m unittest discover -s tests -v)."""
 import json
+import re
 import os
 import sqlite3
 import subprocess
@@ -157,21 +158,21 @@ class ApiTests(unittest.TestCase):
 
     def test_videos_youtube_chaque_cours(self):
         st, d = get_json(self.base + "/api/chapters")
-        chaines_verifiees = set(json.load(open(os.path.join(ROOT, "data", "videos.json"), encoding="utf-8"))["chaines"])
-        self.assertGreaterEqual(len(chaines_verifiees), 8)
+        ids = re.compile(r"^([A-Za-z0-9_-]{11}|PL[A-Za-z0-9_-]{16,})$")
         for c in d["items"]:
             v = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"]["videos"]
-            self.assertTrue(v["recherche"].startswith("https://www.youtube.com/results?search_query="), c["id"])
-            self.assertGreaterEqual(len(v["chaines"]), 3, c["id"])
-            self.assertTrue(any(k["langue"] == "FR" for k in v["chaines"]), c["id"])
-            for k in v["chaines"]:
-                self.assertTrue(k["url"].startswith("https://www.youtube.com/"), k["url"])
-                self.assertIn("/search?query=", k["recherche"])
+            self.assertGreaterEqual(len(v["cours"]), 2, c["id"])
+            for x in v["cours"] + v["installation"]:
+                self.assertRegex(x["id"], ids)
+                self.assertTrue(x["titre"] and x["chaine"], c["id"])
+                self.assertTrue(x["abonnement"].startswith("https://www.youtube.com/") and x["abonnement"].endswith("?sub_confirmation=1"))
             if c.get("module") is not None:
                 self.assertGreaterEqual(len(v["installation"]), 1, c["id"])
         m15 = get_json(self.base + "/api/chapters/m15")[1]["extra"]["videos"]
-        self.assertIn("WSUS", m15["requete"])
-        self.assertIn("Installer Windows 11 dans VMware (TPM et compte local)", [i["titre"] for i in m15["installation"]])
+        self.assertEqual([x["id"] for x in m15["cours"]][:2], ["Yhfrq41M_24", "72zGvBsfkMk"])
+        self.assertIn("cmR_tbf_A04", [x["id"] for x in m15["installation"]])
+        m03 = get_json(self.base + "/api/chapters/m03")[1]["extra"]["videos"]
+        self.assertEqual([x["id"] for x in m03["installation"]], ["ev1MVHD8NPA"])
 
     def test_fiche_inconnue_404(self):
         st, d = get_json(self.base + "/api/terms/nexiste-pas")
