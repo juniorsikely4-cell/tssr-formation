@@ -46,6 +46,7 @@ def main():
     open(os.path.join(out, ".nojekyll"), "w").close()  # GitHub Pages : servir les fichiers tels quels
     for f in ("index.html", "app.js", "styles.css"):
         shutil.copy(os.path.join(ROOT, "static", f), out)
+    shutil.copytree(os.path.join(ROOT, "static", "fonts"), os.path.join(out, "fonts"), dirs_exist_ok=True)
     # Mesure d'audience facultative, sans cookies (GoatCounter) : data/site.json
     with open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8") as fh:
         site = json.load(fh)

@@ -179,6 +179,36 @@ class ApiTests(unittest.TestCase):
         m03 = get_json(self.base + "/api/chapters/m03")[1]["extra"]["videos"]
         self.assertEqual([x["id"] for x in m03["installation"]], ["ev1MVHD8NPA"])
 
+    def test_pedagogie_de_chaque_module(self):
+        st, d = get_json(self.base + "/api/chapters")
+        mods = [c for c in d["items"] if c["module"] is not None]
+        self.assertEqual(len(mods), 23)
+        ids = {c["id"] for c in d["items"]}
+        for m in mods:
+            self.assertTrue(m["suivi"] and m["suivi"]["savoir"] >= 5, m["id"])
+            c = get_json(self.base + "/api/chapters/" + m["id"])[1]
+            p, x = c["extra"]["pedagogie"], c["extra"]
+            self.assertEqual(len(p["pret"]), 5, m["id"])
+            for q in p["pret"]:
+                self.assertIn(q["revoir"], ids)
+                self.assertTrue(0 <= q["bonne"] < len(q["choix"]))
+            self.assertGreaterEqual(len(p["analogies"]), 3, m["id"])
+            self.assertGreaterEqual(len(p["erreurs"]), 4, m["id"])
+            self.assertGreaterEqual(len(p["pannes"]), 2, m["id"])
+            self.assertGreaterEqual(len(p["jury"]), 5, m["id"])
+            self.assertTrue(p["paliers"]["guide"] and p["paliers"]["indices"] and p["paliers"]["objectif"])
+            self.assertTrue(p["situation"]["ticket"] and p["situation"]["corrige"])
+            for a in p["animations"]:
+                self.assertGreaterEqual(len(a["etapes"]), 4)
+                for e in a["etapes"]:
+                    self.assertTrue(0 <= e["de"] < len(a["acteurs"]) and 0 <= e["vers"] < len(a["acteurs"]) and e["explication"])
+            self.assertTrue(all(q.get("pourquoi") for q in x["pratique"]), m["id"])
+            self.assertEqual(len(x["labo"].get("module_pourquoi", [])), len(x["labo"].get("module", [])))
+            for mc in x["labo"].get("machines", []):
+                self.assertEqual(len(mc["pourquoi"]["creation"]), len(mc["creation"]))
+                self.assertEqual(len(mc["pourquoi"]["installation"]), len(mc["installation"]))
+            self.assertTrue(all(v.get("partie") for v in x["videos"]["cours"]), m["id"])
+
     def test_fiche_inconnue_404(self):
         st, d = get_json(self.base + "/api/terms/nexiste-pas")
         self.assertEqual(st, 404)

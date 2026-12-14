@@ -1,0 +1,309 @@
+{
+  "m10": {
+    "pret": [
+      {"q": "Que contient la première ligne #!/bin/bash d'un script ?", "choix": ["L'interpréteur qui doit exécuter le script", "Un commentaire sans effet", "Le nom de l'auteur"], "bonne": 0, "revoir": "cp6-02"},
+      {"q": "Comment s'écrivent les commandes PowerShell ?", "choix": ["Verbe-Nom, comme Get-Service", "Tout en majuscules", "Avec un point-virgule obligatoire"], "bonne": 0, "revoir": "cp6-01"},
+      {"q": "Que fait le symbole | entre deux commandes ?", "choix": ["Il envoie le résultat de la première à la seconde", "Il les exécute en même temps", "Il commente la ligne"], "bonne": 0, "revoir": "aut-01"},
+      {"q": "Que vaut $? après une commande Bash réussie ?", "choix": ["0", "1", "true"], "bonne": 0, "revoir": "cp6-02"},
+      {"q": "À quoi sert Sysprep ?", "choix": ["Généraliser un Windows avant d'en faire une image", "Réparer le démarrage", "Supprimer les virus"], "bonne": 0, "revoir": "cp9-01"}
+    ],
+    "analogies": [
+      {"notion": "Script", "image": "Une recette de cuisine : une liste d'étapes exécutées toujours dans le même ordre, sans oubli, autant de fois qu'on veut."},
+      {"notion": "Fonction", "image": "Un tampon encreur : on fabrique le geste une fois, puis on le réutilise partout d'un seul coup."},
+      {"notion": "Pipeline PowerShell", "image": "Une chaîne de montage : chaque poste reçoit l'objet du précédent, le travaille et le passe au suivant."},
+      {"notion": "Sysprep", "image": "Retirer la plaque d'immatriculation et le nom du propriétaire d'une voiture avant de la reproduire : chaque copie aura ensuite sa propre identité."},
+      {"notion": "-WhatIf", "image": "La répétition générale d'une pièce : tout se déroule comme en vrai, mais sans public ni conséquence."}
+    ],
+    "animations": ["pxe"],
+    "erreurs": [
+      {"symptome": "« L'exécution de scripts est désactivée sur ce système »", "cause": "La stratégie d'exécution PowerShell bloque les scripts.", "solution": "Autorise les scripts locaux pour l'utilisateur courant.", "code": "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser\nGet-ExecutionPolicy -List"},
+      {"symptome": "bash : « $'\\r' : commande introuvable »", "cause": "Le script a été écrit sous Windows avec des fins de ligne CRLF.", "solution": "Convertis le fichier ou règle VS Code en LF.", "code": "sed -i 's/\\r$//' /opt/scripts/comptes.sh"},
+      {"symptome": "Le script s'arrête au milieu sans message", "cause": "set -e arrête le script à la première commande en échec.", "solution": "Lance avec bash -x pour voir la dernière commande exécutée, puis gère l'erreur.", "code": "bash -x /opt/scripts/comptes.sh comptes.csv"},
+      {"symptome": "Sysprep échoue avec une erreur d'application Store", "cause": "Une application a été installée ou mise à jour pour un seul utilisateur.", "solution": "Lis le journal setupact.log, retire l'application signalée pour tous les utilisateurs, puis relance.", "code": "Get-Content C:\\Windows\\System32\\Sysprep\\Panther\\setupact.log -Tail 30"},
+      {"symptome": "Deux clones ont le même nom sur le réseau", "cause": "Les clones ont été faits sans Sysprep.", "solution": "Généralise le modèle avec Sysprep avant de cloner.", "code": "whoami /user\nhostname"}
+    ],
+    "paliers": {
+      "titre": "Rapport quotidien de l'état d'un serveur",
+      "objectif": "Un script PowerShell qui écrit chaque jour dans C:\\Scripts\\rapport-AAAA-MM-JJ.txt : espace libre de chaque disque, services automatiques arrêtés, 5 dernières erreurs système.",
+      "guide": ["Crée C:\\Scripts\\rapport.ps1 dans VS Code", "Calcule le nom du fichier : $f = \"C:\\Scripts\\rapport-$(Get-Date -Format yyyy-MM-dd).txt\"", "Espace disque : Get-PSDrive -PSProvider FileSystem | Out-File $f", "Services : la commande de l'exercice pratique, ajoutée avec -Append", "Erreurs : Get-WinEvent -LogName System -MaxEvents 5 en filtrant le niveau 2", "Planifie le script chaque jour à 7 h avec une tâche planifiée"],
+      "indices": ["Out-File -Append ajoute à la fin du fichier", "Le niveau 2 correspond aux erreurs", "Register-ScheduledTask planifie un script"],
+      "verif": "Get-ChildItem C:\\Scripts\\rapport-*.txt\nGet-ScheduledTask | Where TaskName -like '*rapport*'"
+    },
+    "pannes": [
+      {"titre": "Le script de comptes ne crée plus rien", "sabotage": "Enregistre comptes.csv avec des virgules au lieu de points-virgules.", "code_sabotage": "", "symptome": "Le script s'exécute mais crée des comptes aux noms étranges ou aucun compte.", "indices": ["Le script découpe chaque ligne avec un séparateur précis", "Affiche le fichier avec cat -A"], "solution": "Le séparateur ne correspond plus. Corrige le fichier ou rends le séparateur configurable dans le script.", "code_solution": "cat -A comptes.csv\nIFS=';' read -r login nom"},
+      {"titre": "La tâche planifiée ne fait rien", "sabotage": "Dans la tâche planifiée, mets comme action « powershell.exe » sans argument.", "code_sabotage": "", "symptome": "La tâche affiche « Opération réussie » mais aucun fichier n'est produit.", "indices": ["Regarde l'onglet Actions de la tâche", "powershell.exe a besoin de savoir quel fichier exécuter"], "solution": "L'argument manque. Mets : -ExecutionPolicy Bypass -File C:\\Scripts\\rapport.ps1.", "code_solution": "Get-ScheduledTask -TaskName rapport | Select -Expand Actions"}
+    ],
+    "savoir": ["Je sais écrire un script Bash avec fonction, boucle et gestion d'erreur", "Je sais utiliser le pipeline PowerShell et exporter en CSV", "Je sais tester un script en simulation avant de l'exécuter", "Je sais planifier un script sous Windows et Linux", "Je sais préparer une image de poste avec Sysprep"],
+    "situation": {
+      "ticket": "« 25 stagiaires arrivent la semaine prochaine. Il faut leurs comptes Linux pour la plateforme de TP, et on ne veut pas les créer à la main. » – Responsable formation",
+      "contexte": "La RH fournit un fichier CSV (login;nom). Serveur Debian SRV-LNX01.",
+      "attendu": ["Vérifier et nettoyer le fichier fourni", "Utiliser ou adapter comptes.sh", "Tester en simulation puis en réel", "Fournir un compte rendu"],
+      "corrige": ["Contrôle du fichier : séparateur, encodage UTF-8, fins de ligne LF, doublons.", "Lancer le script avec une option de simulation (afficher sans créer) et relire le journal.", "Exécution réelle, mot de passe temporaire expiré à la première connexion (chage -d 0).", "Compte rendu : nombre de comptes créés, ignorés, erreurs, emplacement du journal."]
+    },
+    "jury": [
+      {"q": "Pourquoi tester en simulation ?", "reponse": "Parce qu'un script agit vite sur beaucoup d'objets : une erreur se répète partout. La simulation montre ce qui serait fait sans rien modifier."},
+      {"q": "Qu'est-ce qui distingue PowerShell de Bash ?", "reponse": "PowerShell manipule des objets avec propriétés ; Bash manipule du texte qu'on découpe avec des outils comme grep, cut ou awk."},
+      {"q": "Que fait Sysprep /generalize ?", "reponse": "Il retire l'identité unique de Windows (SID, nom, pilotes spécifiques) pour que chaque poste déployé ait la sienne."},
+      {"q": "Comment journalises-tu un script ?", "reponse": "Avec une fonction qui écrit date, niveau et message dans un fichier, appelée à chaque action et à chaque erreur."},
+      {"q": "MDT étant retiré, que propose Microsoft ?", "reponse": "Windows Autopilot avec Intune pour les postes neufs, ou Configuration Manager pour les grands parcs."}
+    ],
+    "pourquoi_module": ["Un emplacement fixe pour les scripts évite de les retrouver dispersés sur le bureau ou dans les téléchargements.", "VS Code colore la syntaxe et signale les erreurs ; Remote-SSH permet d'éditer les scripts Linux depuis Windows."],
+    "pourquoi_pratique": ["Un script qui ignore l'existant peut être relancé sans danger : c'est indispensable en production.", "Le pipeline et l'export CSV transforment une vérification manuelle en rapport transmissible.", "Supprimer des fichiers est irréversible : la simulation est obligatoire avant toute suppression automatisée.", "Sans Sysprep, les clones ont la même identité et posent des problèmes dans le domaine."],
+    "videos": {"Ecdl1pOMtmE": 1, "uf0eUaPAzw4": 3}
+  },
+  "m13": {
+    "pret": [
+      {"q": "Qu'est-ce qu'un rôle Windows Server ?", "choix": ["Une fonction que le serveur rend au réseau (DNS, DHCP, fichiers…)", "Un compte utilisateur", "Une mise à jour"], "bonne": 0, "revoir": "srv-01"},
+      {"q": "Que permet la délégation dans l'Active Directory ?", "choix": ["Donner à un compte un droit précis sans le rendre administrateur", "Supprimer un domaine", "Copier un utilisateur"], "bonne": 0, "revoir": "ad-01"},
+      {"q": "Quelle commande Linux liste les services en échec ?", "choix": ["systemctl --failed", "ls -l", "apt list"], "bonne": 0, "revoir": "lin-02"},
+      {"q": "Que mesure le pourcentage de temps processeur ?", "choix": ["La part du temps où le processeur travaille", "La température", "La vitesse du réseau"], "bonne": 0, "revoir": "srv-02"},
+      {"q": "Que signifie « moindre privilège » ?", "choix": ["Donner seulement les droits nécessaires", "Supprimer les administrateurs", "Bloquer Internet"], "bonne": 0, "revoir": "sec-01"}
+    ],
+    "analogies": [
+      {"notion": "Rôles d'un serveur", "image": "Les casquettes d'un employé polyvalent : on ne lui en donne que celles dont l'entreprise a besoin, sinon il en fait trop et mal."},
+      {"notion": "Quota FSRM", "image": "Une place de parking attribuée : 2 Go maximum, pas un centimètre de plus."},
+      {"notion": "Délégation", "image": "Donner au gardien la clé du local à poubelles, pas le passe-partout de tout l'immeuble."},
+      {"notion": "Timer systemd", "image": "Un réveil programmé qui déclenche une tâche à heure fixe, avec un journal de chaque sonnerie."},
+      {"notion": "Supervision", "image": "Le tableau de bord d'une voiture : on surveille les voyants avant la panne, pas après."}
+    ],
+    "animations": ["supervision"],
+    "erreurs": [
+      {"symptome": "New-FsrmQuota : chemin introuvable", "cause": "Le disque D: n'existe pas ou le dossier n'est pas créé.", "solution": "Ajoute un 2e disque à la VM, initialise-le en D:, crée D:\\Commun.", "code": "Get-Disk\nInitialize-Disk 1; New-Partition 1 -UseMaximumSize -DriveLetter D | Format-Volume\nNew-Item D:\\Commun -ItemType Directory"},
+      {"symptome": "tech-n1 ne voit pas l'option « Réinitialiser le mot de passe »", "cause": "Il n'a pas les outils RSAT ou la délégation porte sur une autre OU.", "solution": "Installe RSAT AD sur son poste et refais l'assistant de délégation sur l'OU Utilisateurs.", "code": "Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0"},
+      {"symptome": "Le timer systemd n'apparaît pas", "cause": "systemd n'a pas relu les fichiers d'unité.", "solution": "Recharge, active et vérifie.", "code": "sudo systemctl daemon-reload\nsudo systemctl enable --now check.timer\nsystemctl list-timers"},
+      {"symptome": "Le service systemd échoue avec « Permission denied »", "cause": "Le script n'est pas exécutable.", "solution": "Rends-le exécutable puis relance.", "code": "chmod +x /opt/scripts/check.sh\njournalctl -u check.service -n 20"}
+    ],
+    "paliers": {
+      "titre": "Déléguer la gestion des groupes d'un service",
+      "objectif": "Le compte resp-compta peut ajouter et retirer des membres du groupe GG_Compta, et rien d'autre.",
+      "guide": ["Crée le compte resp-compta dans l'OU Utilisateurs", "Propriétés du groupe GG_Compta > onglet Géré par", "Choisis resp-compta et coche « Le gestionnaire peut mettre à jour la liste des membres »", "Teste depuis une session resp-compta avec RSAT"],
+      "indices": ["La délégation peut porter sur un seul objet", "Cherche l'onglet « Géré par » d'un groupe"],
+      "verif": "Get-ADGroup GG_Compta -Properties ManagedBy"
+    },
+    "pannes": [
+      {"titre": "Le partage Commun refuse les fichiers", "sabotage": "Réduis le quota de D:\\Commun à 10 Mo.", "code_sabotage": "Set-FsrmQuota -Path D:\\Commun -Size 10MB", "symptome": "Les utilisateurs reçoivent « Espace disque insuffisant » alors que le disque est presque vide.", "indices": ["Le disque a de la place mais le dossier non", "Regarde les quotas FSRM"], "solution": "Le quota est trop bas. Remets 2 Go.", "code_solution": "Get-FsrmQuota\nSet-FsrmQuota -Path D:\\Commun -Size 2GB"},
+      {"titre": "La vérification automatique ne tourne plus", "sabotage": "Désactive le timer.", "code_sabotage": "sudo systemctl disable --now check.timer", "symptome": "Le fichier journal de check.sh n'est plus mis à jour.", "indices": ["Le script fonctionne quand on le lance à la main", "Qui le lançait automatiquement ?"], "solution": "Le timer est désactivé. Réactive-le.", "code_solution": "systemctl list-timers --all\nsudo systemctl enable --now check.timer"}
+    ],
+    "savoir": ["Je sais choisir et installer les rôles utiles d'un serveur Windows", "Je sais mettre un quota et un filtre de fichiers avec FSRM", "Je sais déléguer une tâche précise dans l'Active Directory", "Je sais créer un service et un timer systemd", "Je sais relever et interpréter processeur, mémoire et disque sous Windows et Linux"],
+    "situation": {
+      "ticket": "« Le serveur de fichiers est plein depuis ce matin, plus personne ne peut enregistrer. » – Plusieurs utilisateurs",
+      "contexte": "Serveur de fichiers Windows, partage Commun, aucun quota en place.",
+      "attendu": ["Rétablir le service rapidement", "Trouver la cause", "Empêcher que ça recommence", "Informer les utilisateurs"],
+      "corrige": ["Urgence : identifier les gros fichiers récents (Explorateur trié par taille, ou rapport FSRM « fichiers volumineux »).", "Cause trouvée : 40 Go de vidéos personnelles déposées dans Commun.", "Après accord du responsable : déplacement vers un stockage temporaire, puis suppression.", "Prévention : quota de 2 Go par dossier et filtre bloquant les vidéos, alerte à 85 %.", "Message aux utilisateurs : retour du service, rappel de la charte."]
+    },
+    "jury": [
+      {"q": "Pourquoi n'installer que les rôles nécessaires ?", "reponse": "Chaque rôle ajoute des services, des ports et des mises à jour : moins il y en a, plus la surface d'attaque est réduite."},
+      {"q": "Quelle différence entre quota et filtre de fichiers ?", "reponse": "Le quota limite la taille utilisée ; le filtre interdit certains types de fichiers (extensions)."},
+      {"q": "Pourquoi déléguer plutôt que donner les droits administrateur ?", "reponse": "Pour respecter le moindre privilège : le N1 fait sa tâche sans pouvoir casser le reste du domaine."},
+      {"q": "Quels outils intégrés de supervision connais-tu ?", "reponse": "Windows : Gestionnaire des tâches, Moniteur de performances, Observateur d'événements, Windows Admin Center. Linux : top, free, df, vmstat, journalctl, ss."},
+      {"q": "Timer systemd ou cron ?", "reponse": "Les deux planifient ; le timer est journalisé dans journalctl et peut rattraper une exécution manquée."}
+    ],
+    "pourquoi_module": ["On réutilise le domaine du module 4 : l'administration se fait toujours dans un domaine.", "Un compte sans droit d'administration sert à vérifier que la délégation donne bien un seul droit."],
+    "pourquoi_pratique": ["Quota et filtre évitent qu'un seul utilisateur remplisse le serveur pour tous.", "La réinitialisation des mots de passe est la demande la plus fréquente au support : le N1 doit pouvoir la faire seul.", "Un timer remplace une tâche manuelle oubliable par une exécution automatique et tracée.", "Comparer les mesures dans le temps permet de voir une tendance, pas seulement un pic.", "Comparer les deux systèmes montre que les principes sont les mêmes, seuls les outils changent."],
+    "videos": {"b1gjdDjBnb4": 0, "XBaRrNgyJy4": 3}
+  },
+  "m11": {
+    "pret": [
+      {"q": "Quel est le rôle d'un routeur ?", "choix": ["Relier des réseaux différents", "Relier des PC d'un même réseau", "Alimenter les switchs"], "bonne": 0, "revoir": "res-04"},
+      {"q": "Que distribue un serveur DHCP ?", "choix": ["Adresse IP, masque, passerelle et DNS", "Des fichiers", "Des mots de passe"], "bonne": 0, "revoir": "res-02"},
+      {"q": "Pourquoi le NAT est-il nécessaire pour aller sur Internet ?", "choix": ["Les adresses privées ne sont pas routées sur Internet", "Pour aller plus vite", "Pour chiffrer"], "bonne": 0, "revoir": "res-04"},
+      {"q": "Quelle commande Cisco affiche la table de routage ?", "choix": ["show ip route", "show vlan", "ping"], "bonne": 0, "revoir": "cp4-02"},
+      {"q": "Pourquoi préférer SSH à Telnet ?", "choix": ["SSH chiffre les échanges, Telnet non", "Telnet est payant", "Aucune différence"], "bonne": 0, "revoir": "cp7-02"}
+    ],
+    "analogies": [
+      {"notion": "OSPF", "image": "Des GPS qui partagent en permanence l'état des routes : si un pont est coupé, tous recalculent le meilleur trajet."},
+      {"notion": "Route par défaut", "image": "Le panneau « Toutes directions » : quand on ne connaît pas la destination, on prend cette sortie."},
+      {"notion": "NAT/PAT", "image": "Le standard d'une entreprise : de l'extérieur on ne voit qu'un numéro, et le standard sait à quel poste renvoyer chaque réponse."},
+      {"notion": "ACL", "image": "Une liste d'invités à l'entrée d'une soirée, lue de haut en bas ; si ton nom n'y est pas, tu restes dehors."},
+      {"notion": "QoS", "image": "Une voie réservée aux ambulances : quand c'est embouteillé, la voix et la visio passent en premier."}
+    ],
+    "animations": ["nat", "dhcp"],
+    "erreurs": [
+      {"symptome": "show ip ospf neighbor reste vide", "cause": "Les réseaux annoncés ne correspondent pas aux interfaces, ou les zones diffèrent.", "solution": "Vérifie les commandes network et le masque générique (wildcard) sur les deux routeurs.", "code": "show running-config | section ospf\nshow ip ospf interface brief"},
+      {"symptome": "Les PC de Lyon restent en 169.254.x.x", "cause": "Pool DHCP mal défini ou adresses de la passerelle non exclues.", "solution": "Vérifie le pool et les attributions sur R-LYON.", "code": "show ip dhcp pool\nshow ip dhcp binding"},
+      {"symptome": "Les sites se joignent mais pas Internet", "cause": "NAT mal configuré : interfaces inside/outside inversées ou ACL du NAT incomplète.", "solution": "Vérifie ip nat inside/outside sur les interfaces et les traductions.", "code": "show ip nat translations\nshow ip nat statistics"},
+      {"symptome": "Plus aucun accès SSH après l'ACL", "cause": "L'ACL n'autorise pas le réseau depuis lequel tu administres.", "solution": "Depuis la console, corrige l'ACL 10 pour inclure le LAN de Paris.", "code": "show access-lists\nshow running-config | section line vty"}
+    ],
+    "paliers": {
+      "titre": "Ajouter un troisième site",
+      "objectif": "Un site de Marseille (192.168.30.0/24) relié à Paris, appris par OSPF, avec DHCP local et accès Internet.",
+      "guide": ["Ajoute R-MARSEILLE, un switch et un PC", "Relie R-MARSEILLE à R-PARIS sur un réseau 10.0.0.4/30", "Configure OSPF zone 0 en annonçant ses deux réseaux", "Crée le pool DHCP de Marseille avec le DNS de Paris", "Vérifie routes, adresse du PC et accès à SRV-INTERNET"],
+      "indices": ["Un /30 contient exactement 2 adresses utilisables", "Chaque réseau directement connecté doit être annoncé", "La route par défaut est déjà diffusée par OSPF"],
+      "verif": "show ip ospf neighbor\nshow ip route ospf"
+    },
+    "pannes": [
+      {"titre": "Lyon n'accède plus à Paris", "sabotage": "Sur R-LYON, retire l'annonce de son LAN dans OSPF.", "code_sabotage": "router ospf 1\n no network 192.168.20.0 0.0.0.255 area 0", "symptome": "Les PC de Lyon joignent leur passerelle mais pas Paris.", "indices": ["Les voisins OSPF sont-ils toujours là ?", "Paris connaît-il le réseau de Lyon ?"], "solution": "Le réseau de Lyon n'est plus annoncé : R-PARIS ne sait pas y renvoyer les réponses.", "code_solution": "show ip route\nrouter ospf 1\n network 192.168.20.0 0.0.0.255 area 0"},
+      {"titre": "Internet coupé pour tous", "sabotage": "Sur R-PARIS, retire la route par défaut.", "code_sabotage": "no ip route 0.0.0.0 0.0.0.0 203.0.113.1", "symptome": "Les deux sites se joignent mais plus personne n'atteint SRV-INTERNET.", "indices": ["Où est la « sortie toutes directions » ?", "Lis la ligne « Gateway of last resort »"], "solution": "La route par défaut a disparu, donc aussi sa diffusion dans OSPF.", "code_solution": "show ip route\nip route 0.0.0.0 0.0.0.0 203.0.113.1"}
+    ],
+    "savoir": ["Je sais configurer un pool DHCP sur un routeur", "Je sais mettre en place OSPF et diffuser une route par défaut", "Je sais configurer le PAT vers Internet", "Je sais sécuriser l'administration (SSH, ACL sur les lignes vty)", "Je sais centraliser les journaux en Syslog et expliquer l'intérêt de la QoS"],
+    "situation": {
+      "ticket": "« Le site de Lyon se plaint : la visio avec Paris saccade tous les après-midi. » – Directeur d'agence",
+      "contexte": "Lien inter-sites de faible débit partagé par tous les usages.",
+      "attendu": ["Mesurer avant de conclure", "Identifier ce qui consomme le lien", "Proposer une solution technique et organisationnelle", "Rédiger la réponse"],
+      "corrige": ["Supervision SNMP du lien : saturation chaque après-midi.", "Cause : la synchronisation des sauvegardes et des fichiers démarre à 14 h.", "Solutions : déplacer la synchronisation la nuit, mettre en place une QoS prioritaire pour la voix et la visio, envisager une hausse de débit.", "Réponse : constat chiffré, actions immédiates, proposition budgétée."]
+    },
+    "jury": [
+      {"q": "Route statique ou OSPF ?", "reponse": "Statique pour un petit réseau stable ; OSPF quand il y a plusieurs chemins ou sites, car il s'adapte seul aux pannes."},
+      {"q": "Quelle différence entre NAT et PAT ?", "reponse": "Le NAT traduit une adresse en une autre ; le PAT fait partager une seule adresse publique à plusieurs postes grâce aux numéros de port."},
+      {"q": "Comment sécurises-tu l'accès d'administration d'un routeur ?", "reponse": "SSH uniquement, comptes locaux, enable secret, ACL sur les lignes vty limitée au réseau d'administration, bannière."},
+      {"q": "À quoi sert Syslog ?", "reponse": "À centraliser les journaux des équipements sur un serveur, pour les consulter et les conserver même si l'équipement redémarre."},
+      {"q": "Qu'apporte la QoS ?", "reponse": "Elle classe le trafic et donne la priorité aux flux sensibles au délai (voix, visio) quand le lien est saturé."}
+    ],
+    "pourquoi_module": ["La configuration de base protège chaque équipement avant d'en faire quoi que ce soit.", "On adresse le réseau étape par étape pour tester chaque lien avant d'ajouter le routage."],
+    "pourquoi_pratique": ["Le DHCP local évite de configurer chaque poste à la main, tout en gardant un DNS commun aux deux sites.", "OSPF apprend seul les réseaux de l'autre site ; la route par défaut indique la sortie vers Internet.", "Les routeurs sont des cibles : leur administration doit être chiffrée et réservée à un réseau de confiance.", "Les journaux centralisés racontent ce qui s'est passé pendant une coupure, même après redémarrage."],
+    "videos": {"dQHPj9EZCuk": 1, "pS5zp9eBeq8": 1}
+  },
+  "m14": {
+    "pret": [
+      {"q": "Qu'est-ce qu'un VLAN ?", "choix": ["Un réseau logique séparé sur un même switch", "Un câble spécial", "Un réseau Wi-Fi"], "bonne": 0, "revoir": "res-03"},
+      {"q": "Qu'est-ce qu'un port trunk ?", "choix": ["Un port qui transporte plusieurs VLAN", "Un port désactivé", "Un port pour l'imprimante"], "bonne": 0, "revoir": "cp4-02"},
+      {"q": "Pourquoi un relais DHCP est-il nécessaire ?", "choix": ["Les demandes DHCP en diffusion ne traversent pas les routeurs", "Pour aller plus vite", "Pour chiffrer le DHCP"], "bonne": 0, "revoir": "cp2-04"},
+      {"q": "Combien de bits compte une adresse IPv6 ?", "choix": ["32", "64", "128"], "bonne": 2, "revoir": "res-02"},
+      {"q": "Que fait un serveur RADIUS ?", "choix": ["Il authentifie les accès au réseau", "Il distribue les adresses", "Il sauvegarde les switchs"], "bonne": 0, "revoir": "cp4-03"}
+    ],
+    "analogies": [
+      {"notion": "VLAN", "image": "Plusieurs étages dans un même immeuble : même bâtiment, mais on ne passe d'un étage à l'autre que par l'ascenseur (le routage)."},
+      {"notion": "Trunk 802.1Q", "image": "Un ascenseur qui transporte les gens de tous les étages, chacun avec une étiquette indiquant son étage."},
+      {"notion": "Relais DHCP", "image": "Le facteur de l'étage qui porte la lettre « je cherche une adresse » jusqu'au bureau central, puis rapporte la réponse."},
+      {"notion": "802.1X", "image": "Un tourniquet à badge devant chaque prise réseau : pas de badge valide, pas d'accès."},
+      {"notion": "Port-security", "image": "Une place de parking réservée à deux voitures connues ; une troisième voiture déclenche la barrière."}
+    ],
+    "animations": ["dhcp-relais", "radius"],
+    "erreurs": [
+      {"symptome": "Les PC d'un VLAN ne joignent pas leur passerelle", "cause": "Le VLAN n'existe pas sur le switch d'accès, ou n'est pas autorisé sur le trunk.", "solution": "Vérifie les VLAN et les trunks sur chaque switch.", "code": "show vlan brief\nshow interfaces trunk"},
+      {"symptome": "Pas de routage entre VLAN", "cause": "ip routing n'est pas activé sur SW-CORE, ou l'interface VLAN est éteinte.", "solution": "Active le routage et vérifie les SVI.", "code": "ip routing\nshow ip interface brief | include Vlan"},
+      {"symptome": "Les PC d'un VLAN restent sans adresse", "cause": "ip helper-address absente sur la SVI, ou pool DHCP sans la bonne passerelle sur SRV-AAA.", "solution": "Ajoute le relais sur la SVI du VLAN et vérifie le pool correspondant.", "code": "show running-config interface vlan 10"},
+      {"symptome": "Les portables ne s'associent pas au Wi-Fi", "cause": "SSID, type de sécurité ou adresse RADIUS différents entre le point d'accès et le serveur AAA.", "solution": "Compare la configuration de AP-WIFI avec le client AAA déclaré sur SRV-AAA (même clé partagée)."},
+      {"symptome": "Un port passe en err-disabled", "cause": "Violation de port-security (trop d'adresses MAC).", "solution": "Retire l'intrus, puis réactive le port.", "code": "show port-security interface fa0/5\ninterface fa0/5\n shutdown\n no shutdown"}
+    ],
+    "paliers": {
+      "titre": "Créer un VLAN Invités isolé",
+      "objectif": "Un VLAN 40 Invités avec DHCP, qui accède à Internet mais pas aux autres VLAN.",
+      "guide": ["Crée le VLAN 40 sur les trois switchs et ajoute-le aux trunks", "Mets un port d'accès de SW-ACC1 dans le VLAN 40 avec un PC", "Crée la SVI 40 (192.168.40.1/24) avec un relais DHCP", "Crée le pool INVITES sur SRV-AAA", "Écris une ACL qui interdit 192.168.40.0/24 vers les réseaux internes et l'applique en entrée de la SVI 40"],
+      "indices": ["Un VLAN doit exister sur tous les switchs qu'il traverse", "L'ACL bloque d'abord les réseaux privés puis autorise le reste", "Une ACL s'applique en entrée (in) au plus près de la source"],
+      "verif": "show vlan brief\nshow access-lists"
+    },
+    "pannes": [
+      {"titre": "Un VLAN entier sans réseau", "sabotage": "Sur SW-ACC1, retire le VLAN 10 du trunk vers SW-CORE.", "code_sabotage": "interface g0/1\n switchport trunk allowed vlan remove 10", "symptome": "Les PC du VLAN 10 de SW-ACC1 n'ont plus d'adresse ni d'accès.", "indices": ["Le problème touche un VLAN sur un seul switch", "Quels VLAN passent sur le lien vers le cœur ?"], "solution": "Le VLAN 10 n'est plus autorisé sur le trunk.", "code_solution": "show interfaces trunk\ninterface g0/1\n switchport trunk allowed vlan add 10"},
+      {"titre": "Plus de DHCP dans un VLAN", "sabotage": "Retire le relais de la SVI 30.", "code_sabotage": "interface vlan 30\n no ip helper-address 192.168.20.10", "symptome": "Les nouveaux postes du VLAN 30 prennent une adresse 169.254.x.x.", "indices": ["Les autres VLAN reçoivent leurs adresses", "Qui transmet les demandes DHCP au serveur ?"], "solution": "Le relais DHCP manque sur la SVI 30.", "code_solution": "interface vlan 30\n ip helper-address 192.168.20.10"}
+    ],
+    "savoir": ["Je sais créer des VLAN, des trunks et des ports d'accès", "Je sais router entre VLAN avec un switch de niveau 3", "Je sais centraliser le DHCP avec des relais", "Je sais configurer un Wi-Fi WPA2-Entreprise avec RADIUS", "Je sais protéger les ports d'accès avec port-security"],
+    "situation": {
+      "ticket": "« Un prestataire a branché son PC sur une prise de la salle de réunion et a accédé au serveur de fichiers. Ça ne doit plus arriver. » – Direction",
+      "contexte": "Réseau à VLAN, salle de réunion dans le VLAN Postes, pas de contrôle d'accès aux prises.",
+      "attendu": ["Mesure immédiate", "Mesure durable", "Accès prévu pour les visiteurs", "Explication à la direction"],
+      "corrige": ["Immédiat : ports de la salle passés dans un VLAN Invités isolé (Internet seulement), ports inutilisés désactivés.", "Durable : 802.1X sur les prises avec RADIUS, VLAN attribué selon l'identité ; port-security en complément.", "Visiteurs : Wi-Fi invités séparé avec mot de passe changé régulièrement.", "Explication : ce qui s'est passé, ce qui est corrigé, le coût et le délai du 802.1X."]
+    },
+    "jury": [
+      {"q": "Pourquoi segmenter en VLAN ?", "reponse": "Pour séparer les usages (postes, serveurs, invités, administration), limiter la diffusion et filtrer les flux entre zones."},
+      {"q": "Comment un poste obtient-il une adresse d'un serveur DHCP situé dans un autre VLAN ?", "reponse": "La SVI de son VLAN relaie la demande en unicast vers le serveur grâce à ip helper-address."},
+      {"q": "Explique 802.1X en trois acteurs.", "reponse": "Le client (supplicant) s'identifie, le switch ou le point d'accès (authenticator) relaie, le serveur RADIUS (authentication server) accepte ou refuse et peut indiquer le VLAN."},
+      {"q": "Qu'est-ce qui change avec IPv6 ?", "reponse": "Adresses sur 128 bits, plus de diffusion (multicast), autoconfiguration des adresses, plus besoin de NAT."},
+      {"q": "IDS ou IPS ?", "reponse": "L'IDS détecte et alerte ; l'IPS est placé sur le chemin et peut bloquer le trafic malveillant."}
+    ],
+    "pourquoi_module": ["Chaque switch doit être nommé et protégé avant d'y créer des VLAN.", "Les VLAN doivent exister sur chaque switch et passer sur les trunks pour traverser le réseau.", "Les SVI servent de passerelles aux VLAN ; ip routing transforme le switch en routeur.", "Un seul serveur centralise adresses et authentification pour tout le réseau."],
+    "pourquoi_pratique": ["IPv6 se déploie à côté d'IPv4 : il faut savoir faire vivre les deux.", "Un DHCP central est plus simple à gérer qu'un serveur par VLAN ; les relais le rendent possible.", "WPA2-Entreprise identifie chaque personne au lieu d'un mot de passe Wi-Fi partagé par tous.", "Port-security bloque le branchement d'un appareil inconnu sur une prise."],
+    "videos": {"F1j3ZKiw7UA": 2, "2H7jZw-NAFM": 3}
+  },
+  "m15": {
+    "pret": [
+      {"q": "Quel compte faut-il pour joindre un poste au domaine ?", "choix": ["Un compte autorisé du domaine", "Le compte invité", "Aucun"], "bonne": 0, "revoir": "cp2-05"},
+      {"q": "Qu'est-ce qu'un correctif de sécurité ?", "choix": ["Une mise à jour qui corrige une faille", "Un antivirus", "Un nouveau logiciel"], "bonne": 0, "revoir": "win-01"},
+      {"q": "Comment applique-t-on un réglage à tous les postes d'un domaine ?", "choix": ["Avec une GPO", "Poste par poste", "Par e-mail"], "bonne": 0, "revoir": "ad-02"},
+      {"q": "Que recense l'agent GLPI ?", "choix": ["Le matériel et les logiciels du poste", "Les e-mails", "Les mots de passe"], "bonne": 0, "revoir": "glpi-01"},
+      {"q": "Qu'est-ce que BitLocker ?", "choix": ["Le chiffrement de disque de Windows", "Un pare-feu", "Un navigateur"], "bonne": 0, "revoir": "win-02"}
+    ],
+    "analogies": [
+      {"notion": "WSUS", "image": "Un entrepôt central : il commande les mises à jour une seule fois chez Microsoft, puis les distribue aux postes quand on le décide."},
+      {"notion": "Anneaux de déploiement", "image": "On goûte le plat avant de servir toute la table : quelques postes pilotes d'abord, tout le monde ensuite."},
+      {"notion": "Cycle de vie du poste", "image": "La vie d'une voiture de société : achat, attribution, entretien, revente ou casse, chaque étape notée dans le carnet."},
+      {"notion": "Audit de poste", "image": "Un contrôle technique : on vérifie les points obligatoires et chaque défaut devient une réparation à planifier."}
+    ],
+    "animations": ["wsus"],
+    "erreurs": [
+      {"symptome": "Le poste n'apparaît pas dans la console WSUS", "cause": "La GPO ne s'applique pas ou l'adresse du serveur est fausse (port 8530 oublié).", "solution": "Vérifie la clé de registre côté poste puis force la détection.", "code": "gpresult /r\nGet-ItemProperty HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\nwuauclt /detectnow"},
+      {"symptome": "Le poste est dans « Ordinateurs non attribués »", "cause": "Le ciblage côté client n'est pas activé dans la GPO ou dans WSUS.", "solution": "WSUS > Options > Ordinateurs : « Utiliser les paramètres de stratégie de groupe », et le nom du groupe exact dans la GPO.", "code": ""},
+      {"symptome": "La synchronisation WSUS échoue", "cause": "Le serveur n'a pas accès à Internet ou le DNS ne résout pas les serveurs Microsoft.", "solution": "Vérifie le redirecteur DNS du DC et l'accès sortant via pfSense.", "code": "Resolve-DnsName update.microsoft.com\nTest-NetConnection update.microsoft.com -Port 443"},
+      {"symptome": "Le disque F: se remplit très vite", "cause": "Trop de produits, de langues ou de classifications synchronisés.", "solution": "Ne garde que Windows 11, le français et les mises à jour de sécurité et critiques ; lance l'assistant de nettoyage.", "code": "Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles"}
+    ],
+    "paliers": {
+      "titre": "Déployer une mise à jour en deux anneaux",
+      "objectif": "Une mise à jour approuvée d'abord pour PILOTES, vérifiée, puis approuvée pour PRODUCTION avec une date limite.",
+      "guide": ["Approuve une mise à jour de sécurité pour PILOTES uniquement", "Sur le poste pilote, force la détection et installe", "Vérifie dans la console que l'état passe à « Installé »", "Attends 24 h fictives sans incident, puis approuve pour PRODUCTION avec une échéance", "Exporte le rapport d'état"],
+      "indices": ["Une approbation se fait par groupe d'ordinateurs", "L'échéance force l'installation à une date donnée"],
+      "verif": "Get-WindowsUpdateLog\nGet-HotFix | Sort InstalledOn -Desc | Select -First 3"
+    },
+    "pannes": [
+      {"titre": "Les postes ne trouvent plus WSUS", "sabotage": "Dans la GPO WSUS-Pilotes, remplace le port 8530 par 80.", "code_sabotage": "", "symptome": "Windows Update affiche une erreur de connexion au service de mise à jour.", "indices": ["Le poste applique-t-il la bonne adresse ?", "Sur quel port écoute WSUS ?"], "solution": "WSUS écoute sur 8530 : corrige l'adresse dans la GPO puis gpupdate /force.", "code_solution": "Get-ItemProperty HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate | Select WUServer"},
+      {"titre": "La console WSUS ne s'ouvre plus", "sabotage": "Arrête le pool d'applications WsusPool dans IIS.", "code_sabotage": "Stop-WebAppPool WsusPool", "symptome": "La console WSUS affiche une erreur de connexion au serveur.", "indices": ["WSUS fonctionne dans le serveur web IIS", "Regarde l'état des pools d'applications"], "solution": "Le pool WsusPool est arrêté. Redémarre-le et augmente sa mémoire s'il s'arrête souvent.", "code_solution": "Get-WebAppPoolState WsusPool\nStart-WebAppPool WsusPool"}
+    ],
+    "savoir": ["Je sais décrire et tracer le cycle de vie d'un poste", "Je sais installer WSUS et le limiter aux mises à jour utiles", "Je sais cibler des groupes d'ordinateurs par GPO", "Je sais déployer par anneaux et suivre l'état des postes", "Je sais écrire un script d'audit de poste"],
+    "situation": {
+      "ticket": "« Une faille critique de Windows est exploitée en ce moment. La direction veut savoir quand tous les postes seront protégés. » – RSSI",
+      "contexte": "Parc de 80 postes gérés par WSUS, groupes PILOTES (5 postes) et PRODUCTION.",
+      "attendu": ["Mesurer l'exposition actuelle", "Déployer vite sans casser la production", "Suivre et relancer les retardataires", "Rendre compte avec des chiffres"],
+      "corrige": ["Rapport WSUS : nombre de postes à qui manque le correctif.", "Approbation immédiate pour PILOTES, contrôle sous quelques heures.", "Approbation pour PRODUCTION avec échéance courte (48 h) et redémarrage annoncé.", "Postes absents ou en erreur : ticket individuel, intervention.", "Compte rendu : % de postes à jour chaque jour jusqu'à 100 %."]
+    },
+    "jury": [
+      {"q": "Pourquoi un serveur WSUS plutôt que Windows Update direct ?", "reponse": "Pour choisir quand et à qui chaque mise à jour est déployée, économiser la bande passante et avoir un rapport d'état de tout le parc."},
+      {"q": "Qu'est-ce qu'un déploiement par anneaux ?", "reponse": "On installe d'abord sur un petit groupe pilote, on vérifie, puis on généralise pour limiter l'impact d'une mise à jour défectueuse."},
+      {"q": "Que deviennent les postes en fin de vie ?", "reponse": "Effacement sécurisé des données, sortie de l'inventaire et de l'AD, recyclage par une filière agréée, tout tracé dans GLPI."},
+      {"q": "Que vérifie ton script d'audit ?", "reponse": "Version de Windows, derniers correctifs, état de Defender, état de BitLocker et espace disque."},
+      {"q": "MDT est retiré : quelles alternatives ?", "reponse": "Autopilot et Intune, Configuration Manager, ou des outils de déploiement par image comme WDS avec des images généralisées."}
+    ],
+    "pourquoi_module": ["WSUS gère les postes d'un domaine : il faut d'abord le domaine et un poste joint.", "Un disque séparé pour le contenu évite de remplir le disque système du serveur.", "Les groupes permettent de déployer d'abord sur quelques postes avant tout le parc."],
+    "pourquoi_pratique": ["Un parc bien suivi évite les postes oubliés, non garantis ou jamais renouvelés.", "La GPO dit au poste quel serveur interroger et dans quel groupe se ranger.", "Connaître MDT reste utile pour les parcs existants, mais l'avenir passe par Autopilot ou Configuration Manager.", "Un audit automatisé donne une photo fiable du poste en quelques secondes."],
+    "videos": {"Yhfrq41M_24": 1, "72zGvBsfkMk": 1}
+  },
+  "m08": {
+    "pret": [
+      {"q": "Que signifie le « C » de DICT ?", "choix": ["Confidentialité", "Contrôle", "Chiffrement"], "bonne": 0, "revoir": "sec-01"},
+      {"q": "Qu'est-ce que le hameçonnage ?", "choix": ["Un message piégé qui pousse à cliquer ou à donner ses identifiants", "Une panne de disque", "Un type de câble"], "bonne": 0, "revoir": "sec-01"},
+      {"q": "Qu'est-ce qu'un port ouvert ?", "choix": ["Un service qui accepte des connexions réseau", "Une prise réseau libre", "Un câble débranché"], "bonne": 0, "revoir": "cp4-04"},
+      {"q": "Que fait une stratégie de groupe (GPO) ?", "choix": ["Elle applique des réglages aux postes et utilisateurs", "Elle sauvegarde le serveur", "Elle installe Linux"], "bonne": 0, "revoir": "ad-02"},
+      {"q": "Qu'est-ce que la MFA ?", "choix": ["Une authentification avec au moins deux facteurs", "Un mot de passe très long", "Un antivirus"], "bonne": 0, "revoir": "sec-02"}
+    ],
+    "analogies": [
+      {"notion": "DICT", "image": "Pour un coffre-fort : on doit pouvoir l'ouvrir quand on en a besoin (D), son contenu ne doit pas être modifié (I), seuls les ayants droit y accèdent (C), et chaque ouverture est notée (T)."},
+      {"notion": "Moindre privilège", "image": "Un intérimaire reçoit le badge de son bureau, pas celui de la salle des coffres."},
+      {"notion": "Surface d'attaque", "image": "Le nombre de portes et fenêtres d'une maison : chaque ouverture inutile est une entrée possible pour un cambrioleur."},
+      {"notion": "Scan nmap", "image": "Faire le tour de sa propre maison en essayant chaque porte, pour savoir lesquelles sont ouvertes."},
+      {"notion": "MFA", "image": "Il faut la clé ET le code de l'alarme : voler l'un ne suffit pas."}
+    ],
+    "animations": ["hameconnage"],
+    "erreurs": [
+      {"symptome": "La stratégie de mot de passe ne s'applique pas", "cause": "Elle a été réglée dans une GPO liée à une OU : la stratégie de domaine ne se règle que dans la Default Domain Policy.", "solution": "Règle la longueur et le verrouillage dans la GPO liée au domaine, ou utilise une stratégie affinée (PSO).", "code": "Get-ADDefaultDomainPasswordPolicy"},
+      {"symptome": "La stratégie affinée n'a aucun effet", "cause": "Elle n'est appliquée à aucun groupe ou utilisateur.", "solution": "Applique la PSO au groupe des administrateurs et vérifie la stratégie effective.", "code": "Add-ADFineGrainedPasswordPolicySubject PSO-Admins -Subjects \"Admins du domaine\"\nGet-ADUserResultantPasswordPolicy administrateur"},
+      {"symptome": "nmap ne trouve aucun port sur le serveur", "cause": "Le pare-feu Windows bloque les sondes, ou le scan cible la mauvaise adresse.", "solution": "Vérifie l'adresse, puis compare avec un scan sans test de ping préalable.", "code": "nmap -Pn -sV 192.168.10.10"},
+      {"symptome": "Un logiciel ne marche plus après la désactivation de SMBv1", "cause": "Le logiciel ou un vieux copieur utilise encore SMBv1.", "solution": "Ne réactive pas SMBv1 : mets à jour l'appareil ou isole-le, et documente l'exception.", "code": "Get-SmbServerConfiguration | Select EnableSMB1Protocol"}
+    ],
+    "paliers": {
+      "titre": "Réduire l'exposition du serveur Linux",
+      "objectif": "SRV-LNX01 n'expose plus que SSH (par clé) et HTTP, prouvé par un scan avant/après.",
+      "guide": ["Scanne SRV-LNX01 et enregistre le résultat", "Liste les services à l'écoute sur le serveur", "Désinstalle ou arrête ceux qui sont inutiles", "Active ufw avec SSH et HTTP uniquement", "Coupe la connexion SSH par mot de passe après avoir installé ta clé", "Refais le scan et compare"],
+      "indices": ["ss -tulpn montre qui écoute", "Un service inutile se désactive avec systemctl disable --now", "nmap -oN enregistre le résultat dans un fichier"],
+      "verif": "sudo ss -tulpn\nnmap -sV -oN apres.txt 192.168.10.30"
+    },
+    "pannes": [
+      {"titre": "Un compte se bloque tout seul", "sabotage": "Sur le poste, enregistre un lecteur réseau avec un ancien mot de passe de l'utilisateur de test, puis change son mot de passe.", "code_sabotage": "", "symptome": "Le compte de test se verrouille plusieurs fois par jour sans que l'utilisateur se trompe.", "indices": ["Quel événement signale un verrouillage ?", "Quel poste envoie les mauvais mots de passe ?"], "solution": "Un identifiant enregistré envoie l'ancien mot de passe. Retrouve le poste dans l'événement 4740, supprime l'identifiant enregistré.", "code_solution": "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4740} -MaxEvents 3 | Format-List\ncmdkey /list"},
+      {"titre": "Un port inattendu est ouvert", "sabotage": "Installe un serveur FTP sur SRV-LNX01.", "code_sabotage": "sudo apt install -y vsftpd", "symptome": "Le scan nmap montre le port 21 ouvert alors que personne n'en a besoin.", "indices": ["Quel programme écoute sur le port 21 ?", "Un service inutile doit disparaître, pas seulement être caché"], "solution": "vsftpd a été installé. Supprime-le et refais le scan.", "code_solution": "sudo ss -tlnp | grep :21\nsudo apt purge -y vsftpd"}
+    ],
+    "savoir": ["Je sais expliquer les objectifs DICT et le moindre privilège", "Je sais mettre en place une stratégie de mot de passe et une stratégie affinée", "Je sais appliquer les premières mesures correctives d'un poste et d'un serveur", "Je sais mesurer l'exposition d'un système avec nmap, sur mes propres systèmes", "Je sais sensibiliser un utilisateur avec des messages simples"],
+    "situation": {
+      "ticket": "« J'ai cliqué sur un lien dans un mail de livraison et j'ai tapé mon mot de passe. Je crois que c'était une arnaque. » – Sophie, assistante",
+      "contexte": "Compte du domaine, messagerie Microsoft 365, MFA non activée.",
+      "attendu": ["Réagir vite et sans culpabiliser", "Contenir le risque", "Vérifier ce qui a pu se passer", "Éviter que ça recommence"],
+      "corrige": ["Remercier Sophie de l'avoir signalé vite : c'est le bon réflexe.", "Changer immédiatement son mot de passe et fermer ses sessions actives ; activer la MFA.", "Vérifier les connexions récentes et les règles de transfert de sa messagerie ; isoler le poste si une pièce jointe a été ouverte.", "Signaler le message pour le bloquer chez tout le monde, prévenir le RSSI.", "Sensibilisation courte de l'équipe avec cet exemple réel, sans nommer Sophie."]
+    },
+    "jury": [
+      {"q": "Que retiens-tu d'une bonne politique de mot de passe ?", "reponse": "La longueur avant la complexité, un mot de passe unique par service, un gestionnaire de mots de passe et la MFA."},
+      {"q": "Pourquoi désactiver SMBv1 ?", "reponse": "C'est un protocole ancien et vulnérable, utilisé notamment par le rançongiciel WannaCry."},
+      {"q": "Dans quel cadre as-tu le droit de scanner ?", "reponse": "Uniquement sur mes propres systèmes ou avec une autorisation écrite : scanner un système sans autorisation est illégal."},
+      {"q": "Qu'est-ce qu'une stratégie de mot de passe affinée ?", "reponse": "Une règle différente de celle du domaine, appliquée à un groupe précis, par exemple 16 caractères pour les administrateurs."},
+      {"q": "Quelles sont tes trois premières mesures sur un poste exposé ?", "reponse": "Appliquer les correctifs, retirer les droits administrateur inutiles, vérifier pare-feu et antivirus actifs."}
+    ],
+    "pourquoi_module": ["Les règles de mot de passe et les GPO de sécurité se gèrent dans le domaine.", "nmap sert à mesurer l'exposition de ses propres machines, comme le ferait un attaquant.", "Un compte de test évite de verrouiller ou de dégrader le compte administrateur."],
+    "pourquoi_pratique": ["Penser en DICT oblige à voir ce que chaque panne ou attaque ferait vraiment perdre.", "Les comptes administrateurs sont les plus visés : ils méritent une règle plus stricte.", "Une session laissée ouverte est une porte ouverte à qui passe devant le poste.", "Ces trois mesures bloquent une grande partie des attaques courantes.", "Comparer avant/après prouve l'effet du durcissement avec des faits."],
+    "videos": {"oQbO_z9Fvro": 1, "SSq4MmYdni8": 3}
+  }
+}

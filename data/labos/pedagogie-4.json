@@ -1,0 +1,248 @@
+{
+  "m19": {
+    "pret": [
+      {"q": "Quelle commande liste les membres du groupe Admins du domaine ?", "choix": ["Get-ADGroupMember \"Admins du domaine\"", "net view", "whoami"], "bonne": 0, "revoir": "cp2-02"},
+      {"q": "Que montre nmap -sV ?", "choix": ["Les ports ouverts et la version des services", "Les utilisateurs connectés", "Les mises à jour"], "bonne": 0, "revoir": "m08"},
+      {"q": "Pourquoi « Tout le monde : contrôle total » sur un partage est dangereux ?", "choix": ["N'importe quel compte peut lire, modifier ou supprimer", "Cela ralentit le serveur", "Ce n'est pas dangereux"], "bonne": 0, "revoir": "cp2-03"},
+      {"q": "Que contient un plan de sauvegarde ?", "choix": ["Données, fréquence, type, rétention, emplacement, RPO/RTO, dernier test", "La liste des postes", "Les mots de passe"], "bonne": 0, "revoir": "m12"},
+      {"q": "Qu'est-ce qu'une image de poste généralisée ?", "choix": ["Un modèle Windows passé par Sysprep, prêt à déployer", "Une capture d'écran", "Un poste sans Windows"], "bonne": 0, "revoir": "m10"}
+    ],
+    "analogies": [
+      {"notion": "Audit", "image": "Un état des lieux d'appartement : on fait le tour de chaque pièce avec une grille, on note les défauts, puis on décide de l'ordre des réparations."},
+      {"notion": "Priorisation", "image": "Aux urgences, on traite d'abord l'hémorragie, pas l'entorse : le risque le plus grave passe en premier."},
+      {"notion": "Compte à privilèges", "image": "Le passe-partout de l'immeuble : il doit être rare, nominatif, bien rangé et jamais prêté."},
+      {"notion": "Plan de supervision", "image": "La liste des capteurs d'une maison connectée : où ils sont, à partir de quand ils sonnent, et qui reçoit l'alerte."}
+    ],
+    "animations": ["audit"],
+    "erreurs": [
+      {"symptome": "L'audit oublie des machines", "cause": "On a audité ce qu'on connaissait au lieu de découvrir le réseau.", "solution": "Commence par un scan de découverte de toute la plage, puis compare avec l'inventaire.", "code": "nmap -sn 192.168.10.0/24"},
+      {"symptome": "Le compte admin2 revient après suppression", "cause": "Une tâche ou un script le recrée, ou la suppression a été faite sur un snapshot ancien.", "solution": "Cherche les tâches planifiées et scripts au démarrage, désactive puis supprime le compte.", "code": "Get-ScheduledTask | Where State -ne Disabled\nGet-ADUser admin2 -Properties whenCreated"},
+      {"symptome": "Le nouveau poste déployé ne reçoit pas les GPO", "cause": "Il est resté dans le conteneur Computers par défaut, non lié aux GPO.", "solution": "Déplace-le dans l'OU des postes et relance gpupdate.", "code": "Get-ADComputer CLI-W11-02 | Move-ADObject -TargetPath \"OU=Postes,DC=ad-lab,DC=test\""},
+      {"symptome": "Trop d'alertes Zabbix inutiles", "cause": "Seuils trop bas ou éléments sans importance supervisés.", "solution": "Revois chaque seuil avec son responsable : une alerte doit toujours appeler une action.", "code": ""}
+    ],
+    "paliers": {
+      "titre": "Rédiger le rapport d'audit",
+      "objectif": "Un rapport de 2 pages : synthèse pour la direction, tableau des faiblesses priorisées et plan d'action daté.",
+      "guide": ["Liste chaque constat avec sa preuve (commande et résultat)", "Pour chacun, note impact et probabilité de 1 à 3", "Trie par score décroissant", "Propose une action, un responsable et une date", "Écris 5 lignes de synthèse compréhensibles sans être technicien"],
+      "indices": ["Un constat sans preuve est contestable", "La direction lit d'abord la synthèse et le top 3"],
+      "verif": ""
+    },
+    "pannes": [
+      {"titre": "Faiblesse cachée n°4", "sabotage": "Demande à un camarade d'ajouter une faiblesse sans te dire laquelle (par exemple un compte avec « Le mot de passe n'expire jamais » et membre d'un groupe sensible).", "code_sabotage": "", "symptome": "Rien de visible : c'est à ton audit de la trouver.", "indices": ["Liste les comptes dont le mot de passe n'expire jamais", "Liste tous les groupes à privilèges, pas seulement Admins du domaine"], "solution": "Search-ADAccount et l'examen des groupes à privilèges révèlent le compte.", "code_solution": "Search-ADAccount -PasswordNeverExpires\nGet-ADGroupMember \"Administrateurs\" -Recursive"},
+      {"titre": "Un service exposé à corriger", "sabotage": "Active le Bureau à distance sur le poste client et autorise-le à tout le réseau.", "code_sabotage": "Set-ItemProperty 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server' fDenyTSConnections 0\nEnable-NetFirewallRule -DisplayGroup \"Bureau à distance\"", "symptome": "Le scan montre le port 3389 ouvert sur un poste utilisateur.", "indices": ["Un poste utilisateur doit-il accepter des connexions RDP ?", "Qui en a vraiment besoin ?"], "solution": "Désactive RDP ou limite-le par pare-feu au réseau d'administration, et documente la règle.", "code_solution": "Test-NetConnection 192.168.10.20 -Port 3389"}
+    ],
+    "savoir": ["Je sais auditer une infrastructure de façon méthodique et prouvée", "Je sais prioriser les faiblesses selon le risque", "Je sais construire un plan de sauvegarde complet et le tester", "Je sais déployer un poste conforme à partir d'une image", "Je sais préparer un plan de supervision utile"],
+    "situation": {
+      "ticket": "« Nous rachetons une petite société. Avant de relier son réseau au nôtre, dites-nous si c'est sûr. » – Direction",
+      "contexte": "Tu découvres l'infrastructure de la société rachetée (celle du labo, avec ses faiblesses).",
+      "attendu": ["Auditer sans rien casser", "Évaluer et prioriser les risques", "Recommander les conditions de raccordement", "Présenter à la direction"],
+      "corrige": ["Audit en lecture seule : découverte réseau, comptes à privilèges, partages, ports, sauvegardes, journaux.", "Constats : admin2 faible et administrateur du domaine, partage Commun ouvert à tous, SSH exposé à tout le réseau, pas de test de restauration.", "Avant raccordement : corriger les trois faiblesses, mettre en place sauvegarde testée et supervision, puis raccordement via pare-feu avec matrice des flux.", "Présentation : synthèse, top 3 des risques, délai et coût de mise en conformité."]
+    },
+    "jury": [
+      {"q": "Comment déroules-tu un audit ?", "reponse": "Inventaire et découverte, comptes à privilèges, partages et droits, services exposés, sauvegardes, journaux ; chaque constat est prouvé puis priorisé."},
+      {"q": "Pourquoi prioriser plutôt que tout corriger ?", "reponse": "Les ressources sont limitées : on traite d'abord ce qui combine fort impact et forte probabilité."},
+      {"q": "Que vérifies-tu sur un poste qui vient d'être déployé ?", "reponse": "Jonction au domaine, OU correcte, GPO appliquées, logiciels standard, agent d'inventaire, BitLocker, mises à jour."},
+      {"q": "Qu'est-ce qu'une bonne alerte de supervision ?", "reponse": "Une alerte qui demande une action, arrive à la bonne personne, avec un seuil réfléchi ; sinon on finit par les ignorer."},
+      {"q": "Quelles faiblesses as-tu trouvées et comment les as-tu corrigées ?", "reponse": "Compte admin2 à mot de passe faible retiré des admins puis supprimé ; partage Commun limité aux groupes concernés selon AGDLP ; SSH restreint au réseau d'administration avec ufw."}
+    ],
+    "pourquoi_module": ["Le domaine et le poste forment l'infrastructure à auditer.", "Des faiblesses connues permettent de vérifier que ton audit les détecte toutes.", "Le corrigé à part évite de biaiser ton audit : tu cherches comme si tu ne savais rien."],
+    "pourquoi_pratique": ["Un audit méthodique ne dépend pas de la chance : chaque domaine est vérifié.", "Un plan de sauvegarde non testé n'est qu'une intention.", "Déployer à partir d'une image garantit des postes identiques et conformes.", "Préparer la supervision avant la mise en production évite de découvrir les pannes par les utilisateurs."],
+    "videos": {"WCXrwHIsdsY": 0, "DBPMoBDUiTU": 2}
+  },
+  "m20": {
+    "pret": [
+      {"q": "Par quoi commence un projet d'infrastructure ?", "choix": ["Le schéma et le plan d'adressage", "L'installation des serveurs", "Le choix des fonds d'écran"], "bonne": 0, "revoir": "cp4-01"},
+      {"q": "Qui doit être le DNS des postes d'un domaine ?", "choix": ["Le contrôleur de domaine", "Un DNS public", "La box Internet"], "bonne": 0, "revoir": "m04"},
+      {"q": "Où installe-t-on GLPI ?", "choix": ["Sur un serveur web avec PHP et une base de données", "Sur chaque poste", "Sur le pare-feu"], "bonne": 0, "revoir": "cp3-04"},
+      {"q": "Pourquoi prendre un snapshot à chaque étape validée ?", "choix": ["Pour revenir à un état sain si l'étape suivante casse tout", "Pour économiser de la place", "C'est obligatoire"], "bonne": 0, "revoir": "m09"},
+      {"q": "Que doit contenir une documentation technique ?", "choix": ["Schéma, adresses, configurations, procédures et captures", "Seulement les mots de passe", "Rien, le labo suffit"], "bonne": 0, "revoir": "sup-01"}
+    ],
+    "analogies": [
+      {"notion": "Projet par étapes", "image": "Construire une maison : fondations (réseau), murs (AD, DNS), toit (services), puis équipements ; on ne pose pas le toit avant les murs."},
+      {"notion": "Plan d'adressage", "image": "Le plan de numérotation des rues d'un lotissement, fait avant de construire, pour que chaque maison ait son adresse sans doublon."},
+      {"notion": "Documentation", "image": "Le carnet d'entretien de la maison : le prochain occupant sait où sont les compteurs et ce qui a été fait."}
+    ],
+    "animations": ["dhcp", "dns", "kerberos"],
+    "erreurs": [
+      {"symptome": "Conflit d'adresses entre deux machines", "cause": "Plan d'adressage non respecté ou plage DHCP qui recouvre les adresses fixes.", "solution": "Sépare clairement adresses fixes (serveurs, .1 à .49) et plage DHCP (.100 à .200).", "code": "arp -a\nGet-DhcpServerv4Scope | Select StartRange, EndRange"},
+      {"symptome": "Tout dépend d'un serveur qui a planté", "cause": "Étapes enchaînées sans snapshot ni sauvegarde.", "solution": "Reviens au dernier snapshot validé et reprends ; garde un snapshot par étape.", "code": ""},
+      {"symptome": "La documentation ne correspond plus au labo", "cause": "Documentation écrite à la fin, de mémoire.", "solution": "Documente au fil de l'eau : chaque étape validée = une section avec captures et commandes.", "code": ""},
+      {"symptome": "Le jury ne comprend pas l'architecture", "cause": "Pas de schéma lisible ou trop de détails dès le début.", "solution": "Commence la présentation par un schéma simple, puis zoome sur chaque partie.", "code": ""}
+    ],
+    "paliers": {
+      "titre": "Mener le projet complet",
+      "objectif": "L'infrastructure de ton entreprise fictive, documentée, avec les 9 étapes validées.",
+      "guide": ["Rédige la fiche de l'entreprise : sites, effectifs, services", "Fais le schéma et le plan d'adressage", "Réalise chaque étape et valide-la avec une vérification écrite", "Prends un snapshot nommé après chaque étape", "Assemble la documentation et prépare une présentation de 10 minutes"],
+      "indices": ["Reprends les labos des modules précédents comme briques", "Une étape n'est validée que si sa vérification passe"],
+      "verif": ""
+    },
+    "pannes": [
+      {"titre": "Panne surprise du jury", "sabotage": "Demande à un camarade de couper un service au hasard dans ton infrastructure (DNS, DHCP, pare-feu, agent…) sans te dire lequel.", "code_sabotage": "", "symptome": "Un utilisateur signale « Rien ne marche » sans plus de précision.", "indices": ["Remonte les couches : lien, adresse IP, passerelle, DNS, service", "Ta supervision a-t-elle vu quelque chose ?"], "solution": "Méthode : reproduire, isoler la couche en cause, corriger, vérifier, documenter.", "code_solution": "ipconfig /all\nping 192.168.10.1\nnslookup ad-lab.test"},
+      {"titre": "Restauration d'urgence", "sabotage": "Supprime la VM du serveur GLPI (après l'avoir sauvegardée).", "code_sabotage": "", "symptome": "GLPI n'existe plus.", "indices": ["Ta sauvegarde est-elle complète ?", "Combien de temps la restauration prend-elle ?"], "solution": "Restaure à partir de ta sauvegarde en suivant ton PRA et mesure le temps : c'est ton RTO réel.", "code_solution": ""}
+    ],
+    "savoir": ["Je sais concevoir une infrastructure à partir d'un besoin", "Je sais mener un projet par étapes validées", "Je sais intégrer réseau, AD, Linux, GLPI, sauvegarde et supervision", "Je sais documenter au fil de l'eau", "Je sais présenter mon infrastructure à un jury"],
+    "situation": {
+      "ticket": "« Nous ouvrons une agence de 25 personnes dans 3 semaines. Il nous faut tout : réseau, comptes, postes, sauvegardes. » – Gérant",
+      "contexte": "Budget limité, un seul technicien (toi), pas d'existant.",
+      "attendu": ["Recueillir le besoin", "Proposer une architecture et un planning", "Réaliser par étapes", "Livrer documentation et procédures"],
+      "corrige": ["Besoin : effectifs, métiers, applications, impressions, accès distant, données sensibles, budget.", "Architecture : pare-feu, VLAN Postes/Serveurs/Invités, un DC (deux si possible), serveur de fichiers, GLPI, sauvegarde 3-2-1, supervision.", "Planning sur 3 semaines selon les 9 étapes, avec validation du gérant aux jalons.", "Livrables : schéma, plan d'adressage, comptes et OU, procédures (arrivée, départ, sauvegarde, incident)."]
+    },
+    "jury": [
+      {"q": "Pourquoi cet ordre d'étapes ?", "reponse": "Chaque étape s'appuie sur la précédente : sans réseau pas de domaine, sans domaine pas de GPO ni de postes gérés."},
+      {"q": "Comment as-tu validé chaque étape ?", "reponse": "Par une vérification écrite et reproductible (commande et résultat attendu), puis un snapshot."},
+      {"q": "Que ferais-tu différemment en production ?", "reponse": "Doubler le contrôleur de domaine, externaliser une copie des sauvegardes, séparer les comptes d'administration et chiffrer les postes."},
+      {"q": "Comment ta documentation aide-t-elle un collègue ?", "reponse": "Il retrouve le schéma, les adresses, les configurations et les procédures sans dépendre de moi."},
+      {"q": "Quelle difficulté as-tu rencontrée et comment l'as-tu résolue ?", "reponse": "Réponse personnelle : décrire le symptôme, la démarche de diagnostic, la cause et la correction."}
+    ],
+    "pourquoi_module": ["Le plan avant l'installation évite les conflits d'adresses et les réinstallations.", "Tester le réseau dans Packet Tracer coûte moins cher que de le refaire dans les VM.", "Chaque snapshot est un point de retour sûr si l'étape suivante échoue."],
+    "pourquoi_pratique": ["Valider une étape à la fois permet de savoir exactement où se trouve une erreur."],
+    "videos": {"dzmONPLGaME": 0, "2odgH_nD_G0": 0}
+  },
+  "m21": {
+    "pret": [
+      {"q": "Pourquoi deux contrôleurs de domaine ?", "choix": ["Pour que l'annuaire et le DNS continuent si l'un tombe", "Pour aller deux fois plus vite", "C'est obligatoire dès 10 postes"], "bonne": 0, "revoir": "m18"},
+      {"q": "Que fait un relais DHCP ?", "choix": ["Il transmet les demandes DHCP d'un VLAN vers un serveur central", "Il crée des VLAN", "Il remplace le DNS"], "bonne": 0, "revoir": "m14"},
+      {"q": "Quel VLAN pour les visiteurs ?", "choix": ["Un VLAN Invités isolé avec accès Internet seulement", "Le VLAN des serveurs", "Le même que les postes"], "bonne": 0, "revoir": "res-03"},
+      {"q": "Que vérifie dcdiag ?", "choix": ["La santé d'un contrôleur de domaine", "Les disques", "Le Wi-Fi"], "bonne": 0, "revoir": "cp2-01"},
+      {"q": "Qu'est-ce que le basculement DHCP ?", "choix": ["Deux serveurs DHCP qui se partagent ou se secourent pour une même étendue", "Un changement de VLAN", "Une sauvegarde"], "bonne": 0, "revoir": "cp2-04"}
+    ],
+    "analogies": [
+      {"notion": "Réplication AD", "image": "Deux secrétaires qui tiennent le même registre et se transmettent chaque modification : si l'une est absente, l'autre a tout."},
+      {"notion": "Basculement DHCP", "image": "Deux guichets qui distribuent les mêmes tickets : si l'un ferme, l'autre continue sans doublon."},
+      {"notion": "Convention de nommage", "image": "Les plaques d'immatriculation : un format commun qui dit tout de suite de quoi on parle."}
+    ],
+    "animations": ["dhcp-relais", "kerberos"],
+    "erreurs": [
+      {"symptome": "repadmin signale des échecs de réplication", "cause": "DNS mal configuré : chaque DC doit pointer vers l'autre puis vers lui-même.", "solution": "Corrige le DNS des cartes des deux DC, puis force la réplication.", "code": "repadmin /replsummary\nrepadmin /syncall /AdeP"},
+      {"symptome": "Le basculement DHCP refuse de se créer", "cause": "Heure différente entre les deux serveurs ou étendue absente sur le premier.", "solution": "Synchronise l'heure, crée l'étendue sur DC01 seulement, puis le basculement vers DC02.", "code": "w32tm /query /status\nAdd-DhcpServerv4Failover -Name FO -PartnerServer SRV-DC02 -ScopeId 192.168.10.0 -SharedSecret '...'"},
+      {"symptome": "Le serveur DHCP n'est pas autorisé", "cause": "Un DHCP Windows dans un domaine doit être autorisé dans l'AD.", "solution": "Autorise-le.", "code": "Add-DhcpServerInDC -DnsName srv-dc01.ad-lab.test"},
+      {"symptome": "Les postes d'un VLAN ne reçoivent pas d'adresse", "cause": "Pas de relais DHCP sur la passerelle de ce VLAN.", "solution": "Ajoute ip helper-address vers les deux serveurs DHCP.", "code": "ip helper-address 192.168.10.10\nip helper-address 192.168.10.11"}
+    ],
+    "paliers": {
+      "titre": "Organiser l'annuaire de la PME",
+      "objectif": "Une arborescence d'OU par site et service, des groupes AGDLP, et 3 GPO de base appliquées et vérifiées.",
+      "guide": ["Dessine l'arborescence : Entreprise > Utilisateurs > Services, Ordinateurs > Postes/Serveurs", "Crée-la en PowerShell à partir d'un fichier CSV", "Crée les groupes GG_ par service et DL_ par ressource", "Crée 3 GPO : mot de passe/verrouillage, mappage des lecteurs, fond d'écran légal", "Vérifie avec gpresult sur un poste de chaque service"],
+      "indices": ["Les GPO de postes se lient aux OU d'ordinateurs, celles d'utilisateurs aux OU d'utilisateurs", "Import-Csv + New-ADOrganizationalUnit dans une boucle"],
+      "verif": "Get-ADOrganizationalUnit -Filter * | Select DistinguishedName\ngpresult /r"
+    },
+    "pannes": [
+      {"titre": "DC02 ne réplique plus", "sabotage": "Sur SRV-DC02, mets un DNS faux sur la carte réseau.", "code_sabotage": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 9.9.9.9", "symptome": "Un compte créé sur DC01 n'apparaît pas sur DC02.", "indices": ["La réplication s'appuie sur le DNS", "repadmin donne le détail des échecs"], "solution": "DC02 ne trouve plus son partenaire. Remets 192.168.10.10 puis 127.0.0.1.", "code_solution": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.10,127.0.0.1\nrepadmin /syncall /AdeP"},
+      {"titre": "Un DC est arrêté", "sabotage": "Éteins SRV-DC01.", "code_sabotage": "", "symptome": "Normalement, rien ne doit se voir côté utilisateurs.", "indices": ["Ouverture de session, DNS et DHCP marchent-ils toujours ?", "C'est le test de ta redondance"], "solution": "Si tout fonctionne grâce à DC02, la redondance est validée. Sinon, vérifie le DNS secondaire des postes et le basculement DHCP.", "code_solution": "nltest /dsgetdc:ad-lab.test\nipconfig /renew"}
+    ],
+    "savoir": ["Je sais concevoir un réseau local avec VLAN et plan d'adressage", "Je sais déployer deux contrôleurs de domaine qui répliquent", "Je sais mettre en place un DHCP en basculement avec relais", "Je sais organiser OU, groupes et GPO de base", "Je sais vérifier la santé de l'ensemble"],
+    "situation": {
+      "ticket": "« Le contrôleur de domaine principal a grillé ce matin. Les utilisateurs travaillent-ils encore ? » – Gérant",
+      "contexte": "Architecture du module : deux DC, DHCP en basculement.",
+      "attendu": ["Constater l'impact réel", "Vérifier que DC02 assure tout", "Planifier le remplacement", "Rassurer le gérant"],
+      "corrige": ["Tests : ouverture de session, DNS, nouvelle adresse DHCP : tout fonctionne via DC02.", "Vérifier les rôles FSMO : s'ils étaient sur DC01 et que la panne est définitive, les saisir sur DC02.", "Remplacement : nouveau serveur, promotion en DC, nettoyage des métadonnées de l'ancien.", "Message : aucune interruption grâce à la redondance, remplacement planifié."]
+    },
+    "jury": [
+      {"q": "Pourquoi deux DC qui sont aussi DNS ?", "reponse": "Pour que l'authentification et la résolution de noms continuent si l'un tombe : ce sont deux services dont tout dépend."},
+      {"q": "Comment vérifies-tu la réplication ?", "reponse": "Avec repadmin /replsummary et en créant un objet sur un DC pour le voir apparaître sur l'autre."},
+      {"q": "Quels VLAN as-tu prévus et pourquoi ?", "reponse": "Postes, Serveurs et Invités, pour séparer les usages et filtrer les flux entre eux."},
+      {"q": "Que sont les rôles FSMO ?", "reponse": "Cinq rôles d'opérations uniques dans la forêt et le domaine, tenus par un seul DC à la fois (maître de schéma, d'attribution de noms, RID, PDC, infrastructure)."},
+      {"q": "Quelle convention de nommage as-tu choisie ?", "reponse": "Type-rôle-numéro, par exemple SRV-DC01, CLI-W11-01, pour reconnaître le rôle de chaque machine."}
+    ],
+    "pourquoi_module": ["Maquetter le réseau d'abord révèle les erreurs de VLAN et de routage avant d'installer les serveurs.", "Un plan d'adressage validé évite de devoir changer les adresses de serveurs déjà en production."],
+    "pourquoi_pratique": ["Chaque vérification prouve qu'une brique fonctionne avant de construire la suivante."],
+    "videos": {"EbRTDo4rUfc": 0, "-XUO_BeGRI8": 0}
+  },
+  "m22": {
+    "pret": [
+      {"q": "Qu'est-ce qu'un réseau d'administration ?", "choix": ["Un réseau réservé aux postes des administrateurs", "Le Wi-Fi des visiteurs", "Internet"], "bonne": 0, "revoir": "sec-02"},
+      {"q": "Que montre ss -tulpn ?", "choix": ["Les ports en écoute et les programmes associés", "Les utilisateurs", "Les disques"], "bonne": 0, "revoir": "lin-02"},
+      {"q": "Que fait Samba ?", "choix": ["Il partage des fichiers Linux avec des postes Windows", "Il chiffre le disque", "Il distribue des adresses"], "bonne": 0, "revoir": "cp3-03"},
+      {"q": "Pourquoi enregistrer le serveur dans le DNS ?", "choix": ["Pour l'atteindre par son nom", "Pour le sauvegarder", "Pour le mettre à jour"], "bonne": 0, "revoir": "res-05"},
+      {"q": "Où envoyer les journaux d'un serveur ?", "choix": ["Vers un serveur central de journaux", "Nulle part", "Par e-mail à tout le monde"], "bonne": 0, "revoir": "m11"}
+    ],
+    "analogies": [
+      {"notion": "Réseau d'administration", "image": "L'entrée du personnel d'un magasin : les clients n'y passent pas, seuls les employés autorisés l'empruntent."},
+      {"notion": "Journaux centralisés", "image": "La boîte noire d'un avion gardée hors de l'avion : même si le serveur est détruit ou piraté, le récit de ce qui s'est passé reste."},
+      {"notion": "Pare-feu par réseau source", "image": "Un portier qui laisse entrer les clients par la porte du magasin, mais les livreurs seulement par le quai."}
+    ],
+    "animations": ["ssh-cle", "syslog"],
+    "erreurs": [
+      {"symptome": "Plus d'accès SSH après la restriction au réseau ADM", "cause": "La règle d'autorisation du réseau ADM est absente ou pfSense ne route pas ADM vers les serveurs.", "solution": "Vérifie d'abord la règle pfSense ADM → serveurs, puis la règle ufw sur la source 192.168.99.0/24.", "code": "sudo ufw status numbered\nsudo ufw allow from 192.168.99.0/24 to any port 22 proto tcp"},
+      {"symptome": "Le partage Samba refuse le mot de passe", "cause": "L'utilisateur n'existe pas dans la base Samba.", "solution": "Ajoute-le avec smbpasswd.", "code": "sudo smbpasswd -a tech\ntestparm"},
+      {"symptome": "Le serveur central ne reçoit pas les journaux", "cause": "rsyslog n'envoie pas, ou le serveur central n'écoute pas sur 514.", "solution": "Ajoute la ligne d'envoi et vérifie l'écoute.", "code": "echo '*.* @@192.168.10.40:514' | sudo tee /etc/rsyslog.d/90-central.conf\nsudo systemctl restart rsyslog\nlogger test-depuis-srv-lnx01"},
+      {"symptome": "nslookup srv-lnx01 échoue", "cause": "Enregistrement A absent ou poste qui n'interroge pas le DNS du domaine.", "solution": "Crée l'enregistrement sur le DC et vérifie le DNS du client.", "code": "Add-DnsServerResourceRecordA -ZoneName ad-lab.test -Name srv-lnx01 -IPv4Address 192.168.10.30"}
+    ],
+    "paliers": {
+      "titre": "Contrôler l'intégration du serveur",
+      "objectif": "Une check-list prouvée : nom DNS, ports ouverts justifiés, SSH réservé à ADM, journaux centralisés, agent de supervision actif.",
+      "guide": ["Liste les ports en écoute et justifie chacun", "Teste SSH depuis ADM (doit marcher) et depuis le LAN (doit échouer)", "Génère un message de test et retrouve-le sur le serveur central", "Vérifie l'agent dans la supervision", "Rédige la fiche du serveur"],
+      "indices": ["Un port non justifié est un port à fermer", "logger écrit un message dans les journaux"],
+      "verif": "sudo ss -tulpn\nlogger CONTROLE-INTEGRATION"
+    },
+    "pannes": [
+      {"titre": "Le serveur est joignable en SSH depuis le LAN", "sabotage": "Ajoute une règle ufw qui autorise SSH depuis partout.", "code_sabotage": "sudo ufw allow 22/tcp", "symptome": "Un poste utilisateur ouvre une connexion SSH vers le serveur.", "indices": ["Liste les règles ufw numérotées", "Une règle trop large annule une règle restrictive"], "solution": "Supprime la règle générale et garde seulement celle du réseau ADM.", "code_solution": "sudo ufw status numbered\nsudo ufw delete <numéro>"},
+      {"titre": "Les journaux n'arrivent plus", "sabotage": "Arrête rsyslog.", "code_sabotage": "sudo systemctl stop rsyslog", "symptome": "Le serveur central ne reçoit plus rien de SRV-LNX01.", "indices": ["Qui envoie les journaux ?", "La supervision devrait aussi surveiller ce service"], "solution": "Redémarre rsyslog et ajoute sa surveillance dans Zabbix.", "code_solution": "sudo systemctl enable --now rsyslog"}
+    ],
+    "savoir": ["Je sais placer un serveur Linux dans la bonne zone avec un nom DNS", "Je sais installer des services depuis les dépôts et les sécuriser", "Je sais réserver l'administration à un réseau dédié", "Je sais centraliser les journaux", "Je sais justifier chaque port ouvert"],
+    "situation": {
+      "ticket": "« Un prestataire doit installer une application sur le serveur Linux jeudi. Il demande un accès root par SSH depuis chez lui. » – Chef de projet",
+      "contexte": "Serveur Debian intégré, administration réservée au réseau ADM.",
+      "attendu": ["Ne pas affaiblir la sécurité", "Proposer un accès adapté", "Tracer l'intervention", "Retirer l'accès ensuite"],
+      "corrige": ["Refus de l'accès root direct depuis Internet.", "Proposition : compte nominatif temporaire avec sudo limité, accès par VPN avec MFA jusqu'au réseau ADM, clé SSH fournie par le prestataire.", "Journaux centralisés et éventuellement session accompagnée.", "Après l'intervention : compte désactivé, clé retirée, VPN révoqué, compte rendu."]
+    },
+    "jury": [
+      {"q": "Pourquoi un réseau d'administration dédié ?", "reponse": "Pour que les interfaces d'administration ne soient pas accessibles depuis les postes utilisateurs, souvent la première cible des attaquants."},
+      {"q": "Comment justifies-tu les ports ouverts ?", "reponse": "Chaque port correspond à un service rendu et à des sources précises ; tout autre port est fermé."},
+      {"q": "Pourquoi centraliser les journaux ?", "reponse": "Pour les corréler, les conserver et les protéger : un attaquant qui prend le serveur ne peut pas effacer les traces envoyées ailleurs."},
+      {"q": "Quelle différence entre @ et @@ dans rsyslog ?", "reponse": "@ envoie en UDP, @@ en TCP, plus fiable."},
+      {"q": "Comment as-tu limité SSH ?", "reponse": "Authentification par clé seulement, root interdit, pare-feu autorisant le port 22 uniquement depuis 192.168.99.0/24."}
+    ],
+    "pourquoi_module": ["Un nom DNS évite de retenir des adresses et permet de déplacer le serveur sans tout reconfigurer.", "Le pare-feu doit laisser passer l'administration depuis ADM, sinon le segment dédié ne sert à rien."],
+    "pourquoi_pratique": ["Installer, restreindre, journaliser : c'est la check-list de mise en production de tout serveur."],
+    "videos": {"KcJBNljsR2E": 0, "gxQKw7A6qDM": 0}
+  },
+  "m23": {
+    "pret": [
+      {"q": "Qu'est-ce que Proxmox VE ?", "choix": ["Un hyperviseur libre de type 1", "Un antivirus", "Un logiciel de sauvegarde Windows"], "bonne": 0, "revoir": "m09"},
+      {"q": "Que fait un serveur NFS ?", "choix": ["Il partage un dossier par le réseau, surtout pour Linux", "Il distribue les adresses", "Il chiffre les VM"], "bonne": 0, "revoir": "cp3-03"},
+      {"q": "Qu'est-ce que le démarrage PXE ?", "choix": ["Démarrer un poste par le réseau pour l'installer", "Démarrer sur une clé USB", "Un mode sans échec"], "bonne": 0, "revoir": "cp9-01"},
+      {"q": "Pourquoi sauvegarder les VM sur un autre stockage que l'hôte ?", "choix": ["Si l'hôte meurt, les sauvegardes survivent", "Pour aller plus vite", "C'est obligatoire"], "bonne": 0, "revoir": "sto-01"},
+      {"q": "Qu'est-ce qu'une image généralisée ?", "choix": ["Un système passé par Sysprep, prêt à être déployé", "Une photo du bureau", "Une sauvegarde de base de données"], "bonne": 0, "revoir": "m10"}
+    ],
+    "analogies": [
+      {"notion": "vzdump", "image": "Un déménageur qui emballe toute une VM dans un seul carton étiqueté, à ranger hors de la maison."},
+      {"notion": "Restaurer sous un nouvel identifiant", "image": "Ouvrir le carton dans une autre pièce pour vérifier que tout y est, sans toucher à la pièce d'origine."},
+      {"notion": "PXE", "image": "Un poste qui, au réveil, demande au réseau « que dois-je installer ? » et reçoit la réponse sans clé USB."}
+    ],
+    "animations": ["pxe", "vzdump"],
+    "erreurs": [
+      {"symptome": "Proxmox affiche le stockage NFS en gris avec un point d'interrogation", "cause": "L'export n'autorise pas l'adresse de Proxmox ou le serveur NFS ne tourne pas.", "solution": "Vérifie /etc/exports, recharge les exports et teste depuis Proxmox.", "code": "sudo exportfs -ra\nshowmount -e 192.168.10.30"},
+      {"symptome": "vzdump : « permission denied » sur le NFS", "cause": "Droits du dossier /srv/backup ou option root_squash.", "solution": "Utilise l'option no_root_squash pour l'adresse de Proxmox seulement, dans un réseau de confiance.", "code": "/srv/backup 192.168.10.50(rw,sync,no_subtree_check,no_root_squash)"},
+      {"symptome": "La VM restaurée entre en conflit avec l'originale", "cause": "Même adresse IP et même nom sur le réseau.", "solution": "Débranche la carte réseau de la VM restaurée (ou change de pont) avant de la démarrer.", "code": "qm set 901 --net0 virtio,bridge=vmbr0,link_down=1"},
+      {"symptome": "Le poste ne démarre pas en PXE", "cause": "Pas de serveur de démarrage annoncé dans le DHCP, ou mode BIOS/UEFI différent de l'image.", "solution": "Vérifie les options DHCP de démarrage et le mode de démarrage de la VM.", "code": ""}
+    ],
+    "paliers": {
+      "titre": "Planifier et vérifier les sauvegardes Proxmox",
+      "objectif": "Une tâche de sauvegarde nocturne de toutes les VM vers backup-nfs, gardant 7 jours, avec notification, et un test de restauration réussi.",
+      "guide": ["Datacenter > Backup > Add : toutes les VM, stockage backup-nfs, 1 h du matin, mode snapshot", "Rétention : keep-daily 7", "Notification en cas d'échec", "Lance la tâche maintenant", "Restaure une VM sous l'ID 901, réseau coupé, et vérifie qu'elle démarre"],
+      "indices": ["La rétention se règle dans l'onglet Retention de la tâche", "Run now lance immédiatement une tâche planifiée"],
+      "verif": "ls -lh /mnt/pve/backup-nfs/dump/\nqm list"
+    },
+    "pannes": [
+      {"titre": "Les sauvegardes échouent cette nuit", "sabotage": "Arrête le serveur NFS sur SRV-LNX01.", "code_sabotage": "sudo systemctl stop nfs-server", "symptome": "La tâche de sauvegarde Proxmox est en erreur et le stockage backup-nfs est indisponible.", "indices": ["Le stockage est-il accessible depuis Proxmox ?", "Le service côté Debian tourne-t-il ?"], "solution": "Le serveur NFS est arrêté. Redémarre-le, relance la sauvegarde et surveille ce service.", "code_solution": "pvesm status\nsudo systemctl enable --now nfs-server"},
+      {"titre": "Le disque de sauvegarde est plein", "sabotage": "Mets la rétention à « garder tout » et lance plusieurs sauvegardes.", "code_sabotage": "", "symptome": "Les nouvelles sauvegardes échouent faute d'espace.", "indices": ["Combien de sauvegardes sont conservées ?", "Quelle est la place libre sur le NFS ?"], "solution": "Sans rétention, les sauvegardes s'accumulent. Rétablis keep-daily 7 et lance un nettoyage (prune).", "code_solution": "df -h /srv/backup"}
+    ],
+    "savoir": ["Je sais relier un stockage NFS à Proxmox", "Je sais planifier les sauvegardes des VM avec une rétention", "Je sais restaurer une VM sans perturber l'originale", "Je sais expliquer le déploiement de postes par PXE", "Je sais documenter l'architecture et les procédures"],
+    "situation": {
+      "ticket": "« Le serveur Proxmox a perdu son disque cette nuit. Combien de temps pour tout récupérer ? » – Gérant",
+      "contexte": "Sauvegardes nocturnes sur NFS, testées le mois dernier.",
+      "attendu": ["Évaluer ce qui est récupérable", "Reconstruire l'hôte", "Restaurer dans le bon ordre", "Donner un délai réaliste"],
+      "corrige": ["Sauvegarde de la nuit présente sur le NFS (hors de l'hôte) : perte limitée à la journée en cours.", "Remplacer le disque, réinstaller Proxmox, rattacher backup-nfs.", "Restaurer DC, puis serveur de fichiers, puis autres VM, en suivant le PRA.", "Délai basé sur le dernier test de restauration chronométré, annoncé avec une marge."]
+    },
+    "jury": [
+      {"q": "Pourquoi sauvegarder sur un NFS plutôt que sur le disque de l'hôte ?", "reponse": "Pour que la sauvegarde survive à la panne de l'hôte : sinon on perd tout en même temps."},
+      {"q": "Quels modes de sauvegarde propose vzdump ?", "reponse": "Snapshot (sans arrêt), suspend (courte pause) et stop (arrêt de la VM, le plus cohérent)."},
+      {"q": "Comment testes-tu une restauration sans risque ?", "reponse": "Sous un nouvel identifiant, réseau coupé, pour ne pas créer de conflit avec la VM en production."},
+      {"q": "Comment déploies-tu un poste par le réseau ?", "reponse": "Le poste démarre en PXE, reçoit une image généralisée, puis rejoint le domaine et reçoit ses GPO."},
+      {"q": "Que contient ta documentation ?", "reponse": "Schéma de l'architecture, liste des VM et rôles, procédure de sauvegarde et de restauration avec le temps mesuré, procédure de déploiement d'un poste."}
+    ],
+    "pourquoi_module": ["Le NFS place les sauvegardes sur une autre machine que l'hôte.", "Déclarer le stockage dans Proxmox permet de l'utiliser comme cible des sauvegardes.", "L'image généralisée sert de base à tous les postes déployés."],
+    "pourquoi_pratique": ["Une plateforme n'est fiable que si sauvegarde, restauration et déploiement ont été réellement testés."],
+    "videos": {"ii16mZ24p70": 0, "ILon8Quv924": 0}
+  }
+}

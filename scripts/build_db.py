@@ -43,6 +43,7 @@ def load_chapters(con):
     parcours["prerequis"] = catalogue["prerequis"]
     chapters += parcours["modules"]
     attach_videos(chapters, specs)
+    attach_pedagogie(chapters, parcours["modules"], specs, pratique)
     for i, c in enumerate(chapters):
         con.execute("""INSERT OR REPLACE INTO chapters(id,title,domain,summary,sections,demo,position,cp,objectifs,module,extra)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
@@ -52,6 +53,70 @@ def load_chapters(con):
     meta = {k: v for k, v in parcours.items() if k != "modules"}
     db.set_meta(con, "parcours", json.dumps(meta, ensure_ascii=False))
     return chapters
+
+
+PEDA_CLES = ("pret", "analogies", "animations", "erreurs", "paliers", "pannes", "savoir", "situation", "jury",
+             "pourquoi_module", "pourquoi_pratique", "videos")
+
+
+def attach_pedagogie(chapters, modules, specs, pratique):
+    """Ajoute à chaque module : test de prérequis, analogies, schémas animés, erreurs fréquentes,
+    exercice en 3 paliers, labos en panne, savoir-faire, mise en situation, questions de jury,
+    « pourquoi » de chaque étape du labo et repère des vidéos par partie du cours."""
+    lab_dir = os.path.join(ROOT, "data", "labos")
+    peda = {}
+    for f in sorted(glob.glob(os.path.join(lab_dir, "pedagogie-*.json"))):
+        peda.update(json.load(open(f, encoding="utf-8")))
+    anims = json.load(open(os.path.join(lab_dir, "animations.json"), encoding="utf-8"))
+    pq = json.load(open(os.path.join(lab_dir, "pourquoi.json"), encoding="utf-8"))
+    ids = {c["id"] for c in chapters}
+    for m in modules:
+        mid, p = m["id"], peda.get(m["id"])
+        if not p:
+            sys.exit(f"Contenu pédagogique manquant pour {mid}")
+        manque = [k for k in PEDA_CLES if k not in p]
+        if manque:
+            sys.exit(f"{mid} : rubriques manquantes {manque}")
+        if len(p["pret"]) != 5:
+            sys.exit(f"{mid} : le test « Es-tu prêt ? » doit avoir 5 questions")
+        for q in p["pret"]:
+            if not 0 <= q["bonne"] < len(q["choix"]) or q["revoir"] not in ids:
+                sys.exit(f"{mid} : question de prérequis invalide ({q['q']})")
+        for a in p["animations"]:
+            if a not in anims:
+                sys.exit(f"{mid} : schéma animé inconnu {a}")
+        spec, pr = specs[mid], pratique[mid]
+        if len(p["pourquoi_module"]) != len(spec.get("module", [])):
+            sys.exit(f"{mid} : {len(p['pourquoi_module'])} « pourquoi » pour {len(spec.get('module', []))} étapes du labo")
+        if len(p["pourquoi_pratique"]) != len(pr):
+            sys.exit(f"{mid} : {len(p['pourquoi_pratique'])} « pourquoi » pour {len(pr)} exercices pratiques")
+        ex = m["extra"]
+        lab = ex["labo"]
+        lab["module_pourquoi"] = p["pourquoi_module"]
+        for x, w in zip(ex["pratique"], p["pourquoi_pratique"]):
+            x["pourquoi"] = w
+        for sg in lab.get("segments", []):
+            sg["pourquoi"] = pq["segments"]
+        for mc in lab.get("machines", []):
+            t = pq["vmware"][mc["modele"]]
+            mc["pourquoi"] = {"creation": pq["creation"] + t["creation"], "installation": t["installation"],
+                              "configuration": t.get("configuration", [])}
+            for k, v in mc["pourquoi"].items():
+                if len(v) != len(mc[k]):
+                    sys.exit(f"{mid} / {mc['nom']} : « pourquoi » incomplet pour l'étape {k}")
+        for ap in lab.get("appareils", []):
+            typ = next(a["type"] for a in spec["appareils"] if a["nom"] == ap["nom"])
+            ap["pourquoi"] = pq["packet-tracer"][typ]
+        cours_ids = [v["id"] for v in ex["videos"]["cours"]]
+        for vid, sec in p["videos"].items():
+            if vid not in cours_ids or not 0 <= sec < len(m["sections"]):
+                sys.exit(f"{mid} : repère vidéo invalide {vid}")
+        for v in ex["videos"]["cours"]:
+            if v["id"] in p["videos"]:
+                i = p["videos"][v["id"]]
+                v["partie"] = {"num": i + 1, "titre": m["sections"][i]["title"]}
+        ex["pedagogie"] = {k: p[k] for k in PEDA_CLES if not k.startswith("pourquoi") and k != "videos"}
+        ex["pedagogie"]["animations"] = [dict(anims[a], id=a) for a in p["animations"]]
 
 
 def attach_videos(chapters, specs):
@@ -124,6 +189,7 @@ def resolve_lab(spec, catalogue):
             v["dns"] = f"fourni automatiquement (vérifie qu'il s'agit de {mc.get('dns', gw)})"
         machines.append({
             "nom": mc["nom"], "titre": tpl["titre"], "modele": mc["modele"], "notes": mc.get("notes"),
+            "segment": mc["segment"], "ip": v["ip"] + ("" if dhcp_ip else f"/{prefixe}"),
             "reglages": [["Image ISO", tpl["iso"]], ["Système invité (assistant VMware)", tpl["type_os"]],
                          ["Nom de la VM", mc["nom"]], ["Micrologiciel", tpl["firmware"]],
                          ["Processeurs", str(mc.get("cpu", tpl["cpu"]))], ["Mémoire", mc.get("ram", tpl["ram"])],
@@ -144,7 +210,7 @@ def resolve_lab(spec, catalogue):
     appareils = []
     for ap in spec.get("appareils", []):
         tpl = catalogue["packet-tracer"][ap["type"]]
-        appareils.append({"nom": ap["nom"], "titre": tpl["titre"], "emplacement": tpl["emplacement"],
+        appareils.append({"nom": ap["nom"], "type": ap["type"], "titre": tpl["titre"], "emplacement": tpl["emplacement"],
                           "base": _fill(tpl["base"], ap)})
     if appareils:
         lab["appareils"] = appareils

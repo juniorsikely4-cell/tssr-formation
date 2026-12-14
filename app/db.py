@@ -330,12 +330,27 @@ def get_term(con, slug):
     return d
 
 
+def suivi_chapitre(extra):
+    """Ce qu'il faut pour calculer la progression d'un module sans envoyer tout son contenu."""
+    p = extra.get("pedagogie")
+    if not p:
+        return None
+    return {"machines": [m["nom"] for m in extra.get("labo", {}).get("machines", [])],
+            "pratique": len(extra.get("pratique", [])), "travaux": len(extra.get("travaux", [])),
+            "pannes": len(p["pannes"]), "savoir": len(p["savoir"])}
+
+
 def list_chapters(con):
-    return [dict(r) for r in con.execute(
-        """SELECT c.id, c.title, c.domain, c.summary, c.demo, c.cp, c.module,
+    rows = []
+    for r in con.execute(
+        """SELECT c.id, c.title, c.domain, c.summary, c.demo, c.cp, c.module, c.extra,
                   json_extract(c.extra, '$.labo.outil') AS outil,
                   (SELECT COUNT(*) FROM term_chapters tc WHERE tc.chapter_id=c.id) AS nb_termes
-           FROM chapters c ORDER BY c.module, c.cp, c.position""")]
+           FROM chapters c ORDER BY c.module, c.cp, c.position"""):
+        d = dict(r)
+        d["suivi"] = suivi_chapitre(json.loads(d.pop("extra") or "{}"))
+        rows.append(d)
+    return rows
 
 
 def get_chapter(con, cid):

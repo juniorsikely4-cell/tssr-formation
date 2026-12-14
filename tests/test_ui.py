@@ -186,7 +186,7 @@ class UiTests(unittest.TestCase):
         p.locator('[data-prog="m04-labo"]').check()
         p.reload()
         expect(p.locator('[data-prog="m04-labo"]')).to_be_checked()
-        q = p.locator(".quiz").first
+        q = p.locator(".quiz[data-quiz]").first
         q.locator(".quiz-btn").nth(1).click()
         expect(q.locator(".quiz-fb")).to_contain_text("Bonne réponse")
         self.shot(p, "module-labo-vmware")
@@ -220,6 +220,74 @@ class UiTests(unittest.TestCase):
         expect(bloc.locator('iframe[src*="youtube-nocookie.com/embed/Yhfrq41M_24"]')).to_have_count(1)
         p.goto(self.base + "/#/cours/res-02")
         expect(p.locator(".block-videos .video-card").first).to_be_visible()
+
+    def test_pedagogie_module(self):
+        p = self.page()
+        p.goto(self.base + "/#/cours/m04")
+        # Es-tu prêt ? : une erreur indique le cours à revoir
+        q1 = p.locator(".pret-q").first
+        q1.locator(".quiz-btn").nth(1).click()
+        expect(q1.locator(".quiz-fb a")).to_have_attribute("href", re.compile(r"#/cours/"))
+        for i in range(1, 5):
+            q = p.locator(".pret-q").nth(i)
+            q.locator(f'.quiz-btn[data-choix="{q.get_attribute("data-bonne")}"]').click()
+        expect(p.locator(".pret-res")).to_contain_text("4/5")
+        # schéma du labo, pourquoi, erreurs fréquentes
+        expect(p.locator(".lab-schema svg")).to_contain_text("SRV-DC01")
+        expect(p.locator("#labo .why").first).to_contain_text("Pourquoi")
+        expect(p.locator(".block-erreurs details")).to_have_count(5)
+        # schéma animé pas à pas
+        an = p.locator(".anim").first
+        an.locator('[data-anim-act="next"]').click()
+        expect(an.locator(".anim-expl")).to_contain_text("1.")
+        expect(an.locator(".anim-count")).to_have_text(re.compile(r"^1 / \d+$"))
+        # exercice en 3 paliers et indices
+        pal = p.locator(".block-paliers")
+        pal.locator('[data-palier="2"]').click()
+        expect(pal.locator('.palier[data-p="2"]')).to_be_visible()
+        expect(pal.locator('.palier[data-p="1"]')).to_be_hidden()
+        pal.locator(".palier[data-p='2'] [data-indice]").first.click()
+        expect(pal.locator(".palier[data-p='2'] .indices li").first).to_contain_text("A = comptes")
+        # repère vidéo vers une partie du cours
+        expect(p.locator(".video-card .vid-partie").first).to_contain_text("Partie 1")
+        # lecture « l'essentiel » : le détail disparaît
+        det = p.locator("#partie-1 .det").first
+        expect(det).to_be_visible()
+        p.click("button[data-lecture]")
+        expect(det).to_be_hidden()
+        expect(p.locator(".block-jury")).to_be_hidden()
+        p.click("button[data-lecture]")
+        # progression qui avance quand on coche
+        avant = p.locator(".chapter-prog .prog").get_attribute("aria-valuenow")
+        p.locator('[data-prog="m04-savoir-0"]').check()
+        expect(p.locator(".chapter-prog .prog")).not_to_have_attribute("aria-valuenow", avant)
+        # téléchargement des commandes
+        with p.expect_download() as dl:
+            p.click("[data-download]")
+        self.assertEqual(dl.value.suggested_filename, "m04-commandes.txt")
+        # page des cours : barre de progression du module
+        p.goto(self.base + "/#/cours")
+        expect(p.locator('a.course[href="#/cours/m04"] .prog')).to_be_visible()
+
+    def test_memo_cartes_et_police(self):
+        p = self.page()
+        p.goto(self.base + "/#/memo/m04")
+        expect(p.locator(".memo h1")).to_have_text("Services réseau et Active Directory")
+        expect(p.locator(".memo")).to_contain_text("Je dois savoir")
+        p.goto(self.base + "/#/reviser/m04")
+        carte = p.locator(".carte")
+        expect(carte).to_be_visible()
+        premier = carte.get_attribute("data-slug")
+        p.click("[data-retourner]")
+        p.click("[data-carte='1']")
+        expect(p.locator(".carte")).not_to_have_attribute("data-slug", premier)
+        p.goto(self.base + "/#/")
+        expect(p.locator(".suivi")).to_contain_text("carte")
+        p.click("#font-btn")
+        expect(p.locator("html")).to_have_attribute("data-police", "dys")
+        p.reload()
+        expect(p.locator("html")).to_have_attribute("data-police", "dys")
+        expect(p.locator("#font-btn")).to_have_attribute("aria-pressed", "true")
 
     def test_lien_dans_le_texte_du_chapitre(self):
         p = self.page()

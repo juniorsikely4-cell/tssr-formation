@@ -1,0 +1,309 @@
+{
+  "m01": {
+    "pret": [
+      {"q": "Qu'est-ce qu'un système d'exploitation ?", "choix": ["Le logiciel qui fait fonctionner l'ordinateur et ses programmes", "Un logiciel de traitement de texte", "Le câble qui relie le PC à Internet"], "bonne": 0, "revoir": "win-01"},
+      {"q": "Où se trouve un fichier « synchronisé » avec OneDrive ?", "choix": ["Seulement sur le PC", "Sur le PC et dans le cloud, mis à jour des deux côtés", "Seulement sur une clé USB"], "bonne": 1, "revoir": "cld-01"},
+      {"q": "À quoi sert un pare-feu ?", "choix": ["À refroidir le serveur", "À filtrer ce qui entre et sort du réseau", "À imprimer plus vite"], "bonne": 1, "revoir": "res-04"},
+      {"q": "Que signifie installer un logiciel « en ligne de commande » ?", "choix": ["Le taper au clavier dans un terminal au lieu de cliquer", "L'acheter en ligne", "L'installer sur un serveur web"], "bonne": 0, "revoir": "win-01"},
+      {"q": "Qu'est-ce qu'une machine virtuelle ?", "choix": ["Un ordinateur simulé par un logiciel sur un vrai ordinateur", "Un ordinateur cassé", "Un site web"], "bonne": 0, "revoir": "vir-01"}
+    ],
+    "analogies": [
+      {"notion": "Système d'information", "image": "C'est l'organisation d'une entreprise vue par l'informatique, comme le plan d'une ville : les routes (réseau), les bâtiments (serveurs), les habitants (utilisateurs) et les règles (procédures)."},
+      {"notion": "Fichier local, synchronisé, partagé", "image": "Local : une feuille dans ton tiroir. Synchronisé : la même feuille photocopiée automatiquement au bureau et chez toi. Partagé : une feuille punaisée au tableau que l'équipe peut lire."},
+      {"notion": "Dette technique", "image": "Comme une voiture dont on repousse toujours la révision : elle roule encore, mais chaque mois de retard rend la panne plus probable et plus chère."},
+      {"notion": "Pare-feu", "image": "Le gardien à l'entrée de l'immeuble : il laisse passer les visiteurs attendus et refuse les autres."}
+    ],
+    "animations": ["web"],
+    "erreurs": [
+      {"symptome": "winget n'est pas reconnu comme commande", "cause": "Le « Programme d'installation d'application » n'est pas encore à jour sur un Windows tout neuf.", "solution": "Ouvre le Microsoft Store, mets à jour « Programme d'installation d'application », puis rouvre le terminal.", "code": "winget --version"},
+      {"symptome": "Le poste n'a pas Internet", "cause": "La carte WAN de pfSense n'est pas en NAT, ou les interfaces WAN et LAN sont inversées.", "solution": "Dans la console pfSense, vérifie que em0 est en WAN (NAT) et em1 en LAN ; teste le ping 9.9.9.9 depuis l'option 7.", "code": "ipconfig /all\nping 192.168.10.1\nping 9.9.9.9"},
+      {"symptome": "Le poste a une adresse en 169.254.x.x", "cause": "Aucun serveur DHCP n'a répondu (DHCP du LAN désactivé dans pfSense).", "solution": "Dans pfSense : Services > DHCP Server > LAN, active-le avec une plage, puis renouvelle l'adresse.", "code": "ipconfig /release\nipconfig /renew"},
+      {"symptome": "Un .docx créé avec LibreOffice a perdu sa mise en page", "cause": "Les formats ne sont pas parfaitement compatibles entre suites bureautiques.", "solution": "Explique à l'utilisateur la différence de format, utilise le PDF pour un document figé ou la même suite pour toute l'équipe.", "code": ""}
+    ],
+    "paliers": {
+      "titre": "Installer et suivre les logiciels d'un poste",
+      "objectif": "Installer 3 logiciels du quotidien avec winget et produire la liste des mises à jour en attente.",
+      "guide": ["Ouvre le Terminal Windows en administrateur", "Cherche le logiciel : winget search 7zip", "Installe-le : winget install --id 7zip.7zip -e", "Fais de même pour VLC et Notepad++", "Affiche les mises à jour en attente : winget upgrade", "Enregistre la liste : winget upgrade > C:\\maj.txt"],
+      "indices": ["La commande commence par winget et a une option pour chercher", "L'option -e impose le nom exact", "Une redirection > écrit la sortie dans un fichier"],
+      "verif": "winget list 7zip\ntype C:\\maj.txt"
+    },
+    "pannes": [
+      {"titre": "Le poste ne sort plus sur Internet", "sabotage": "Dans pfSense, désactive le serveur DHCP du LAN, puis redémarre le poste.", "code_sabotage": "", "symptome": "Plus aucun site ne s'ouvre et l'icône réseau affiche « Pas d'accès Internet ».", "indices": ["Regarde l'adresse IP du poste", "Une adresse qui commence par 169.254 veut dire quelque chose de précis"], "solution": "Le poste n'a pas reçu d'adresse (APIPA). Réactive le DHCP de pfSense puis ipconfig /renew.", "code_solution": "ipconfig /renew"},
+      {"titre": "Les noms ne se résolvent plus", "sabotage": "Sur le poste, mets le DNS 192.168.10.99 (adresse inexistante).", "code_sabotage": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.99", "symptome": "ping 9.9.9.9 répond, mais aucun site ne s'ouvre par son nom.", "indices": ["Le réseau marche puisque le ping par IP répond", "Teste la traduction d'un nom avec nslookup"], "solution": "Le serveur DNS configuré n'existe pas. Remets le DNS automatique.", "code_solution": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ResetServerAddresses"}
+    ],
+    "savoir": ["Je sais expliquer la différence entre un fichier local, synchronisé et partagé", "Je sais installer et mettre à jour un logiciel avec winget", "Je sais dessiner le schéma du système d'information d'un petit labo", "Je sais repérer une situation de dette technique et la signaler", "Je sais vérifier l'adresse IP et l'accès Internet d'un poste"],
+    "situation": {
+      "ticket": "« Bonjour, je ne retrouve plus le fichier Budget.xlsx que ma collègue avait partagé avec moi hier. Et mon ordinateur me demande sans arrêt des mises à jour. » – Nadia, service comptable",
+      "contexte": "Poste Windows 11 de l'entreprise, Microsoft 365, ta collègue a partagé le fichier depuis son OneDrive.",
+      "attendu": ["Reformuler les deux demandes et les traiter séparément", "Retrouver le fichier dans « Partagé avec moi » et expliquer où il est stocké", "Vérifier et appliquer les mises à jour en accord avec l'utilisatrice", "Clore le ticket avec un message clair"],
+      "corrige": ["Accueil : « Je vois deux sujets, le fichier partagé et les mises à jour, je les traite l'un après l'autre. »", "Fichier : dans OneDrive ou Teams > Partagé > « Partagé avec moi » ; il appartient à la collègue, Nadia y accède sans copie locale. Conseil : l'ajouter au raccourci « Mes fichiers ».", "Mises à jour : winget upgrade et Windows Update, au moment choisi par l'utilisatrice ; redémarrage annoncé.", "Clôture : résumé de ce qui a été fait, et le conseil pour retrouver un fichier partagé seule la prochaine fois."]
+    },
+    "jury": [
+      {"q": "Qu'est-ce que le système d'information d'une entreprise ?", "reponse": "L'ensemble des postes, réseaux, serveurs, applications, données et procédures qui permettent à l'entreprise de traiter son information."},
+      {"q": "Quelle différence entre OneDrive et SharePoint ?", "reponse": "OneDrive stocke les fichiers d'une personne ; SharePoint stocke ceux d'une équipe ou d'un service, avec des droits partagés."},
+      {"q": "Pourquoi la dette technique concerne-t-elle le support ?", "reponse": "Parce que les vieux matériels et logiciels génèrent des pannes et des tickets récurrents : le support les repère et les remonte pour planifier le renouvellement."},
+      {"q": "Pourquoi installer les logiciels avec winget plutôt qu'en téléchargeant sur Internet ?", "reponse": "Les sources sont connues, l'installation est identique sur tous les postes, scriptable, et la mise à jour se fait d'une seule commande."},
+      {"q": "Comment as-tu construit ton labo ?", "reponse": "Un pare-feu pfSense avec une carte NAT vers Internet et une carte sur un segment LAN isolé, et un poste Windows 11 sur ce segment qui reçoit son adresse du pare-feu."}
+    ],
+    "pourquoi_module": ["winget est le gestionnaire de logiciels intégré à Windows : on l'utilisera à chaque module pour installer proprement.", "Un outil de schéma sert tout au long de la formation : un schéma clair vaut mieux qu'une longue explication."],
+    "pourquoi_pratique": ["Changer de format montre concrètement les problèmes de compatibilité que les utilisateurs signalent au support.", "Dessiner le SI t'oblige à savoir où est chaque machine et comment elle communique : c'est la base du dépannage.", "Les logiciels non mis à jour sont la première forme de dette technique et la première porte d'entrée des attaques."],
+    "videos": {"PLSuzYIVSEUT6SE-5dSZq-zbtItfHqWdqv": 1, "_D4bObLSyjE": 1}
+  },
+  "m02": {
+    "pret": [
+      {"q": "Qu'est-ce qu'un ticket au support ?", "choix": ["Une demande d'aide enregistrée et suivie jusqu'à sa résolution", "Un billet de train", "Une facture"], "bonne": 0, "revoir": "cp1-01"},
+      {"q": "Que fait un serveur web comme Apache ?", "choix": ["Il envoie des pages web aux navigateurs qui les demandent", "Il imprime les documents", "Il stocke les mots de passe Windows"], "bonne": 0, "revoir": "cp3-04"},
+      {"q": "Quelle commande installe un paquet sous Debian ?", "choix": ["winget install", "apt install", "install-package"], "bonne": 1, "revoir": "lin-01"},
+      {"q": "Pourquoi ne jamais coller un mot de passe dans un assistant IA public ?", "choix": ["Parce que le texte peut être conservé et lu hors de l'entreprise", "Parce que l'IA ne comprend pas les chiffres", "Ce n'est pas un problème"], "bonne": 0, "revoir": "cp1-04"},
+      {"q": "Quel niveau de support traite en premier un appel d'utilisateur ?", "choix": ["Le niveau 3", "Le niveau 1", "L'éditeur du logiciel"], "bonne": 1, "revoir": "sup-01"}
+    ],
+    "analogies": [
+      {"notion": "Niveaux N1, N2, N3", "image": "Comme à l'hôpital : l'accueil oriente et soigne les petits bobos (N1), le médecin traite les cas plus sérieux (N2), le spécialiste intervient sur les cas rares (N3)."},
+      {"notion": "Ticket", "image": "Le dossier du patient : tout ce qui a été dit et fait y est noté, pour que le suivant n'ait pas à tout redemander."},
+      {"notion": "Agent GLPI", "image": "Un recenseur installé sur chaque PC qui envoie régulièrement la fiche d'identité de la machine au serveur."},
+      {"notion": "IA dans le support", "image": "Un stagiaire très rapide et très cultivé, mais qui se trompe parfois avec aplomb : on relit toujours son travail."}
+    ],
+    "animations": ["ticket", "agent-glpi"],
+    "erreurs": [
+      {"symptome": "La page GLPI affiche une erreur de prérequis PHP", "cause": "Une extension PHP manque (intl, gd, mysql, curl, zip, bz2, mbstring…).", "solution": "Installe les extensions demandées puis recharge Apache.", "code": "sudo apt install php-intl php-gd php-mysql php-curl php-zip php-bz2 php-mbstring php-xml\nsudo systemctl reload apache2"},
+      {"symptome": "L'agent n'apparaît pas dans l'inventaire", "cause": "Mauvaise adresse de serveur dans l'agent, ou inventaire désactivé dans GLPI.", "solution": "Vérifie l'adresse http://192.168.10.30/ dans la configuration de l'agent, active l'inventaire (Administration > Inventaire), puis force un envoi.", "code": "\"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force --debug"},
+      {"symptome": "« Accès refusé » à la base de données pendant l'installation", "cause": "L'utilisateur MariaDB n'a pas les droits sur la base glpi, ou le mot de passe est faux.", "solution": "Recrée les droits dans MariaDB.", "code": "sudo mariadb -e \"GRANT ALL ON glpi.* TO 'glpi'@'localhost'; FLUSH PRIVILEGES;\""},
+      {"symptome": "Un bandeau GLPI signale les comptes par défaut", "cause": "Les mots de passe de glpi, tech, normal et post-only n'ont pas été changés.", "solution": "Change les 4 mots de passe ou désactive les comptes inutiles, puis supprime install/install.php.", "code": "sudo rm /var/www/html/glpi/install/install.php"}
+    ],
+    "paliers": {
+      "titre": "Traiter un ticket de bout en bout dans GLPI",
+      "objectif": "Un ticket créé par un utilisateur, qualifié, escaladé au N2, résolu puis clos avec la satisfaction de l'utilisateur.",
+      "guide": ["Connecte-toi en Self-Service et crée le ticket « Pas de son en visio »", "En technicien N1, ouvre le ticket, choisis la catégorie et l'urgence", "Ajoute un suivi : ce que tu as vérifié (câble, périphérique par défaut)", "Attribue le ticket au groupe N2 avec une tâche décrivant ce qui reste à faire", "En N2, ajoute la solution et passe le ticket en « Résolu »", "En Self-Service, approuve la solution"],
+      "indices": ["Le ticket a des onglets Suivi, Tâche et Solution", "L'escalade se fait par l'attribution à un groupe", "La clôture vient de l'approbation du demandeur"],
+      "verif": ""
+    },
+    "pannes": [
+      {"titre": "GLPI ne s'affiche plus", "sabotage": "Arrête le service web sur SRV-LNX01.", "code_sabotage": "sudo systemctl stop apache2", "symptome": "Le navigateur affiche « Impossible de se connecter ».", "indices": ["Le serveur répond-il au ping ?", "Quel service écoute sur le port 80 ?"], "solution": "Le serveur répond, mais Apache est arrêté. Redémarre-le et active-le au démarrage.", "code_solution": "sudo ss -tlnp | grep :80\nsudo systemctl enable --now apache2"},
+      {"titre": "GLPI affiche une erreur de base de données", "sabotage": "Arrête MariaDB.", "code_sabotage": "sudo systemctl stop mariadb", "symptome": "La page GLPI s'affiche mais indique qu'elle ne peut pas joindre la base.", "indices": ["Apache fonctionne puisque la page s'affiche", "GLPI range tout dans une base de données"], "solution": "Le service de base de données est arrêté. Redémarre-le.", "code_solution": "sudo systemctl status mariadb\nsudo systemctl start mariadb"}
+    ],
+    "savoir": ["Je sais expliquer le rôle des niveaux N1, N2 et N3", "Je sais créer, qualifier, escalader et clôturer un ticket dans GLPI", "Je sais installer l'agent GLPI et forcer un inventaire", "Je sais sécuriser une installation GLPI neuve", "Je sais utiliser une IA sans y mettre de données personnelles et en vérifiant sa réponse"],
+    "situation": {
+      "ticket": "« Mon PC est très lent depuis lundi, je ne peux plus travailler ! » – Paul, commercial, appel téléphonique",
+      "contexte": "Tu es technicien N1. Le parc est inventorié dans GLPI. Paul est pressé.",
+      "attendu": ["Créer le ticket avec les informations utiles sans faire répéter Paul", "Consulter la fiche GLPI du poste (âge, mémoire, tickets précédents)", "Faire un premier diagnostic simple ou escalader au N2 avec un suivi complet", "Donner à Paul un délai et le moyen de suivre sa demande"],
+      "corrige": ["Questions : depuis quand, sur quelles applications, message d'erreur, qu'est-ce qui a changé lundi ?", "GLPI : le poste a 6 ans et 4 Go de RAM, et deux tickets « lenteur » cette année : c'est un indice de dette technique.", "N1 : Gestionnaire des tâches (processus gourmand), espace disque, redémarrage depuis longtemps.", "Si rien d'évident : escalade N2 avec tout ce qui a été vérifié, et proposition de renouvellement du poste.", "Réponse à Paul : numéro de ticket, prochaine étape, délai annoncé."]
+    },
+    "jury": [
+      {"q": "Pourquoi un ticket doit-il être complet avant l'escalade ?", "reponse": "Pour que le niveau suivant ne recommence pas le diagnostic et ne redemande pas tout à l'utilisateur : on gagne du temps et on reste crédible."},
+      {"q": "Que remonte l'agent GLPI ?", "reponse": "Le matériel (processeur, mémoire, disques), le système, les logiciels installés, le réseau et l'utilisateur, de façon automatique et régulière."},
+      {"q": "Quelles précautions prends-tu avec une IA ?", "reponse": "Aucune donnée personnelle, aucun mot de passe ni information interne ; je vérifie chaque proposition dans la documentation officielle avant de l'appliquer."},
+      {"q": "Quelles différences entre incident et demande ?", "reponse": "L'incident est un fonctionnement anormal à rétablir ; la demande est un besoin normal (nouveau compte, logiciel, accès)."},
+      {"q": "Qu'as-tu fait juste après avoir installé GLPI ?", "reponse": "Changé les mots de passe des 4 comptes par défaut et supprimé le fichier install.php."}
+    ],
+    "pourquoi_module": ["GLPI est une application web : il lui faut un serveur web (Apache), un langage (PHP) et une base de données (MariaDB).", "Les comptes par défaut sont connus de tout le monde : les laisser revient à laisser la porte ouverte.", "Des groupes N1 et N2 permettent d'escalader un ticket à une équipe et non à une personne absente."],
+    "pourquoi_pratique": ["Jouer les deux rôles fait comprendre ce que l'utilisateur voit et ce que le technicien doit écrire.", "Forcer l'inventaire évite d'attendre le cycle automatique et prouve tout de suite que l'agent parle au serveur.", "L'IA fait gagner du temps, mais c'est toi qui es responsable de ce qui est écrit dans le ticket."],
+    "videos": {"6ewwzRXsYKA": 1, "xmLPdNdPZ_k": 1}
+  },
+  "m03": {
+    "pret": [
+      {"q": "Combien de bits compte une adresse IPv4 ?", "choix": ["16", "32", "128"], "bonne": 1, "revoir": "res-02"},
+      {"q": "Quel équipement relie deux réseaux IP différents ?", "choix": ["Un switch", "Un routeur", "Un câble croisé"], "bonne": 1, "revoir": "res-01"},
+      {"q": "Que vaut le masque /24 ?", "choix": ["255.255.255.0", "255.255.0.0", "255.255.255.255"], "bonne": 0, "revoir": "cp4-01"},
+      {"q": "Que fait le DNS ?", "choix": ["Il donne une adresse IP aux postes", "Il traduit un nom en adresse IP", "Il chiffre les échanges"], "bonne": 1, "revoir": "res-05"},
+      {"q": "Quelle commande teste la communication avec une machine ?", "choix": ["ping", "dir", "format"], "bonne": 0, "revoir": "cp4-04"}
+    ],
+    "analogies": [
+      {"notion": "Adresse IP et masque", "image": "L'adresse est le numéro de la maison, le masque indique quelle partie de l'adresse est le nom de la rue (le réseau) et quelle partie est le numéro (la machine)."},
+      {"notion": "Passerelle", "image": "La sortie du quartier : pour aller dans une autre rue, on passe toujours par elle."},
+      {"notion": "Routeur", "image": "Un rond-point avec des panneaux : il lit la destination et envoie le paquet dans la bonne direction."},
+      {"notion": "ARP", "image": "Crier dans la pièce « Qui est 192.168.10.12 ? » : seul l'intéressé répond en donnant son numéro de carte (adresse MAC)."},
+      {"notion": "DNS", "image": "Le répertoire du téléphone : on cherche « intranet », il donne le numéro à composer."}
+    ],
+    "animations": ["arp-ping", "dns"],
+    "erreurs": [
+      {"symptome": "Le voyant du câble reste rouge côté routeur", "cause": "Les interfaces d'un routeur Cisco sont éteintes par défaut.", "solution": "Entre dans l'interface et tape no shutdown.", "code": "interface g0/0\n no shutdown\nshow ip interface brief"},
+      {"symptome": "PC1 joint PC2 mais pas PC3 (autre réseau)", "cause": "Passerelle par défaut absente ou fausse sur un des PC.", "solution": "Mets la passerelle 192.168.10.1 sur le LAN A et 192.168.20.1 sur le LAN B, puis reteste.", "code": "ipconfig\ntracert 192.168.20.11"},
+      {"symptome": "Le premier ping échoue puis les suivants passent", "cause": "C'est normal : le temps de la résolution ARP, le premier paquet est perdu.", "solution": "Rien à corriger ; relance le ping pour confirmer.", "code": "ping 192.168.20.11"},
+      {"symptome": "ping par IP fonctionne mais nslookup intranet.lab échoue", "cause": "Le DNS n'est pas indiqué sur le PC, ou l'enregistrement n'existe pas sur le serveur.", "solution": "Indique le DNS 192.168.10.53 sur le PC et vérifie l'enregistrement dans Services > DNS du serveur.", "code": "nslookup intranet.lab 192.168.10.53"},
+      {"symptome": "Erreur « % Invalid input detected » dans la CLI", "cause": "Commande tapée dans le mauvais mode (utilisateur au lieu de configuration).", "solution": "Repère l'invite : > utilisateur, # privilégié, (config)# configuration. Passe par enable puis configure terminal.", "code": "enable\nconfigure terminal"}
+    ],
+    "paliers": {
+      "titre": "Ajouter un troisième réseau au routeur",
+      "objectif": "Un LAN C en 192.168.30.0/24 avec un PC, joignable depuis les deux autres réseaux et capable de résoudre intranet.lab.",
+      "guide": ["Ajoute un switch SW03 et un PC5, câble SW03 sur R01 G0/2", "Sur R01 : interface g0/2, ip address 192.168.30.1 255.255.255.0, no shutdown", "Sur PC5 : 192.168.30.11/24, passerelle 192.168.30.1, DNS 192.168.10.53", "Depuis PC5 : ping 192.168.10.11 puis nslookup intranet.lab"],
+      "indices": ["Un nouveau réseau = une nouvelle interface du routeur", "L'adresse de l'interface devient la passerelle du réseau", "Le routeur connaît automatiquement les réseaux directement branchés"],
+      "verif": "show ip route\nshow ip interface brief"
+    },
+    "pannes": [
+      {"titre": "Le LAN B est coupé du monde", "sabotage": "Sur R01, éteins l'interface du LAN B.", "code_sabotage": "interface g0/1\n shutdown", "symptome": "PC3 et PC4 se joignent entre eux mais ne joignent plus le LAN A.", "indices": ["Le problème touche tout un réseau, pas un seul PC", "Regarde l'état des interfaces du routeur"], "solution": "L'interface G0/1 est administrativement éteinte.", "code_solution": "show ip interface brief\ninterface g0/1\n no shutdown"},
+      {"titre": "Un seul PC ne sort plus", "sabotage": "Sur PC2, remplace la passerelle par 192.168.10.254.", "code_sabotage": "", "symptome": "PC2 joint PC1 mais aucun PC du LAN B.", "indices": ["Compare la configuration IP de PC1 et PC2", "Qui est censé faire sortir PC2 de son réseau ?"], "solution": "La passerelle de PC2 n'existe pas. Remets 192.168.10.1.", "code_solution": "ipconfig"}
+    ],
+    "savoir": ["Je sais situer MAC, IP et ports dans les couches OSI", "Je sais calculer l'adresse réseau et le nombre d'hôtes d'un /24, /26 ou /27", "Je sais configurer une interface de routeur et la passerelle d'un PC", "Je sais diagnostiquer avec ping, tracert et nslookup", "Je sais écrire une ACL étendue simple et l'appliquer au bon endroit"],
+    "situation": {
+      "ticket": "« Depuis le déménagement du service RH dans l'autre bâtiment, ils n'accèdent plus à l'intranet, mais Internet fonctionne. » – Responsable informatique",
+      "contexte": "Le service RH est maintenant dans le LAN B (192.168.20.0/24). L'intranet est sur SRV-DNS (LAN A).",
+      "attendu": ["Reproduire le problème depuis un PC du LAN B", "Distinguer un problème de nom (DNS) d'un problème de route", "Corriger et vérifier", "Documenter la cause"],
+      "corrige": ["ping 192.168.10.53 : s'il répond, la route est bonne.", "nslookup intranet.lab : s'il échoue, le DNS configuré sur les postes RH est celui de l'ancien bâtiment ou de la box.", "Correction : DNS 192.168.10.53 sur les postes du LAN B (ou dans le DHCP du LAN B).", "Si le ping échoue : vérifier la passerelle 192.168.20.1 et une éventuelle ACL sur G0/1.", "Documentation : cause, correction, et vérification à ajouter à la procédure de déménagement."]
+    },
+    "jury": [
+      {"q": "Quelle différence entre un switch et un routeur ?", "reponse": "Le switch relie les machines d'un même réseau grâce aux adresses MAC (couche 2) ; le routeur relie des réseaux différents grâce aux adresses IP (couche 3)."},
+      {"q": "Combien d'hôtes dans un /26 ?", "reponse": "64 adresses moins l'adresse réseau et la diffusion, soit 62 hôtes utilisables."},
+      {"q": "Pourquoi le premier ping échoue-t-il parfois ?", "reponse": "Le temps que l'échange ARP trouve l'adresse MAC de la destination ou de la passerelle."},
+      {"q": "Où places-tu une ACL étendue ?", "reponse": "Au plus près de la source du trafic à filtrer, pour ne pas le laisser traverser inutilement le réseau."},
+      {"q": "Comment diagnostiques-tu « Internet marche mais pas l'intranet » ?", "reponse": "Je teste par adresse IP puis par nom : si l'IP répond et pas le nom, c'est le DNS ; sinon je vérifie passerelle, routes et filtrage."}
+    ],
+    "pourquoi_module": ["La configuration de base nomme chaque équipement et protège son accès : sans nom, on ne sait plus sur quel appareil on tape.", "Sur un routeur Cisco, chaque interface est éteinte tant qu'on ne l'a pas allumée volontairement."],
+    "pourquoi_pratique": ["Voir le paquet couche par couche rend concret le modèle OSI, qui sinon reste une liste à apprendre par cœur.", "Chaque interface du routeur reçoit la première adresse de son réseau : c'est elle que les PC utilisent comme passerelle.", "On teste d'abord par IP, puis par nom : on sait ainsi si un échec vient du réseau ou du DNS.", "Interdire seulement ICMP montre qu'une ACL filtre un protocole précis sans couper le reste du service."],
+    "videos": {"_JuY79L8_qA": 1, "qJIXgl0EjtI": 1}
+  },
+  "m04": {
+    "pret": [
+      {"q": "Quelle commande PowerShell donne la configuration IP ?", "choix": ["Get-NetIPConfiguration", "Get-Help", "Show-IP"], "bonne": 0, "revoir": "cp6-01"},
+      {"q": "Pourquoi un serveur a-t-il une adresse IP fixe ?", "choix": ["Pour que les autres machines le retrouvent toujours au même endroit", "Pour aller plus vite", "Parce que le DHCP est payant"], "bonne": 0, "revoir": "res-02"},
+      {"q": "Que fait le DNS ?", "choix": ["Il traduit des noms en adresses IP", "Il stocke les fichiers", "Il sauvegarde le serveur"], "bonne": 0, "revoir": "res-05"},
+      {"q": "Qu'est-ce qu'un compte utilisateur ?", "choix": ["Une identité avec un mot de passe pour ouvrir une session", "Un dossier partagé", "Une adresse IP"], "bonne": 0, "revoir": "ad-01"},
+      {"q": "Quel est l'intérêt de travailler par groupes plutôt que par personnes ?", "choix": ["Donner les droits une seule fois au groupe et y ajouter les personnes", "Aucun", "Économiser de la mémoire"], "bonne": 0, "revoir": "cp2-02"}
+    ],
+    "analogies": [
+      {"notion": "Annuaire Active Directory", "image": "Le registre du personnel de l'entreprise : chaque salarié y a sa fiche, et le badge (le compte) ouvre les portes auxquelles il a droit."},
+      {"notion": "Contrôleur de domaine", "image": "L'accueil sécurisé qui vérifie les badges à l'entrée et tient le registre à jour."},
+      {"notion": "Kerberos", "image": "Un bracelet de festival : on montre une fois sa pièce d'identité à l'entrée, puis le bracelet suffit pour accéder aux scènes sans redonner son mot de passe."},
+      {"notion": "GPO", "image": "Le règlement intérieur affiché dans chaque bureau d'un service : il s'applique automatiquement à tous ceux qui y travaillent."},
+      {"notion": "AGDLP", "image": "On ne donne pas la clé de la salle à chaque personne : on donne la clé au poste « comptable », et on nomme les gens comptables."}
+    ],
+    "animations": ["kerberos", "gpo"],
+    "erreurs": [
+      {"symptome": "Add-Computer : « Le domaine spécifié n'existe pas »", "cause": "Le poste utilise un autre DNS que le contrôleur de domaine.", "solution": "Mets 192.168.10.10 comme seul DNS sur le poste, puis recommence.", "code": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.10\nnslookup ad-lab.test"},
+      {"symptome": "Ouverture de session : « La relation d'approbation a échoué »", "cause": "Le compte ordinateur n'est plus synchronisé (souvent après retour à un ancien snapshot).", "solution": "Répare le canal sécurisé depuis le poste en administrateur local.", "code": "Test-ComputerSecureChannel -Repair -Credential ADLAB\\Administrateur"},
+      {"symptome": "La GPO ne s'applique pas", "cause": "GPO liée à une OU qui ne contient pas l'objet visé (utilisateur dans Users au lieu de l'OU Compta).", "solution": "Déplace l'utilisateur ou l'ordinateur dans l'OU, puis gpupdate /force et gpresult /r.", "code": "gpupdate /force\ngpresult /r /scope user"},
+      {"symptome": "Erreur d'authentification et décalage horaire", "cause": "L'horloge du poste diffère de plus de 5 minutes de celle du DC.", "solution": "Synchronise l'heure sur le DC.", "code": "w32tm /resync\nw32tm /query /status"},
+      {"symptome": "Plus d'Internet sur le serveur après la promotion", "cause": "Le DNS pointe maintenant sur lui-même, sans redirecteur.", "solution": "Ajoute un redirecteur vers 192.168.10.1 dans la console DNS.", "code": "Add-DnsServerForwarder -IPAddress 192.168.10.1"}
+    ],
+    "paliers": {
+      "titre": "Donner l'accès à un dossier partagé selon AGDLP",
+      "objectif": "Les membres de GG_Compta, et eux seuls, écrivent dans \\\\SRV-DC01\\Compta.",
+      "guide": ["Crée le dossier C:\\Partages\\Compta", "Crée le groupe de domaine local DL_Compta_RW", "Ajoute GG_Compta dans DL_Compta_RW", "Partage le dossier en « Utilisateurs authentifiés : contrôle total »", "Onglet Sécurité : donne Modification à DL_Compta_RW, retire Utilisateurs", "Teste avec un compte de GG_Compta puis avec un autre compte"],
+      "indices": ["A = comptes, G = global, DL = domaine local, P = permission", "Les droits NTFS sont plus fins que ceux du partage", "Le plus restrictif des deux droits l'emporte"],
+      "verif": "Get-SmbShareAccess Compta\nicacls C:\\Partages\\Compta"
+    },
+    "pannes": [
+      {"titre": "Personne ne peut ouvrir de session", "sabotage": "Sur le poste, mets le DNS 9.9.9.9.", "code_sabotage": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 9.9.9.9", "symptome": "Message « Aucun serveur d'ouverture de session n'est disponible » pour un nouvel utilisateur.", "indices": ["Comment le poste trouve-t-il le contrôleur de domaine ?", "Teste nslookup ad-lab.test"], "solution": "Le poste ne trouve pas le DC car il interroge un DNS public. Remets 192.168.10.10.", "code_solution": "Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.10\nnltest /dsgetdc:ad-lab.test"},
+      {"titre": "Le lecteur Z: a disparu", "sabotage": "Dans la console GPMC, désactive le lien de la GPO sur l'OU Compta.", "code_sabotage": "", "symptome": "Après redémarrage, l'utilisateur de la Compta n'a plus son lecteur Z:.", "indices": ["La GPO s'applique-t-elle encore ?", "gpresult indique les GPO appliquées et refusées"], "solution": "Le lien de GPO est désactivé. Réactive-le et relance gpupdate.", "code_solution": "gpresult /r /scope user"}
+    ],
+    "savoir": ["Je sais installer AD DS et créer une forêt", "Je sais joindre un poste au domaine et expliquer le rôle du DNS dans cette jonction", "Je sais créer OU, utilisateurs et groupes, et appliquer AGDLP", "Je sais créer, lier et vérifier une GPO", "Je sais retrouver un échec d'ouverture de session dans les journaux (4625)"],
+    "situation": {
+      "ticket": "« Lucas arrive lundi à la comptabilité. Il lui faut un compte, le lecteur Z: comme les autres et son poste prêt. » – Responsable RH",
+      "contexte": "Domaine ad-lab.test, OU Compta, groupe GG_Compta, GPO du lecteur Z: déjà en place.",
+      "attendu": ["Créer le compte dans la bonne OU avec un mot de passe à changer", "Ajouter Lucas aux bons groupes", "Préparer le poste et vérifier la GPO", "Transmettre les accès de façon sécurisée"],
+      "corrige": ["New-ADUser lucas.martin dans OU=Compta, mot de passe temporaire, « doit changer le mot de passe à la prochaine connexion ».", "Add-ADGroupMember GG_Compta lucas.martin : il hérite des droits via AGDLP, sans réglage individuel.", "Poste joint au domaine, placé dans l'OU Postes, gpresult vérifie l'application de la GPO.", "Mot de passe transmis à part (en main propre ou par le manager), jamais dans le même message que l'identifiant."]
+    },
+    "jury": [
+      {"q": "Pourquoi le poste doit-il utiliser le DNS du contrôleur de domaine ?", "reponse": "Parce que le poste trouve le DC grâce aux enregistrements SRV du DNS de l'Active Directory ; un DNS public ne les connaît pas."},
+      {"q": "Explique AGDLP.", "reponse": "Les comptes vont dans des groupes globaux par métier, ces groupes dans des groupes de domaine local par ressource, et seules ces derniers reçoivent les permissions."},
+      {"q": "Dans quel ordre s'appliquent les GPO ?", "reponse": "Local, Site, Domaine, OU (LSDOU) ; la dernière appliquée l'emporte en cas de conflit."},
+      {"q": "Que signifient les événements 4624, 4625 et 4740 ?", "reponse": "Ouverture de session réussie, échec d'ouverture de session, compte verrouillé."},
+      {"q": "À quoi sert le mot de passe DSRM ?", "reponse": "À démarrer le contrôleur de domaine en mode restauration des services d'annuaire, par exemple pour restaurer l'AD."}
+    ],
+    "pourquoi_module": ["Le rôle AD DS apporte les fichiers et les outils de l'annuaire, mais ne crée pas encore le domaine.", "La promotion crée la forêt, le domaine et le DNS intégré ; le mot de passe DSRM servira en cas de restauration.", "Le DC devient le DNS du labo : sans redirecteur, il ne sait pas résoudre les noms d'Internet.", "La jonction crée le compte ordinateur dans l'AD : le poste fait désormais confiance au domaine."],
+    "pourquoi_pratique": ["whoami et LOGONSERVER prouvent que la session vient du domaine et non du poste.", "Les OU servent à ranger et à cibler les GPO ; les groupes servent à donner les droits.", "Une GPO évite de configurer 100 postes à la main : on règle une fois, ça s'applique partout.", "Un échec de connexion répété peut être une attaque : savoir le retrouver est un réflexe de sécurité."],
+    "videos": {"qf4OtEBu9vA": 0, "lO6NviXHwIk": 0}
+  },
+  "m05": {
+    "pret": [
+      {"q": "Qu'est-ce qu'une distribution Linux ?", "choix": ["Le noyau Linux livré avec des logiciels et un installateur", "Un antivirus", "Une version payante de Windows"], "bonne": 0, "revoir": "lin-01"},
+      {"q": "Que signifie le symbole / sous Linux ?", "choix": ["La racine de l'arborescence", "Le dossier personnel", "Une erreur"], "bonne": 0, "revoir": "lin-01"},
+      {"q": "Que permet SSH ?", "choix": ["Administrer une machine à distance de façon chiffrée", "Partager une imprimante", "Envoyer des e-mails"], "bonne": 0, "revoir": "lin-02"},
+      {"q": "Que signifie rwx sur un fichier ?", "choix": ["Lecture, écriture, exécution", "Réseau, Wi-Fi, Ethernet", "Rien de particulier"], "bonne": 0, "revoir": "cp3-02"},
+      {"q": "À quoi sert sudo ?", "choix": ["Exécuter une commande avec les droits administrateur", "Supprimer un utilisateur", "Redémarrer le réseau"], "bonne": 0, "revoir": "cp3-01"}
+    ],
+    "analogies": [
+      {"notion": "Noyau et distribution", "image": "Le noyau est le moteur ; la distribution est la voiture complète, avec carrosserie, sièges et tableau de bord."},
+      {"notion": "Arborescence", "image": "Un arbre posé à l'envers : la racine / en haut, puis les branches /etc (réglages), /home (dossiers des personnes), /var (journaux)."},
+      {"notion": "sudo", "image": "Emprunter le passe-partout du gardien pour une action précise, en signant le registre à chaque fois."},
+      {"notion": "systemctl", "image": "Le tableau des interrupteurs de l'immeuble : allumer, éteindre, ou programmer un service au démarrage."},
+      {"notion": "Clé SSH", "image": "Une serrure (clé publique) posée sur le serveur et la seule clé qui l'ouvre (clé privée) gardée dans ta poche."}
+    ],
+    "animations": ["ssh-cle"],
+    "erreurs": [
+      {"symptome": "« Permission denied » sur une commande", "cause": "La commande modifie le système et tu n'es pas administrateur.", "solution": "Ajoute sudo devant ; si sudo est refusé, ton compte n'est pas dans le groupe sudo.", "code": "groups\nsudo usermod -aG sudo tech"},
+      {"symptome": "ssh : « Connection refused »", "cause": "Le serveur SSH n'est pas installé ou arrêté, ou le pare-feu bloque le port 22.", "solution": "Vérifie le service et le pare-feu sur Debian.", "code": "systemctl status ssh\nsudo ufw status"},
+      {"symptome": "apt : « Échec de la résolution de deb.debian.org »", "cause": "Pas de DNS ou pas de passerelle sur le serveur.", "solution": "Vérifie /etc/resolv.conf et la route par défaut.", "code": "ip route\ncat /etc/resolv.conf\nping -c2 9.9.9.9"},
+      {"symptome": "Après ufw enable, la session SSH est coupée", "cause": "Le pare-feu a été activé avant d'autoriser OpenSSH.", "solution": "Reconnecte-toi par la console VMware, autorise OpenSSH, puis réactive.", "code": "sudo ufw allow OpenSSH\nsudo ufw enable"},
+      {"symptome": "Un membre du groupe techs ne peut pas écrire dans /srv/techs", "cause": "L'ajout au groupe ne prend effet qu'à la session suivante.", "solution": "Déconnecte puis reconnecte l'utilisateur, et vérifie avec id.", "code": "id awa"}
+    ],
+    "paliers": {
+      "titre": "Publier un deuxième site web sur le même serveur",
+      "objectif": "http://192.168.10.30/doc affiche une page « Documentation » et la modification est tracée dans les journaux.",
+      "guide": ["Crée le dossier /var/www/html/doc", "Écris une page index.html dedans avec echo et sudo tee", "Donne le dossier à www-data", "Ouvre http://192.168.10.30/doc depuis le poste", "Lis le journal d'accès d'Apache"],
+      "indices": ["Le dossier racine d'Apache est /var/www/html", "Le propriétaire du site est l'utilisateur www-data", "Les journaux d'Apache sont dans /var/log/apache2"],
+      "verif": "curl -s http://localhost/doc/\nsudo tail /var/log/apache2/access.log"
+    },
+    "pannes": [
+      {"titre": "Le site web a disparu", "sabotage": "Désactive le service Apache au démarrage et redémarre le serveur.", "code_sabotage": "sudo systemctl disable --now apache2 && sudo reboot", "symptome": "Le navigateur ne trouve plus le site après le redémarrage.", "indices": ["Le serveur répond au ping", "Un service peut être installé mais pas démarré"], "solution": "Apache n'est plus lancé au démarrage. Réactive-le.", "code_solution": "systemctl is-enabled apache2\nsudo systemctl enable --now apache2"},
+      {"titre": "Plus de connexion SSH", "sabotage": "Retire la règle OpenSSH du pare-feu.", "code_sabotage": "sudo ufw delete allow OpenSSH", "symptome": "ssh tech@192.168.10.30 reste bloqué puis expire.", "indices": ["Le serveur répond-il au ping ?", "Expiration et refus ne veulent pas dire la même chose"], "solution": "Le pare-feu bloque le port 22 (expiration). Depuis la console, réautorise OpenSSH.", "code_solution": "sudo ufw status numbered\nsudo ufw allow OpenSSH"}
+    ],
+    "savoir": ["Je sais me déplacer, lire et chercher dans l'arborescence Linux", "Je sais créer utilisateurs et groupes et donner des droits sur un dossier", "Je sais installer un paquet et gérer un service avec systemctl", "Je sais me connecter en SSH par clé", "Je sais activer ufw sans me bloquer et lire les journaux avec journalctl"],
+    "situation": {
+      "ticket": "« L'équipe support veut un dossier commun sur le serveur Linux où seuls ses 3 techniciens peuvent écrire, et l'accès root par mot de passe doit être coupé. » – Responsable support",
+      "contexte": "Serveur Debian SRV-LNX01 administré en SSH.",
+      "attendu": ["Créer le groupe et les comptes nominatifs", "Créer le dossier avec les bons droits et l'héritage du groupe", "Durcir SSH sans se couper l'accès", "Vérifier et documenter"],
+      "corrige": ["groupadd support, adduser pour chaque technicien, usermod -aG support.", "mkdir /srv/support, chown root:support, chmod 2770 (le 2 fait hériter le groupe aux nouveaux fichiers).", "Clé SSH installée et testée d'abord, puis dans /etc/ssh/sshd_config : PermitRootLogin no et PasswordAuthentication no, sshd -t puis restart.", "Test avec un technicien et un compte extérieur au groupe ; procédure notée dans la documentation."]
+    },
+    "jury": [
+      {"q": "Où sont les fichiers de configuration sous Linux ?", "reponse": "Dans /etc, sous forme de fichiers texte."},
+      {"q": "Que fait chmod 2770 ?", "reponse": "Lecture, écriture, accès pour le propriétaire et le groupe, rien pour les autres ; le 2 (setgid) fait hériter le groupe du dossier aux nouveaux fichiers."},
+      {"q": "Pourquoi préférer une clé SSH à un mot de passe ?", "reponse": "La clé privée ne circule jamais et ne peut pas être devinée par force brute ; on peut alors couper l'authentification par mot de passe."},
+      {"q": "Comment lis-tu les journaux d'un service ?", "reponse": "journalctl -u nom-du-service, éventuellement avec --since today ou -f pour suivre en direct."},
+      {"q": "Quelle différence entre apt et dnf ?", "reponse": "Ce sont les gestionnaires de paquets des familles Debian/Ubuntu (apt) et Red Hat/Rocky (dnf)."}
+    ],
+    "pourquoi_module": ["Tout le module se fait depuis le poste Windows en SSH, comme un administrateur qui gère des serveurs sans écran."],
+    "pourquoi_pratique": ["Connaître la distribution et sa durée de support dit jusqu'à quand le serveur recevra des correctifs.", "Ces quelques commandes représentent la moitié du travail quotidien sur un serveur Linux.", "Un dossier par équipe, des droits par groupe : le même principe qu'AGDLP sous Windows.", "Installer, configurer dans /etc ou /var/www, gérer avec systemctl : c'est le cycle de vie de tout service Linux.", "Pare-feu, clé SSH et journaux sont les trois premières protections d'un serveur exposé au réseau."],
+    "videos": {"a8M8WHBdO_M": 0, "KhBKrqLLi8U": 1}
+  },
+  "m09": {
+    "pret": [
+      {"q": "Qu'est-ce qu'une machine virtuelle ?", "choix": ["Un ordinateur simulé par logiciel", "Un serveur dans un autre pays", "Un ordinateur sans écran"], "bonne": 0, "revoir": "vir-01"},
+      {"q": "Quelle option du BIOS faut-il pour virtualiser ?", "choix": ["Intel VT-x ou AMD-V", "Le démarrage rapide", "Le Wi-Fi"], "bonne": 0, "revoir": "vir-01"},
+      {"q": "Un snapshot est-il une sauvegarde ?", "choix": ["Oui, toujours", "Non : il dépend du disque d'origine", "Seulement le dimanche"], "bonne": 1, "revoir": "cp5-01"},
+      {"q": "Sur quel port est l'interface web de Proxmox ?", "choix": ["80", "8006", "3389"], "bonne": 1, "revoir": "cp5-01"},
+      {"q": "Que partagent des conteneurs avec leur hôte ?", "choix": ["Le noyau du système", "Rien du tout", "Le clavier"], "bonne": 0, "revoir": "cp5-02"}
+    ],
+    "analogies": [
+      {"notion": "Hyperviseur", "image": "Un propriétaire qui découpe une grande maison en appartements indépendants, chacun avec sa porte et ses compteurs."},
+      {"notion": "Type 1 et type 2", "image": "Type 1 : l'immeuble est construit pour être découpé en appartements. Type 2 : on loue des chambres dans sa propre maison, où l'on vit déjà."},
+      {"notion": "Snapshot", "image": "Un point de sauvegarde dans un jeu vidéo : on y revient si la suite tourne mal, mais si la console casse, il disparaît avec elle."},
+      {"notion": "Conteneur LXC", "image": "Des chambres d'une même colocation : chacun son espace, mais une seule cuisine (le noyau) pour tous. Plus léger qu'un appartement entier."},
+      {"notion": "Disque thin", "image": "Une valise extensible : elle ne prend que la place de ce qu'elle contient, jusqu'à sa taille maximum."}
+    ],
+    "animations": ["snapshot"],
+    "erreurs": [
+      {"symptome": "Proxmox : « KVM virtualisation configured, but not available »", "cause": "La case « Virtualiser Intel VT-x/EPT ou AMD-V/RVI » n'est pas cochée dans VMware.", "solution": "Éteins PVE-01, coche l'option dans Processeurs, puis redémarre.", "code": "egrep -c '(vmx|svm)' /proc/cpuinfo"},
+      {"symptome": "VMware refuse la virtualisation imbriquée", "cause": "Hyper-V ou la sécurité basée sur la virtualisation est active sur ton PC Windows.", "solution": "Désactive l'isolation du noyau (Sécurité Windows > Sécurité de l'appareil) ou utilise un PC sans Hyper-V.", "code": "bcdedit /enum | findstr hypervisorlaunchtype"},
+      {"symptome": "L'interface https://192.168.10.50:8006 ne répond pas", "cause": "Adresse, passerelle ou segment réseau mal choisi à l'installation.", "solution": "Corrige /etc/network/interfaces sur Proxmox (pont vmbr0) puis redémarre le réseau.", "code": "ip -br address\ncat /etc/network/interfaces\nsystemctl restart networking"},
+      {"symptome": "Les VM de Proxmox n'ont pas de réseau", "cause": "La carte de la VM n'est pas reliée au pont vmbr0.", "solution": "VM > Hardware > Network Device : Bridge vmbr0.", "code": "qm config 101 | grep net"}
+    ],
+    "paliers": {
+      "titre": "Cloner une VM à partir d'un modèle",
+      "objectif": "La VM 101 transformée en modèle et deux clones 102 et 103 qui démarrent.",
+      "guide": ["Éteins la VM 101", "Clic droit > Convert to template", "Clic droit sur le modèle > Clone, ID 102, mode Linked clone", "Refais un clone 103 en Full clone", "Démarre 102 et 103 et compare la place occupée"],
+      "indices": ["Un modèle ne démarre plus, il sert de base", "Un clone lié dépend du modèle, un clone complet est indépendant"],
+      "verif": "qm list\npvesm status"
+    },
+    "pannes": [
+      {"titre": "La VM ne démarre plus", "sabotage": "Dans Proxmox, retire le disque de la VM 101 (Hardware > Hard Disk > Detach).", "code_sabotage": "", "symptome": "La VM démarre sur le réseau puis affiche « No bootable device ».", "indices": ["Regarde l'onglet Hardware", "Un disque détaché apparaît comme « Unused Disk »"], "solution": "Le disque est détaché. Rattache-le (double-clic sur Unused Disk > Add) et vérifie l'ordre de démarrage dans Options > Boot Order.", "code_solution": "qm config 101"},
+      {"titre": "Plus de place pour créer une VM", "sabotage": "Crée une VM avec un disque de 200 Go en mode non thin sur local-lvm.", "code_sabotage": "", "symptome": "La création échoue faute d'espace.", "indices": ["Regarde l'utilisation de chaque stockage", "Un disque peut réserver de la place qu'il n'utilise pas"], "solution": "Le stockage est plein. Supprime la VM de test et garde des disques thin en surveillant l'espace.", "code_solution": "pvesm status\nlvs"}
+    ],
+    "savoir": ["Je sais expliquer la différence entre hyperviseur de type 1 et de type 2", "Je sais comparer vSphere, Hyper-V et Proxmox", "Je sais installer Proxmox et créer une VM et un conteneur", "Je sais prendre, utiliser et supprimer un snapshot", "Je sais pourquoi un snapshot n'est pas une sauvegarde"],
+    "situation": {
+      "ticket": "« On doit mettre à jour l'application de gestion ce soir. Si ça casse, il faut pouvoir revenir en arrière en 5 minutes. » – Chef de projet",
+      "contexte": "L'application tourne dans la VM 101 sur Proxmox.",
+      "attendu": ["Prévoir un retour arrière rapide", "Faire la mise à jour et vérifier", "Nettoyer après validation", "Expliquer la limite du snapshot"],
+      "corrige": ["Snapshot « avant-maj » de la VM 101 juste avant l'intervention, avec la mémoire si l'application doit reprendre à l'identique.", "Mise à jour, tests fonctionnels avec le chef de projet.", "Si échec : qm rollback 101 avant-maj, l'application revient en quelques minutes.", "Si succès : supprimer le snapshot dans les jours suivants (il grossit et ralentit la VM).", "Rappel : le snapshot ne protège pas d'une panne du stockage ; une sauvegarde vzdump reste nécessaire."]
+    },
+    "jury": [
+      {"q": "Quelle différence entre un hyperviseur de type 1 et de type 2 ?", "reponse": "Le type 1 s'installe directement sur le matériel (ESXi, Proxmox, Hyper-V) ; le type 2 tourne sur un système existant (VMware Workstation, VirtualBox)."},
+      {"q": "Pourquoi un snapshot n'est-il pas une sauvegarde ?", "reponse": "Il est stocké avec la VM et dépend de son disque : si le stockage est perdu, le snapshot l'est aussi."},
+      {"q": "VM ou conteneur, que choisis-tu ?", "reponse": "Conteneur pour des services Linux légers et nombreux ; VM pour un autre système (Windows), une isolation forte ou un noyau différent."},
+      {"q": "Qu'est-ce que la virtualisation imbriquée ?", "reponse": "Faire tourner un hyperviseur dans une VM, comme Proxmox dans VMware Workstation pour un labo."},
+      {"q": "Quel risque avec les disques thin ?", "reponse": "Promettre plus d'espace qu'on n'en a : si toutes les VM se remplissent, le stockage sature et les VM s'arrêtent."}
+    ],
+    "pourquoi_module": ["Proxmox installe ses VM à partir d'images ISO stockées dans son propre stockage.", "Un modèle de conteneur évite de réinstaller un système : le conteneur démarre en quelques secondes."],
+    "pourquoi_pratique": ["Le schéma rend visible l'empilement hôte, hyperviseur de type 2, hyperviseur de type 1 imbriqué.", "Comparer les solutions prépare aux choix que l'on fait en entreprise selon le budget et la taille.", "Faire une erreur volontaire puis revenir au snapshot montre à quoi il sert, et sa limite.", "Mesurer soi-même le démarrage et la mémoire rend concret l'intérêt des conteneurs."],
+    "videos": {"YlrdJK6EbEM": 0, "IX5EsbWd8qQ": 3}
+  }
+}

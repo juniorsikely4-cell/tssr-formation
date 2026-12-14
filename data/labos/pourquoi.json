@@ -1,0 +1,103 @@
+{
+  "_aide": "Explique le « pourquoi » de chaque étape commune des labos. Chaque liste suit l'ordre des étapes du catalogue (data/labos/catalogue.json).",
+  "segments": [
+    "Ouvrir la carte réseau d'une VM est le seul endroit où VMware laisse créer un segment LAN.",
+    "Un segment LAN est un réseau privé au labo : rien ne sort ni n'entre sans passer par ton pare-feu, comme dans une vraie entreprise.",
+    "Toutes les VM branchées sur le même segment se voient, comme des PC branchés sur le même switch.",
+    "Le segment ne distribue aucune adresse : c'est à toi de les configurer, ce qui t'oblige à comprendre l'adressage."
+  ],
+  "creation": [
+    "Le mode personnalisé laisse régler le matériel virtuel au lieu d'accepter des valeurs par défaut inadaptées.",
+    "Installer le système plus tard évite l'« installation rapide » de VMware, qui choisit à ta place le compte et la langue.",
+    "Un nom et un dossier par VM rendent le labo lisible quand tu as 5 machines ouvertes.",
+    "Trop peu de mémoire rend l'installation très lente ; trop en donner fait ramer ton propre PC.",
+    "La VM démarre sur l'image ISO comme un PC démarre sur une clé USB d'installation."
+  ],
+  "vmware": {
+    "pfsense": {
+      "creation": [
+        "Un pare-feu a toujours au moins deux pattes : une vers Internet (WAN), une vers le réseau interne (LAN).",
+        "Seul le pare-feu touche Internet : toutes les autres machines passent par lui, ce qui permet de filtrer."
+      ],
+      "installation": [
+        "Les options par défaut conviennent à un labo ; ZFS protège mieux le système en cas d'arrêt brutal.",
+        "Si les interfaces sont inversées, le LAN se retrouve exposé et Internet ne répond pas : c'est l'erreur la plus fréquente.",
+        "L'adresse LAN du pare-feu devient la passerelle de toutes les machines du labo.",
+        "Le mot de passe par défaut est connu de tous : on le change toujours avant de faire quoi que ce soit d'autre."
+      ]
+    },
+    "winsrv": {
+      "creation": ["La carte doit être sur le même segment que les autres machines pour qu'elles se voient."],
+      "installation": [
+        "Sans appui sur une touche, la VM ignore l'ISO et tente de démarrer sur un disque vide.",
+        "L'expérience de bureau donne l'interface graphique, plus simple pour débuter ; la version « Core » n'a que la ligne de commande.",
+        "Ce compte a tous les droits sur le serveur : un mot de passe long le protège, le noter évite de bloquer ton labo.",
+        "VMware Tools apporte les bons pilotes (écran, souris, réseau) et le copier-coller entre ton PC et la VM."
+      ],
+      "configuration": [
+        "Un nom clair (SRV-DC01) dit tout de suite le rôle de la machine ; le nom aléatoire de Windows ne dit rien.",
+        "Un serveur garde toujours la même adresse : les postes doivent pouvoir le retrouver au même endroit.",
+        "Sans DNS correct, le serveur ne trouve ni le domaine ni Internet, même si le ping par adresse IP fonctionne.",
+        "Une horloge décalée de plus de 5 minutes fait échouer l'authentification Kerberos de l'Active Directory."
+      ]
+    },
+    "win11": {
+      "creation": [
+        "Windows 11 refuse de s'installer sans puce TPM ; VMware en simule une, mais seulement dans une VM chiffrée.",
+        "Le poste doit être sur le même segment que le serveur et le pare-feu."
+      ],
+      "installation": [
+        "L'édition Entreprise est celle des entreprises : elle sait rejoindre un domaine et recevoir des GPO.",
+        "Ce choix crée un compte local sans compte Microsoft, comme sur un poste d'entreprise avant la jonction au domaine.",
+        "VMware Tools apporte les bons pilotes et le copier-coller entre ton PC et la VM."
+      ],
+      "configuration": [
+        "Un nom normalisé (CLI-W11-01) permet de retrouver le poste dans l'inventaire et l'Active Directory.",
+        "L'adresse place le poste dans le bon réseau ; sans elle, il ne parle à personne.",
+        "Le DNS doit être celui du contrôleur de domaine, sinon le poste ne trouvera jamais le domaine."
+      ]
+    },
+    "debian": {
+      "creation": ["La carte doit être sur le même segment que les autres machines pour qu'elles se voient."],
+      "installation": [
+        "Le mode texte est plus léger et identique à ce que tu verras sur un vrai serveur.",
+        "Le nom de machine apparaît dans l'invite de commande : tu sais toujours sur quel serveur tu tapes.",
+        "Sans mot de passe root, Debian donne les droits d'administration à ton compte par sudo : chaque action sensible est tracée.",
+        "Une seule partition suffit pour un labo ; en entreprise, on sépare souvent /var et /home.",
+        "Un serveur n'a pas besoin d'interface graphique : moins de logiciels, c'est moins de failles et de mises à jour.",
+        "GRUB est le programme qui démarre Linux ; sans lui le disque ne démarre pas."
+      ],
+      "configuration": [
+        "Un serveur doit garder la même adresse pour que les autres machines le retrouvent.",
+        "Sans DNS, apt ne trouve pas les dépôts et le serveur ne résout aucun nom.",
+        "Le service réseau relit le fichier modifié et applique la nouvelle adresse.",
+        "On part d'un système à jour ; open-vm-tools est l'équivalent des VMware Tools pour Linux."
+      ]
+    },
+    "proxmox": {
+      "creation": [
+        "Proxmox est lui-même un hyperviseur : sans cette case, le processeur virtuel ne sait pas faire tourner d'autres VM.",
+        "La carte doit être sur le même segment que les autres machines."
+      ],
+      "installation": [
+        "L'installateur graphique guide pas à pas, sans risque d'erreur de syntaxe.",
+        "Tout le disque est utilisé : Proxmox y range ses VM et ses sauvegardes.",
+        "Le fuseau horaire juste date correctement les journaux et les sauvegardes.",
+        "Proxmox s'administre par le réseau : son adresse doit être fixe et connue."
+      ],
+      "configuration": [
+        "Le port 8006 est celui de l'interface web de Proxmox ; « Linux PAM » utilise le compte root du système.",
+        "Le dépôt sans abonnement donne les mêmes mises à jour gratuites, sans le message de licence payante."
+      ]
+    }
+  },
+  "packet-tracer": {
+    "router": "hostname nomme l'équipement, no ip domain-lookup évite d'attendre 30 s à chaque faute de frappe, enable secret protège le mode privilégié.",
+    "switch": "Même configuration de base que le routeur : nom, mot de passe privilégié chiffré et bannière d'avertissement légale.",
+    "switch-l3": "Un switch de niveau 3 route entre les VLAN : il remplace le routeur au cœur du réseau.",
+    "pc": "Le poste a besoin de 4 informations : adresse, masque, passerelle pour sortir du réseau, DNS pour traduire les noms.",
+    "laptop": "Il faut une carte Wi-Fi pour se connecter au point d'accès sans fil.",
+    "server": "Le serveur a une adresse fixe, puis on active les services qu'il rend au réseau.",
+    "ap": "Le point d'accès diffuse le nom du réseau (SSID) et impose la sécurité choisie."
+  }
+}

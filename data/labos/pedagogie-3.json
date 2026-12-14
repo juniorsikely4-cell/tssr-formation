@@ -1,0 +1,304 @@
+{
+  "m06": {
+    "pret": [
+      {"q": "Quelles informations un serveur DHCP donne-t-il à un poste ?", "choix": ["Adresse IP, masque, passerelle, DNS", "Un compte utilisateur", "Un logiciel"], "bonne": 0, "revoir": "res-02"},
+      {"q": "Que contient un enregistrement DNS de type A ?", "choix": ["Un nom et son adresse IPv4", "Un serveur de messagerie", "Un alias"], "bonne": 0, "revoir": "res-05"},
+      {"q": "Comment rendre un script exécutable ?", "choix": ["chmod +x script.sh", "run script.sh", "sudo script"], "bonne": 0, "revoir": "cp6-02"},
+      {"q": "Où se trouvent les fichiers de configuration sous Linux ?", "choix": ["/etc", "/home", "/tmp"], "bonne": 0, "revoir": "lin-01"},
+      {"q": "Que fait ufw ?", "choix": ["Il gère le pare-feu de Debian/Ubuntu", "Il met à jour le système", "Il crée des comptes"], "bonne": 0, "revoir": "lin-02"}
+    ],
+    "analogies": [
+      {"notion": "DHCP", "image": "L'hôtesse d'accueil d'un hôtel qui attribue une chambre (l'adresse) pour une durée donnée (le bail), avec le plan des sorties (passerelle) et l'annuaire (DNS)."},
+      {"notion": "Zone DNS", "image": "Un annuaire de quartier : le SOA est l'éditeur, NS dit qui tient l'annuaire, chaque A est une ligne « nom → numéro »."},
+      {"notion": "crontab", "image": "Un agenda de réveils : à telle minute, telle heure, tel jour, lancer telle tâche."},
+      {"notion": "Code de retour", "image": "Le feu de signalisation d'une commande : 0 c'est vert, tout le reste signale un problème."},
+      {"notion": "fail2ban", "image": "Un videur qui note qui se trompe de mot de passe trop souvent et lui interdit l'entrée pour un moment."}
+    ],
+    "animations": ["dhcp", "dns"],
+    "erreurs": [
+      {"symptome": "Kea refuse de démarrer", "cause": "Erreur de syntaxe JSON (virgule en trop ou accolade manquante) dans kea-dhcp4.conf.", "solution": "Teste la configuration, corrige la ligne indiquée, puis redémarre.", "code": "sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf\nsudo systemctl restart kea-dhcp4-server"},
+      {"symptome": "Le client ne reçoit toujours pas d'adresse", "cause": "Kea écoute sur la mauvaise interface ou le pare-feu bloque 67/udp.", "solution": "Vérifie interfaces-config dans le fichier et la règle ufw.", "code": "ip -br address\nsudo ufw status verbose\njournalctl -u kea-dhcp4-server -n 30"},
+      {"symptome": "named-checkzone : « loaded serial 0 » puis erreur", "cause": "Faute dans le fichier de zone : point final oublié sur un nom complet.", "solution": "Termine les noms complets par un point (srv.lnx.lab.) et incrémente le numéro de série.", "code": "sudo named-checkzone lnx.lab /etc/bind/db.lnx.lab"},
+      {"symptome": "La tâche cron ne s'exécute pas", "cause": "Chemins relatifs dans le script : cron s'exécute avec un environnement minimal.", "solution": "Utilise des chemins absolus et redirige la sortie vers un fichier pour voir les erreurs.", "code": "*/10 * * * * /opt/scripts/check.sh >> /var/log/check.log 2>&1"}
+    ],
+    "paliers": {
+      "titre": "Réserver une adresse fixe à un poste",
+      "objectif": "CLI-TEST reçoit toujours 192.168.30.50 et répond au nom poste.lnx.lab.",
+      "guide": ["Relève l'adresse MAC de CLI-TEST (ipconfig /all)", "Ajoute une réservation dans le subnet de kea-dhcp4.conf", "Teste et redémarre Kea, renouvelle l'adresse du client", "Ajoute « poste IN A 192.168.30.50 » dans la zone et incrémente le numéro de série", "Vérifie avec nslookup depuis le client"],
+      "indices": ["Les réservations se mettent dans \"reservations\" avec \"hw-address\" et \"ip-address\"", "Le numéro de série doit augmenter à chaque modification de zone"],
+      "verif": "ipconfig /renew\nnslookup poste.lnx.lab 192.168.30.1"
+    },
+    "pannes": [
+      {"titre": "Plus de résolution de noms", "sabotage": "Dans db.lnx.lab, retire le point final de la ligne NS, puis redémarre bind9.", "code_sabotage": "", "symptome": "nslookup srv.lnx.lab échoue depuis le client.", "indices": ["BIND a-t-il chargé la zone ?", "named-checkzone indique la ligne fautive"], "solution": "Sans point final, le nom est complété par la zone et devient faux. Corrige, incrémente le serial et redémarre.", "code_solution": "sudo named-checkzone lnx.lab /etc/bind/db.lnx.lab\njournalctl -u named -n 20"},
+      {"titre": "Les clients n'obtiennent plus d'adresse", "sabotage": "Supprime la règle ufw du port 67.", "code_sabotage": "sudo ufw delete allow in on ens37 to any port 67 proto udp", "symptome": "Un nouveau client prend une adresse 169.254.x.x.", "indices": ["Kea tourne-t-il ?", "Les demandes arrivent-elles jusqu'à lui ?"], "solution": "Le pare-feu bloque les demandes DHCP. Rétablis la règle.", "code_solution": "sudo ufw status numbered\nsudo ufw allow in on ens37 to any port 67 proto udp"}
+    ],
+    "savoir": ["Je sais installer et configurer un serveur DHCP Kea", "Je sais créer une zone DNS avec BIND9 et la tester", "Je sais écrire un script Bash avec variables, boucle et code de retour", "Je sais planifier une tâche avec cron et vérifier son exécution", "Je sais limiter le pare-feu aux ports des services rendus"],
+    "situation": {
+      "ticket": "« Depuis ce matin, les nouveaux PC de la salle de formation n'ont pas d'adresse. Les anciens marchent. » – Responsable de la salle de formation",
+      "contexte": "Serveur Debian avec Kea pour la salle (plage .100 à .150).",
+      "attendu": ["Comprendre pourquoi seuls les nouveaux postes sont touchés", "Vérifier le serveur DHCP", "Corriger durablement", "Expliquer au responsable de la salle"],
+      "corrige": ["Les anciens postes ont encore un bail valide ; les nouveaux en demandent un.", "journalctl -u kea-dhcp4-server : « no addresses available » : la plage de 51 adresses est épuisée.", "Élargir la plage (ou raccourcir la durée de bail si les postes changent souvent), tester, redémarrer.", "Explication au responsable : la salle accueille plus de postes qu'avant, la plage a été agrandie."]
+    },
+    "jury": [
+      {"q": "Quelles sont les quatre étapes d'une attribution DHCP ?", "reponse": "Discover, Offer, Request, Acknowledge (DORA)."},
+      {"q": "À quoi sert le numéro de série d'une zone ?", "reponse": "Il indique une nouvelle version de la zone ; les serveurs secondaires ne la recopient que s'il a augmenté."},
+      {"q": "Lis « */10 * * * * » dans une crontab.", "reponse": "Toutes les 10 minutes, toutes les heures, tous les jours."},
+      {"q": "Pourquoi Kea plutôt qu'isc-dhcp-server ?", "reponse": "isc-dhcp-server n'est plus maintenu ; Kea est son successeur, configurable en JSON et piloté par API."},
+      {"q": "Comment sécurises-tu ce serveur ?", "reponse": "Pare-feu limité au DHCP et au DNS sur l'interface concernée, SSH par clé, fail2ban, mises à jour de sécurité automatiques, journaux relus."}
+    ],
+    "pourquoi_module": ["Le serveur a deux cartes : on doit savoir laquelle sert le réseau isolé pour n'y distribuer les adresses qu'à elle.", "Le poste sans adresse au départ prouve ensuite que c'est bien ton serveur Debian qui la lui donne."],
+    "pourquoi_pratique": ["Distribuer les adresses sur une seule interface évite de perturber l'autre réseau du labo.", "Un script de vérification automatique détecte une panne avant les utilisateurs.", "La planification transforme un contrôle ponctuel en surveillance continue.", "Avec son propre DNS, le réseau utilise des noms au lieu d'adresses à retenir.", "Un serveur qui rend deux services n'a besoin d'ouvrir que deux ports."],
+    "videos": {"wo-DVmtfjPU": 0, "zCSTBEdXf0o": 4}
+  },
+  "m07": {
+    "pret": [
+      {"q": "Que dit la règle 3-2-1 ?", "choix": ["3 copies, 2 supports différents, 1 copie hors site", "3 serveurs, 2 sites, 1 administrateur", "3 sauvegardes par jour"], "bonne": 0, "revoir": "sav-01"},
+      {"q": "Que fait la commande tar -czf ?", "choix": ["Elle crée une archive compressée", "Elle supprime un dossier", "Elle copie à distance"], "bonne": 0, "revoir": "lin-02"},
+      {"q": "Que signifie RPO ?", "choix": ["La perte de données maximale acceptable", "Le temps de redémarrage", "Le nombre de sauvegardes"], "bonne": 0, "revoir": "sav-01"},
+      {"q": "Que fait un outil de supervision ?", "choix": ["Il surveille et alerte avant la panne", "Il sauvegarde", "Il installe Windows"], "bonne": 0, "revoir": "m13"},
+      {"q": "Quelle commande Linux affiche les processus en direct ?", "choix": ["top", "ls", "cd"], "bonne": 0, "revoir": "lin-01"}
+    ],
+    "analogies": [
+      {"notion": "Complète, incrémentielle, différentielle", "image": "Complète : photographier tout l'album. Incrémentielle : seulement les photos du jour. Différentielle : toutes les photos depuis le dernier album complet."},
+      {"notion": "RPO et RTO", "image": "RPO : combien de pages du cahier tu acceptes de perdre. RTO : combien de temps tu acceptes d'attendre avant de pouvoir réécrire."},
+      {"notion": "Supervision", "image": "Un médecin qui prend régulièrement le pouls du serveur et appelle quand il dépasse une limite."},
+      {"notion": "Seuil d'alerte", "image": "Le voyant d'essence : il s'allume avant la panne sèche pour te laisser le temps d'agir."}
+    ],
+    "animations": ["sauvegarde-321", "supervision"],
+    "erreurs": [
+      {"symptome": "Le disque de sauvegarde n'est plus monté après un redémarrage", "cause": "Ligne absente ou fausse dans /etc/fstab.", "solution": "Utilise l'UUID du disque dans fstab et teste avant de redémarrer.", "code": "sudo blkid\nsudo mount -a\ndf -h /sauvegardes"},
+      {"symptome": "L'agent Zabbix est indisponible (icône ZBX rouge)", "cause": "Le paramètre Server de l'agent ne contient pas l'adresse 192.168.10.40, ou le port 10050 est bloqué.", "solution": "Corrige zabbix_agent2.conf et ouvre le port.", "code": "grep ^Server /etc/zabbix/zabbix_agent2.conf\nsudo systemctl restart zabbix-agent2\nsudo ufw allow from 192.168.10.40 to any port 10050"},
+      {"symptome": "rsync recopie tout le contenu dans un sous-dossier en trop", "cause": "Barre oblique finale oubliée sur la source.", "solution": "« /var/www/ » copie le contenu ; « /var/www » copie le dossier lui-même.", "code": "rsync -a --dry-run /var/www/ /sauvegardes/www/"},
+      {"symptome": "L'interface web Zabbix affiche une erreur de base de données", "cause": "Le schéma n'a pas été importé ou le mot de passe de DBPassword est faux.", "solution": "Suis à nouveau l'étape d'import du schéma de la page officielle et vérifie zabbix_server.conf.", "code": "sudo grep ^DBPassword /etc/zabbix/zabbix_server.conf\nsudo systemctl status zabbix-server"}
+    ],
+    "paliers": {
+      "titre": "Sauvegarde automatique avec rotation",
+      "objectif": "Chaque nuit à 1 h, une archive datée de /etc et /var/www, gardée 7 jours, avec un journal.",
+      "guide": ["Écris /opt/scripts/sauvegarde.sh avec tar et la date du jour dans le nom", "Ajoute la suppression des archives de plus de 7 jours avec find -mtime +7 -delete", "Écris chaque étape dans /var/log/sauvegarde.log", "Planifie le script à 1 h dans la crontab de root", "Lance-le une fois à la main et vérifie l'archive"],
+      "indices": ["date +%F donne AAAA-MM-JJ", "Teste find sans -delete avant", "La crontab de root s'édite avec sudo crontab -e"],
+      "verif": "ls -lh /sauvegardes\ntail /var/log/sauvegarde.log"
+    },
+    "pannes": [
+      {"titre": "La sauvegarde échoue en silence", "sabotage": "Démonte le disque de sauvegarde.", "code_sabotage": "sudo umount /sauvegardes", "symptome": "Les archives continuent d'apparaître, mais le disque du système se remplit.", "indices": ["Où sont vraiment écrits les fichiers ?", "df -h montre quel disque porte /sauvegardes"], "solution": "Sans montage, /sauvegardes est un simple dossier du disque système. Remonte le disque et fais vérifier le montage par le script avant d'écrire.", "code_solution": "df -h /sauvegardes\nsudo mount -a\nmountpoint -q /sauvegardes || exit 1"},
+      {"titre": "Zabbix ne reçoit plus de données", "sabotage": "Arrête l'agent sur SRV-LNX01.", "code_sabotage": "sudo systemctl stop zabbix-agent2", "symptome": "Dans Zabbix, les graphiques de SRV-LNX01 s'arrêtent et une alerte « agent indisponible » apparaît.", "indices": ["Le serveur répond-il au ping ?", "Qui envoie les mesures à Zabbix ?"], "solution": "L'agent est arrêté. Redémarre-le et active-le au démarrage.", "code_solution": "sudo systemctl enable --now zabbix-agent2"}
+    ],
+    "savoir": ["Je sais choisir entre sauvegarde complète, incrémentielle et différentielle", "Je sais appliquer la règle 3-2-1 et fixer RPO et RTO", "Je sais sauvegarder avec tar et rsync", "Je sais installer Zabbix et y ajouter des hôtes", "Je sais écrire une procédure quotidienne de contrôle"],
+    "situation": {
+      "ticket": "« Le serveur web a planté vendredi soir, on ne l'a su que lundi matin par les clients. » – Gérant",
+      "contexte": "Aucune supervision, sauvegardes faites « de temps en temps ».",
+      "attendu": ["Restaurer le service", "Mettre en place une supervision avec alerte", "Fiabiliser les sauvegardes", "Présenter le plan au gérant"],
+      "corrige": ["Restauration depuis la dernière sauvegarde disponible ; mesurer les données perdues.", "Zabbix : agent sur le serveur, test de la page web, alerte par e-mail ou messagerie en cas d'arrêt.", "Sauvegarde quotidienne automatique, rotation, copie hors site, test de restauration trimestriel.", "Présentation : ce qui s'est passé, RPO et RTO proposés, coût, procédure du matin."]
+    },
+    "jury": [
+      {"q": "Quelle différence entre incrémentielle et différentielle ?", "reponse": "L'incrémentielle sauvegarde ce qui a changé depuis la dernière sauvegarde de tout type ; la différentielle depuis la dernière complète. La différentielle se restaure plus vite, l'incrémentielle prend moins de place."},
+      {"q": "Une sauvegarde jamais restaurée a-t-elle de la valeur ?", "reponse": "On ne le sait pas : seul un test de restauration prouve qu'elle fonctionne."},
+      {"q": "Agent ou SNMP ?", "reponse": "L'agent pour les serveurs (mesures détaillées) ; SNMP pour les équipements réseau qui ne peuvent pas recevoir d'agent."},
+      {"q": "Que regardes-tu pour analyser une métrique ?", "reponse": "La tendance dans le temps et la comparaison avec un seuil, pas une valeur isolée."},
+      {"q": "Que contient ta procédure quotidienne ?", "reponse": "Lecture du rapport de sauvegarde, des alertes de supervision, ouverture d'un ticket pour chaque échec, et trace de la vérification."}
+    ],
+    "pourquoi_module": ["Un disque séparé pour les sauvegardes : si le disque système meurt, la sauvegarde survit.", "Un serveur dédié à la supervision continue de surveiller même quand les autres tombent.", "L'agent installé sur chaque serveur envoie des mesures précises au serveur Zabbix."],
+    "pourquoi_pratique": ["Une stratégie écrite évite de découvrir après le sinistre ce qui n'était pas sauvegardé.", "La date dans le nom permet de garder plusieurs versions et de choisir laquelle restaurer.", "Un modèle Zabbix apporte d'un coup les bonnes mesures et les bons seuils.", "Provoquer une charge montre à quoi ressemble une alerte avant d'en recevoir une vraie.", "Une procédure écrite garantit que le contrôle est fait chaque jour, quel que soit le technicien présent."],
+    "videos": {"xtks1mM0QfI": 0, "FYrf5W82uJ4": 2}
+  },
+  "m12": {
+    "pret": [
+      {"q": "Que signifie RTO ?", "choix": ["La durée maximale d'interruption acceptable", "La perte de données acceptable", "Le nombre de copies"], "bonne": 0, "revoir": "sav-01"},
+      {"q": "Qu'est-ce que l'état du système d'un contrôleur de domaine ?", "choix": ["La sauvegarde de l'Active Directory, du registre et des fichiers de démarrage", "La liste des utilisateurs connectés", "La configuration IP"], "bonne": 0, "revoir": "cp8-02"},
+      {"q": "Que fait mysqldump ?", "choix": ["Il exporte une base de données dans un fichier", "Il supprime une base", "Il répare MariaDB"], "bonne": 0, "revoir": "bdd-01"},
+      {"q": "Qu'est-ce qu'un PRA ?", "choix": ["Le plan pour redémarrer le SI après un sinistre", "Un logiciel antivirus", "Un protocole réseau"], "bonne": 0, "revoir": "sav-01"},
+      {"q": "Pourquoi garder une copie hors ligne ?", "choix": ["Un rançongiciel ne peut pas la chiffrer", "Elle est plus rapide", "Elle est obligatoire pour Windows"], "bonne": 0, "revoir": "cp8-01"}
+    ],
+    "analogies": [
+      {"notion": "Corbeille AD", "image": "La corbeille de ton bureau : un objet supprimé y reste un temps et peut être remis en place avec tous ses attributs."},
+      {"notion": "Sauvegarde immuable", "image": "Un document scellé chez le notaire : personne, pas même toi, ne peut le modifier ni le détruire avant la date prévue."},
+      {"notion": "PRA", "image": "Le plan d'évacuation et de réouverture d'un magasin après un incendie : qui fait quoi, dans quel ordre."},
+      {"notion": "PCA", "image": "Continuer à vendre avec un carnet de reçus papier pendant que la caisse est en panne."}
+    ],
+    "animations": ["pra"],
+    "erreurs": [
+      {"symptome": "wbadmin : « l'emplacement de sauvegarde n'est pas valide »", "cause": "Le disque E: n'existe pas ou est le disque système.", "solution": "Ajoute un 2e disque à la VM, initialise-le et formate-le en E:.", "code": "Get-Volume\nwbadmin get versions"},
+      {"symptome": "L'OU ne peut pas être supprimée", "cause": "Elle est protégée contre la suppression accidentelle (c'est voulu).", "solution": "Pour l'exercice, décoche la protection dans l'onglet Objet (affichage avancé).", "code": "Set-ADOrganizationalUnit \"OU=Test,DC=ad-lab,DC=test\" -ProtectedFromAccidentalDeletion $false"},
+      {"symptome": "Restore-ADObject ne trouve rien", "cause": "La Corbeille AD n'était pas activée avant la suppression.", "solution": "Elle doit être activée avant : sinon, restauration autoritaire depuis l'état du système.", "code": "Get-ADOptionalFeature -Filter 'Name -like \"Recycle*\"'"},
+      {"symptome": "mysqldump : accès refusé dans le script planifié", "cause": "Le script lancé par cron n'a pas les identifiants.", "solution": "Utilise un fichier d'options protégé (/root/.my.cnf en 600) plutôt qu'un mot de passe dans le script.", "code": "sudo chmod 600 /root/.my.cnf\nsudo mysqldump glpi > /tmp/test.sql"}
+    ],
+    "paliers": {
+      "titre": "Restaurer un fichier précis à une date donnée",
+      "objectif": "Retrouver la version d'avant-hier d'un fichier supprimé du serveur Windows grâce à Windows Server Backup.",
+      "guide": ["Planifie une sauvegarde quotidienne de C:\\Partages sur E:", "Crée un fichier, sauvegarde, modifie-le, sauvegarde à nouveau", "Supprime le fichier", "Liste les versions disponibles", "Restaure la première version dans un autre dossier et compare"],
+      "indices": ["wbadmin get versions liste les sauvegardes", "On restaure dans un autre dossier pour ne rien écraser"],
+      "verif": "wbadmin get versions\nwbadmin get items -version:<identifiant>"
+    },
+    "pannes": [
+      {"titre": "Le script de sauvegarde GLPI produit des fichiers vides", "sabotage": "Dans le script, change le nom de la base glpi en glpix.", "code_sabotage": "", "symptome": "Les fichiers .sql existent mais font quelques octets.", "indices": ["La taille des fichiers est-elle cohérente ?", "Lis le journal du script"], "solution": "mysqldump échoue sur une base inexistante. Corrige le nom et fais contrôler la taille du fichier par le script avec une alerte.", "code_solution": "ls -lh /sauvegardes/glpi*\n[ -s fichier.sql ] || echo ECHEC"},
+      {"titre": "Un utilisateur supprimé par erreur", "sabotage": "Supprime un compte de test de l'OU.", "code_sabotage": "Remove-ADUser test.user -Confirm:$false", "symptome": "L'utilisateur ne peut plus ouvrir de session.", "indices": ["La Corbeille AD est-elle activée ?", "Les objets supprimés restent visibles avec -IncludeDeletedObjects"], "solution": "Restaure le compte depuis la Corbeille : il retrouve ses groupes et son mot de passe.", "code_solution": "Get-ADObject -Filter 'SamAccountName -eq \"test.user\"' -IncludeDeletedObjects | Restore-ADObject"}
+    ],
+    "savoir": ["Je sais fixer RPO et RTO selon la criticité des données", "Je sais sauvegarder et restaurer l'Active Directory et un objet supprimé", "Je sais automatiser une sauvegarde avec contrôle et alerte", "Je sais tester une restauration et mesurer son temps", "Je sais rédiger un PRA avec l'ordre de redémarrage"],
+    "situation": {
+      "ticket": "« Un rançongiciel a chiffré le serveur GLPI cette nuit. Qu'est-ce qu'on fait ? » – Gérant, 7 h du matin",
+      "contexte": "Sauvegardes quotidiennes à 2 h, une copie sur disque externe débranché chaque vendredi.",
+      "attendu": ["Contenir avant de restaurer", "Choisir la bonne sauvegarde", "Restaurer dans l'ordre du PRA", "Communiquer et tirer les leçons"],
+      "corrige": ["Isoler la machine du réseau, ne pas l'éteindre si une analyse est prévue, prévenir le responsable et déclarer l'incident.", "Vérifier que la sauvegarde de 2 h n'est pas elle-même chiffrée ; sinon prendre la copie hors ligne du vendredi.", "Restaurer sur une VM neuve (réseau, puis base, puis application), changer les mots de passe.", "Communiquer la perte de données réelle (RPO) et la durée (RTO), puis corriger la porte d'entrée."]
+    },
+    "jury": [
+      {"q": "Comment fixes-tu RPO et RTO ?", "reponse": "Avec les métiers, selon ce que coûte une heure d'arrêt ou de données perdues pour chaque application."},
+      {"q": "Pourquoi tester les restaurations ?", "reponse": "Parce qu'une sauvegarde non testée peut être incomplète, corrompue ou trop lente à restaurer."},
+      {"q": "Corbeille AD ou restauration autoritaire ?", "reponse": "La Corbeille restaure un objet supprimé rapidement ; la restauration autoritaire depuis l'état du système sert si la Corbeille n'était pas activée ou pour une erreur plus large."},
+      {"q": "Dans quel ordre redémarres-tu un SI ?", "reponse": "Réseau, annuaire et DNS, stockage, puis applications selon leur criticité."},
+      {"q": "Quelle différence entre PRA et PCA ?", "reponse": "Le PRA organise le redémarrage après sinistre ; le PCA organise la poursuite de l'activité en mode dégradé pendant la crise."}
+    ],
+    "pourquoi_module": ["On a besoin d'un domaine avec des objets pour pouvoir les supprimer et les restaurer.", "GLPI fournit une vraie application avec base de données à sauvegarder.", "La Corbeille AD doit être activée avant l'incident : elle ne s'active pas après coup pour les objets déjà supprimés."],
+    "pourquoi_pratique": ["Toutes les données n'ont pas la même valeur : la criticité décide de l'effort de sauvegarde.", "Supprimer pour de vrai puis restaurer est le seul moyen de savoir si la procédure fonctionne.", "Provoquer un échec vérifie que l'alerte arrive vraiment.", "Restaurer sur une VM neuve simule le pire cas : le serveur d'origine n'existe plus."],
+    "videos": {"g2fYkPKb0vY": 0, "aJ1grh46gyY": 1}
+  },
+  "m16": {
+    "pret": [
+      {"q": "Qu'est-ce qu'une DMZ ?", "choix": ["Une zone réseau isolée pour les serveurs exposés", "Un antivirus", "Un VLAN pour les imprimantes"], "bonne": 0, "revoir": "cp7-01"},
+      {"q": "Que fait une règle de pare-feu « refus par défaut » ?", "choix": ["Elle bloque tout ce qui n'est pas explicitement autorisé", "Elle autorise tout", "Elle chiffre le trafic"], "bonne": 0, "revoir": "res-04"},
+      {"q": "Que détecte un IDS ?", "choix": ["Des comportements réseau suspects", "Les pannes de disque", "Les mises à jour manquantes"], "bonne": 0, "revoir": "cp7-03"},
+      {"q": "Qu'est-ce qu'une GPO de sécurité ?", "choix": ["Des réglages de sécurité imposés aux postes du domaine", "Un mot de passe", "Un pare-feu matériel"], "bonne": 0, "revoir": "ad-02"},
+      {"q": "Que fait un SIEM ?", "choix": ["Il centralise et corrèle les journaux de sécurité", "Il sauvegarde les serveurs", "Il distribue les adresses"], "bonne": 0, "revoir": "sec-02"}
+    ],
+    "analogies": [
+      {"notion": "DMZ", "image": "Le hall d'accueil d'une entreprise : les visiteurs y entrent, mais n'accèdent pas aux bureaux sans contrôle."},
+      {"notion": "Matrice des flux", "image": "La liste des badges d'un bâtiment : qui a le droit d'aller de quelle zone à quelle zone, et pourquoi."},
+      {"notion": "IDS Suricata", "image": "Une caméra de surveillance qui reconnaît les comportements suspects et déclenche une alerte."},
+      {"notion": "Modèle en tiers", "image": "Les clés du coffre ne servent jamais à ouvrir la porte des toilettes : un compte d'administration du domaine ne se connecte jamais sur un simple poste."},
+      {"notion": "Analyse de risques", "image": "Avant un voyage, on liste ce qui peut mal tourner, sa probabilité et sa gravité, puis on prend une assurance pour les risques sérieux."}
+    ],
+    "animations": ["dmz"],
+    "erreurs": [
+      {"symptome": "Plus rien ne passe après avoir ajouté des règles", "cause": "Une règle de blocage placée au-dessus des autorisations : pfSense lit les règles de haut en bas.", "solution": "Réordonne les règles (glisser-déposer) et regarde le journal du pare-feu.", "code": ""},
+      {"symptome": "Le serveur de la DMZ n'a pas Internet", "cause": "Aucune règle sur l'interface DMZ : pfSense bloque tout par défaut sur une nouvelle interface.", "solution": "Ajoute une règle DMZ → Internet sur les ports utiles (80, 443, 53), jamais DMZ → LAN.", "code": ""},
+      {"symptome": "Suricata ne génère aucune alerte", "cause": "Les règles ne sont pas téléchargées ou pas activées sur l'interface.", "solution": "Services > Suricata > Global Settings : active les règles ET Open, mets-les à jour, puis active des catégories sur l'interface DMZ.", "code": ""},
+      {"symptome": "La GPO de baseline casse une application", "cause": "L'application dépend de LLMNR ou de SMBv1.", "solution": "Documente l'exception, corrige l'application (DNS correct, SMBv3) plutôt que d'affaiblir tout le parc.", "code": "gpresult /h C:\\baseline.html"}
+    ],
+    "paliers": {
+      "titre": "Publier un site web de la DMZ",
+      "objectif": "Le serveur web de la DMZ est joignable en HTTPS depuis l'extérieur (WAN), sans aucun accès vers le LAN.",
+      "guide": ["Installe Apache avec un certificat auto-signé sur SRV-LNX01 (DMZ)", "Dans pfSense, crée une redirection de port WAN:443 → 192.168.50.30:443", "Vérifie que la règle associée sur le WAN a été créée", "Teste depuis ton PC hôte vers l'adresse WAN de pfSense", "Vérifie qu'une connexion de la DMZ vers 192.168.10.10 est bloquée"],
+      "indices": ["La redirection se fait dans Firewall > NAT > Port Forward", "Le journal du pare-feu montre les connexions bloquées"],
+      "verif": "curl -k https://192.168.50.30\nnc -zv 192.168.10.10 445"
+    },
+    "pannes": [
+      {"titre": "La DMZ peut joindre le contrôleur de domaine", "sabotage": "Ajoute en haut des règles DMZ une règle « any → any ».", "code_sabotage": "", "symptome": "Depuis le serveur de la DMZ, le DC répond sur le port 445.", "indices": ["Lis les règles de l'interface DMZ de haut en bas", "La première règle qui correspond s'applique"], "solution": "Une règle trop large annule l'isolement. Supprime-la et garde seulement les flux de la matrice.", "code_solution": "nc -zv 192.168.10.10 445"},
+      {"titre": "Les alertes ont disparu", "sabotage": "Arrête Suricata sur l'interface DMZ.", "code_sabotage": "", "symptome": "Un nouveau scan nmap ne produit plus aucune alerte.", "indices": ["Le service tourne-t-il sur l'interface ?", "Regarde l'onglet Interfaces de Suricata"], "solution": "Suricata est arrêté sur l'interface. Redémarre-le et ajoute sa surveillance dans la supervision.", "code_solution": ""}
+    ],
+    "savoir": ["Je sais identifier et classer les menaces d'un SI", "Je sais rédiger une matrice des flux et la traduire en règles de pare-feu", "Je sais isoler une DMZ et publier un service", "Je sais appliquer une baseline de sécurité par GPO", "Je sais lire une alerte d'IDS et dire ce qu'on en fait"],
+    "situation": {
+      "ticket": "« Suricata a levé 300 alertes cette nuit depuis le serveur web de la DMZ vers le LAN. » – Alerte SOC",
+      "contexte": "Serveur web exposé sur Internet, en DMZ, matrice des flux interdisant DMZ → LAN.",
+      "attendu": ["Qualifier l'alerte", "Contenir", "Analyser", "Remédier et documenter"],
+      "corrige": ["Alertes : scans de ports depuis 192.168.50.30 vers le LAN : le serveur web est probablement compromis.", "Le pare-feu a bloqué les flux (vérifier le journal) ; isoler quand même le serveur (règle de blocage totale) et garder ses journaux.", "Chercher la porte d'entrée : version d'Apache, application web, comptes, journaux d'accès.", "Reconstruire le serveur à partir d'une image saine, corriger la faille, changer les secrets, rapport d'incident."]
+    },
+    "jury": [
+      {"q": "Pourquoi placer un serveur exposé en DMZ ?", "reponse": "S'il est compromis, l'attaquant reste enfermé dans la DMZ, car les flux vers le réseau interne sont interdits."},
+      {"q": "Que contient une matrice des flux ?", "reponse": "Source, destination, protocole et port, et la justification de chaque flux autorisé ; tout le reste est interdit."},
+      {"q": "Pourquoi désactiver LLMNR ?", "reponse": "Il permet à un attaquant du réseau de se faire passer pour un serveur et de capturer des empreintes de mots de passe."},
+      {"q": "Que fait un SOC d'une alerte IDS ?", "reponse": "Il la qualifie (vrai ou faux positif), la priorise, déclenche la réponse à incident si besoin et documente."},
+      {"q": "Qu'est-ce que le modèle en tiers ?", "reponse": "Séparer les comptes d'administration par niveau (domaine, serveurs, postes) pour qu'un compte puissant ne soit jamais exposé sur un poste moins sûr."}
+    ],
+    "pourquoi_module": ["On sécurise un domaine réel, avec ses comptes et ses GPO.", "Sauvegarder la configuration du pare-feu permet de revenir en arrière après une erreur de règle.", "Le mode alerte observe sans bloquer : on comprend d'abord avant de passer en blocage."],
+    "pourquoi_pratique": ["On ne protège bien que ce qu'on a identifié et priorisé.", "La matrice est la référence écrite : chaque règle du pare-feu doit y correspondre.", "La baseline applique les mêmes protections à tous les postes en une fois.", "Provoquer une alerte montre ce que voit un analyste et comment la traiter."],
+    "videos": {"XBKTRmc8U4c": 2, "cLw-7v6Mld8": 1}
+  },
+  "m17": {
+    "pret": [
+      {"q": "Que fait une clé SSH ?", "choix": ["Elle permet de se connecter sans taper de mot de passe, de façon sûre", "Elle chiffre le disque", "Elle remplace le pare-feu"], "bonne": 0, "revoir": "lin-02"},
+      {"q": "Quel format utilisent les playbooks Ansible ?", "choix": ["YAML", "CSV", "Binaire"], "bonne": 0, "revoir": "dvo-01"},
+      {"q": "Qu'est-ce qu'un déclencheur dans Zabbix ?", "choix": ["Une condition qui génère un problème quand elle est vraie", "Un utilisateur", "Un graphique"], "bonne": 0, "revoir": "m07"},
+      {"q": "Que fait scp ?", "choix": ["Il copie des fichiers par SSH", "Il supprime un dossier", "Il redémarre un service"], "bonne": 0, "revoir": "lin-02"},
+      {"q": "Pourquoi sauvegarder la configuration des équipements réseau ?", "choix": ["Pour la restaurer vite après une panne ou une erreur", "Pour aller plus vite", "Ce n'est pas utile"], "bonne": 0, "revoir": "cp6-03"}
+    ],
+    "analogies": [
+      {"notion": "Ansible", "image": "Un chef d'orchestre qui donne la même partition à tous les musiciens en même temps, sans aller les voir un par un."},
+      {"notion": "Idempotence", "image": "Un interrupteur sur « allumé » : appuyer dix fois sur « allumer » ne change rien de plus. Le playbook ne refait que ce qui manque."},
+      {"notion": "Inventaire", "image": "Le carnet d'adresses du chef d'orchestre : la liste des musiciens rangés par pupitre."},
+      {"notion": "Infrastructure as Code", "image": "La recette écrite plutôt que dans la tête du cuisinier : n'importe qui peut refaire le même plat."}
+    ],
+    "animations": ["ansible"],
+    "erreurs": [
+      {"symptome": "UNREACHABLE : Permission denied (publickey)", "cause": "La clé n'a pas été copiée sur le serveur cible ou l'utilisateur n'est pas le bon.", "solution": "Copie la clé et teste la connexion SSH sans mot de passe avant Ansible.", "code": "ssh-copy-id tech@192.168.10.36\nansible -i inventaire.ini linux -m ping"},
+      {"symptome": "« Missing sudo password »", "cause": "Les tâches demandent les droits root (become) sans mot de passe fourni.", "solution": "Lance avec -K pour donner le mot de passe sudo.", "code": "ansible-playbook -i inventaire.ini base.yml -K"},
+      {"symptome": "Erreur de syntaxe YAML", "cause": "Indentation avec des tabulations ou décalage incohérent.", "solution": "Utilise uniquement des espaces (2 par niveau) et vérifie la syntaxe.", "code": "ansible-playbook base.yml --syntax-check"},
+      {"symptome": "L'action Zabbix ne redémarre pas Apache", "cause": "Les commandes distantes ne sont pas autorisées dans l'agent.", "solution": "Autorise la commande précise dans la configuration de l'agent (AllowKey=system.run[...]) et redémarre l'agent.", "code": "grep AllowKey /etc/zabbix/zabbix_agent2.conf"}
+    ],
+    "paliers": {
+      "titre": "Créer les comptes des techniciens partout",
+      "objectif": "Un playbook qui crée les comptes de 3 techniciens avec leur clé SSH et les droits sudo sur tous les serveurs Linux.",
+      "guide": ["Crée vars/techs.yml avec la liste des comptes", "Écris une tâche avec le module user dans une boucle", "Ajoute la clé publique de chacun avec le module authorized_key", "Ajoute chacun au groupe sudo", "Lance avec --check, puis pour de vrai, puis une 2e fois"],
+      "indices": ["loop: \"{{ techs }}\" parcourt la liste", "Le module authorized_key pose la clé dans ~/.ssh", "La 2e exécution doit afficher changed=0"],
+      "verif": "ansible -i inventaire.ini linux -a 'id tech1'"
+    },
+    "pannes": [
+      {"titre": "Ansible ne joint plus un serveur", "sabotage": "Sur SRV-LNX02, supprime le fichier authorized_keys de tech.", "code_sabotage": "rm ~/.ssh/authorized_keys", "symptome": "Le playbook réussit sur SRV-LNX01 et échoue en UNREACHABLE sur SRV-LNX02.", "indices": ["Teste une connexion SSH directe vers SRV-LNX02", "Ansible utilise la même clé que toi"], "solution": "La clé autorisée a disparu. Recopie-la.", "code_solution": "ssh-copy-id tech@192.168.10.36"},
+      {"titre": "La sauvegarde de pfSense n'est plus faite", "sabotage": "Dans pfSense, désactive le service SSH (System > Advanced > Secure Shell).", "code_sabotage": "", "symptome": "Plus aucun fichier pfsense-AAAA-MM-JJ.xml n'apparaît depuis plusieurs jours.", "indices": ["Le script tourne-t-il ?", "scp utilise SSH"], "solution": "SSH est coupé sur pfSense. Réactive-le en le limitant au réseau d'administration, et fais alerter le script en cas d'échec.", "code_solution": "nc -zv 192.168.10.1 22"}
+    ],
+    "savoir": ["Je sais écrire un inventaire et un playbook Ansible", "Je sais expliquer et vérifier l'idempotence", "Je sais créer un déclencheur et une action dans Zabbix", "Je sais pousser une configuration identique à partir de variables", "Je sais automatiser et dater la sauvegarde des configurations réseau"],
+    "situation": {
+      "ticket": "« L'audit a trouvé que 4 serveurs Linux sur 12 n'ont pas le bon serveur NTP ni la bannière légale. Il faut corriger et prouver que c'est fait. » – RSSI",
+      "contexte": "12 serveurs Debian, Ansible déjà en place pour 2 d'entre eux.",
+      "attendu": ["Mettre tous les serveurs dans l'inventaire", "Corriger avec un playbook plutôt qu'à la main", "Prouver la conformité", "Éviter que l'écart revienne"],
+      "corrige": ["Inventaire complet, accès par clé vérifié avec le module ping.", "Playbook chrony + bannière à partir de variables, testé avec --check --diff.", "Exécution réelle ; la 2e exécution montre changed=0 : c'est la preuve de conformité.", "Playbook planifié chaque semaine ou intégré à la création de tout nouveau serveur."]
+    },
+    "jury": [
+      {"q": "Qu'est-ce que l'idempotence ?", "reponse": "Lancer plusieurs fois la même automatisation donne le même résultat : elle ne modifie que ce qui n'est pas déjà conforme."},
+      {"q": "Pourquoi Ansible n'a-t-il pas besoin d'agent ?", "reponse": "Il se connecte en SSH aux machines et exécute ses modules avec Python déjà présent sur Linux."},
+      {"q": "À quoi sert --check ?", "reponse": "À simuler l'exécution et voir ce qui changerait, sans rien modifier."},
+      {"q": "Comment surveilles-tu un service critique ?", "reponse": "Test de disponibilité (port ou page), déclencheur avec seuil, action automatique si possible, alerte aux bonnes personnes."},
+      {"q": "Pourquoi dater les sauvegardes de configuration ?", "reponse": "Pour revenir à la version d'une date précise et comparer deux versions afin de voir ce qui a changé."}
+    ],
+    "pourquoi_module": ["Ansible se connecte en SSH : la clé évite de taper un mot de passe pour chaque serveur.", "L'inventaire indique à Ansible quelles machines piloter, regroupées par rôle."],
+    "pourquoi_pratique": ["Lancer deux fois montre l'idempotence : la 2e fois, rien ne change.", "Une action automatique rétablit le service avant même que quelqu'un ne le remarque.", "Les variables séparent les données (adresses) de la logique (tâches) : on réutilise le playbook partout.", "Une configuration réseau perdue sans sauvegarde peut prendre des heures à refaire."],
+    "videos": {"Cisg9bLhLkk": 0, "LjXf9VBio1I": 0}
+  },
+  "m18": {
+    "pret": [
+      {"q": "Qu'est-ce que la redondance ?", "choix": ["Doubler un élément pour qu'une panne n'arrête pas le service", "Répéter une sauvegarde", "Un type de câble"], "bonne": 0, "revoir": "sav-01"},
+      {"q": "À quoi sert un onduleur ?", "choix": ["Alimenter les équipements pendant une coupure électrique", "Refroidir la salle", "Filtrer Internet"], "bonne": 0, "revoir": "mat-01"},
+      {"q": "Que faut-il faire avant une intervention risquée sur une VM ?", "choix": ["Un snapshot ou une sauvegarde", "Rien", "Supprimer les journaux"], "bonne": 0, "revoir": "m09"},
+      {"q": "Qu'est-ce qu'une analyse de risques ?", "choix": ["Évaluer la probabilité et l'impact de ce qui peut mal tourner", "Un antivirus", "Une sauvegarde"], "bonne": 0, "revoir": "sec-01"},
+      {"q": "Que regroupe un PRA ?", "choix": ["Les étapes pour redémarrer le SI après un sinistre", "Les mots de passe", "La liste des logiciels"], "bonne": 0, "revoir": "m12"}
+    ],
+    "analogies": [
+      {"notion": "Haute disponibilité", "image": "Un avion à deux moteurs : si l'un s'arrête, l'autre suffit pour arriver à destination."},
+      {"notion": "Point unique de défaillance", "image": "Le seul pont pour entrer dans un village : s'il tombe, tout le village est coupé."},
+      {"notion": "Changement planifié", "image": "Des travaux de voirie annoncés : date, déviation prévue, et la route rouverte si les travaux tournent mal."},
+      {"notion": "Plan d'urgence", "image": "La fiche « en cas d'incendie » affichée au mur : lisible en 30 secondes, même quand tout le monde panique."}
+    ],
+    "animations": ["maintenance"],
+    "erreurs": [
+      {"symptome": "Après l'arrêt du DC, les sessions déjà ouvertes continuent de marcher", "cause": "C'est normal : les identifiants sont en cache et les tickets Kerberos encore valides.", "solution": "Note-le dans ton analyse : la panne se voit surtout sur les nouvelles connexions, le DNS et le renouvellement DHCP.", "code": "klist\nnslookup ad-lab.test"},
+      {"symptome": "Le retour au snapshot a fait perdre des données", "cause": "Le snapshot ramène toute la VM en arrière, y compris les données créées après.", "solution": "Avant un retour arrière, sauvegarde les données récentes ou préfère une restauration de fichiers.", "code": ""},
+      {"symptome": "apt full-upgrade demande des choix pendant la maintenance", "cause": "Un fichier de configuration modifié localement entre en conflit avec la nouvelle version.", "solution": "Garde ta version (choix par défaut) puis compare avec le fichier .dpkg-dist après coup.", "code": "find /etc -name '*.dpkg-dist'"},
+      {"symptome": "Un service ne redémarre pas après la mise à jour", "cause": "Changement de configuration ou dépendance manquante.", "solution": "Lis ses journaux, corrige ou applique le retour arrière prévu.", "code": "systemctl --failed\njournalctl -u <service> -b"}
+    ],
+    "paliers": {
+      "titre": "Ajouter un second contrôleur de domaine",
+      "objectif": "Un DC02 réplique l'annuaire : l'arrêt de SRV-DC01 n'empêche plus les nouvelles ouvertures de session.",
+      "guide": ["Crée une VM Windows Server SRV-DC02 en 192.168.10.11", "Joins-la au domaine puis installe AD DS", "Promotion en contrôleur supplémentaire avec DNS", "Ajoute 192.168.10.11 comme DNS secondaire des postes", "Éteins SRV-DC01 et teste une nouvelle ouverture de session"],
+      "indices": ["Install-ADDSDomainController ajoute un DC à un domaine existant", "Le poste doit connaître les deux DNS", "repadmin vérifie la réplication"],
+      "verif": "repadmin /replsummary\nnltest /dclist:ad-lab.test"
+    },
+    "pannes": [
+      {"titre": "Le serveur Debian ne démarre plus correctement", "sabotage": "Ajoute dans /etc/fstab une ligne vers un disque inexistant, puis redémarre.", "code_sabotage": "echo 'UUID=0000-fake /data ext4 defaults 0 2' | sudo tee -a /etc/fstab", "symptome": "Le serveur s'arrête en mode urgence au démarrage.", "indices": ["Le message parle d'un montage impossible", "Le mot de passe root vide empêche le mode urgence : utilise l'option GRUB ou le snapshot"], "solution": "Retire la ligne erronée de /etc/fstab (ou ajoute l'option nofail), ou applique le retour arrière par snapshot prévu dans la procédure.", "code_solution": "sudo nano /etc/fstab\nsudo mount -a"},
+      {"titre": "Les postes perdent le DNS", "sabotage": "Arrête le service DNS sur SRV-DC01.", "code_sabotage": "Stop-Service DNS", "symptome": "Plus aucun nom ne se résout, mais les adresses IP répondent.", "indices": ["Qui est le serveur DNS des postes ?", "Y a-t-il un DNS de secours ?"], "solution": "Le seul DNS est arrêté : c'est un point unique de défaillance. Redémarre le service et prévois un second DNS (second DC).", "code_solution": "Start-Service DNS\nResolve-DnsName ad-lab.test"}
+    ],
+    "savoir": ["Je sais identifier les points uniques de défaillance d'un SI", "Je sais conduire une analyse de risques simple", "Je sais organiser une interruption planifiée avec retour arrière", "Je sais rédiger un plan d'urgence d'une page", "Je sais proposer des redondances adaptées"],
+    "situation": {
+      "ticket": "« On doit mettre à jour le serveur de gestion samedi matin. Il ne doit pas y avoir de mauvaise surprise lundi. » – Directeur",
+      "contexte": "Serveur Debian critique, utilisé du lundi au vendredi.",
+      "attendu": ["Préparer la demande de changement", "Annoncer l'intervention", "Intervenir avec un retour arrière possible", "Vérifier et clôturer"],
+      "corrige": ["Demande de changement : quoi, pourquoi, risques, durée, plan de retour arrière, personne qui valide.", "Annonce aux utilisateurs vendredi : créneau, impact, contact.", "Samedi : sauvegarde + snapshot, mise à jour, redémarrage, tests du service selon une liste écrite.", "Si échec : retour au snapshot, nouvel essai planifié.", "Clôture : compte rendu, snapshot supprimé après quelques jours de bon fonctionnement."]
+    },
+    "jury": [
+      {"q": "Qu'est-ce qu'un point unique de défaillance ?", "reponse": "Un élément dont la panne arrête tout le service, faute de doublon : un seul DC, un seul switch, une seule alimentation."},
+      {"q": "Que contient une demande de changement ?", "reponse": "La description, la justification, les risques, le créneau, l'impact, le plan de retour arrière, les tests et la validation."},
+      {"q": "Pourquoi imprimer le plan d'urgence ?", "reponse": "Parce que pendant une crise, le SI et la documentation numérique peuvent être inaccessibles."},
+      {"q": "Quelles redondances proposerais-tu pour une PME ?", "reponse": "Deux contrôleurs de domaine (DNS doublé), disques en RAID, alimentation par onduleur, sauvegarde externalisée, lien Internet de secours selon le besoin."},
+      {"q": "Comment évalues-tu un risque ?", "reponse": "Probabilité multipliée par impact, puis mesure de réduction et responsable pour les risques élevés."}
+    ],
+    "pourquoi_module": ["Le labo réunit un SI complet pour observer l'effet réel de chaque panne.", "On ne casse jamais rien sans pouvoir revenir en arrière.", "La documentation imprimée reste disponible quand le SI est à l'arrêt."],
+    "pourquoi_pratique": ["Constater soi-même l'effet d'une panne montre où il manque une redondance.", "L'analyse de risques permet de dépenser d'abord là où le risque est le plus élevé.", "Une maintenance réussie se prépare : le retour arrière doit être prévu avant d'en avoir besoin.", "Une page suffit : en situation de crise, personne ne lit un document de 40 pages."],
+    "videos": {"Og7C5oEyYXs": 0, "cFnIi-JqB94": 0}
+  }
+}

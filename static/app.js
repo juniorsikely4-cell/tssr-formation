@@ -180,7 +180,7 @@ async function render(opts = {}) {
   if (keepFocusOnce) { opts = Object.assign({ keepFocus: true, keepSearch: true }, opts); keepFocusOnce = false; }
   const r = parseRoute();
   const token = ++renderToken;
-  const navKey = { accueil: "accueil", dictionnaire: "dictionnaire", terme: "dictionnaire", cours: "cours", labo: "cours", veille: "veille" }[r.name] || "";
+  const navKey = { accueil: "accueil", dictionnaire: "dictionnaire", terme: "dictionnaire", cours: "cours", labo: "cours", memo: "cours", reviser: "cours", veille: "veille" }[r.name] || "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", false));
   document.querySelectorAll(`[data-nav="${navKey}"]`).forEach((a) => a.setAttribute("aria-current", "page"));
   if (r.name !== "dictionnaire" && !opts.keepSearch) $("#q").value = "";
@@ -193,6 +193,8 @@ async function render(opts = {}) {
     else if (r.name === "cours" && r.arg) html = await viewChapter(r.arg);
     else if (r.name === "cours") html = await viewCourses();
     else if (r.name === "veille") html = await viewVeille(r.params);
+    else if (r.name === "memo" && r.arg) html = await viewMemo(r.arg);
+    else if (r.name === "reviser") html = await viewReviser(r.arg);
     else html = `<div class="card empty"><h1>Page introuvable</h1><p><a href="#/">Retour à l'accueil</a></p></div>`;
     if (token !== renderToken) return; // une navigation plus récente a eu lieu
     main.innerHTML = html;
@@ -220,6 +222,18 @@ async function viewHome() {
     const v = await Api.veille({ order: "desc" });
     veille = v.items.slice(0, 3).map(articleHtml).join("") || `<p class="muted">Aucun article pour le moment.</p>`;
   } catch (e) { veille = `<p class="alert">Veille indisponible : ${esc(e.message)}</p>`; }
+  let suivi = "";
+  try {
+    const mods = (await Api.chapters()).items.filter((c) => c.module != null && aSuivi(c));
+    const pcts = mods.map(progPct), moy = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+    const enCours = mods.filter((c, i) => pcts[i] > 0 && pcts[i] < 100).slice(0, 3);
+    const dues = Cartes.dues().length;
+    suivi = `<section class="block suivi"><h2>Ta progression</h2>
+      <div class="row">${progBar(moy, "Progression dans la formation")}<span class="small muted">sur les ${mods.length} modules du parcours</span></div>
+      ${enCours.length ? `<p class="small">Reprendre : ${enCours.map((c) => `<a href="#/cours/${encodeURIComponent(c.id)}">Module ${c.module} · ${esc(c.title)}</a>`).join(" · ")}</p>` : `<p class="small"><a href="#/cours">Commencer le parcours</a></p>`}
+      ${dues ? `<p><a class="btn btn-primary btn-sm" href="#/reviser">${dues} carte${dues > 1 ? "s" : ""} de révision à revoir aujourd'hui</a></p>` : ""}
+      <p class="small muted">Ta progression reste dans ce navigateur : rien n'est envoyé sur Internet.</p></section>`;
+  } catch (e) { /* le suivi est facultatif */ }
   const doms = Object.entries(s.domains).map(([k, v]) =>
     `<a class="chip" href="${dictHash({ d: [k] })}">${esc(v)} <span class="n">${s.by_domain[k] || 0}</span></a>`).join("");
   return `
@@ -233,6 +247,7 @@ async function viewHome() {
       <button class="btn btn-primary" type="submit">Rechercher</button>
     </form>
   </section>
+  ${suivi}
   <div class="stats" role="list">
     <div class="stat" role="listitem"><b>${s.terms}</b><span class="muted">fiches rédigées</span></div>
     <div class="stat" role="listitem"><b>${Object.keys(s.domains).length}</b><span class="muted">domaines</span></div>
@@ -350,6 +365,7 @@ function coursesFormation(items, parcours) {
       <h4>${esc(c.title)}</h4>
       <p class="muted small">${esc(c.summary)}</p>
       <p class="small"><b>${c.nb_termes}</b> définition${c.nb_termes > 1 ? "s" : ""} utiles</p>
+      ${aSuivi(c) ? `<div class="row card-prog">${progBar(progPct(c), "Progression dans le module " + c.module)}</div>` : ""}
     </a>`;
   const parts = parcours.parties.map((p) => `
     <section class="periode" id="partie-${p.num}" tabindex="-1">
@@ -417,9 +433,427 @@ const Prog = {
 const check = (key, label) => `<label class="check"><input type="checkbox" data-prog="${esc(key)}" ${Prog.get(key) ? "checked" : ""}> ${esc(label)}</label>`;
 const codeBox = (code, title) => code ? `<div class="cmd"><div class="cmd-head"><span>${esc(title || "Commandes")}</span><button type="button" class="copy" data-copy="${esc(code)}">Copier</button></div><pre><code>${esc(code)}</code></pre></div>` : "";
 
-const olist = (arr) => arr && arr.length ? `<ol class="labo-steps">${arr.map((e) => `<li>${esc(e)}</li>`).join("")}</ol>` : "";
+const olist = (arr, whys) => arr && arr.length ? `<ol class="labo-steps">${arr.map((e, i) => `<li>${esc(e)}${whys && whys[i] ? `<span class="why"><b>Pourquoi ?</b> ${esc(whys[i])}</span>` : ""}</li>`).join("")}</ol>` : "";
 const table = (head, rows) => `<div class="scroll"><table class="tbl"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
   <tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* ================================================================== pédagogie des modules */
+const P = (c) => ((c.extra || {}).pedagogie) || null;
+const why = (t) => t ? `<span class="why"><b>Pourquoi ?</b> ${esc(t)}</span>` : "";
+
+/* ---- préférences de lecture : l'essentiel ou en détail ---- */
+const Lecture = {
+  get() { try { return localStorage.getItem("tssr-lecture") || "detail"; } catch (e) { return "detail"; } },
+  set(v) { try { localStorage.setItem("tssr-lecture", v); } catch (e) {} document.documentElement.dataset.lecture = v; },
+  init() { document.documentElement.dataset.lecture = this.get(); },
+};
+/* La première phrase d'un paragraphe forme « l'essentiel », le reste est le détail. */
+function splitEssentiel(text) {
+  const m = String(text).match(/^(.+?[.!?:])(\s+)(.+)$/s);
+  return m ? [m[1], m[3]] : [text, ""];
+}
+
+/* ---- police adaptée à la dyslexie ---- */
+const Police = {
+  init() {
+    const b = $("#font-btn"); if (!b) return;
+    const sync = () => b.setAttribute("aria-pressed", String(document.documentElement.dataset.police === "dys"));
+    sync();
+    b.addEventListener("click", () => {
+      const on = document.documentElement.dataset.police !== "dys";
+      if (on) document.documentElement.dataset.police = "dys"; else delete document.documentElement.dataset.police;
+      try { on ? localStorage.setItem("tssr-police", "dys") : localStorage.removeItem("tssr-police"); } catch (e) {}
+      sync();
+    });
+  },
+};
+
+/* ---- progression d'un module : toutes les cases à cocher qui le composent ---- */
+function progKeys(c) {
+  const x = c.extra || {}, p = P(c);
+  const sv = c.suivi || (p ? { machines: ((x.labo || {}).machines || []).map((m) => m.nom), pratique: (x.pratique || []).length,
+    travaux: (x.travaux || []).length, pannes: p.pannes.length, savoir: p.savoir.length } : null);
+  if (!sv) return [];
+  const k = [c.id + "-pret", c.id + "-labo"];
+  sv.machines.forEach((m) => k.push(`${c.id}-vm-${m}`));
+  for (let i = 0; i < sv.pratique; i++) k.push(`${c.id}-pratique-${i}`);
+  for (let i = 0; i < sv.travaux; i++) k.push(`${c.id}-travail-${i}`);
+  ["1", "2", "3"].forEach((n) => k.push(`${c.id}-palier-${n}`));
+  for (let i = 0; i < sv.pannes; i++) k.push(`${c.id}-panne-${i}`);
+  for (let i = 0; i < sv.savoir; i++) k.push(`${c.id}-savoir-${i}`);
+  k.push(c.id + "-situation", c.id + "-quiz");
+  return k;
+}
+const aSuivi = (c) => !!(c.suivi || P(c));
+function progPct(c) {
+  const k = progKeys(c);
+  return k.length ? Math.round(100 * k.filter((x) => Prog.get(x)).length / k.length) : 0;
+}
+const progBar = (pct, label) => `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(label || "Progression")}">
+  <span class="prog-fill" style="width:${pct}%"></span></div><span class="small prog-txt">${pct} %</span>`;
+
+/* ---- cartes de révision (répétition espacée : le lendemain, une semaine, un mois) ---- */
+const Cartes = {
+  JOURS: [1, 7, 30],
+  all() { try { return JSON.parse(localStorage.getItem("tssr-cartes") || "{}"); } catch (e) { return {}; } },
+  save(d) { try { localStorage.setItem("tssr-cartes", JSON.stringify(d)); } catch (e) {} },
+  today() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); },
+  ajouter(c) {
+    const d = this.all();
+    for (const t of c.terms) if (!d[t.slug]) d[t.slug] = { n: t.name, s: t.simple || "", m: c.id, box: 0, due: this.today() };
+    this.save(d);
+  },
+  dues(mod) { const t = this.today(); return Object.entries(this.all()).filter(([, v]) => v.due <= t && (!mod || v.m === mod)); },
+  repondre(slug, ok) {
+    const d = this.all(), v = d[slug]; if (!v) return;
+    v.box = ok ? Math.min(v.box + 1, this.JOURS.length) : 0;
+    v.due = this.today() + 86400000 * (ok ? this.JOURS[v.box - 1] : 1);
+    this.save(d);
+  },
+};
+
+/* ---- lecture audio du cours (synthèse vocale du navigateur) ---- */
+const Lecteur = {
+  ok: "speechSynthesis" in window,
+  lire(texte, btn) {
+    if (!this.ok) return;
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); btn.setAttribute("aria-pressed", "false"); btn.querySelector(".lbl").textContent = "Écouter le cours"; return; }
+    const voix = speechSynthesis.getVoices().find((v) => /^fr/i.test(v.lang));
+    const morceaux = texte.match(/[^.!?]+[.!?]*/g) || [texte];
+    morceaux.forEach((m, i) => {
+      const u = new SpeechSynthesisUtterance(m.trim());
+      u.lang = "fr-FR"; if (voix) u.voice = voix; u.rate = 0.95;
+      if (i === morceaux.length - 1) u.onend = () => { btn.setAttribute("aria-pressed", "false"); btn.querySelector(".lbl").textContent = "Écouter le cours"; };
+      speechSynthesis.speak(u);
+    });
+    btn.setAttribute("aria-pressed", "true"); btn.querySelector(".lbl").textContent = "Arrêter la lecture";
+  },
+};
+function texteAudio(c) {
+  const ess = Lecture.get() === "essentiel";
+  return [c.title, c.summary, ...(c.sections || []).map((s) => `${s.title}. ${ess ? splitEssentiel(s.text)[0] : s.text}`)].join(". ");
+}
+
+/* ---- schéma du labo, dessiné à partir de sa description ---- */
+function labSchema(lab) {
+  const W = 760;
+  const box = (x, y, w, h, t1, t2, cls) => `<g class="sch-node ${cls || ""}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>
+    <text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" class="sch-t1">${esc(t1)}</text>
+    ${t2 ? `<text x="${x + w / 2}" y="${y + 38}" text-anchor="middle" class="sch-t2">${esc(t2)}</text>` : ""}</g>`;
+  const line = (x1, y1, x2, y2, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sch-line${dash ? " dash" : ""}"/>`;
+  let svg = "", H = 0;
+  if (lab.machines) {
+    const fw = lab.machines.find((m) => m.modele === "pfsense");
+    const segs = lab.segments || [];
+    svg += `<g class="sch-node sch-cloud"><ellipse cx="${W / 2}" cy="30" rx="70" ry="22"/><text x="${W / 2}" y="35" text-anchor="middle" class="sch-t1">Internet</text></g>`;
+    let y = 70;
+    if (fw) { svg += line(W / 2, 52, W / 2, y) + box(W / 2 - 80, y, 160, 46, fw.nom, "Pare-feu · " + fw.ip, "sch-fw"); y += 46; }
+    const pos = {};
+    if (fw) pos[fw.nom] = [W / 2 + 70, 116];
+    segs.forEach((sg, si) => {
+      const ms = lab.machines.filter((m) => m.segment === sg.nom && m !== fw);
+      const by = y + 40 + si * 150;
+      svg += `<line x1="40" y1="${by}" x2="${W - 40}" y2="${by}" class="sch-bus"/><text x="44" y="${by - 8}" class="sch-t2">${esc(sg.nom)} · ${esc(sg.reseau)}</text>`;
+      const pont = si === 0 ? fw : lab.machines.find((m) => m.segment !== sg.nom && (m.notes || "").includes(sg.nom));
+      if (si === 0 && fw) svg += line(W / 2, y, W / 2, by);
+      else if (pont && pos[pont.nom]) svg += line(pos[pont.nom][0], pos[pont.nom][1], pos[pont.nom][0], by, true) + `<text x="${pos[pont.nom][0] + 6}" y="${by - 8}" class="sch-t2">carte réseau de ${esc(pont.nom)}</text>`;
+      const n = ms.length, w = Math.min(150, (W - 80) / Math.max(n, 1) - 12);
+      ms.forEach((m, i) => {
+        const cx = 40 + (W - 80) * (i + 0.5) / n;
+        svg += line(cx, by, cx, by + 30) + box(cx - w / 2, by + 30, w, 50, m.nom, m.ip, "sch-" + m.modele);
+        pos[m.nom] = [cx, by + 80];
+      });
+      H = by + 100;
+    });
+    if (!segs.length) H = y + 20;
+  } else if (lab.appareils) {
+    const rang = { router: 0, "switch-l3": 1, switch: 2, server: 3, pc: 3, laptop: 3, ap: 3 };
+    const rows = [[], [], [], []];
+    lab.appareils.forEach((a) => rows[rang[a.type] ?? 3].push(a));
+    const pos = {}; let y = 20;
+    const noms = (s) => String(s).split(",").map((t) => t.trim().split(" ")[0]).filter(Boolean);
+    const liens = [];
+    (lab.cablage || []).forEach(([a, b]) => noms(a).forEach((x) => noms(b).forEach((z) => liens.push([x, z, false]))));
+    const ap = lab.appareils.find((a) => a.type === "ap");
+    if (ap) lab.appareils.filter((a) => a.type === "laptop").forEach((l) => liens.push([l.nom, ap.nom, true]));
+    const voisin = (a) => { for (const [x, z] of liens) { if (x === a.nom && pos[z]) return pos[z][0]; if (z === a.nom && pos[x]) return pos[x][0]; } return 9999; };
+    rows.filter((r) => r.length).forEach((r) => {
+      r.sort((a, b) => voisin(a) - voisin(b));
+      const w = Math.min(120, (W - 40) / r.length - 10);
+      r.forEach((a, i) => { pos[a.nom] = [20 + (W - 40) * (i + 0.5) / r.length, y, w]; });
+      y += 100;
+    });
+    liens.forEach(([a, b, sansFil]) => {
+      const p1 = pos[a], p2 = pos[b];
+      if (p1 && p2) svg += line(p1[0], p1[1] + 23, p2[0], p2[1] + 23, sansFil);
+    });
+    lab.appareils.forEach((a) => { const [cx, yy, w] = pos[a.nom]; svg += box(cx - w / 2, yy, w, 46, a.nom, a.titre.replace(/^(Routeur|Switch|Serveur|PC|Point d'accès).*/, "$1").replace(/^Ordinateur portable.*/, "Portable Wi-Fi"), "sch-pt-" + a.type); });
+    H = y;
+  }
+  if (!svg) return "";
+  return `<figure class="lab-schema"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schéma du labo">${svg}</svg>
+    <figcaption class="small muted">Schéma de ton labo : chaque boîte est une machine ou un appareil, les traits sont les liaisons réseau.</figcaption></figure>`;
+}
+
+/* ---- schémas animés : messages échangés pas à pas ---- */
+function animHtml(a, idx) {
+  const n = a.acteurs.length, W = 760, col = (i) => 95 + (W - 190) * i / Math.max(n - 1, 1);
+  const aw = Math.min(180, (W - 190) / Math.max(n - 1, 1) - 12);
+  const H = 70 + a.etapes.length * 46;
+  const tetes = a.acteurs.map((t, i) => `<g class="an-actor"><rect x="${col(i) - aw / 2}" y="6" width="${aw}" height="34" rx="8"/><text x="${col(i)}" y="28" text-anchor="middle">${esc(t)}</text></g>
+    <line x1="${col(i)}" y1="40" x2="${col(i)}" y2="${H}" class="an-life"/>`).join("");
+  const msgs = a.etapes.map((e, k) => {
+    const y = 70 + k * 46, x1 = col(e.de), x2 = col(e.vers);
+    const self = e.de === e.vers;
+    const path = self ? `<path d="M${x1} ${y - 8} h40 v16 h-40" class="an-arrow" marker-end="url(#fl-${idx})"/>`
+      : `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="an-arrow" marker-end="url(#fl-${idx})"/>`;
+    const tx = self ? x1 + 48 : (x1 + x2) / 2, anchor = self ? "start" : "middle";
+    return `<g class="an-step" data-k="${k}">${path}<text x="${tx}" y="${y - 6}" text-anchor="${anchor}" class="an-msg">${k + 1}. ${esc(e.msg)}</text></g>`;
+  }).join("");
+  return `<div class="anim" data-anim="${idx}" data-n="${a.etapes.length}" data-k="0">
+    <h3>${esc(a.titre)}</h3>
+    <div class="scroll"><svg viewBox="0 0 ${W} ${H + 10}" role="img" aria-label="${esc(a.titre)}">
+      <defs><marker id="fl-${idx}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="an-head"/></marker></defs>
+      ${tetes}${msgs}</svg></div>
+    <p class="anim-expl" aria-live="polite"></p>
+    <div class="row anim-ctrl">
+      <button type="button" class="btn" data-anim-act="prev">← Étape précédente</button>
+      <button type="button" class="btn btn-primary" data-anim-act="play">▶ Lecture</button>
+      <button type="button" class="btn" data-anim-act="next">Étape suivante →</button>
+      <span class="small muted anim-count"></span>
+    </div>
+    <script type="application/json" class="anim-data">${JSON.stringify(a.etapes.map((e) => ({ t: e.de === e.vers ? `${a.acteurs[e.de]} : ${e.msg}` : `${a.acteurs[e.de]} → ${a.acteurs[e.vers]} : ${e.msg}`, x: e.explication }))).replace(/</g, "\\u003c")}</script>
+  </div>`;
+}
+function animShow(el, k) {
+  const n = +el.dataset.n; k = Math.max(0, Math.min(n, k)); el.dataset.k = k;
+  el.querySelectorAll(".an-step").forEach((s) => s.classList.toggle("on", +s.dataset.k < k));
+  el.querySelectorAll(".an-step").forEach((s) => s.classList.toggle("cur", +s.dataset.k === k - 1));
+  const ex = JSON.parse(el.querySelector(".anim-data").textContent);
+  const box = el.querySelector(".anim-expl");
+  if (k) { box.innerHTML = `<b>${k}. ${esc(ex[k - 1].t)}</b><br>${esc(ex[k - 1].x)}`; }
+  else box.textContent = "Appuie sur « Lecture » ou « Étape suivante » pour dérouler les échanges.";
+  el.querySelector(".anim-count").textContent = `${k} / ${n}`;
+}
+
+/* ---- blocs du module ---- */
+function blocPret(c, p) {
+  return `<section class="block block-pret" id="pret"><h2>Es-tu prêt ? <span class="small muted">5 questions avant de commencer</span></h2>
+    <p class="small">Vérifie que tu as les bases. En cas d'erreur, un lien t'indique quel cours revoir.</p>
+    <ol class="pret-list">${p.pret.map((q, i) => `<li class="quiz pret-q" data-bonne="${q.bonne}" data-revoir="${esc(q.revoir)}">
+      <p><b>${esc(q.q)}</b></p><div class="quiz-choix">${q.choix.map((ch, j) => `<button type="button" class="btn quiz-btn" data-choix="${j}">${esc(ch)}</button>`).join("")}</div>
+      <p class="quiz-fb small" role="status" hidden data-expl=""></p></li>`).join("")}</ol>
+    <p class="pret-res small" role="status" aria-live="polite"></p>
+  </section>`;
+}
+function blocAnalogies(p) {
+  return `<section class="block block-analogies"><h2>Pour bien comprendre : des images de la vie courante</h2>
+    <dl class="analogies">${p.analogies.map((a) => `<div><dt>${esc(a.notion)}</dt><dd>${esc(a.image)}</dd></div>`).join("")}</dl></section>`;
+}
+function blocAnimations(p) {
+  return p.animations.length ? `<section class="block block-anim" id="anim"><h2>Voir comment ça marche</h2>
+    <p class="small muted">Des schémas animés pour voir ce qui se passe « dans les câbles », étape par étape.</p>
+    ${p.animations.map(animHtml).join("")}</section>` : "";
+}
+function blocErreurs(p) {
+  return `<section class="block block-erreurs bloc-detail"><h2>Erreurs fréquentes et solutions</h2>
+    <p class="small muted">Les pannes que rencontrent le plus souvent les débutants sur ce labo. Ouvre celle qui correspond à ce que tu vois.</p>
+    ${p.erreurs.map((e) => `<details class="erreur"><summary><b>Symptôme :</b> ${esc(e.symptome)}</summary>
+      <p><b>Cause :</b> ${esc(e.cause)}</p><p><b>Solution :</b> ${esc(e.solution)}</p>${codeBox(e.code, "Commandes utiles")}</details>`).join("")}</section>`;
+}
+function blocPaliers(c, p) {
+  const x = p.paliers;
+  return `<section class="block block-paliers" id="paliers"><h2>Exercice en 3 paliers : ${esc(x.titre)}</h2>
+    <p><b>Objectif :</b> ${esc(x.objectif)}</p>
+    <div class="paliers" role="tablist" aria-label="Choisis ton palier">
+      <button type="button" role="tab" class="chip" aria-selected="true" data-palier="1">Palier 1 · Guidé</button>
+      <button type="button" role="tab" class="chip" aria-selected="false" data-palier="2">Palier 2 · Avec indices</button>
+      <button type="button" role="tab" class="chip" aria-selected="false" data-palier="3">Palier 3 · Seul</button>
+    </div>
+    <div class="palier" data-p="1"><p class="small muted">Suis chaque étape. Quand c'est facile, refais l'exercice au palier 2 sur un labo propre.</p>${olist(x.guide)}${check(c.id + "-palier-1", "Palier 1 réussi")}</div>
+    <div class="palier" data-p="2" hidden><p class="small muted">Tu as seulement l'objectif. Si tu bloques, dévoile un indice à la fois.</p>
+      <ol class="indices">${x.indices.map((h, i) => `<li><button type="button" class="btn btn-sm" data-indice>Voir l'indice ${i + 1}</button><span hidden>${esc(h)}</span></li>`).join("")}</ol>
+      ${check(c.id + "-palier-2", "Palier 2 réussi")}</div>
+    <div class="palier" data-p="3" hidden><p class="small muted">Aucune aide : comme en entreprise. Vérifie ton résultat avec les commandes ci-dessous.</p>
+      ${codeBox(x.verif, "Vérification")}${check(c.id + "-palier-3", "Palier 3 réussi : je sais le faire seul")}</div>
+  </section>`;
+}
+function blocPannes(c, p) {
+  return `<section class="block block-pannes" id="pannes"><h2>Labos en panne : trouve et répare</h2>
+    <p class="small muted">Crée la panne toi-même, ou mieux : demande à quelqu'un de la créer sans te dire laquelle. Puis diagnostique comme un technicien.</p>
+    ${p.pannes.map((x, i) => `<div class="panne"><h3>${esc(x.titre)}</h3>
+      <details><summary>Créer la panne (ne regarde pas si quelqu'un le fait pour toi)</summary><p>${esc(x.sabotage)}</p>${codeBox(x.code_sabotage, "Sabotage")}</details>
+      <p><b>Ce que tu constates :</b> ${esc(x.symptome)}</p>
+      <ol class="indices">${x.indices.map((h, j) => `<li><button type="button" class="btn btn-sm" data-indice>Indice ${j + 1}</button><span hidden>${esc(h)}</span></li>`).join("")}</ol>
+      <details><summary>Voir la solution</summary><p>${esc(x.solution)}</p>${codeBox(x.code_solution, "Réparation")}</details>
+      ${check(`${c.id}-panne-${i}`, "Panne trouvée et réparée")}</div>`).join("")}
+  </section>`;
+}
+function blocSavoir(c, p) {
+  return `<section class="block block-savoir" id="savoir"><h2>Ce que tu dois savoir faire</h2>
+    <p class="small muted">Coche chaque point quand tu sais le faire sans regarder le cours.</p>
+    ${p.savoir.map((s, i) => check(`${c.id}-savoir-${i}`, s)).join("")}</section>`;
+}
+function blocSituation(c, p) {
+  const s = p.situation;
+  return `<section class="block block-situation" id="situation"><h2>Mise en situation professionnelle</h2>
+    <div class="ticket"><span class="badge">Ticket</span><p>${esc(s.ticket)}</p></div>
+    <p class="small"><b>Contexte :</b> ${esc(s.contexte)}</p>
+    <p><b>Ce qu'on attend de toi :</b></p><ul>${s.attendu.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+    <details><summary>Voir le corrigé (après avoir traité le ticket)</summary><ol>${s.corrige.map((a) => `<li>${esc(a)}</li>`).join("")}</ol></details>
+    ${check(c.id + "-situation", "Ticket traité")}</section>`;
+}
+function blocJury(p) {
+  return `<section class="block block-jury bloc-detail"><h2>Questions type jury</h2>
+    <p class="small muted">Réponds à voix haute, en 1 minute, puis compare avec les éléments de réponse.</p>
+    ${p.jury.map((j, i) => `<details class="jury"><summary>${i + 1}. ${esc(j.q)}</summary><p>${esc(j.reponse)}</p></details>`).join("")}</section>`;
+}
+function outilsModule(c) {
+  return `<div class="row outils">
+    <button type="button" class="btn btn-sm" data-lecture aria-pressed="${Lecture.get() === "essentiel"}">${Lecture.get() === "essentiel" ? "Lecture : l'essentiel" : "Lecture : en détail"}</button>
+    ${Lecteur.ok ? `<button type="button" class="btn btn-sm" data-audio aria-pressed="false"><span aria-hidden="true">🔊</span> <span class="lbl">Écouter le cours</span></button>` : ""}
+    ${P(c) ? `<a class="btn btn-sm" href="#/memo/${encodeURIComponent(c.id)}">Fiche mémo à imprimer</a>` : ""}
+    ${c.terms && c.terms.length ? `<a class="btn btn-sm" href="#/reviser/${encodeURIComponent(c.id)}">Cartes de révision (${c.terms.length})</a>` : ""}
+  </div>`;
+}
+
+/* ---- fichiers à télécharger : toutes les commandes du module ---- */
+function fichierCommandes(c) {
+  const x = c.extra || {}, lab = x.labo || {}, out = [`# ${c.title} — commandes du module`, `# TSSR Formation · ${location.origin}${location.pathname}`, ""];
+  const add = (titre, code) => { if (code) out.push(`## ${titre}`, code, ""); };
+  (lab.machines || []).forEach((m) => add(`Vérifier ${m.nom}`, m.verification));
+  (lab.appareils || []).filter((a) => !/^Desktop|^Onglet/.test(a.base)).forEach((a) => add(`Configuration de base de ${a.nom} (à coller dans la CLI)`, a.base));
+  if (lab.verification) add("Vérification du labo", lab.verification.code);
+  (x.pratique || []).forEach((p, i) => add(`Pratique ${i + 1} : ${p.consigne}`, p.code));
+  (x.travaux || []).forEach((t) => add(`Travail : ${t.titre}`, t.code));
+  const p = P(c);
+  if (p) { p.erreurs.forEach((e) => add(`Dépannage : ${e.symptome}`, e.code)); add(`Exercice : ${p.paliers.titre}`, p.paliers.verif); }
+  return out.join("\n");
+}
+function telecharger(nom, texte) {
+  const url = URL.createObjectURL(new Blob([texte], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ---- vues : fiche mémo et révision ---- */
+async function viewMemo(id) {
+  const c = await Api.chapter(id), p = P(c), x = c.extra || {};
+  const cmds = (x.pratique || []).filter((q) => q.code).map((q) => `<li><span class="small">${esc(q.consigne)}</span><pre><code>${esc(q.code)}</code></pre></li>`).join("");
+  return `<article class="memo">
+    <nav class="crumbs no-print"><a href="#/cours/${encodeURIComponent(c.id)}">← Retour au cours</a> <button type="button" class="btn btn-primary btn-sm" data-print>Imprimer ou enregistrer en PDF</button></nav>
+    <p class="small muted">Fiche mémo · ${c.module != null ? "Module " + c.module : "Cours"}</p>
+    <h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p>
+    ${p ? `<h2>Je dois savoir</h2><ul>${p.savoir.map((s) => `<li>☐ ${esc(s)}</li>`).join("")}</ul>
+    <h2>Les images à retenir</h2><dl class="analogies">${p.analogies.map((a) => `<div><dt>${esc(a.notion)}</dt><dd>${esc(a.image)}</dd></div>`).join("")}</dl>` : ""}
+    <h2>L'essentiel du cours</h2><ul>${c.sections.map((s) => `<li><b>${esc(s.title)} :</b> ${esc(splitEssentiel(s.text)[0])}</li>`).join("")}</ul>
+    ${cmds ? `<h2>Commandes clés</h2><ul class="memo-cmd">${cmds}</ul>` : ""}
+    ${p ? `<h2>Pannes classiques</h2><ul>${p.erreurs.map((e) => `<li><b>${esc(e.symptome)}</b> → ${esc(e.solution)}</li>`).join("")}</ul>` : ""}
+    <h2>Vocabulaire</h2><dl class="memo-voc">${c.terms.map((t) => `<div><dt>${esc(t.name)}</dt><dd>${esc(t.simple || "")}</dd></div>`).join("")}</dl>
+  </article>`;
+}
+async function viewReviser(id) {
+  let titre = "Toutes tes cartes", back = "#/";
+  if (id) { const c = await Api.chapter(id); Cartes.ajouter(c); titre = c.title; back = "#/cours/" + encodeURIComponent(id); }
+  const dues = Cartes.dues(id), total = Object.values(Cartes.all()).filter((v) => !id || v.m === id).length;
+  if (!dues.length) return `<div class="card empty"><h1>Révision terminée pour aujourd'hui</h1>
+    <p>${total} carte${total > 1 ? "s" : ""} suivie${total > 1 ? "s" : ""}. Elles reviendront demain, dans une semaine puis dans un mois, selon tes réponses.</p>
+    <p><a class="btn" href="${back}">Retour</a></p></div>`;
+  const [slug, v] = dues[0];
+  return `<section class="revision"><nav class="crumbs"><a href="${back}">← Retour</a></nav>
+    <h1>Cartes de révision</h1><p class="small muted">${esc(titre)} · ${dues.length} carte${dues.length > 1 ? "s" : ""} à revoir aujourd'hui</p>
+    <div class="carte" data-slug="${esc(slug)}">
+      <p class="carte-q">${esc(v.n)}</p>
+      <p class="small muted">Explique cette notion à voix haute, puis retourne la carte.</p>
+      <button type="button" class="btn btn-primary" data-retourner>Voir la réponse</button>
+      <div class="carte-r" hidden><p>${esc(v.s)}</p><p><a href="#/terme/${encodeURIComponent(slug)}">Fiche complète</a></p>
+        <div class="row"><button type="button" class="btn" data-carte="0">À revoir demain</button><button type="button" class="btn btn-primary" data-carte="1">Je savais</button></div></div>
+    </div></section>`;
+}
+
+function bindPedagogie(main, r) {
+  main.querySelectorAll(".anim").forEach((el) => {
+    animShow(el, 0);
+    let timer = null;
+    el.querySelectorAll("[data-anim-act]").forEach((b) => b.addEventListener("click", () => {
+      const k = +el.dataset.k, act = b.dataset.animAct;
+      if (act === "next") animShow(el, k + 1);
+      if (act === "prev") animShow(el, k - 1);
+      if (act === "play") {
+        if (timer) { clearInterval(timer); timer = null; b.textContent = "▶ Lecture"; return; }
+        if (k >= +el.dataset.n) animShow(el, 0);
+        b.textContent = "⏸ Pause";
+        timer = setInterval(() => {
+          const kk = +el.dataset.k + 1; animShow(el, kk);
+          if (kk >= +el.dataset.n) { clearInterval(timer); timer = null; b.textContent = "▶ Lecture"; }
+        }, 2600);
+      }
+    }));
+  });
+  main.querySelectorAll("[data-palier]").forEach((b) => b.addEventListener("click", () => {
+    const sec = b.closest(".block-paliers");
+    sec.querySelectorAll("[data-palier]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    sec.querySelectorAll(".palier").forEach((x) => (x.hidden = x.dataset.p !== b.dataset.palier));
+  }));
+  main.querySelectorAll("[data-indice]").forEach((b) => b.addEventListener("click", () => { b.nextElementSibling.hidden = false; b.remove(); }));
+  // Test « Es-tu prêt ? »
+  const pret = main.querySelector(".block-pret");
+  if (pret) {
+    const id = r.arg;
+    const maj = () => {
+      const qs = [...pret.querySelectorAll(".pret-q")], rep = qs.filter((q) => q.dataset.rep);
+      if (rep.length < qs.length) return;
+      const ok = rep.filter((q) => q.dataset.rep === "ok").length;
+      Prog.set(id + "-pret", ok >= 4);
+      pret.querySelector(".pret-res").innerHTML = ok >= 4 ? `<b>${ok}/5 : tu es prêt.</b> Lance-toi dans le labo.`
+        : `<b>${ok}/5.</b> Revois d'abord les cours indiqués sous les questions ratées, puis reviens.`;
+    };
+    pret.querySelectorAll(".pret-q").forEach((q) => q.querySelectorAll(".quiz-btn").forEach((b) => b.addEventListener("click", () => {
+      if (q.dataset.rep) return;
+      const ok = b.dataset.choix === q.dataset.bonne;
+      q.dataset.rep = ok ? "ok" : "ko";
+      b.classList.add(ok ? "is-ok" : "is-ko"); b.setAttribute("aria-pressed", "true");
+      const fb = q.querySelector(".quiz-fb");
+      fb.hidden = false;
+      fb.innerHTML = ok ? "Bonne réponse." : `Pas tout à fait : la bonne réponse est « ${esc(q.querySelectorAll(".quiz-btn")[+q.dataset.bonne].textContent)} ». <a href="#/cours/${encodeURIComponent(q.dataset.revoir)}">Cours à revoir</a>`;
+      maj();
+    })));
+  }
+  // Quiz de fin : mémorise la réussite (au moins 70 %)
+  const quizs = [...main.querySelectorAll(".block .quiz[data-quiz]")];
+  if (quizs.length && r.name === "cours") {
+    quizs.forEach((q) => q.querySelectorAll(".quiz-btn").forEach((b) => b.addEventListener("click", () => {
+      if (!q.dataset.rep) q.dataset.rep = b.dataset.choix === q.dataset.bonne ? "ok" : "ko";
+      if (quizs.every((x) => x.dataset.rep)) Prog.set(r.arg + "-quiz", quizs.filter((x) => x.dataset.rep === "ok").length / quizs.length >= 0.7);
+    })));
+  }
+  main.querySelector("[data-lecture]")?.addEventListener("click", (e) => {
+    Lecture.set(Lecture.get() === "essentiel" ? "detail" : "essentiel");
+    e.currentTarget.setAttribute("aria-pressed", String(Lecture.get() === "essentiel"));
+    e.currentTarget.textContent = Lecture.get() === "essentiel" ? "Lecture : l'essentiel" : "Lecture : en détail";
+  });
+  main.querySelector("[data-audio]")?.addEventListener("click", async (e) => {
+    const c = await Api.chapter(r.arg); Lecteur.lire(texteAudio(c), e.currentTarget);
+  });
+  main.querySelector("[data-download]")?.addEventListener("click", async () => {
+    const c = await Api.chapter(r.arg); telecharger(`${c.id}-commandes.txt`, fichierCommandes(c));
+  });
+  main.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  main.querySelector("[data-retourner]")?.addEventListener("click", (e) => { e.currentTarget.hidden = true; main.querySelector(".carte-r").hidden = false; main.querySelector("[data-carte='1']").focus(); });
+  main.querySelectorAll("[data-carte]").forEach((b) => b.addEventListener("click", () => {
+    Cartes.repondre(main.querySelector(".carte").dataset.slug, b.dataset.carte === "1"); render({ keepFocus: true });
+  }));
+  // progression : met à jour la barre du module sans recharger
+  main.querySelectorAll("[data-prog]").forEach((cb) => cb.addEventListener("change", majProg));
+  majProg();
+}
+async function majProg() {
+  const bar = $("#main .chapter-prog");
+  if (!bar) return;
+  const c = await Api.chapter(parseRoute().arg);
+  bar.innerHTML = progBar(progPct(c), "Progression dans ce module");
+}
+if (typeof speechSynthesis !== "undefined") window.addEventListener("hashchange", () => speechSynthesis.cancel());
 
 function moduleLab(c) {
   const lab = (c.extra || {}).labo;
@@ -429,14 +863,14 @@ function moduleLab(c) {
   const step = (title, body) => `<div class="lab-step"><h3><span class="lab-n">${++n}</span>${esc(title)}</h3>${body}</div>`;
   const prereq = [].concat(lab.outil.includes("VMware") ? pre.vmware || [] : [], lab.outil.includes("Packet") ? pre["packet-tracer"] || [] : []);
   let body = `<details class="lab-pre"><summary>Ce qu'il te faut avant de commencer</summary><ul>${prereq.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
-  if (lab.segments) body += step("Crée le réseau virtuel", lab.segments.map((sg) => `<p><b>${esc(sg.nom)}</b> – ${esc(sg.reseau)}</p>${olist(sg.etapes)}`).join("") + `<p class="small muted">${esc(lab.nat || "")}</p>`);
+  if (lab.segments) body += step("Crée le réseau virtuel", lab.segments.map((sg) => `<p><b>${esc(sg.nom)}</b> – ${esc(sg.reseau)}</p>${olist(sg.etapes, sg.pourquoi)}`).join("") + `<p class="small muted">${esc(lab.nat || "")}</p>`);
   if (lab.machines) body += step(`Crée et installe les ${lab.machines.length} machines virtuelles`, `<p class="small muted">Crée-les dans cet ordre : le pare-feu d'abord, puis les serveurs, puis les postes.</p>` +
     lab.machines.map((m, i) => `<details class="machine-d" ${i === 0 ? "open" : ""}><summary><b>${esc(m.nom)}</b> · ${esc(m.titre)}</summary>
       ${m.notes ? `<p class="info small">${esc(m.notes)}</p>` : ""}
       ${table(["Réglage", "Valeur"], m.reglages)}
-      <h4>Créer la VM</h4>${olist(m.creation)}
-      <h4>Installer le système</h4>${olist(m.installation)}
-      ${m.configuration && m.configuration.length ? `<h4>Configurer</h4>${olist(m.configuration)}` : ""}
+      <h4>Créer la VM</h4>${olist(m.creation, (m.pourquoi || {}).creation)}
+      <h4>Installer le système</h4>${olist(m.installation, (m.pourquoi || {}).installation)}
+      ${m.configuration && m.configuration.length ? `<h4>Configurer</h4>${olist(m.configuration, (m.pourquoi || {}).configuration)}` : ""}
       ${codeBox(m.verification, "Vérifier " + m.nom)}
       ${check(`${c.id}-vm-${m.nom}`, m.nom + " est prête")}</details>`).join(""));
   if (lab.appareils) body += step("Place les appareils", `<p>Nouveau fichier Packet Tracer : <b>${esc(lab.fichier || "")}</b></p>` + table(["Nom", "Appareil", "Où le trouver"], lab.appareils.map((a) => [a.nom, a.titre, a.emplacement])) +
@@ -444,9 +878,9 @@ function moduleLab(c) {
   if (lab.cablage) body += step("Câble les appareils", `<p class="small">Outil « Connections » (éclair), choisis le type de câble indiqué puis les ports.</p>` + table(["Depuis", "Vers", "Câble"], lab.cablage));
   if (lab.adressage) body += step("Note le plan d'adressage", table(["Élément", "Adresse", "Remarque"], lab.adressage));
   if (lab.appareils) body += step("Applique la configuration de base", lab.appareils.filter((a) => !/^Desktop|^Onglet/.test(a.base)).map((a) =>
-    `<details class="machine-d"><summary><b>${esc(a.nom)}</b> · ${esc(a.titre)}</summary>${codeBox(a.base, "CLI de " + a.nom)}</details>`).join("") +
+    `<details class="machine-d"><summary><b>${esc(a.nom)}</b> · ${esc(a.titre)}</summary>${codeBox(a.base, "CLI de " + a.nom)}${why(a.pourquoi)}</details>`).join("") +
     `<p class="small">PC et serveurs : ${esc((lab.appareils.find((a) => a.base.startsWith("Desktop")) || {}).base || "Desktop > IP Configuration")}.</p>`);
-  if (lab.module && lab.module.length) body += step("Prépare ce module", olist(lab.module));
+  if (lab.module && lab.module.length) body += step("Prépare ce module", olist(lab.module, lab.module_pourquoi));
   body += step("Vérifie que tout fonctionne", `<p>${esc(lab.verification.text)}</p>${codeBox(lab.verification.code, "Vérification")}`);
   body += step("Sauvegarde le point de départ", `<p>${lab.outil.includes("Packet") && !lab.outil.includes("VMware") ? "" : "Prends un snapshot de chaque VM nommé "}<b>${esc(lab.snapshot)}</b> : tu pourras revenir à ce labo propre à tout moment.</p>`);
   return `<section class="block block-labo" id="labo">
@@ -454,7 +888,10 @@ function moduleLab(c) {
     <div class="row"><span class="badge badge-tool">${esc(lab.outil)}</span><span class="badge">Durée : ${esc(lab.duree)}</span></div>
     <p><b>Objectif :</b> ${esc(lab.objectif)}</p>
     <p class="small muted">Ce labo se construit entièrement à partir de zéro : tu n'as besoin d'aucun module précédent.</p>
+    ${labSchema(lab)}
     ${body}
+    <p class="row"><button type="button" class="btn btn-sm" data-download>Télécharger toutes les commandes du module (.txt)</button>
+      ${lab.outil.includes("Packet") ? `<span class="small muted">Le fichier .pkt ne peut être créé que dans Packet Tracer : les configurations de départ du fichier sont prêtes à coller dans la CLI de chaque appareil.</span>` : ""}</p>
     ${check(c.id + "-labo", "Mon labo est prêt, je peux commencer le cours")}
   </section>`;
 }
@@ -467,7 +904,7 @@ function videoCard(v) {
     <button type="button" class="video-play" data-video="${esc(v.id)}" data-playlist="${v.playlist ? 1 : 0}" aria-label="Lire la vidéo : ${esc(v.titre)}">
       <img src="${thumb}" alt="" loading="lazy" width="480" height="360"><span class="video-btn" aria-hidden="true">▶</span>
     </button>
-    <figcaption><b>${esc(v.titre)}</b>
+    <figcaption>${v.partie ? `<button type="button" class="vid-partie" data-goto="partie-${v.partie.num}">📍 Partie ${v.partie.num} : ${esc(v.partie.titre)}</button>` : ""}<b>${esc(v.titre)}</b>
       <span class="small">${esc(v.chaine)} <span class="badge badge-lang">${esc(v.langue)}</span></span>
       <span class="small video-links">${ext(v.abonnement, "S'abonner à la chaîne")} · ${ext(watch, "Voir sur YouTube")}${v.site ? " · " + ext(v.site, "Site de l'auteur") : ""}</span>
     </figcaption></figure>`;
@@ -513,7 +950,7 @@ document.addEventListener("click", (e) => {
 function moduleExtras(c) {
   const x = c.extra || {};
   let html = "";
-  if (x.approfondissement && x.approfondissement.length) html += `<section class="block"><h2>Pour aller plus loin</h2>
+  if (x.approfondissement && x.approfondissement.length) html += `<section class="block bloc-detail"><h2>Pour aller plus loin</h2>
     ${x.approfondissement.map((a) => `<h3>${esc(a.titre)}</h3><p>${esc(a.texte)}</p>`).join("")}</section>`;
   if (x.travaux && x.travaux.length) html += `<section class="block"><h2>Travaux supplémentaires</h2>
     ${x.travaux.map((t, i) => `<div class="travail"><div class="row"><b>${esc(t.titre)}</b><span class="badge">${esc(t.niveau)}</span></div>
@@ -523,7 +960,7 @@ function moduleExtras(c) {
     ${x.quiz.map((q, i) => `<div class="quiz" data-quiz="${i}" data-bonne="${q.bonne}"><p><b>${i + 1}. ${esc(q.q)}</b></p>
       <div class="quiz-choix">${q.choix.map((ch, j) => `<button type="button" class="btn quiz-btn" data-choix="${j}">${esc(ch)}</button>`).join("")}</div>
       <p class="quiz-fb small" role="status" hidden data-expl="${esc(q.explication)}"></p></div>`).join("")}</section>`;
-  if (x.sources && x.sources.length) html += `<section class="block"><h2>Sources officielles</h2><ul>
+  if (x.sources && x.sources.length) html += `<section class="block bloc-detail"><h2>Sources officielles</h2><ul>
     ${x.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.titre)}</a></li>`).join("")}</ul></section>`;
   return html;
 }
@@ -541,20 +978,30 @@ async function viewChapter(id) {
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="#/cours">← Tous les cours</a></nav>
     <div class="row">${isModule ? `<span class="badge badge-cp">Module ${c.module}</span>` : ""}${cp ? `<span class="badge badge-cp">CP ${c.cp}</span>` : ""}${domBadge(c.domain)}${!isModule && c.demo ? '<span class="badge badge-demo">Chapitre de démonstration</span>' : ""}${videoButton(c)}</div>
     <h1>${esc(c.title)}</h1>
+    ${P(c) ? `<div class="row chapter-prog-row"><span class="small">Ta progression</span><span class="chapter-prog">${progBar(progPct(c), "Progression dans ce module")}</span></div>` : ""}
+    ${outilsModule(c)}
     ${per ? `<p class="small muted">Partie ${per.num} : ${esc(per.titre)}</p>` : ""}
     ${cp ? `<p class="small muted">Compétence : ${esc(cp.titre)}</p>` : ""}
     <p class="lead">${esc(c.summary)}</p>
     ${c.objectifs && c.objectifs.length ? `<section class="block block-obj"><h2>Objectifs</h2><ul>${c.objectifs.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></section>` : ""}
+    ${P(c) ? blocPret(c, P(c)) : ""}
     ${isModule ? moduleLab(c) : ""}
+    ${P(c) ? blocErreurs(P(c)) : ""}
     ${videosBlock(c)}
+    ${P(c) ? blocAnalogies(P(c)) + blocAnimations(P(c)) : ""}
     ${c.sections.map((s, i) => {
       const pr = isModule && c.extra && c.extra.pratique ? c.extra.pratique[i] : null;
-      return `<section class="${pr ? "objectif" : ""}"><h2><span class="step">${i + 1}</span>${esc(s.title)}</h2>
-      ${pr ? `<h3 class="part">Théorie</h3>` : ""}<p>${linkTerms(s.text, c.terms)}</p>${codeBox(s.code)}
-      ${pr ? `<div class="pratique"><h3 class="part">Pratique</h3><p>${esc(pr.consigne)}</p>${codeBox(pr.code, "Dans ton labo")}
+      const [ess, det] = splitEssentiel(s.text);
+      const vids = (((c.extra || {}).videos || {}).cours || []).filter((v) => v.partie && v.partie.num === i + 1);
+      return `<section class="${pr ? "objectif" : ""}" id="partie-${i + 1}" tabindex="-1"><h2><span class="step">${i + 1}</span>${esc(s.title)}</h2>
+      ${pr ? `<h3 class="part">Théorie</h3>` : ""}<p><span class="ess">${linkTerms(ess, c.terms)}</span>${det ? ` <span class="det">${linkTerms(det, c.terms)}</span>` : ""}</p><div class="det">${codeBox(s.code)}</div>
+      ${vids.length ? `<p class="small"><button type="button" class="vid-partie" data-goto="videos-cours">🎬 Vidéo conseillée pour cette partie : ${esc(vids.map((v) => v.titre).join(" · "))}</button></p>` : ""}
+      ${pr ? `<div class="pratique"><h3 class="part">Pratique</h3><p>${esc(pr.consigne)}</p>${pr.pourquoi ? `<p class="small why"><b>Pourquoi cet exercice ?</b> ${esc(pr.pourquoi)}</p>` : ""}${codeBox(pr.code, "Dans ton labo")}
         <p class="small"><b>Résultat attendu :</b> ${esc(pr.attendu)}</p>${check(`${c.id}-pratique-${i}`, "Exercice réalisé")}</div>` : ""}
       </section>`; }).join("")}
+    ${P(c) ? blocPaliers(c, P(c)) + blocPannes(c, P(c)) : ""}
     ${isModule ? moduleExtras(c) : ""}
+    ${P(c) ? blocSituation(c, P(c)) + blocJury(P(c)) + blocSavoir(c, P(c)) : ""}
     <section class="block"><h2>Définitions utiles pour ce chapitre (${c.terms.length})</h2>
       <div class="links">${c.terms.map((t) => `<a href="#/terme/${encodeURIComponent(t.slug)}">${esc(t.name)}</a>`).join("")}</div>
     </section>
@@ -649,7 +1096,8 @@ function bindView(r) {
     });
   }
   main.querySelectorAll("[data-prog]").forEach((cb) => cb.addEventListener("change", () => Prog.set(cb.dataset.prog, cb.checked)));
-  main.querySelectorAll(".quiz").forEach((qz) => qz.querySelectorAll(".quiz-btn").forEach((b) => b.addEventListener("click", () => {
+  bindPedagogie(main, r);
+  main.querySelectorAll(".quiz:not(.pret-q)").forEach((qz) => qz.querySelectorAll(".quiz-btn").forEach((b) => b.addEventListener("click", () => {
     const ok = b.dataset.choix === qz.dataset.bonne, fb = qz.querySelector(".quiz-fb");
     qz.querySelectorAll(".quiz-btn").forEach((x) => { x.classList.remove("is-ok", "is-ko"); x.setAttribute("aria-pressed", "false"); });
     b.classList.add(ok ? "is-ok" : "is-ko"); b.setAttribute("aria-pressed", "true");
@@ -686,6 +1134,8 @@ function initSearch() {
 
 (async function start() {
   Theme.init();
+  Lecture.init();
+  Police.init();
   await Api.init();
   initSearch();
   window.addEventListener("hashchange", () => render());

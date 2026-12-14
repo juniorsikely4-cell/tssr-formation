@@ -161,6 +161,18 @@ tests/                 tests automatisés
 Les contributions (nouvelles fiches, corrections, labos) sont les bienvenues : ajoutez vos fiches au format `.fiches`,
 vérifiez-les avec `python import_termes.py fichier.fiches --essai`, lancez les tests puis proposez une pull request.
 
+## Pour bien comprendre chaque module
+
+Chacun des 23 modules du parcours contient, en plus du cours, du labo et des vidéos :
+
+- **Avant le cours** : un test « Es-tu prêt ? » de 5 questions (avec le cours à revoir en cas d'erreur) et le schéma du labo, dessiné automatiquement.
+- **Pendant le cours** : des analogies de la vie courante, une lecture « l'essentiel » ou « en détail », des schémas animés pas à pas (DHCP, DNS, Kerberos, NAT, 802.1X…), le « pourquoi » de chaque étape du labo et de chaque exercice, et le repère de la partie du cours traitée par chaque vidéo.
+- **Pendant le labo** : les erreurs fréquentes et leur solution, un exercice en 3 paliers (guidé, avec indices, seul), des labos « en panne » à réparer et le téléchargement de toutes les commandes du module.
+- **Après le cours** : la liste « Ce que tu dois savoir faire », une mise en situation professionnelle avec corrigé, des questions type jury, une fiche mémo imprimable et des cartes de révision (rappel le lendemain, une semaine puis un mois après).
+- **Sur tout le site** : le suivi de progression (gardé dans le navigateur, rien n'est envoyé), la lecture audio du cours et une police adaptée aux personnes dyslexiques (OpenDyslexic, licence libre fournie dans `static/fonts`).
+
+Le contenu se trouve dans `data/labos/pedagogie-*.json`, `animations.json` et `pourquoi.json` ; la construction échoue si une rubrique manque ou si un lien est invalide.
+
 ## Vidéos YouTube
 
 Chacun des 81 cours a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).
