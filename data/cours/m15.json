@@ -77,7 +77,7 @@
           ["Windows Update for Business, Intune, Autopatch", "Gestion depuis le cloud de Microsoft", "Postes gérés dans Microsoft 365, télétravail"],
           ["Outils tiers (WAPT, PDQ…)", "Mettent à jour Windows et les autres logiciels", "Parc mixte, logiciels non Microsoft"]
         ]}},
-        {"p": "Avec WSUS, la GPO « Spécifier l'emplacement intranet du service de mise à jour Microsoft » (Configuration ordinateur > Modèles d'administration > Composants Windows > Windows Update) indique aux postes l'adresse du serveur, par exemple http://SRV-WSUS:8530."},
+        {"p": "Avec WSUS, la GPO « Spécifier l'emplacement intranet du service de mise à jour Microsoft » (Configuration ordinateur > Modèles d'administration > Composants Windows > Windows Update) indique aux postes l'adresse du serveur, par exemple http://SRV-DC01:8530 (dans le labo, WSUS est installé sur le contrôleur de domaine)."},
         {"h": "Les tests avant déploiement"},
         {"p": "On ne déploie jamais une mise à jour sur tout le parc d'un coup. On avance par anneaux : un petit groupe d'abord, puis de plus en plus large, en surveillant les tickets à chaque étape."},
         {"etapes": [
@@ -128,7 +128,7 @@
           "Le poste démarre en PXE (touche F12 en général) ou sur une clé USB de démarrage.",
           "WinPE se lance et l'assistant demande seulement le nom du poste et la séquence à exécuter.",
           "La séquence partitionne le disque, applique l'image et injecte les pilotes du modèle.",
-          "Le poste redémarre, rejoint le domaine lab.local et se range dans la bonne OU.",
+          "Le poste redémarre, rejoint le domaine ad-lab.test et se range dans la bonne OU.",
           "Les logiciels s'installent, puis les GPO et les mises à jour s'appliquent : le poste est prêt."
         ]},
         {"code": {"titre": "Généraliser un poste modèle avant capture", "code": "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown"}},

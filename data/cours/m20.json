@@ -8,7 +8,7 @@
         {"exemple": {"titre": "L'équipe de maintenance d'un immeuble", "texte": "Elle vérifie chaque matin l'ascenseur et le chauffage (contrôles), prévient avant de couper l'eau (fenêtre de maintenance), ferme le compteur avant de réparer (sauvegarde), note chaque intervention dans le carnet (journal d'exploitation) et ne donne pas le passe-partout à tout le monde (privilèges). L'exploitation d'un serveur suit exactement la même logique."}},
         {"h": "Le contrôle des rôles"},
         {"p": "Un serveur porte des rôles : contrôleur de domaine (AD DS), DNS, DHCP, serveur de fichiers. Contrôler un rôle, c'est vérifier qu'il est installé, que ses services tournent et qu'il rend vraiment le service attendu. Sur un contrôleur de domaine, dcdiag fait un bilan complet : avec /q, il n'affiche que les erreurs, donc une sortie vide est une bonne nouvelle."},
-        {"code": {"titre": "Sur SRV-DC01 (PowerShell en administrateur)", "code": "Get-WindowsFeature | Where-Object Installed | Select-Object Name, DisplayName\ndcdiag /q\nGet-Service -Name NTDS, DNS, Netlogon, W32Time, Kdc\nResolve-DnsName lab.local\nGet-SmbShare"}},
+        {"code": {"titre": "Sur SRV-DC01 (PowerShell en administrateur)", "code": "Get-WindowsFeature | Where-Object Installed | Select-Object Name, DisplayName\ndcdiag /q\nGet-Service -Name NTDS, DNS, Netlogon, W32Time, Kdc\nResolve-DnsName ad-lab.test\nGet-SmbShare"}},
         {"h": "Le suivi des services, sous Windows et sous Linux"},
         {"tableau": {"colonnes": ["Je veux…", "Sous Windows", "Sous Linux (Debian)"], "lignes": [
           ["Voir les services en échec", "Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }", "systemctl --failed"],
