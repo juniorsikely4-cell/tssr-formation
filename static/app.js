@@ -408,10 +408,9 @@ function coursesReferentiel(items) {
   ${blocs}`;
 }
 
-function linkTerms(text, terms) {
+function linkTerms(text, terms, done = new Set()) {
   // Transforme la première occurrence de chaque terme associé en lien vers sa fiche.
   let html = esc(text);
-  const done = new Set();
   const sorted = terms.slice().sort((a, b) => b.name.length - a.name.length);
   for (const t of sorted) {
     if (t.name.length < 3 || done.has(t.slug)) continue;
@@ -436,6 +435,30 @@ const codeBox = (code, title) => code ? `<div class="cmd"><div class="cmd-head">
 const olist = (arr, whys) => arr && arr.length ? `<ol class="labo-steps">${arr.map((e, i) => `<li>${esc(e)}${whys && whys[i] ? `<span class="why"><b>Pourquoi ?</b> ${esc(whys[i])}</span>` : ""}</li>`).join("")}</ol>` : "";
 const table = (head, rows) => `<div class="scroll"><table class="tbl"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
   <tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* ---- cours détaillé d'une partie : paragraphes, étapes, tableaux, exemples ---- */
+function coursHtml(blocs, terms) {
+  if (!blocs || !blocs.length) return "";
+  const done = new Set();
+  const lk = (t) => linkTerms(t, terms || [], done);
+  const html = blocs.map((b) => {
+    if (b.p) return `<p>${lk(b.p)}</p>`;
+    if (b.h) return `<h3 class="cours-h">${esc(b.h)}</h3>`;
+    if (b.liste) return `<ul class="cours-liste">${b.liste.map((x) => `<li>${lk(x)}</li>`).join("")}</ul>`;
+    if (b.etapes) return `<ol class="cours-etapes">${b.etapes.map((x) => `<li>${lk(x)}</li>`).join("")}</ol>`;
+    if (b.tableau) return table(b.tableau.colonnes, b.tableau.lignes);
+    if (b.exemple) return `<div class="cours-ex"><b>💡 ${esc(b.exemple.titre)}</b><p>${lk(b.exemple.texte)}</p></div>`;
+    if (b.attention) return `<div class="cours-attention"><b>⚠️ Attention</b><p>${lk(b.attention)}</p></div>`;
+    if (b.retenir) return `<div class="cours-retenir"><b>À retenir</b><ul>${b.retenir.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+    if (b.code) return codeBox(b.code.code, b.code.titre);
+    return "";
+  }).join("");
+  return `<div class="cours det">${html}</div>`;
+}
+function coursTexte(blocs) {
+  return (blocs || []).map((b) => b.p || b.h || b.attention || (b.exemple && `${b.exemple.titre}. ${b.exemple.texte}`)
+    || (b.etapes || b.liste || b.retenir || []).join(". ")).filter(Boolean).join(". ");
+}
 
 /* ================================================================== pédagogie des modules */
 const P = (c) => ((c.extra || {}).pedagogie) || null;
@@ -531,7 +554,7 @@ const Lecteur = {
 };
 function texteAudio(c) {
   const ess = Lecture.get() === "essentiel";
-  return [c.title, c.summary, ...(c.sections || []).map((s) => `${s.title}. ${ess ? splitEssentiel(s.text)[0] : s.text}`)].join(". ");
+  return [c.title, c.summary, ...(c.sections || []).map((s) => `${s.title}. ${ess ? splitEssentiel(s.text)[0] : s.text}${!ess && s.cours ? ". " + coursTexte(s.cours) : ""}`)].join(". ");
 }
 
 /* ---- schéma du labo, dessiné à partir de sa description ---- */
@@ -1187,7 +1210,7 @@ async function viewChapter(id) {
       const [ess, det] = splitEssentiel(s.text);
       const vids = (((c.extra || {}).videos || {}).cours || []).filter((v) => v.partie && v.partie.num === i + 1);
       return `<section class="${pr ? "objectif" : ""}" id="partie-${i + 1}" tabindex="-1"><h2><span class="step">${i + 1}</span>${esc(s.title)}</h2>
-      ${pr ? `<h3 class="part">Théorie</h3>` : ""}<p><span class="ess">${linkTerms(ess, c.terms)}</span>${det ? ` <span class="det">${linkTerms(det, c.terms)}</span>` : ""}</p><div class="det">${codeBox(s.code)}</div>
+      ${pr ? `<h3 class="part">Théorie</h3>` : ""}<p${s.cours ? ` class="cours-bref"` : ""}>${s.cours ? `<b>En bref :</b> ` : ""}<span class="ess">${linkTerms(ess, c.terms)}</span>${det ? ` <span class="det">${linkTerms(det, c.terms)}</span>` : ""}</p>${s.cours ? coursHtml(s.cours, c.terms) : `<div class="det">${codeBox(s.code)}</div>`}
       ${vids.length ? `<p class="small"><button type="button" class="vid-partie" data-goto="videos-cours">🎬 Vidéo conseillée pour cette partie : ${esc(vids.map((v) => v.titre).join(" · "))}</button></p>` : ""}
       ${pr ? `<div class="pratique"><h3 class="part">Pratique</h3><p>${esc(pr.consigne)}</p>${pr.pourquoi ? `<p class="small why"><b>Pourquoi cet exercice ?</b> ${esc(pr.pourquoi)}</p>` : ""}${codeBox(pr.code, "Dans ton labo")}
         <p class="small"><b>Résultat attendu :</b> ${esc(pr.attendu)}</p>${check(`${c.id}-pratique-${i}`, "Exercice réalisé")}</div>` : ""}

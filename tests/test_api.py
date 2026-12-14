@@ -209,6 +209,18 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(len(mc["pourquoi"]["installation"]), len(mc["installation"]))
             self.assertTrue(all(v.get("partie") for v in x["videos"]["cours"]), m["id"])
 
+    def test_cours_detaille_m03(self):
+        import glob
+        for f in glob.glob(os.path.join(ROOT, "data", "cours", "*.json")):
+            cid = os.path.basename(f)[:-5]
+            st, ch = get_json(self.base + f"/api/chapters/{cid}")
+            self.assertEqual(st, 200)
+            for s in ch["sections"]:
+                self.assertTrue(s.get("cours"), f"{cid} : partie sans cours détaillé")
+                mots = sum(len(str(b).split()) for b in s["cours"])
+                self.assertGreater(mots, 250, f"{cid} / {s['title']} trop court")
+                self.assertTrue(any("retenir" in b for b in s["cours"]))
+
     def test_fiches_visuelles_chaque_cours(self):
         st, d = get_json(self.base + "/api/chapters")
         for c in d["items"]:

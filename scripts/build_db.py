@@ -45,6 +45,7 @@ def load_chapters(con):
     attach_videos(chapters, specs)
     attach_pedagogie(chapters, parcours["modules"], specs, pratique)
     attach_fiches(chapters)
+    attach_cours(chapters)
     for i, c in enumerate(chapters):
         con.execute("""INSERT OR REPLACE INTO chapters(id,title,domain,summary,sections,demo,position,cp,objectifs,module,extra)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
@@ -149,6 +150,37 @@ def attach_fiches(chapters):
                     cmds.append({"cmd": cle, "desc": desc[cle], "ex": ligne if len(ligne) <= 60 else ligne[:57] + "…"})
         x["fiches"] = {"references": [dict(r, id=k) for k, r in refs.items() if c["id"] in r["cours"]][:3],
                        "commandes": cmds[:12]}
+
+
+BLOCS_COURS = {"p", "h", "liste", "etapes", "tableau", "exemple", "retenir", "attention", "code"}
+
+
+def attach_cours(chapters):
+    """Ajoute le cours détaillé (data/cours/<id>.json) à chaque partie d'un chapitre."""
+    dossier = os.path.join(ROOT, "data", "cours")
+    if not os.path.isdir(dossier):
+        return
+    par_id = {c["id"]: c for c in chapters}
+    for nom in sorted(os.listdir(dossier)):
+        if not nom.endswith(".json"):
+            continue
+        with open(os.path.join(dossier, nom), encoding="utf-8") as f:
+            d = json.load(f)
+        c = par_id.get(d.get("module") or nom[:-5])
+        if not c:
+            sys.exit(f"cours/{nom} : chapitre inconnu")
+        if len(d["sections"]) != len(c["sections"]):
+            sys.exit(f"cours/{nom} : {len(d['sections'])} parties pour {len(c['sections'])} dans le chapitre")
+        for s, cs in zip(c["sections"], d["sections"]):
+            if cs.get("titre") and cs["titre"] != s["title"]:
+                sys.exit(f"cours/{nom} : partie « {cs['titre']} » au lieu de « {s['title']} »")
+            for b in cs["blocs"]:
+                if len(b) != 1 or next(iter(b)) not in BLOCS_COURS:
+                    sys.exit(f"cours/{nom} : bloc inconnu {list(b)}")
+                t = b.get("tableau")
+                if t and any(len(l) != len(t["colonnes"]) for l in t["lignes"]):
+                    sys.exit(f"cours/{nom} : tableau mal formé dans « {s['title']} »")
+            s["cours"] = cs["blocs"]
 
 
 def attach_videos(chapters, specs):

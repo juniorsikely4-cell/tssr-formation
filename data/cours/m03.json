@@ -1,0 +1,228 @@
+{
+  "module": "m03",
+  "sections": [
+    {
+      "titre": "Le modèle OSI et TCP/IP",
+      "blocs": [
+        {"p": "Quand deux ordinateurs échangent des données, beaucoup de choses doivent fonctionner en même temps : le câble ou le Wi-Fi, l'adresse de la machine, le chemin à travers les routeurs, le bon programme qui répond. Pour ne pas tout mélanger, on découpe la communication en couches. Chaque couche a un seul travail et s'appuie sur celle du dessous."},
+        {"exemple": {"titre": "Comme l'envoi d'un colis", "texte": "Tu écris une lettre (application), tu la mets dans une enveloppe avec le nom du service destinataire (transport), tu ajoutes l'adresse postale de l'entreprise (réseau), le facteur la porte jusqu'à la bonne boîte aux lettres de la rue (liaison), en camion ou à vélo (physique). Personne n'a besoin de connaître le travail des autres : le facteur ne lit pas la lettre."}},
+        {"h": "Les 7 couches du modèle OSI"},
+        {"tableau": {"colonnes": ["N°", "Couche", "Son travail", "Exemples"], "lignes": [
+          ["7", "Application", "Le service utilisé par la personne", "HTTP, DNS, SMTP, RDP"],
+          ["6", "Présentation", "Format des données, chiffrement", "TLS, encodage UTF-8, JPEG"],
+          ["5", "Session", "Ouvrir et maintenir le dialogue", "Session RDP, session SMB"],
+          ["4", "Transport", "Livrer au bon programme, fiabiliser", "TCP, UDP, numéros de port"],
+          ["3", "Réseau", "Trouver le chemin entre réseaux", "Adresse IP, routeur, ICMP (ping)"],
+          ["2", "Liaison", "Livrer sur le réseau local", "Adresse MAC, switch, VLAN, ARP"],
+          ["1", "Physique", "Transporter les bits", "Câble RJ45, fibre, ondes Wi-Fi"]
+        ]}},
+        {"p": "Pour retenir l'ordre de la couche 1 à la 7, une phrase suffit : « Pour Le Réseau, Tout Se Passe Automatiquement » (Physique, Liaison, Réseau, Transport, Session, Présentation, Application)."},
+        {"h": "Le modèle TCP/IP, celui qu'on utilise vraiment"},
+        {"p": "OSI est un modèle théorique pour expliquer. Internet et les réseaux d'entreprise fonctionnent avec le modèle TCP/IP, qui regroupe les couches en quatre : Accès réseau (OSI 1 et 2), Internet (OSI 3), Transport (OSI 4) et Application (OSI 5, 6 et 7). En entretien, on parle souvent des couches OSI par leur numéro : « un switch travaille en couche 2 », « un routeur en couche 3 »."},
+        {"h": "L'encapsulation : chaque couche ajoute son étiquette"},
+        {"etapes": [
+          "Le navigateur prépare la demande de page web (couche 7 : données HTTP).",
+          "TCP ajoute un en-tête avec le port de destination 443 : on obtient un segment (couche 4).",
+          "IP ajoute l'adresse IP source et destination : on obtient un paquet (couche 3).",
+          "Ethernet ajoute l'adresse MAC source et celle du prochain équipement : on obtient une trame (couche 2).",
+          "La carte réseau envoie la trame sous forme de bits sur le câble (couche 1).",
+          "À l'arrivée, chaque couche retire son étiquette dans l'ordre inverse : c'est la désencapsulation."
+        ]},
+        {"h": "TCP ou UDP ?"},
+        {"tableau": {"colonnes": ["", "TCP", "UDP"], "lignes": [
+          ["Principe", "Connexion établie avant d'envoyer (poignée de main SYN, SYN-ACK, ACK)", "Envoi direct, sans connexion"],
+          ["Fiabilité", "Vérifie la réception et renvoie ce qui est perdu", "Aucune vérification"],
+          ["Vitesse", "Plus lent", "Plus rapide"],
+          ["Exemples", "Web (443), SSH (22), RDP (3389), e-mail", "DNS (53), DHCP (67/68), voix sur IP, streaming"]
+        ]}},
+        {"h": "Dépanner en suivant les couches"},
+        {"p": "La vraie utilité du modèle pour un technicien : il donne un ordre de vérification. On part du bas, car si une couche basse ne fonctionne pas, rien au-dessus ne peut marcher."},
+        {"etapes": [
+          "Couche 1 : le câble est-il branché ? Le voyant de la carte réseau clignote-t-il ? Le Wi-Fi est-il connecté ?",
+          "Couche 2 : la machine voit-elle ses voisins ? (arp -a montre les adresses MAC connues)",
+          "Couche 3 : a-t-elle une bonne adresse IP ? Répond-elle au ping de la passerelle, puis d'une adresse sur Internet ?",
+          "Couche 4 : le port du service est-il ouvert ? (Test-NetConnection serveur -Port 443)",
+          "Couche 7 : le service lui-même fonctionne-t-il ? (le site, l'application, le compte utilisateur)"
+        ]},
+        {"code": {"titre": "Les commandes de chaque étape (Windows)", "code": "ipconfig /all\narp -a\nping 192.168.10.1\nping 9.9.9.9\nTest-NetConnection intranet -Port 443"}},
+        {"retenir": [
+          "OSI = 7 couches pour expliquer, TCP/IP = 4 couches pour fonctionner.",
+          "Couche 2 = MAC et switch, couche 3 = IP et routeur, couche 4 = ports TCP/UDP.",
+          "En panne, on vérifie de la couche 1 vers la couche 7."
+        ]}
+      ]
+    },
+    {
+      "titre": "Rôle des adresses IP",
+      "blocs": [
+        {"p": "Une adresse IP est l'adresse d'une machine sur un réseau, comme une adresse postale. Elle doit être unique sur le réseau : si deux machines ont la même, Windows affiche un conflit d'adresses et aucune des deux ne communique correctement."},
+        {"h": "Comment s'écrit une adresse IPv4"},
+        {"p": "Une adresse IPv4 fait 32 bits, découpés en 4 groupes de 8 bits appelés octets. On écrit chaque octet en décimal, séparés par des points : 192.168.10.25. Chaque octet vaut donc de 0 à 255 (8 bits à 1 donnent 255)."},
+        {"tableau": {"colonnes": ["Bit", "1er", "2e", "3e", "4e", "5e", "6e", "7e", "8e"], "lignes": [
+          ["Valeur", "128", "64", "32", "16", "8", "4", "2", "1"],
+          ["192 =", "1", "1", "0", "0", "0", "0", "0", "0"],
+          ["168 =", "1", "0", "1", "0", "1", "0", "0", "0"]
+        ]}},
+        {"p": "Pour convertir 192 en binaire : 192 = 128 + 64, donc les deux premiers bits sont à 1 et les autres à 0. Pour 168 : 128 + 32 + 8. C'est le seul calcul binaire à savoir faire, et il suffit pour tout le reste."},
+        {"h": "Partie réseau et partie hôte : le rôle du masque"},
+        {"p": "Une adresse IP contient deux informations : le réseau (la rue) et la machine dans ce réseau (le numéro de la maison). Le masque de sous-réseau indique où s'arrête la partie réseau. Les bits à 1 du masque désignent le réseau, les bits à 0 désignent les machines."},
+        {"exemple": {"titre": "Exemple : 192.168.10.25 avec le masque 255.255.255.0", "texte": "Les trois premiers octets (192.168.10) désignent le réseau, le dernier (25) désigne la machine. Toutes les machines dont l'adresse commence par 192.168.10 sont sur le même réseau et se parlent directement. On écrit aussi cette adresse 192.168.10.25/24 : « /24 » signifie que les 24 premiers bits du masque sont à 1. C'est la notation CIDR."}},
+        {"tableau": {"colonnes": ["CIDR", "Masque", "Adresses", "Machines utilisables"], "lignes": [
+          ["/24", "255.255.255.0", "256", "254"],
+          ["/25", "255.255.255.128", "128", "126"],
+          ["/26", "255.255.255.192", "64", "62"],
+          ["/27", "255.255.255.224", "32", "30"],
+          ["/28", "255.255.255.240", "16", "14"],
+          ["/30", "255.255.255.252", "4", "2"]
+        ]}},
+        {"p": "Dans chaque réseau, deux adresses sont réservées : la première est l'adresse du réseau lui-même, la dernière est l'adresse de diffusion (broadcast), qui sert à parler à toutes les machines du réseau en même temps. C'est pourquoi un /24 offre 256 adresses mais seulement 254 machines. La formule : 2 puissance (32 moins le préfixe), moins 2."},
+        {"h": "Calculer un sous-réseau, pas à pas"},
+        {"p": "Exemple : un poste a l'adresse 192.168.10.70/26. Dans quel réseau est-il, et quelles adresses peuvent être ses voisins ?"},
+        {"etapes": [
+          "Trouve le masque : /26 donne 255.255.255.192 (voir le tableau). L'octet intéressant est le dernier, celui qui ne vaut ni 255 ni 0.",
+          "Calcule le pas : 256 − 192 = 64. Les réseaux avancent de 64 en 64 : .0, .64, .128, .192.",
+          "Situe l'adresse : 70 est entre 64 et 127, donc l'adresse du réseau est 192.168.10.64.",
+          "La diffusion est l'adresse juste avant le réseau suivant : 192.168.10.127.",
+          "Les machines utilisables vont de 192.168.10.65 à 192.168.10.126, soit 62 adresses."
+        ]},
+        {"attention": "Deux machines ne se parlent directement que si elles sont dans le même réseau. Un poste en 192.168.10.70/26 et un autre en 192.168.10.140/26 ont des adresses qui se ressemblent, mais ils sont dans deux réseaux différents (.64 et .128) : il leur faut un routeur."},
+        {"h": "Adresses privées et publiques"},
+        {"p": "Les réseaux d'entreprise et de maison utilisent des adresses privées, qui ne circulent jamais sur Internet : 10.0.0.0/8, 172.16.0.0/12 et 192.168.0.0/16. Pour sortir sur Internet, la box ou le pare-feu remplace l'adresse privée par son adresse publique (c'est le NAT, vu dans la partie suivante). Si un poste Windows a une adresse en 169.254.x.x, c'est qu'il n'a reçu aucune réponse du serveur DHCP : il s'est donné une adresse au hasard (APIPA) et ne pourra pas sortir du réseau."},
+        {"h": "Adresse fixe ou adresse automatique ?"},
+        {"tableau": {"colonnes": ["", "Adresse fixe (statique)", "Adresse automatique (DHCP)"], "lignes": [
+          ["Pour qui", "Serveurs, imprimantes, routeurs, pare-feu", "Postes de travail, portables, téléphones"],
+          ["Pourquoi", "Les autres machines doivent toujours les retrouver au même endroit", "Évite de configurer chaque poste à la main et les conflits d'adresses"],
+          ["Qui la configure", "Le technicien, dans les paramètres de la carte réseau", "Le serveur DHCP, qui donne adresse, masque, passerelle et DNS"]
+        ]}},
+        {"h": "Adresse IP et adresse MAC : ne pas confondre"},
+        {"tableau": {"colonnes": ["", "Adresse MAC", "Adresse IP"], "lignes": [
+          ["Couche", "2 (liaison)", "3 (réseau)"],
+          ["Format", "6 octets en hexadécimal : 00-1A-2B-3C-4D-5E", "4 octets en décimal : 192.168.10.25"],
+          ["Attribuée par", "Le fabricant de la carte réseau", "Le technicien ou le serveur DHCP"],
+          ["Portée", "Le réseau local seulement", "De bout en bout, à travers les routeurs"]
+        ]}},
+        {"h": "Lire la configuration d'un poste"},
+        {"code": {"titre": "Windows, puis Linux", "code": "ipconfig /all\nip -br address\nip route"}},
+        {"p": "Dans le résultat de ipconfig /all, regarde dans l'ordre : l'adresse IPv4 (est-elle dans le bon réseau ?), le masque, la passerelle par défaut (est-elle renseignée ?), les serveurs DNS et la ligne « DHCP activé » (oui pour un poste, non pour un serveur)."},
+        {"retenir": [
+          "IPv4 = 32 bits = 4 octets de 0 à 255.",
+          "Le masque sépare la partie réseau de la partie machine ; /24 = 255.255.255.0.",
+          "Machines utilisables = 2^(32 − préfixe) − 2 ; pas d'un sous-réseau = 256 − valeur du masque.",
+          "169.254.x.x = pas de réponse du serveur DHCP."
+        ]}
+      ]
+    },
+    {
+      "titre": "Routage et DNS",
+      "blocs": [
+        {"h": "La décision que prend chaque machine"},
+        {"p": "Avant d'envoyer un paquet, un poste se pose une seule question : la destination est-elle dans mon réseau ? Pour répondre, il compare l'adresse de destination avec sa propre adresse et son masque."},
+        {"etapes": [
+          "Même réseau : le poste demande « qui a l'adresse 192.168.10.30 ? » à tout le réseau (requête ARP), récupère l'adresse MAC de la destination et lui envoie directement la trame.",
+          "Autre réseau : le poste envoie le paquet à sa passerelle par défaut, c'est-à-dire au routeur de son réseau. Il demande par ARP l'adresse MAC de la passerelle, pas celle de la destination finale.",
+          "Le routeur reçoit le paquet, consulte sa table de routage et le transmet au routeur suivant. L'opération se répète à chaque saut jusqu'au réseau de destination."
+        ]},
+        {"attention": "Sans passerelle par défaut, un poste communique avec ses voisins mais avec rien d'autre : ni les autres réseaux de l'entreprise, ni Internet. C'est une des pannes les plus fréquentes après une configuration manuelle."},
+        {"h": "La table de routage"},
+        {"p": "Un routeur décide où envoyer chaque paquet grâce à sa table de routage : une liste de réseaux de destination, avec pour chacun la sortie à utiliser. Quand plusieurs lignes correspondent, il choisit la plus précise (le préfixe le plus long). La route par défaut, 0.0.0.0/0, correspond à tout le reste : c'est en général la sortie vers Internet."},
+        {"tableau": {"colonnes": ["Réseau de destination", "Passe par", "Interface", "Signification"], "lignes": [
+          ["192.168.10.0/24", "directement connecté", "LAN", "Le réseau des postes"],
+          ["192.168.20.0/24", "directement connecté", "SERVEURS", "Le réseau des serveurs"],
+          ["10.50.0.0/16", "192.168.20.254", "SERVEURS", "Le site distant, via le routeur VPN"],
+          ["0.0.0.0/0", "fournisseur d'accès", "WAN", "Tout le reste : Internet"]
+        ]}},
+        {"h": "Le NAT : partager une adresse publique"},
+        {"p": "Les adresses privées ne circulent pas sur Internet. Le pare-feu ou la box remplace donc l'adresse source privée du poste par sa propre adresse publique, et note l'échange pour renvoyer la réponse au bon poste. Toute l'entreprise sort ainsi avec une seule adresse publique. Dans l'autre sens, pour rendre un serveur interne joignable depuis Internet, on crée une redirection de port (NAT de destination)."},
+        {"h": "Suivre le chemin avec tracert"},
+        {"p": "La commande tracert (traceroute sous Linux) affiche chaque routeur traversé jusqu'à la destination. La première ligne doit être ta passerelle. Si les lignes s'arrêtent sur des étoiles à partir d'un saut, le problème se situe à cet endroit ou juste après (attention : certains routeurs ne répondent volontairement pas)."},
+        {"code": {"titre": "Voir le chemin et la table de routage", "code": "tracert 9.9.9.9\nroute print\nip route"}},
+        {"h": "Le DNS : l'annuaire du réseau"},
+        {"p": "Les humains retiennent des noms (intranet.entreprise.local, www.service-public.fr), les machines ont besoin d'adresses IP. Le DNS fait la traduction. Sans DNS, tout semble « en panne » pour l'utilisateur alors que le réseau fonctionne : on joint les adresses IP mais pas les noms."},
+        {"etapes": [
+          "Le poste regarde d'abord dans son cache : a-t-il déjà la réponse depuis peu ?",
+          "Il consulte ensuite le fichier hosts (C:\\Windows\\System32\\drivers\\etc\\hosts).",
+          "Sinon il interroge le serveur DNS indiqué dans sa configuration réseau.",
+          "Si ce serveur ne connaît pas la réponse, il la cherche pour le poste : serveurs racine, puis serveurs de .fr, puis serveur du domaine. C'est la résolution récursive.",
+          "La réponse est gardée en cache pendant une durée fixée par le domaine (le TTL)."
+        ]},
+        {"tableau": {"colonnes": ["Enregistrement", "Il associe", "Exemple"], "lignes": [
+          ["A", "un nom à une adresse IPv4", "intranet → 192.168.20.10"],
+          ["AAAA", "un nom à une adresse IPv6", "www → 2001:db8::10"],
+          ["CNAME", "un nom à un autre nom (alias)", "portail → intranet"],
+          ["MX", "un domaine à son serveur de messagerie", "entreprise.fr → mail.entreprise.fr"],
+          ["PTR", "une adresse IP à un nom (recherche inversée)", "192.168.20.10 → intranet"],
+          ["SRV", "un service à un serveur", "_ldap._tcp → le contrôleur de domaine"]
+        ]}},
+        {"p": "En entreprise, les postes doivent utiliser comme DNS le serveur interne (souvent le contrôleur de domaine Active Directory), jamais directement un DNS public : sinon ils ne trouvent plus les serveurs internes et ne peuvent pas rejoindre le domaine."},
+        {"h": "Diagnostiquer : quel symptôme, quelle cause ?"},
+        {"tableau": {"colonnes": ["Ce que tu constates", "Cause probable", "Commande qui le confirme"], "lignes": [
+          ["Adresse en 169.254.x.x", "Pas de réponse du serveur DHCP", "ipconfig /all, puis ipconfig /renew"],
+          ["Le voisin répond, pas Internet", "Passerelle absente ou fausse", "ipconfig, ping de la passerelle"],
+          ["ping 9.9.9.9 répond, pas les sites web", "Problème de DNS", "nslookup www.service-public.fr"],
+          ["Le serveur répond au ping, pas l'application", "Port fermé ou service arrêté", "Test-NetConnection serveur -Port 443"]
+        ]}},
+        {"code": {"titre": "Tester la résolution de noms", "code": "nslookup intranet\nipconfig /displaydns\nipconfig /flushdns\nResolve-DnsName www.service-public.fr"}},
+        {"retenir": [
+          "Même réseau : envoi direct ; autre réseau : envoi à la passerelle.",
+          "Le routeur suit la route la plus précise ; 0.0.0.0/0 est la route par défaut.",
+          "Le NAT permet aux adresses privées de sortir avec une adresse publique.",
+          "Ping par IP OK mais pas par nom = problème de DNS."
+        ]}
+      ]
+    },
+    {
+      "titre": "Sécurité des réseaux IP",
+      "blocs": [
+        {"p": "Un réseau d'entreprise est sûr quand une machine compromise ne peut pas tout atteindre. Le principe de base : chaque machine ne doit pouvoir joindre que ce dont elle a réellement besoin. On l'applique avec trois outils : la segmentation, le filtrage et le chiffrement."},
+        {"h": "Segmenter le réseau avec des VLAN"},
+        {"p": "Un VLAN découpe un switch physique en plusieurs réseaux séparés, comme si on avait plusieurs switchs. Chaque VLAN a son propre réseau IP, et le passage de l'un à l'autre se fait obligatoirement par un routeur ou un pare-feu, qui peut filtrer."},
+        {"tableau": {"colonnes": ["VLAN", "Réseau", "Qui s'y trouve", "Ce qu'il peut joindre"], "lignes": [
+          ["10", "192.168.10.0/24", "Postes des salariés", "Serveurs (ports utiles), Internet"],
+          ["20", "192.168.20.0/24", "Serveurs", "Ce que les règles autorisent"],
+          ["30", "192.168.30.0/24", "Wi-Fi invités", "Internet uniquement"],
+          ["99", "192.168.99.0/24", "Administration des équipements", "Accessible aux seuls postes d'administration"]
+        ]}},
+        {"p": "Résultat : si un ordinateur portable d'invité est infecté, il ne voit ni les postes ni les serveurs. Et l'interface d'administration des switchs n'est pas visible depuis le réseau des utilisateurs."},
+        {"h": "Filtrer avec un pare-feu"},
+        {"p": "Un pare-feu applique une liste de règles, lues de haut en bas : la première règle qui correspond au trafic décide. Une bonne politique se termine toujours par « tout le reste est refusé ». On n'ouvre que les ports utiles, depuis les seules sources qui en ont besoin."},
+        {"tableau": {"colonnes": ["Ordre", "Source", "Destination", "Port", "Action"], "lignes": [
+          ["1", "VLAN 10 (postes)", "Serveur web interne", "TCP 443", "Autoriser"],
+          ["2", "VLAN 10 (postes)", "Contrôleur de domaine", "Ports AD (53, 88, 389, 445…)", "Autoriser"],
+          ["3", "VLAN 30 (invités)", "Internet", "TCP 80, 443", "Autoriser"],
+          ["4", "VLAN 30 (invités)", "Réseaux internes", "Tous", "Refuser"],
+          ["5", "Tout", "Tout", "Tous", "Refuser (règle par défaut)"]
+        ]}},
+        {"p": "Un pare-feu existe aussi sur chaque machine : le pare-feu Windows Defender, ou ufw et nftables sous Linux. Ils protègent la machine même si un attaquant est déjà dans le même réseau."},
+        {"h": "Chiffrer les échanges"},
+        {"p": "Sur un réseau, un protocole non chiffré laisse passer les mots de passe en clair : n'importe qui capable d'écouter le trafic peut les lire. On remplace donc systématiquement les anciens protocoles par leur version chiffrée."},
+        {"tableau": {"colonnes": ["À éviter (en clair)", "À utiliser (chiffré)", "Usage"], "lignes": [
+          ["Telnet (23)", "SSH (22)", "Administrer un serveur ou un équipement"],
+          ["HTTP (80)", "HTTPS (443)", "Sites et interfaces d'administration web"],
+          ["FTP (21)", "SFTP (22) ou FTPS", "Transférer des fichiers"],
+          ["LDAP (389)", "LDAPS (636)", "Interroger l'annuaire"],
+          ["Accès direct depuis Internet", "VPN", "Télétravail, liaison entre sites"]
+        ]}},
+        {"h": "Les attaques réseau à connaître"},
+        {"tableau": {"colonnes": ["Attaque", "Ce qui se passe", "Protection"], "lignes": [
+          ["Usurpation ARP", "Une machine se fait passer pour la passerelle et intercepte le trafic", "Segmentation, inspection ARP sur les switchs, chiffrement"],
+          ["Faux serveur DHCP", "Un appareil distribue une fausse passerelle ou un faux DNS", "DHCP snooping sur les switchs"],
+          ["Scan de ports", "Recherche des services ouverts pour trouver une faille", "Fermer les ports inutiles, pare-feu, journaux"],
+          ["Prise branchée par un inconnu", "Accès au réseau interne depuis une prise libre", "Désactiver les ports inutilisés, authentification 802.1X"]
+        ]}},
+        {"h": "Les recommandations de l'ANSSI"},
+        {"liste": [
+          "Cloisonner le réseau en zones et filtrer les échanges entre ces zones.",
+          "Administrer les équipements depuis un réseau et des postes dédiés à l'administration.",
+          "N'utiliser que des protocoles chiffrés pour l'administration.",
+          "Désactiver les services et les ports inutilisés.",
+          "Journaliser les équipements réseau et garder ces journaux."
+        ]},
+        {"retenir": [
+          "Segmenter (VLAN), filtrer (pare-feu), chiffrer (SSH, HTTPS, VPN).",
+          "Règles de pare-feu lues de haut en bas, avec un refus par défaut à la fin.",
+          "Une machine ne doit joindre que ce dont elle a besoin."
+        ]}
+      ]
+    }
+  ]
+}
