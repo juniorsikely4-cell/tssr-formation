@@ -242,3 +242,13 @@ a.chip { text-decoration: none; }
 .video-card figcaption { display: grid; gap: 4px; padding: 10px 12px; }
 .video-links a { white-space: nowrap; }
 .badge-lang { font-size: .72rem; }
+.btn-yt { margin-left: auto; padding: 5px 12px; font-size: .86rem; border-color: #b3261e; color: #b3261e; background: var(--surface); }
+.btn-yt:hover { background: #b3261e; color: #fff; }
+[data-theme="dark"] .btn-yt { border-color: #ff7b72; color: #ff7b72; }
+[data-theme="dark"] .btn-yt:hover { background: #ff7b72; color: #111; }
+.yt-logo { display: inline-grid; place-items: center; width: 22px; height: 16px; border-radius: 5px; background: #d42a20; color: #fff; font-size: 9px; line-height: 1; }
+.block-videos h2 { display: flex; align-items: center; gap: 8px; }
+.block-videos:focus { outline: none; }
+.video-install { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
+.video-install summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: 4px 0; }
+.video-install[open] summary { color: var(--text); }

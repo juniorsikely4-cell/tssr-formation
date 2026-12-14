@@ -163,4 +163,4 @@ vérifiez-les avec `python import_termes.py fichier.fiches --essai`, lancez les 
 
 ## Vidéos YouTube
 
-Chaque cours intègre des vidéos YouTube vérifiées (lecteur sans cookies youtube-nocookie, lancé au clic) : aide à l’installation du labo puis vidéos du cours, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json`.
+Chacun des 81 cours a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).

@@ -477,12 +477,25 @@ function videosBlock(c) {
   const v = (c.extra || {}).videos;
   if (!v) return "";
   const grid = (list) => `<div class="video-grid">${list.map(videoCard).join("")}</div>`;
-  return `<section class="block block-videos"><h2>Vidéos YouTube pour t'aider</h2>
-    <p class="small muted">Vidéos de créateurs reconnus, à regarder ici même. Soutiens-les en t'abonnant à leur chaîne.</p>
-    ${v.installation && v.installation.length ? `<h3>Pour monter le labo</h3>${grid(v.installation)}` : ""}
-    <h3>Pour comprendre le cours</h3>${grid(v.cours)}
+  return `<section class="block block-videos" id="videos-cours" tabindex="-1"><h2><span class="yt-logo" aria-hidden="true">▶</span> Vidéos d'explication du cours</h2>
+    <p class="small muted">Des vidéos choisies pour ce cours uniquement, de créateurs reconnus. Regarde-les ici même et soutiens-les en t'abonnant à leur chaîne.</p>
+    ${grid(v.cours)}
+    ${v.installation && v.installation.length ? `<details class="video-install"><summary>Revoir comment installer les machines (${v.installation.length} vidéo${v.installation.length > 1 ? "s" : ""})</summary>${grid(v.installation)}</details>` : ""}
   </section>`;
 }
+
+function videoButton(c) {
+  const v = (c.extra || {}).videos;
+  if (!v || !v.cours || !v.cours.length) return "";
+  return `<button type="button" class="btn btn-yt" data-goto="videos-cours" aria-label="Aller aux vidéos YouTube du cours"><span class="yt-logo" aria-hidden="true">▶</span> YouTube · ${v.cours.length} vidéos</button>`;
+}
+
+document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("[data-goto]");
+  if (!g) return;
+  const t = document.getElementById(g.dataset.goto);
+  if (t) { t.scrollIntoView({ behavior: "smooth", block: "start" }); t.focus({ preventScroll: true }); }
+});
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest(".video-play");
@@ -526,7 +539,7 @@ async function viewChapter(id) {
   return `
   <article class="chapter">
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="#/cours">← Tous les cours</a></nav>
-    <div class="row">${isModule ? `<span class="badge badge-cp">Module ${c.module}</span>` : ""}${cp ? `<span class="badge badge-cp">CP ${c.cp}</span>` : ""}${domBadge(c.domain)}${!isModule && c.demo ? '<span class="badge badge-demo">Chapitre de démonstration</span>' : ""}</div>
+    <div class="row">${isModule ? `<span class="badge badge-cp">Module ${c.module}</span>` : ""}${cp ? `<span class="badge badge-cp">CP ${c.cp}</span>` : ""}${domBadge(c.domain)}${!isModule && c.demo ? '<span class="badge badge-demo">Chapitre de démonstration</span>' : ""}${videoButton(c)}</div>
     <h1>${esc(c.title)}</h1>
     ${per ? `<p class="small muted">Partie ${per.num} : ${esc(per.titre)}</p>` : ""}
     ${cp ? `<p class="small muted">Compétence : ${esc(cp.titre)}</p>` : ""}

@@ -1,5 +1,5 @@
 {
- "_aide": "Vidéos YouTube intégrées aux cours. Chaque vidéo a été vérifiée (identifiant, titre exact et chaîne via l'API oEmbed de YouTube). Pour remplacer une vidéo devenue obsolète : changer son identifiant dans « videos », puis dans les listes qui l'utilisent.",
+ "_aide": "Chaque cours a ses propres vidéos d'explication (cours), sans doublon d'un cours à l'autre. Les vidéos d'installation des machines (installation) peuvent se répéter. Toutes les vidéos ont été vérifiées via l'oEmbed de YouTube.",
  "chaines": {
   "it-connect": {
    "nom": "IT-Connect (Florian Burnel)",
@@ -7,12 +7,6 @@
    "langue": "FR",
    "theme": "Administration système Microsoft, réseau, cloud et cybersécurité défensive. Florian Burnel est Microsoft MVP.",
    "site": "https://www.it-connect.fr"
-  },
-  "tech2tech": {
-   "nom": "Tech2Tech",
-   "url": "https://www.youtube.com/@Tech2TechFR",
-   "langue": "FR",
-   "theme": "Tutoriels pour administrateurs système et techniciens : serveurs, réseau, Wi-Fi, matériel."
   },
   "linuxtricks": {
    "nom": "Adrien Linuxtricks",
@@ -28,47 +22,11 @@
    "theme": "Linux et outils DevOps libres (Docker, Ansible, Grafana…), plus de 1 400 vidéos.",
    "site": "https://xavki.blog"
   },
-  "alphorm": {
-   "nom": "Alphorm",
-   "url": "https://www.youtube.com/@Alphorm",
-   "langue": "FR",
-   "theme": "Extraits de formations : système, réseau, cybersécurité, développement."
-  },
-  "philit": {
-   "nom": "PHILIT",
-   "url": "https://www.youtube.com/@phil_it",
-   "langue": "FR",
-   "theme": "Démonstrations du cloud Microsoft Azure en français."
-  },
   "grafikart": {
    "nom": "Grafikart",
    "url": "https://www.youtube.com/@grafikart",
    "langue": "FR",
    "theme": "Développement web, SQL, Git et serveurs web."
-  },
-  "jeremys-it-lab": {
-   "nom": "Jeremy's IT Lab",
-   "url": "https://www.youtube.com/c/JeremysITLab",
-   "langue": "EN",
-   "theme": "Cours CCNA complet et gratuit, avec des labos Packet Tracer. Très clair, sous-titres disponibles."
-  },
-  "networkchuck": {
-   "nom": "NetworkChuck",
-   "url": "https://www.youtube.com/@networkchuck",
-   "langue": "EN",
-   "theme": "Réseau, Linux, cybersécurité et homelab, expliqués de façon très dynamique pour débutants."
-  },
-  "david-bombal": {
-   "nom": "David Bombal",
-   "url": "https://www.youtube.com/@davidbombal",
-   "langue": "EN",
-   "theme": "Réseau Cisco, virtualisation et cybersécurité, avec de nombreux invités experts."
-  },
-  "lawrence-systems": {
-   "nom": "Lawrence Systems (Tom Lawrence)",
-   "url": "https://www.youtube.com/channel/UCHkYOD-3fZbuGhwsADBd9ZQ",
-   "langue": "EN",
-   "theme": "Référence pour pfSense, pare-feu, réseau et sauvegarde en entreprise."
   },
   "algomius": {
    "nom": "Algomius",
@@ -94,94 +52,181 @@
    "langue": "FR",
    "theme": "Formations Cisco CCNA en français, avec des labos Packet Tracer.",
    "site": "https://www.formip.com"
+  },
+  "kddi-france": {
+   "nom": "KDDI FRANCE",
+   "url": "https://www.youtube.com/@KDDIFRANCE-DOJO",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "savoir-pour-tous": {
+   "nom": "Savoir Pour Tous",
+   "url": "https://www.youtube.com/@SavoirPourTous",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "bitdyne": {
+   "nom": "Bitdyne",
+   "url": "https://www.youtube.com/@BitdyneMaroc",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "it-ways-informatique-reseaux": {
+   "nom": "IT Ways - Informatique & Réseaux",
+   "url": "https://www.youtube.com/@it-ways",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "bechtle-france": {
+   "nom": "Bechtle France",
+   "url": "https://www.youtube.com/@BechtleFrance",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "dirtech-it": {
+   "nom": "Dirtech IT",
+   "url": "https://www.youtube.com/@DirtechIT",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "gb-tuto": {
+   "nom": "GB-TUTO",
+   "url": "https://www.youtube.com/@GB-TUTO-v9f",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "cocadmin": {
+   "nom": "cocadmin",
+   "url": "https://www.youtube.com/@cocadmin",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "tchaps-tech": {
+   "nom": "Tchaps Tech",
+   "url": "https://www.youtube.com/@TchapsTech",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "linkoffice": {
+   "nom": "LINKOFFICE",
+   "url": "https://www.youtube.com/@linkofficemarketing",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "infologo-maintenance-informatique-geneve": {
+   "nom": "Infologo - maintenance informatique Genève",
+   "url": "https://www.youtube.com/@infologo",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "cookie-connecte": {
+   "nom": "Cookie connecté",
+   "url": "https://www.youtube.com/@Cookieconnect%C3%A9",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "hopetech-solutions": {
+   "nom": "HopeTech Solutions",
+   "url": "https://www.youtube.com/@hopetechsolutions",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "finger-in-the-net": {
+   "nom": "Finger In The Net",
+   "url": "https://www.youtube.com/@fingerinthenet",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "usedsoft-france": {
+   "nom": "usedSoft France",
+   "url": "https://www.youtube.com/@usedSoftFrance",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "spydemon-s-channel": {
+   "nom": "Spydemon's channel",
+   "url": "https://www.youtube.com/@Spydemon-channel-p3w",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "skills4all": {
+   "nom": "Skills4All",
+   "url": "https://www.youtube.com/@Skills4All",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "thibault-carrier": {
+   "nom": "Thibault Carrier",
+   "url": "https://www.youtube.com/@thibaultcarrier",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "certyou": {
+   "nom": "CERTyou",
+   "url": "https://www.youtube.com/@Certyou",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "it-13": {
+   "nom": "IT 13",
+   "url": "https://www.youtube.com/@IT13TECHNOS",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "msft-webcast": {
+   "nom": "MSFT WebCast",
+   "url": "https://www.youtube.com/@MSFTWebCast",
+   "langue": "en",
+   "theme": "Vidéos pédagogiques"
+  },
+  "julien-code": {
+   "nom": "Julien Code",
+   "url": "https://www.youtube.com/@JulienCode",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "strategie-formation": {
+   "nom": "Stratégie Formation",
+   "url": "https://www.youtube.com/@strategieformation971",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "info-tutoriel": {
+   "nom": "Info Tutoriel",
+   "url": "https://www.youtube.com/@infotutoriel8663",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "digital-learning-solution": {
+   "nom": "Digital Learning Solution",
+   "url": "https://www.youtube.com/@DigitaLearningSolution",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "ljp-infos": {
+   "nom": "LJP-Infos",
+   "url": "https://www.youtube.com/@LJPInfos",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "le-journal-it-de-hugo": {
+   "nom": "Le JOURNAL IT de Hugo",
+   "url": "https://www.youtube.com/@lejournalitdehugo",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "geek-advisor": {
+   "nom": "Geek Advisor",
+   "url": "https://www.youtube.com/@geek_advisor",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
+  },
+  "sayoos-tech": {
+   "nom": "Sayoos Tech",
+   "url": "https://www.youtube.com/@ittutoriel",
+   "langue": "fr",
+   "theme": "Vidéos pédagogiques"
   }
- },
- "par_domaine": {
-  "reseaux": [
-   "it-connect",
-   "jeremys-it-lab",
-   "networkchuck"
-  ],
-  "windows": [
-   "it-connect",
-   "tech2tech",
-   "alphorm"
-  ],
-  "windows-server": [
-   "it-connect",
-   "tech2tech",
-   "alphorm"
-  ],
-  "active-directory": [
-   "it-connect",
-   "alphorm",
-   "tech2tech"
-  ],
-  "linux": [
-   "linuxtricks",
-   "xavki",
-   "it-connect"
-  ],
-  "virtualisation": [
-   "it-connect",
-   "tech2tech",
-   "david-bombal"
-  ],
-  "cybersecurite": [
-   "it-connect",
-   "alphorm",
-   "networkchuck"
-  ],
-  "sauvegarde": [
-   "it-connect",
-   "tech2tech",
-   "lawrence-systems"
-  ],
-  "stockage": [
-   "it-connect",
-   "tech2tech",
-   "lawrence-systems"
-  ],
-  "automatisation": [
-   "it-connect",
-   "xavki",
-   "alphorm"
-  ],
-  "devops": [
-   "xavki",
-   "grafikart",
-   "networkchuck"
-  ],
-  "cloud": [
-   "philit",
-   "it-connect",
-   "alphorm"
-  ],
-  "support": [
-   "it-connect",
-   "tech2tech",
-   "alphorm"
-  ],
-  "glpi": [
-   "it-connect",
-   "tech2tech",
-   "linuxtricks"
-  ],
-  "materiel": [
-   "tech2tech",
-   "it-connect",
-   "alphorm"
-  ],
-  "bdd": [
-   "grafikart",
-   "alphorm",
-   "it-connect"
-  ],
-  "dev": [
-   "grafikart",
-   "alphorm",
-   "xavki"
-  ]
  },
  "installation": {
   "vmware": [
@@ -219,102 +264,319 @@
   ],
   "m03": [
    "_JuY79L8_qA",
-   "qJIXgl0EjtI",
-   "tyDxzzdKnsU"
+   "qJIXgl0EjtI"
   ],
   "m04": [
-   "EbRTDo4rUfc",
-   "6IkkkJy5UCE",
-   "-XUO_BeGRI8"
+   "qf4OtEBu9vA",
+   "lO6NviXHwIk"
   ],
   "m05": [
    "a8M8WHBdO_M",
-   "MCQI0lLGbUw"
+   "KhBKrqLLi8U"
   ],
   "m06": [
-   "tyDxzzdKnsU",
+   "wo-DVmtfjPU",
    "zCSTBEdXf0o"
   ],
   "m07": [
    "xtks1mM0QfI",
-   "g2fYkPKb0vY",
-   "KcJBNljsR2E"
+   "FYrf5W82uJ4"
   ],
   "m08": [
    "oQbO_z9Fvro",
-   "zCSTBEdXf0o"
+   "SSq4MmYdni8"
   ],
   "m09": [
    "YlrdJK6EbEM",
-   "IX5EsbWd8qQ",
-   "ii16mZ24p70"
+   "IX5EsbWd8qQ"
   ],
   "m10": [
    "Ecdl1pOMtmE",
-   "UYs8Cn-qvVg",
    "uf0eUaPAzw4"
   ],
   "m11": [
-   "F1j3ZKiw7UA",
    "dQHPj9EZCuk",
    "pS5zp9eBeq8"
   ],
   "m12": [
-   "xtks1mM0QfI",
-   "Og7C5oEyYXs",
+   "g2fYkPKb0vY",
    "aJ1grh46gyY"
   ],
   "m13": [
    "b1gjdDjBnb4",
-   "dzmONPLGaME"
+   "XBaRrNgyJy4"
   ],
   "m14": [
    "F1j3ZKiw7UA",
-   "QDaRpaIH4GE",
    "2H7jZw-NAFM"
   ],
   "m15": [
    "Yhfrq41M_24",
-   "72zGvBsfkMk",
-   "ILon8Quv924"
+   "72zGvBsfkMk"
   ],
   "m16": [
-   "QDaRpaIH4GE",
-   "2H7jZw-NAFM",
-   "oQbO_z9Fvro"
+   "XBKTRmc8U4c",
+   "cLw-7v6Mld8"
   ],
   "m17": [
    "Cisg9bLhLkk",
-   "FYrf5W82uJ4"
+   "LjXf9VBio1I"
   ],
   "m18": [
-   "xtks1mM0QfI",
    "Og7C5oEyYXs",
    "cFnIi-JqB94"
   ],
   "m19": [
-   "Vmd9Amz524U",
-   "zCSTBEdXf0o",
-   "oQbO_z9Fvro"
+   "WCXrwHIsdsY",
+   "DBPMoBDUiTU"
   ],
   "m20": [
-   "b1gjdDjBnb4",
-   "PLSuzYIVSEUT6SE-5dSZq-zbtItfHqWdqv"
+   "dzmONPLGaME",
+   "2odgH_nD_G0"
   ],
   "m21": [
    "EbRTDo4rUfc",
-   "-XUO_BeGRI8",
-   "5eYTkALnbD4"
+   "-XUO_BeGRI8"
   ],
   "m22": [
-   "zCSTBEdXf0o",
    "KcJBNljsR2E",
-   "MCQI0lLGbUw"
+   "gxQKw7A6qDM"
   ],
   "m23": [
-   "IX5EsbWd8qQ",
-   "ILon8Quv924",
-   "ii16mZ24p70"
+   "ii16mZ24p70",
+   "ILon8Quv924"
+  ],
+  "win-01": [
+   "FQ3b7tBv1Ts",
+   "HY2YTDezJG4"
+  ],
+  "win-02": [
+   "YkWLCdYjgzY",
+   "ta6o8JdUIm0"
+  ],
+  "sup-01": [
+   "gpfgJW8fr7g",
+   "h_qtXWAs5PE"
+  ],
+  "glpi-01": [
+   "e_yMqCyozNc",
+   "ta04arAiQHQ"
+  ],
+  "mat-01": [
+   "dH8tq-WaYw8",
+   "ecWGatT_8AU"
+  ],
+  "cp1-01": [
+   "wgHmAJGBMIg",
+   "9HPc3jL45Cs"
+  ],
+  "cp1-02": [
+   "F83ZvOKj2BU",
+   "H5TntH5n_kQ"
+  ],
+  "cp1-03": [
+   "Hoil6MRWhAA",
+   "7xAJ2x3-h90"
+  ],
+  "cp1-04": [
+   "OUMGp3HHel4",
+   "T7PvHcGGoNk"
+  ],
+  "srv-01": [
+   "W7YFA_PHq9A",
+   "m7I0gRcf5Qg"
+  ],
+  "srv-02": [
+   "j9ychSUygBI",
+   "7mUKoy1v0W0"
+  ],
+  "ad-01": [
+   "fzZzpLD9EJM",
+   "XpJ8cqUynk0"
+  ],
+  "ad-02": [
+   "TxMXsFN-25g",
+   "hn6SCYxCPR0"
+  ],
+  "cp2-01": [
+   "Vk2SfrKQdR8",
+   "e4EwYfaQtpk"
+  ],
+  "cp2-02": [
+   "qkk1lo93RpI",
+   "cgVbXXIOoTc"
+  ],
+  "cp2-03": [
+   "Lfn99UGXZi0",
+   "HhKFr8aBbZs"
+  ],
+  "cp2-04": [
+   "87wZIdZ6BfY",
+   "enLsM9YjmH4"
+  ],
+  "cp2-05": [
+   "6IkkkJy5UCE",
+   "xIG4uZbaBGQ"
+  ],
+  "lin-01": [
+   "MCQI0lLGbUw",
+   "bs2vmveE1dY"
+  ],
+  "lin-02": [
+   "K5sxW4PR_b4",
+   "mSx_aXSVPz4"
+  ],
+  "bdd-01": [
+   "nWsnwDjyCg8",
+   "lrZouBgh4Wc"
+  ],
+  "cp3-01": [
+   "aP_LchgbOIQ",
+   "zBDUfG6I7gk"
+  ],
+  "cp3-02": [
+   "6PcJWfLadbI",
+   "khQ_HeYRf4g"
+  ],
+  "cp3-03": [
+   "08UhY4EmAe4",
+   "ItKYABOncYk"
+  ],
+  "cp3-04": [
+   "WTZAhHgkz4s",
+   "k_9ApBrr0uw"
+  ],
+  "res-01": [
+   "kiw1g6GrGJ0",
+   "7ln7oYIS-n0"
+  ],
+  "res-02": [
+   "meWVYGfQHnI",
+   "nJy6aTelHJ4"
+  ],
+  "res-03": [
+   "UjAPnPaEOkE",
+   "0uTg9fMe6cA"
+  ],
+  "res-05": [
+   "tyDxzzdKnsU",
+   "Poab9dtISG4"
+  ],
+  "cp4-01": [
+   "EpjWNyauHsA",
+   "BMaYV5lZjO8"
+  ],
+  "cp4-02": [
+   "kszEjtYqit0",
+   "QJhJ5EP5D_0"
+  ],
+  "cp4-03": [
+   "_WmPofLXM6c",
+   "E5nxBeE0Eg8"
+  ],
+  "cp4-04": [
+   "1CagTRyxZOQ",
+   "04qcPyUEQE4"
+  ],
+  "vir-01": [
+   "0VrKmlhfxQQ",
+   "j-WUiULcm3o"
+  ],
+  "cld-01": [
+   "Cd82kSqYzH4",
+   "9FcNtpuUJ1c"
+  ],
+  "dvo-01": [
+   "rP3T0Ee6pLU",
+   "A2AaG2uf5Ms"
+  ],
+  "cp5-01": [
+   "O95bdkIS6kU",
+   "MBFE5ArVHIM"
+  ],
+  "cp5-02": [
+   "A19qDvvZ28k",
+   "WT6EGHHlB6E"
+  ],
+  "dev-01": [
+   "gKxKWwikP_c",
+   "nMrm9Sor35c"
+  ],
+  "aut-01": [
+   "UYs8Cn-qvVg",
+   "3CR7tS56Obo"
+  ],
+  "cp6-01": [
+   "vJIaUz_zUCw",
+   "5eYTkALnbD4"
+  ],
+  "cp6-02": [
+   "gBCGeLjYBgQ",
+   "AJpe9VV9utQ"
+  ],
+  "cp6-03": [
+   "0sGQgfUdCAY",
+   "kzmvwc2q_z0"
+  ],
+  "res-04": [
+   "5USFzV-g9Ls",
+   "NzVDjNqchoc"
+  ],
+  "sec-01": [
+   "b37lkIlowNA",
+   "ELDIf598_3g"
+  ],
+  "sec-02": [
+   "pP_ejxkwozk",
+   "FZ8TyOUSQMI"
+  ],
+  "cp7-01": [
+   "ElQti8wtozQ",
+   "_zD6m4i_hIY"
+  ],
+  "cp7-02": [
+   "z0406rZQWfU",
+   "QDaRpaIH4GE"
+  ],
+  "cp7-03": [
+   "_PmlQolhMqs",
+   "FNEbo5Xv50g"
+  ],
+  "cp7-04": [
+   "DCkzr8DslkY",
+   "V1y2C4fEcOE"
+  ],
+  "sto-01": [
+   "uT7uvxlyxeA",
+   "AwfOBsAnx7Y"
+  ],
+  "sav-01": [
+   "MNqVT3omoYI",
+   "4TyZ5Frp7LY"
+  ],
+  "cp8-01": [
+   "dB7GeJ50x4c",
+   "9B857210-vw"
+  ],
+  "cp8-02": [
+   "YfkZwa2FGV4",
+   "vHqgdArmOM8"
+  ],
+  "cp9-01": [
+   "SVCeFX3NndU",
+   "VyB4JehPUoM"
+  ],
+  "cp9-02": [
+   "MJGMLy8ZoOA",
+   "Iu7rUMpAg3c"
+  ],
+  "cp9-03": [
+   "M6yHuvQynCQ",
+   "1k304yYpoiY"
+  ],
+  "cp9-04": [
+   "VOVjsKBIob4",
+   "FkbqRpqcloM"
   ]
  },
  "videos": {
@@ -510,10 +772,6 @@
    "titre": "Déployer un domaine Active Directory dans une VM Azure",
    "chaine": "it-connect"
   },
-  "mViv0Spf9-g": {
-   "titre": "Azure Backup - Episode 1 : Introduction et sauvegarde de VMs Azure",
-   "chaine": "it-connect"
-  },
   "dH8tq-WaYw8": {
    "titre": "Clonezilla : clonez ou sauvegardez votre PC Windows/Linux",
    "chaine": "it-connect"
@@ -527,76 +785,486 @@
    "chaine": "it-connect",
    "playlist": true,
    "miniature": "F1j3ZKiw7UA"
+  },
+  "08UhY4EmAe4": {
+   "titre": "Le protocole NFS pour les débutants",
+   "chaine": "it-connect"
+  },
+  "0VrKmlhfxQQ": {
+   "titre": "Débuter avec Hyper-V sous Windows 10",
+   "chaine": "it-connect"
+  },
+  "0sGQgfUdCAY": {
+   "titre": "GIT - 1. PREMIER PAS ET COMMIT",
+   "chaine": "xavki"
+  },
+  "2odgH_nD_G0": {
+   "titre": "PowerShell + SSH pour administrer son serveur à distance",
+   "chaine": "it-connect"
+  },
+  "3CR7tS56Obo": {
+   "titre": "SCRIPTS 2.1 - Bash : objectifs et entête de scripts",
+   "chaine": "xavki"
+  },
+  "4TyZ5Frp7LY": {
+   "titre": "Tout comprendre pour implémenter sa stratégie de PRA PCA",
+   "chaine": "kddi-france"
+  },
+  "6PcJWfLadbI": {
+   "titre": "Linux - 07 - Droits et permissions",
+   "chaine": "savoir-pour-tous"
+  },
+  "7xAJ2x3-h90": {
+   "titre": "Le protocole Telnet pour les débutants (avec démo Wireshark)",
+   "chaine": "it-connect"
+  },
+  "87wZIdZ6BfY": {
+   "titre": "Installer et configurer un serveur DHCP - Windows Server 2019",
+   "chaine": "it-connect"
+  },
+  "9B857210-vw": {
+   "titre": "Robocopy : l’outil Windows pour des copies de fichiers rapides et fiables !",
+   "chaine": "it-connect"
+  },
+  "9HPc3jL45Cs": {
+   "titre": "ITIL : problèmes et demandes de service (4/6)",
+   "chaine": "bitdyne"
+  },
+  "A2AaG2uf5Ms": {
+   "titre": "SCRIPTS 2.7 - Bash : Boucle for sur docker et oneline",
+   "chaine": "xavki"
+  },
+  "AJpe9VV9utQ": {
+   "titre": "Script Bash - Maitrisez les boucles While",
+   "chaine": "it-connect"
+  },
+  "04qcPyUEQE4": {
+   "titre": "Suivi d'une connexion TCP avec Wireshark",
+   "chaine": "it-connect"
+  },
+  "0uTg9fMe6cA": {
+   "titre": "Comment les VLAN communiquent ? les VLAN et le routage inter-VLAN #6",
+   "chaine": "it-ways-informatique-reseaux"
+  },
+  "1CagTRyxZOQ": {
+   "titre": "Analyser le trafic réseau de son PC avec Sniffnet (gratuit et open source)",
+   "chaine": "it-connect"
+  },
+  "5USFzV-g9Ls": {
+   "titre": "Apprenez à utiliser Windows Server 2025 en tant que routeur",
+   "chaine": "it-connect"
+  },
+  "A19qDvvZ28k": {
+   "titre": "Docker sur un NAS Synology avec Container Manager",
+   "chaine": "it-connect"
+  },
+  "AwfOBsAnx7Y": {
+   "titre": "NAS Synology : les snapshots immuables pour se protéger des attaques !",
+   "chaine": "it-connect"
+  },
+  "BMaYV5lZjO8": {
+   "titre": "Réseau informatique : qu'est-ce qu'une adresse APIPA ?",
+   "chaine": "it-connect"
+  },
+  "1k304yYpoiY": {
+   "titre": "[EXPERT] Qu'est-ce que la VDI et la publication d'applications ?",
+   "chaine": "bechtle-france"
+  },
+  "7ln7oYIS-n0": {
+   "titre": "Les adresses MAC pour les débutants",
+   "chaine": "it-connect"
+  },
+  "Cd82kSqYzH4": {
+   "titre": "Le Cloud Computing pour les débutants",
+   "chaine": "it-connect"
+  },
+  "DCkzr8DslkY": {
+   "titre": "Windows Server 2025 - ADCS - Configurer le LDAPS pour Active Directory",
+   "chaine": "it-connect"
+  },
+  "E5nxBeE0Eg8": {
+   "titre": "Intégration de l'authentification pfSense avec FreeRADIUS, serveur RADIUS",
+   "chaine": "dirtech-it"
+  },
+  "ELDIf598_3g": {
+   "titre": "WPAD : ce paramètre activé par défaut sur Windows ouvre la porte aux attaquants",
+   "chaine": "it-connect"
+  },
+  "ElQti8wtozQ": {
+   "titre": "Reverse Proxy HTTPS avec HAProxy et ACME sur pfSense",
+   "chaine": "it-connect"
+  },
+  "EpjWNyauHsA": {
+   "titre": "phpIPAM : gérez vos adresses IP et votre réseau comme un PRO !",
+   "chaine": "it-connect"
+  },
+  "F83ZvOKj2BU": {
+   "titre": "Le ping : découverte et analyse Wireshark",
+   "chaine": "it-connect"
+  },
+  "FNEbo5Xv50g": {
+   "titre": "Protégez votre réseau avec PfSense et CrowdSec 🛡️",
+   "chaine": "it-connect"
+  },
+  "FQ3b7tBv1Ts": {
+   "titre": "Windows 11 25H2 : désinstallez les apps natives via GPO et Intune",
+   "chaine": "it-connect"
+  },
+  "FkbqRpqcloM": {
+   "titre": "Retail vs OEM : Quelle licence Microsoft choisir ?",
+   "chaine": "gb-tuto"
+  },
+  "H5TntH5n_kQ": {
+   "titre": "Découverte de l'outil nslookup (et de Resolve-DnsName)",
+   "chaine": "it-connect"
+  },
+  "HY2YTDezJG4": {
+   "titre": "Windows 11 : votre parc est-il prêt ? Faites l’audit avec PowerShell !",
+   "chaine": "it-connect"
+  },
+  "FZ8TyOUSQMI": {
+   "titre": "FTP, SFTP et FTPS pour les débutants",
+   "chaine": "it-connect"
+  },
+  "HhKFr8aBbZs": {
+   "titre": "Serveur de fichiers - Episode 3 - La méthode AGDLP",
+   "chaine": "it-connect"
+  },
+  "Hoil6MRWhAA": {
+   "titre": "Le protocole RDP et le Bureau à distance pour les débutants",
+   "chaine": "it-connect"
+  },
+  "ItKYABOncYk": {
+   "titre": "Debian : Installer et configurer un serveur NFS",
+   "chaine": "linuxtricks"
+  },
+  "Iu7rUMpAg3c": {
+   "titre": "TUTO Migration Debian : de bookworm (12) vers trixie (13)",
+   "chaine": "linuxtricks"
+  },
+  "K5sxW4PR_b4": {
+   "titre": "BASH: Des scripts solides",
+   "chaine": "cocadmin"
+  },
+  "KhBKrqLLi8U": {
+   "titre": "Maîtriser la Ligne de Commande Linux : Guide Complet Débutant (Ubuntu) | Tchaps Tech",
+   "chaine": "tchaps-tech"
+  },
+  "Lfn99UGXZi0": {
+   "titre": "Serveur de fichiers - Episode 2 - Permissions NTFS et de partage",
+   "chaine": "it-connect"
+  },
+  "LjXf9VBio1I": {
+   "titre": "GPO - Exécutez un script PowerShell avec une tâche immédiate",
+   "chaine": "it-connect"
+  },
+  "M6yHuvQynCQ": {
+   "titre": "Introduction à la virtualisation du poste de travail (VDI).",
+   "chaine": "linkoffice"
+  },
+  "MBFE5ArVHIM": {
+   "titre": "Débuter avec VirtualBox : créer sa première VM (mais pas que !)",
+   "chaine": "it-connect"
+  },
+  "MNqVT3omoYI": {
+   "titre": "Qu’est ce qu’un Plan de Reprise d’Activité ?",
+   "chaine": "infologo-maintenance-informatique-geneve"
+  },
+  "O95bdkIS6kU": {
+   "titre": "Hyper-V - Sauvegarder les VM sur un NAS Synology",
+   "chaine": "it-connect"
+  },
+  "OUMGp3HHel4": {
+   "titre": "RGPD / GDPR : FAQ avec la CNIL",
+   "chaine": "cookie-connecte"
+  },
+  "NzVDjNqchoc": {
+   "titre": "Créer son lab virtuel avec VirtualBox et PfSense !",
+   "chaine": "it-connect"
+  },
+  "Poab9dtISG4": {
+   "titre": "Le NTP pour les débutants",
+   "chaine": "it-connect"
+  },
+  "QJhJ5EP5D_0": {
+   "titre": "[Tuto_01] Présentation du Logiciel Cisco packet tracer (fr)",
+   "chaine": "hopetech-solutions"
+  },
+  "SVCeFX3NndU": {
+   "titre": "Le boot PXE et iPXE pour les débutants + démo WDS",
+   "chaine": "it-connect"
+  },
+  "T7PvHcGGoNk": {
+   "titre": "SPF, DKIM, DMARC pour les débutants - Sécurité des e-mails",
+   "chaine": "it-connect"
+  },
+  "TxMXsFN-25g": {
+   "titre": "Comment créer sa première GPO ?",
+   "chaine": "it-connect"
+  },
+  "UjAPnPaEOkE": {
+   "titre": "Le routage inter-VLAN expliqué : faire communiquer vos VLANs | Finger In The Net",
+   "chaine": "finger-in-the-net"
+  },
+  "SSq4MmYdni8": {
+   "titre": "Bloquer Quick Assist : le bon réflexe sécurité sur Windows 11",
+   "chaine": "it-connect"
+  },
+  "V1y2C4fEcOE": {
+   "titre": "Les différents rôles ADDS, ADFS, ADCS",
+   "chaine": "it-connect"
+  },
+  "VOVjsKBIob4": {
+   "titre": "Quelle est la différence entre les licences FPP, OEM et en volume ? (avec sous-titre)",
+   "chaine": "usedsoft-france"
+  },
+  "Vk2SfrKQdR8": {
+   "titre": "Active Directory : domaine, arbre et forêt",
+   "chaine": "it-connect"
+  },
+  "VyB4JehPUoM": {
+   "titre": "NAS Synology : un serveur PXE avec iVentoy (Docker)",
+   "chaine": "it-connect"
+  },
+  "W7YFA_PHq9A": {
+   "titre": "Migration sur-place vers Windows Server 2025 : comment ça marche ?",
+   "chaine": "it-connect"
+  },
+  "WCXrwHIsdsY": {
+   "titre": "Analysez vos GPO avec l'outil gratuit GPOZaurr",
+   "chaine": "it-connect"
+  },
+  "WT6EGHHlB6E": {
+   "titre": "Docker fait tourner Windows & macOS... oui, c’est possible !",
+   "chaine": "it-connect"
+  },
+  "XBKTRmc8U4c": {
+   "titre": "Votre navigateur fait fuiter vos mots de passe pro (et comment l'empêcher par GPO)",
+   "chaine": "it-connect"
+  },
+  "YfkZwa2FGV4": {
+   "titre": "Comment sauvegarder ou restaurer une GPO ?",
+   "chaine": "it-connect"
+  },
+  "_PmlQolhMqs": {
+   "titre": "Proxy et Reverse Proxy pour les débutants",
+   "chaine": "it-connect"
+  },
+  "XBaRrNgyJy4": {
+   "titre": "Gérez Windows à distance : activez WinRM avec une GPO",
+   "chaine": "it-connect"
+  },
+  "XpJ8cqUynk0": {
+   "titre": "Les principaux attributs d'objets dans l'Active Directory",
+   "chaine": "it-connect"
+  },
+  "YkWLCdYjgzY": {
+   "titre": "Tutoriel Windows File Recovery sur Windows 10",
+   "chaine": "it-connect"
+  },
+  "fzZzpLD9EJM": {
+   "titre": "Cours Active Directory : Introduction",
+   "chaine": "it-connect"
+  },
+  "qf4OtEBu9vA": {
+   "titre": "Qu'est-ce qu'un annuaire Active Directory ?",
+   "chaine": "it-connect"
+  },
+  "lO6NviXHwIk": {
+   "titre": "Qu'est-ce qu'un contrôleur de domaine et un domaine ?",
+   "chaine": "it-connect"
+  },
+  "qkk1lo93RpI": {
+   "titre": "Les différents types de groupe de l'Active Directory",
+   "chaine": "it-connect"
+  },
+  "xIG4uZbaBGQ": {
+   "titre": "Active Directory : à la découverte du Catalogue Global",
+   "chaine": "it-connect"
+  },
+  "e4EwYfaQtpk": {
+   "titre": "Active Directory : les cinq rôles FSMO",
+   "chaine": "it-connect"
+  },
+  "gBCGeLjYBgQ": {
+   "titre": "Introduction Script Bash sur Linux",
+   "chaine": "it-connect"
+  },
+  "j-WUiULcm3o": {
+   "titre": "Introduction à Hyper-V sur Windows Server 2022",
+   "chaine": "it-connect"
+  },
+  "khQ_HeYRf4g": {
+   "titre": "Les droits sous Linux : lire, écrire, exécuter… Qui a le droit de quoi ?",
+   "chaine": "spydemon-s-channel"
+  },
+  "gpfgJW8fr7g": {
+   "titre": "ITIL®: qu'est-ce que c'est? 5 minutes pour comprendre",
+   "chaine": "skills4all"
+  },
+  "h_qtXWAs5PE": {
+   "titre": "ITIL : comprendre la différence entre incidents et problèmes",
+   "chaine": "thibault-carrier"
+  },
+  "wgHmAJGBMIg": {
+   "titre": "La gestion des incidents avec ITIL. Une formation ITIL en vidéo.",
+   "chaine": "certyou"
+  },
+  "rP3T0Ee6pLU": {
+   "titre": "Comprendre Git (1/18) : Qu'est ce que git ?",
+   "chaine": "grafikart"
+  },
+  "WTZAhHgkz4s": {
+   "titre": "Installation d'un serveur web et Sécurisation HTTPS sur GLPI, le Guide Complet de A à Z (Partie 1)",
+   "chaine": "it-13"
+  },
+  "_WmPofLXM6c": {
+   "titre": "142. How to Configure RADIUS Server with NPS on Windows Server 2022",
+   "chaine": "msft-webcast"
+  },
+  "_zD6m4i_hIY": {
+   "titre": "Apache Guacamole - Episode 3 - Reverse Proxy HTTPS (pfSense x HAProxy)",
+   "chaine": "it-connect"
+  },
+  "b37lkIlowNA": {
+   "titre": "Mes conseils pour sécuriser son NAS Synology !",
+   "chaine": "it-connect"
+  },
+  "bs2vmveE1dY": {
+   "titre": "[S05] Apprendre les droits linux en 10 commandes de base",
+   "chaine": "julien-code"
+  },
+  "cLw-7v6Mld8": {
+   "titre": "Informatique : la notion de DMZ pour les débutants",
+   "chaine": "it-connect"
+  },
+  "cgVbXXIOoTc": {
+   "titre": "Active Directory - Créer des utilisateurs en masse avec PowerShell",
+   "chaine": "it-connect"
+  },
+  "dB7GeJ50x4c": {
+   "titre": "Des sauvegardes immuables en France avec Leviia et Veeam",
+   "chaine": "it-connect"
+  },
+  "e_yMqCyozNc": {
+   "titre": "Découvrez les nouveautés de GLPI Version 11",
+   "chaine": "strategie-formation"
+  },
+  "ecWGatT_8AU": {
+   "titre": "Fibre optique : Qu'est-ce que la FTTH, FTTB et FTTO ?",
+   "chaine": "it-connect"
+  },
+  "enLsM9YjmH4": {
+   "titre": "DNS-over-HTTPS sur Windows Server 2025 : le TUTO complet",
+   "chaine": "it-connect"
+  },
+  "gKxKWwikP_c": {
+   "titre": "Le protocole HTTP pour les débutants - Théorie + démo",
+   "chaine": "it-connect"
+  },
+  "gxQKw7A6qDM": {
+   "titre": "Le protocole SSH pour les débutants",
+   "chaine": "it-connect"
+  },
+  "hn6SCYxCPR0": {
+   "titre": "Découverte de la console de gestion des GPO",
+   "chaine": "it-connect"
+  },
+  "j9ychSUygBI": {
+   "titre": "Le protocole SMB pour les débutants",
+   "chaine": "it-connect"
+  },
+  "k_9ApBrr0uw": {
+   "titre": "TUTORIEL: Installation et Configuration de GLPI",
+   "chaine": "info-tutoriel"
+  },
+  "kiw1g6GrGJ0": {
+   "titre": "Réseau : les protocoles TCP et UDP",
+   "chaine": "it-connect"
+  },
+  "kszEjtYqit0": {
+   "titre": "Comment configurer un routeur sur Cisco Packet tracer",
+   "chaine": "digital-learning-solution"
+  },
+  "kzmvwc2q_z0": {
+   "titre": "ANSIBLE - 0. SOMMAIRE DE FORMATION",
+   "chaine": "xavki"
+  },
+  "lrZouBgh4Wc": {
+   "titre": "[11] Installer et comprendre Mariadb et PhpMyAdmin sur une VM Debian 13",
+   "chaine": "julien-code"
+  },
+  "m7I0gRcf5Qg": {
+   "titre": "Serveurs de fichiers - Épisode 15 - Prise en main de DFS",
+   "chaine": "it-connect"
+  },
+  "mSx_aXSVPz4": {
+   "titre": "CrowdSec - Protection multiserveur 🛡️ PfSense + Windows Server + Linux",
+   "chaine": "it-connect"
+  },
+  "meWVYGfQHnI": {
+   "titre": "CISCO Packet Tracer pour Débutants : Guide Complet d'Installation et Première Topologie (Tuto)",
+   "chaine": "ljp-infos"
+  },
+  "nJy6aTelHJ4": {
+   "titre": "Comment créer mon premier réseau sur Cisco Packet Tracer",
+   "chaine": "digital-learning-solution"
+  },
+  "nMrm9Sor35c": {
+   "titre": "Développez à distance avec VS Code : c'est très pratique !",
+   "chaine": "it-connect"
+  },
+  "pP_ejxkwozk": {
+   "titre": "Introduction à Keycloak : bien démarrer avec l'authentification (SSO)",
+   "chaine": "it-connect"
+  },
+  "ta04arAiQHQ": {
+   "titre": "GLPI : le meilleur outil IT gratuit ?",
+   "chaine": "le-journal-it-de-hugo"
+  },
+  "ta6o8JdUIm0": {
+   "titre": "Sauvegarder tous les pilotes Windows en 1 commande",
+   "chaine": "it-connect"
+  },
+  "uT7uvxlyxeA": {
+   "titre": "Le stockage pour les débutants : DAS, SAN, NAS, Cloud",
+   "chaine": "it-connect"
+  },
+  "vHqgdArmOM8": {
+   "titre": "Pourquoi la sauvegarde Cloud est essentielle en 2024 ? Démo avec Leviia !",
+   "chaine": "it-connect"
+  },
+  "vJIaUz_zUCw": {
+   "titre": "Comment créer un domaine Active Directory avec PowerShell ?",
+   "chaine": "it-connect"
+  },
+  "wo-DVmtfjPU": {
+   "titre": "Le DHCP pour les débutants",
+   "chaine": "it-connect"
+  },
+  "z0406rZQWfU": {
+   "titre": "Les VPN pour les débutants",
+   "chaine": "it-connect"
+  },
+  "zBDUfG6I7gk": {
+   "titre": "Installer Debian 13 Trixie sur Hyper-V 2025 - Guide complet",
+   "chaine": "geek-advisor"
+  },
+  "aP_LchgbOIQ": {
+   "titre": "Installation Debian 13 Server propre (méthode PRO)",
+   "chaine": "sayoos-tech"
+  },
+  "MJGMLy8ZoOA": {
+   "titre": "Formation WSUS - Module 3 - Maintenance : nettoyer son serveur WSUS",
+   "chaine": "it-connect"
+  },
+  "7mUKoy1v0W0": {
+   "titre": "Formation WSUS - Module 3 - Le module PSWindowsUpdate de PowerShell",
+   "chaine": "it-connect"
+  },
+  "DBPMoBDUiTU": {
+   "titre": "Formation WSUS - Module 3 - WSUS + ADCS pour passer en HTTPS avec un certificat",
+   "chaine": "it-connect"
   }
- },
- "par_domaine_videos": {
-  "reseaux": [
-   "_JuY79L8_qA",
-   "F1j3ZKiw7UA"
-  ],
-  "windows": [
-   "Yhfrq41M_24",
-   "uf0eUaPAzw4"
-  ],
-  "windows-server": [
-   "b1gjdDjBnb4",
-   "dzmONPLGaME"
-  ],
-  "active-directory": [
-   "EbRTDo4rUfc",
-   "6IkkkJy5UCE"
-  ],
-  "linux": [
-   "a8M8WHBdO_M",
-   "KcJBNljsR2E"
-  ],
-  "virtualisation": [
-   "YlrdJK6EbEM",
-   "IX5EsbWd8qQ"
-  ],
-  "cybersecurite": [
-   "oQbO_z9Fvro",
-   "QDaRpaIH4GE"
-  ],
-  "sauvegarde": [
-   "xtks1mM0QfI",
-   "g2fYkPKb0vY"
-  ],
-  "stockage": [
-   "dzmONPLGaME",
-   "xtks1mM0QfI"
-  ],
-  "automatisation": [
-   "Ecdl1pOMtmE",
-   "Cisg9bLhLkk"
-  ],
-  "devops": [
-   "Cisg9bLhLkk",
-   "KcJBNljsR2E"
-  ],
-  "cloud": [
-   "9FcNtpuUJ1c",
-   "mViv0Spf9-g"
-  ],
-  "support": [
-   "6ewwzRXsYKA",
-   "xmLPdNdPZ_k"
-  ],
-  "glpi": [
-   "6ewwzRXsYKA",
-   "xmLPdNdPZ_k"
-  ],
-  "materiel": [
-   "dH8tq-WaYw8",
-   "_D4bObLSyjE"
-  ],
-  "bdd": [
-   "nWsnwDjyCg8",
-   "xtks1mM0QfI"
-  ],
-  "dev": [
-   "Ecdl1pOMtmE",
-   "UYs8Cn-qvVg"
-  ]
  }
 }

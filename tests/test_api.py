@@ -159,9 +159,14 @@ class ApiTests(unittest.TestCase):
     def test_videos_youtube_chaque_cours(self):
         st, d = get_json(self.base + "/api/chapters")
         ids = re.compile(r"^([A-Za-z0-9_-]{11}|PL[A-Za-z0-9_-]{16,})$")
+        vus = {}
+        self.assertEqual(len(d["items"]), 81)
         for c in d["items"]:
             v = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"]["videos"]
             self.assertGreaterEqual(len(v["cours"]), 2, c["id"])
+            for x in v["cours"]:
+                self.assertNotIn(x["id"], vus, f"{x['id']} déjà utilisée par {vus.get(x['id'])} et {c['id']}")
+                vus[x["id"]] = c["id"]
             for x in v["cours"] + v["installation"]:
                 self.assertRegex(x["id"], ids)
                 self.assertTrue(x["titre"] and x["chaine"], c["id"])

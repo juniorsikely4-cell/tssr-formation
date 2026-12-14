@@ -67,10 +67,15 @@ def attach_videos(chapters, specs):
                 "miniature": x.get("miniature", vid), "chaine": k["nom"], "langue": k["langue"],
                 "chaine_url": k["url"], "abonnement": k["url"] + "?sub_confirmation=1", "site": k.get("site")}
 
+    deja = {}
     for c in chapters:
-        if c["domain"] not in v["par_domaine_videos"]:
-            sys.exit(f"Aucune vidéo pour le domaine {c['domain']}")
-        cours = v["cours"].get(c["id"]) or v["par_domaine_videos"][c["domain"]]
+        cours = v["cours"].get(c["id"])
+        if not cours:
+            sys.exit(f"Aucune vidéo d'explication pour le cours {c['id']}")
+        for x in cours:
+            if x in deja:
+                sys.exit(f"Vidéo {x} utilisée par {deja[x]} et {c['id']} : chaque cours doit avoir ses propres vidéos")
+            deja[x] = c["id"]
         installation, spec = [], specs.get(c["id"])
         if spec:
             modeles = []
