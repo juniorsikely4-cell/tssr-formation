@@ -1,0 +1,208 @@
+{
+  "module": "m15",
+  "sections": [
+    {
+      "titre": "Cycle de vie des postes",
+      "blocs": [
+        {"p": "Maintenir un environnement Windows en conditions opérationnelles (on dit « MCO ») veut dire une chose simple : les utilisateurs doivent pouvoir travailler tous les jours, sur des postes fiables, à jour et sécurisés. Le technicien ne se contente pas de réparer quand ça casse : il planifie, il prévient les pannes, il trace ce qu'il fait. Tout commence par la connaissance du cycle de vie d'un poste."},
+        {"h": "Les 5 étapes de la vie d'un poste"},
+        {"tableau": {"colonnes": ["Étape", "Ce qui se passe", "Rôle du technicien"], "lignes": [
+          ["1. Prévoir", "Choix du modèle, achat, réception", "Vérifier la compatibilité Windows 11 (TPM 2.0, démarrage sécurisé), créer la fiche dans l'inventaire GLPI"],
+          ["2. Préparer", "Installation du système et des logiciels", "Déployer l'image de l'entreprise, joindre le domaine, ranger le poste dans la bonne OU"],
+          ["3. Livrer", "Remise à l'utilisateur", "Transférer les données, faire signer la remise, affecter le poste à l'utilisateur dans GLPI"],
+          ["4. Exploiter", "Utilisation quotidienne, 3 à 5 ans", "Mises à jour, maintenance planifiée, dépannage, contrôles de sécurité"],
+          ["5. Retirer", "Fin de vie ou panne irréparable", "Sauvegarder puis effacer les données de façon sûre, sortir le poste de l'inventaire et du domaine, recycler (filière DEEE)"]
+        ]}},
+        {"exemple": {"titre": "Comme l'entretien d'une voiture", "texte": "On n'attend pas que le moteur casse pour faire la vidange. Le carnet d'entretien dit quoi faire et quand ; le garagiste note chaque intervention. Pour un parc informatique, c'est pareil : un calendrier de maintenance, des interventions préparées et un journal de ce qui a été fait."}},
+        {"h": "La maintenance planifiée"},
+        {"p": "La maintenance planifiée regroupe les opérations faites à date fixe, avant que les problèmes n'arrivent : installer les mises à jour, vérifier l'espace disque, contrôler l'antivirus et le chiffrement, nettoyer les comptes inutilisés. On la fait pendant une fenêtre de maintenance annoncée aux utilisateurs, souvent le soir ou en début de semaine, pour ne pas les gêner."},
+        {"tableau": {"colonnes": ["Fréquence", "Opérations courantes"], "lignes": [
+          ["Chaque jour", "Vérifier les alertes de supervision et d'antivirus, lire les tickets"],
+          ["Chaque semaine", "Contrôler les postes qui n'ont pas reçu les mises à jour, l'espace disque, les sauvegardes"],
+          ["Chaque mois", "Déployer les correctifs de sécurité (le deuxième mardi du mois, Microsoft publie ses correctifs), contrôler la conformité"],
+          ["Chaque année", "Mise à jour de fonctionnalité de Windows 11, revue des comptes et des droits, renouvellement des postes en fin de vie"]
+        ]}},
+        {"h": "La sauvegarde avant intervention"},
+        {"p": "Avant toute intervention qui modifie un poste (mise à jour importante, nouveau pilote, changement de configuration), on se garde une porte de sortie. Sur un poste, cela veut dire : vérifier que les données de l'utilisateur sont bien sur le serveur ou OneDrive, et créer un point de restauration du système. Sur une machine virtuelle de labo, on prend un snapshot."},
+        {"code": {"titre": "Créer un point de restauration (Windows PowerShell en administrateur)", "code": "Enable-ComputerRestore -Drive \"C:\\\"\nCheckpoint-Computer -Description \"Avant intervention\" -RestorePointType MODIFY_SETTINGS\nGet-ComputerRestorePoint"}},
+        {"attention": "Windows ne crée par défaut qu'un seul point de restauration par 24 heures : si un point existe déjà, la commande ne fait rien. Et un point de restauration protège le système, pas les documents de l'utilisateur : ce n'est pas une sauvegarde."},
+        {"h": "La procédure d'intervention"},
+        {"p": "Une intervention réussie se prépare. On suit toujours le même déroulé, écrit à l'avance, pour ne rien oublier et pour qu'un collègue puisse la refaire à l'identique."},
+        {"etapes": [
+          "Avant : lire le ticket, prévenir l'utilisateur, vérifier la sauvegarde, préparer le retour arrière (comment annuler si ça se passe mal).",
+          "Pendant : appliquer les étapes dans l'ordre, noter chaque commande et chaque résultat.",
+          "Après : vérifier que tout fonctionne avec l'utilisateur, mettre à jour l'inventaire, compléter le ticket.",
+          "Clôturer : rédiger le compte rendu et joindre la preuve de réalisation."
+        ]},
+        {"h": "La preuve de réalisation"},
+        {"p": "La preuve de réalisation montre que l'intervention a bien été faite, et comment. Elle protège le technicien et l'entreprise : en cas d'incident ou d'audit, on peut montrer ce qui a été fait, quand et par qui. Elle se range dans le ticket GLPI."},
+        {"liste": [
+          "Une capture d'écran du résultat (par exemple l'historique Windows Update après installation).",
+          "La sortie d'une commande qui prouve l'état final (Get-HotFix, Get-MpComputerStatus).",
+          "Le fichier de transcription PowerShell de la session, obtenu avec Start-Transcript.",
+          "La validation de l'utilisateur, notée dans le ticket."
+        ]},
+        {"code": {"titre": "Enregistrer toute la session PowerShell comme preuve", "code": "Start-Transcript -Path \"C:\\Interventions\\$(Get-Date -Format yyyy-MM-dd)-$env:COMPUTERNAME.txt\"\n# ... les commandes de l'intervention ...\nStop-Transcript"}},
+        {"retenir": [
+          "Un poste vit en 5 étapes : prévoir, préparer, livrer, exploiter, retirer.",
+          "La maintenance planifiée prévient les pannes, à date fixe, dans une fenêtre annoncée.",
+          "Toujours une sauvegarde et un plan de retour arrière avant d'intervenir.",
+          "Une intervention n'est terminée qu'avec sa preuve de réalisation dans le ticket."
+        ]}
+      ]
+    },
+    {
+      "titre": "Mises à jour Windows",
+      "blocs": [
+        {"p": "La plupart des attaques réussies exploitent une faille déjà corrigée par l'éditeur, sur un poste qui n'a pas été mis à jour. Gérer les mises à jour est donc la première protection du parc. Mais une mise à jour peut aussi provoquer une panne : le travail du technicien est de les installer vite, sans casser la production."},
+        {"h": "Le cycle de vie des mises à jour"},
+        {"p": "Windows 11 reçoit plusieurs sortes de mises à jour, qui n'ont ni le même rythme ni le même risque."},
+        {"tableau": {"colonnes": ["Type", "Rythme", "Contenu", "Risque"], "lignes": [
+          ["Mise à jour cumulative (qualité)", "Chaque mois, le deuxième mardi (« Patch Tuesday »)", "Correctifs de sécurité et de fiabilité, tous regroupés", "Faible à moyen"],
+          ["Mise à jour hors bande", "En urgence, quand une faille grave est exploitée", "Un correctif urgent", "À installer vite, après un test rapide"],
+          ["Mise à jour de fonctionnalité", "Une fois par an (version 24H2, 25H2…)", "Nouvelle version de Windows", "Plus élevé : tester avant"],
+          ["Définitions antivirus", "Plusieurs fois par jour", "Signatures de Microsoft Defender", "Très faible"],
+          ["Pilotes et micrologiciels", "Variable", "Carte graphique, Wi-Fi, BIOS/UEFI", "Moyen : tester sur le modèle de poste concerné"]
+        ]}},
+        {"p": "Chaque version annuelle de Windows 11 n'est maintenue que pendant une durée limitée (24 mois pour les éditions Famille et Pro, 36 mois pour Entreprise et Éducation). Un poste resté trop longtemps sur une ancienne version ne reçoit plus de correctifs de sécurité."},
+        {"h": "Les correctifs de sécurité"},
+        {"p": "Chaque correctif porte un numéro KB (par exemple KB5000000) et corrige une ou plusieurs failles identifiées par un numéro CVE. Microsoft classe la gravité : critique, importante, modérée, faible. Une faille critique activement exploitée se corrige en quelques jours, pas en quelques semaines. Le CERT-FR publie des avis qui aident à prioriser."},
+        {"code": {"titre": "Voir ce qui est installé sur un poste", "code": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10\nGet-ComputerInfo -Property OsName, OsVersion, OsBuildNumber"}},
+        {"h": "Les mises à jour Windows sur un poste"},
+        {"p": "Sur un poste isolé, tout se passe dans Paramètres > Windows Update : rechercher, installer, voir l'historique et désinstaller. Les heures d'activité évitent un redémarrage pendant le travail. En entreprise, on ne laisse pas chaque poste décider : on centralise."},
+        {"h": "La gestion centralisée des mises à jour"},
+        {"tableau": {"colonnes": ["Outil", "Principe", "Quand l'utiliser"], "lignes": [
+          ["WSUS (rôle de Windows Server)", "Un serveur interne télécharge les mises à jour ; le technicien les approuve par groupe d'ordinateurs", "Réseau sur site, contrôle fin. Microsoft ne le fait plus évoluer, mais il reste pris en charge dans Windows Server 2025"],
+          ["Stratégie de groupe (GPO)", "Fixe l'heure d'installation, le serveur WSUS à utiliser, les reports", "Toujours, avec WSUS ou sans"],
+          ["Windows Update for Business, Intune, Autopatch", "Gestion depuis le cloud de Microsoft", "Postes gérés dans Microsoft 365, télétravail"],
+          ["Outils tiers (WAPT, PDQ…)", "Mettent à jour Windows et les autres logiciels", "Parc mixte, logiciels non Microsoft"]
+        ]}},
+        {"p": "Avec WSUS, la GPO « Spécifier l'emplacement intranet du service de mise à jour Microsoft » (Configuration ordinateur > Modèles d'administration > Composants Windows > Windows Update) indique aux postes l'adresse du serveur, par exemple http://SRV-WSUS:8530."},
+        {"h": "Les tests avant déploiement"},
+        {"p": "On ne déploie jamais une mise à jour sur tout le parc d'un coup. On avance par anneaux : un petit groupe d'abord, puis de plus en plus large, en surveillant les tickets à chaque étape."},
+        {"etapes": [
+          "Anneau 0 – Test : les machines du service informatique et les VM de labo, le jour de la publication.",
+          "Anneau 1 – Pilote : une dizaine d'utilisateurs volontaires, de chaque service, 2 à 3 jours plus tard.",
+          "Anneau 2 – Général : tout le parc, une semaine après, si aucun problème n'est remonté.",
+          "Postes sensibles (accueil, production) : en dernier, avec une fenêtre de maintenance dédiée."
+        ]},
+        {"h": "Le retour arrière"},
+        {"p": "Si une mise à jour provoque une panne, on la désinstalle et on bloque son redéploiement (refus dans WSUS ou pause dans la GPO) le temps que Microsoft publie un correctif. Après une mise à jour de fonctionnalité, Windows permet de revenir à la version précédente pendant 10 jours (Paramètres > Système > Récupération)."},
+        {"code": {"titre": "Désinstaller une mise à jour (remplace le numéro)", "code": "wusa /uninstall /kb:5000000\nDISM /Online /Get-Packages /Format:Table"}},
+        {"h": "Le traitement d'incidents après mise à jour"},
+        {"etapes": [
+          "Regrouper les tickets : plusieurs utilisateurs avec le même symptôme après la même nuit de mises à jour, c'est un incident lié.",
+          "Identifier la mise à jour en cause : historique Windows Update, Get-HotFix, journal Système (source WindowsUpdateClient, événement 19 pour une installation réussie, 20 pour un échec).",
+          "Vérifier si Microsoft signale un problème connu (page « Windows release health ») et s'il propose un contournement.",
+          "Corriger : désinstaller sur les postes touchés, suspendre le déploiement, prévenir les utilisateurs.",
+          "Documenter dans le ticket et le journal d'exploitation, puis redéployer quand le correctif est disponible."
+        ]},
+        {"code": {"titre": "Diagnostiquer Windows Update", "code": "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-WindowsUpdateClient'} -MaxEvents 20\nGet-WindowsUpdateLog"}},
+        {"attention": "Une mise à jour qui échoue en boucle vient souvent d'un disque presque plein ou de fichiers système abîmés. Avant de chercher plus loin, vérifie l'espace libre sur C: et lance DISM /Online /Cleanup-Image /RestoreHealth puis sfc /scannow."},
+        {"retenir": [
+          "Correctifs de sécurité chaque mois (deuxième mardi), mise à jour de fonctionnalité chaque année.",
+          "En entreprise, on centralise : WSUS et GPO sur site, Intune ou Autopatch depuis le cloud.",
+          "On déploie par anneaux : test, pilote, général.",
+          "Toujours un plan de retour arrière, et chaque incident est documenté."
+        ]}
+      ]
+    },
+    {
+      "titre": "Déploiement automatisé avec MDT",
+      "blocs": [
+        {"p": "Installer un poste à la main prend une demi-journée : Windows, pilotes, logiciels, réglages, jonction au domaine. Sur 50 postes, c'est intenable et chaque poste finit un peu différent. Le déploiement automatisé installe des postes identiques, en quelques dizaines de minutes, sans intervention."},
+        {"h": "MDT : à connaître, mais retiré"},
+        {"p": "MDT (Microsoft Deployment Toolkit) a été pendant vingt ans l'outil gratuit de référence. Microsoft l'a officiellement retiré début 2026 : il fonctionne encore là où il est installé, mais ne reçoit plus ni correctif ni assistance. Tu le croiseras encore en entreprise, et ses principes restent les mêmes dans tous les outils actuels : c'est pour cela qu'on l'étudie."},
+        {"h": "Les briques d'un déploiement"},
+        {"tableau": {"colonnes": ["Brique", "Rôle"], "lignes": [
+          ["Image WIM", "Le fichier qui contient Windows (install.wim), éventuellement personnalisé"],
+          ["Sysprep", "Généralise un poste modèle : retire son identité (nom, SID) pour pouvoir le copier"],
+          ["Fichier de réponses (unattend.xml)", "Répond à la place du technicien aux questions de l'installation : langue, partitionnement, compte"],
+          ["Séquence de tâches", "La liste ordonnée des actions : partitionner, appliquer l'image, installer les pilotes, joindre le domaine, installer les logiciels"],
+          ["Démarrage PXE", "Le poste démarre sur le réseau et récupère l'environnement d'installation (WinPE) sur le serveur"],
+          ["Partage de déploiement", "Le dossier du serveur qui contient images, pilotes, logiciels et scripts"]
+        ]}},
+        {"h": "Le déroulé d'un déploiement automatisé"},
+        {"etapes": [
+          "Le technicien prépare l'image de référence et la séquence de tâches sur le serveur.",
+          "Le poste démarre en PXE (touche F12 en général) ou sur une clé USB de démarrage.",
+          "WinPE se lance et l'assistant demande seulement le nom du poste et la séquence à exécuter.",
+          "La séquence partitionne le disque, applique l'image et injecte les pilotes du modèle.",
+          "Le poste redémarre, rejoint le domaine lab.local et se range dans la bonne OU.",
+          "Les logiciels s'installent, puis les GPO et les mises à jour s'appliquent : le poste est prêt."
+        ]},
+        {"code": {"titre": "Généraliser un poste modèle avant capture", "code": "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown"}},
+        {"attention": "Ne lance jamais Sysprep sur le poste d'un utilisateur ou sur un poste déjà dans le domaine : il perd son identité. Sysprep se fait sur une machine modèle, idéalement une VM, que l'on capture ensuite."},
+        {"h": "Par quoi remplacer MDT aujourd'hui ?"},
+        {"tableau": {"colonnes": ["Solution", "Principe", "Pour quel contexte"], "lignes": [
+          ["Configuration Manager (déploiement de système d'exploitation)", "Séquences de tâches complètes, sur site", "Grandes entreprises déjà équipées"],
+          ["Windows Autopilot avec Intune", "Le poste neuf, livré tel quel, se configure tout seul à la première connexion de l'utilisateur", "Postes neufs, télétravail, Microsoft 365"],
+          ["FOG Project", "Clonage d'images par PXE, libre et gratuit", "PME, écoles, labos"],
+          ["WAPT", "Déploiement et mise à jour de logiciels, éditeur français", "Collectivités et PME"]
+        ]}},
+        {"exemple": {"titre": "Image « épaisse » ou image « fine » ?", "texte": "Une image épaisse contient Windows et tous les logiciels : rapide à déployer, mais à refaire à chaque nouvelle version d'un logiciel. Une image fine ne contient que Windows à jour ; les logiciels s'installent ensuite automatiquement. Aujourd'hui, on préfère l'image fine : elle est plus simple à maintenir."}},
+        {"retenir": [
+          "Le déploiement automatisé donne des postes identiques, vite et sans erreur.",
+          "Briques à connaître : image WIM, Sysprep, fichier de réponses, séquence de tâches, PXE.",
+          "MDT est retiré depuis 2026 ; on le remplace par Configuration Manager, Autopilot, FOG ou WAPT.",
+          "Sysprep uniquement sur une machine modèle."
+        ]}
+      ]
+    },
+    {
+      "titre": "Surveillance et audit des postes",
+      "blocs": [
+        {"p": "Un parc en bonne santé ne se constate pas en attendant les appels des utilisateurs. On surveille les postes pour repérer les problèmes avant eux, et on les audite pour vérifier qu'ils respectent les règles de sécurité de l'entreprise. Une grande partie de ce travail s'automatise avec PowerShell."},
+        {"h": "Le suivi des services"},
+        {"p": "Un service est un programme qui tourne en arrière-plan : client de mise à jour, antivirus, impression, agent d'inventaire GLPI. Un service important arrêté explique beaucoup de pannes. On vérifie que les services prévus pour démarrer automatiquement sont bien en marche."},
+        {"code": {"titre": "Services automatiques qui ne tournent pas", "code": "Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }\nGet-Service -Name WinDefend, wuauserv, Spooler\nRestart-Service -Name Spooler"}},
+        {"h": "L'analyse des journaux"},
+        {"p": "Windows note tout ce qui se passe dans ses journaux, consultables avec l'Observateur d'événements (eventvwr.msc). Les trois journaux principaux : Système (matériel, pilotes, services), Application (logiciels) et Sécurité (connexions, droits). Chaque événement a un niveau (information, avertissement, erreur, critique), une source et un numéro."},
+        {"tableau": {"colonnes": ["Numéro", "Journal", "Signification"], "lignes": [
+          ["41", "Système (Kernel-Power)", "Le poste a redémarré sans arrêt propre : coupure, plantage"],
+          ["6008", "Système", "L'arrêt précédent était inattendu"],
+          ["7036", "Système", "Un service a démarré ou s'est arrêté"],
+          ["19 / 20", "Système (WindowsUpdateClient)", "Mise à jour installée / installation échouée"],
+          ["4624 / 4625", "Sécurité", "Ouverture de session réussie / échouée"],
+          ["4740", "Sécurité (sur le contrôleur de domaine)", "Un compte a été verrouillé"]
+        ]}},
+        {"h": "Le traitement des événements"},
+        {"p": "Lire un journal ne sert à rien si on ne fait rien de ce qu'on y trouve. Pour chaque événement inquiétant : on cherche s'il se répète, sur un ou plusieurs postes, depuis quand ; on cherche sa cause ; on ouvre un ticket si une action est nécessaire. De nombreux échecs de connexion (4625) sur un même compte peuvent signaler une tentative d'attaque : on prévient le responsable sécurité."},
+        {"code": {"titre": "Les erreurs des dernières 24 heures", "code": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1)}\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20"}},
+        {"h": "Le contrôle de conformité"},
+        {"p": "Un poste est conforme quand il respecte la configuration de référence de l'entreprise : système à jour, antivirus actif, disque chiffré, pare-feu activé, bonnes GPO appliquées. On compare chaque poste à cette référence. Microsoft fournit des références de sécurité (Security Compliance Toolkit) et l'ANSSI et le CIS publient des guides."},
+        {"code": {"titre": "Contrôles de conformité rapides", "code": "gpresult /h C:\\Interventions\\gpo.html\nGet-MpComputerStatus | Select-Object AMServiceEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated\nGet-BitLockerVolume -MountPoint C:\nGet-NetFirewallProfile | Select-Object Name, Enabled\nConfirm-SecureBootUEFI"}},
+        {"h": "Le durcissement des postes"},
+        {"p": "Durcir un poste, c'est réduire ce qu'un attaquant pourrait utiliser : on garde seulement ce qui sert, et on active les protections disponibles. La plupart de ces réglages se déploient par GPO, pour tout le parc à la fois."},
+        {"liste": [
+          "Chiffrer le disque avec BitLocker, appuyé sur la puce TPM.",
+          "Garder le démarrage sécurisé (Secure Boot) activé dans l'UEFI.",
+          "Laisser le pare-feu Windows actif sur tous les profils.",
+          "Désactiver les protocoles anciens comme SMBv1.",
+          "Bloquer les macros des fichiers Office venant d'Internet.",
+          "Ne laisser installer que les logiciels autorisés (AppLocker ou contrôle d'application)."
+        ]},
+        {"code": {"titre": "Vérifier et désactiver SMBv1", "code": "Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol\nDisable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart"}},
+        {"h": "La limitation des privilèges"},
+        {"p": "Un utilisateur qui est administrateur de son poste peut installer n'importe quoi, et un logiciel malveillant qu'il ouvre aura les mêmes droits. La règle : les utilisateurs travaillent avec un compte standard. Le technicien utilise un compte d'administration séparé, uniquement quand c'est nécessaire. Le mot de passe de l'administrateur local doit être différent sur chaque poste : c'est le rôle de Windows LAPS, intégré à Windows, qui le change automatiquement et le range dans Active Directory."},
+        {"code": {"titre": "Qui est administrateur de ce poste ?", "code": "Get-LocalGroupMember -Group \"Administrateurs\"\nGet-LapsADPassword -Identity CLI-W11-01 -AsPlainText"}},
+        {"h": "L'antivirus et la protection du poste"},
+        {"p": "Microsoft Defender Antivirus est intégré à Windows et suffit dans beaucoup d'entreprises, à condition d'être surveillé : protection en temps réel active, signatures à jour, protection contre les falsifications activée pour qu'un logiciel malveillant ne puisse pas le couper. Les grandes entreprises ajoutent un EDR, qui détecte les comportements suspects et permet d'isoler un poste à distance."},
+        {"code": {"titre": "Piloter Defender", "code": "Update-MpSignature\nStart-MpScan -ScanType QuickScan\nGet-MpThreatDetection"}},
+        {"h": "Les scripts PowerShell de maintenance"},
+        {"p": "Un script fait chaque jour, sur chaque poste, les mêmes contrôles qu'un technicien mettrait des heures à faire à la main. Ce script relève l'espace libre, la date de la dernière mise à jour et l'état de l'antivirus, puis dépose un rapport sur un partage du serveur."},
+        {"code": {"titre": "C:\\Scripts\\Controle-Poste.ps1", "code": "$poste = $env:COMPUTERNAME\n$disque = Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='C:'\"\n$maj = Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1\n$av = Get-MpComputerStatus\n[PSCustomObject]@{\n  Poste           = $poste\n  Date            = Get-Date -Format 'yyyy-MM-dd HH:mm'\n  LibreGo         = [math]::Round($disque.FreeSpace / 1GB, 1)\n  DerniereMaj     = $maj.InstalledOn\n  AntivirusActif  = $av.RealTimeProtectionEnabled\n  Signatures      = $av.AntivirusSignatureLastUpdated\n} | Export-Csv -Path \"\\\\SRV-DC01\\Rapports\\$poste.csv\" -NoTypeInformation -Encoding UTF8"}},
+        {"h": "L'automatisation des contrôles"},
+        {"p": "Pour que le script tourne tout seul, on crée une tâche planifiée. On peut la déployer sur tout le parc par GPO (Préférences > Paramètres du Panneau de configuration > Tâches planifiées). Un tableur ou un outil de supervision regroupe ensuite les rapports et signale les postes non conformes."},
+        {"code": {"titre": "Planifier le contrôle chaque matin", "code": "$action = New-ScheduledTaskAction -Execute \"powershell.exe\" -Argument \"-NoProfile -ExecutionPolicy Bypass -File C:\\Scripts\\Controle-Poste.ps1\"\n$heure = New-ScheduledTaskTrigger -Daily -At 8am\nRegister-ScheduledTask -TaskName \"Controle-Poste\" -Action $action -Trigger $heure -User \"SYSTEM\" -RunLevel Highest"}},
+        {"attention": "La tâche tourne sous le compte SYSTEM : sur le réseau, c'est le compte d'ordinateur du poste qui écrit dans le partage. Donne le droit d'écriture sur \\\\SRV-DC01\\Rapports au groupe « Ordinateurs du domaine », sinon aucun rapport n'arrive."},
+        {"retenir": [
+          "Surveiller les services et les journaux pour voir les pannes avant les utilisateurs.",
+          "Un poste conforme respecte la référence : à jour, antivirus actif, BitLocker, pare-feu, bonnes GPO.",
+          "Utilisateurs en compte standard, mot de passe administrateur local géré par LAPS.",
+          "Script PowerShell plus tâche planifiée : les contrôles se font tout seuls, chaque jour."
+        ]}
+      ]
+    }
+  ]
+}

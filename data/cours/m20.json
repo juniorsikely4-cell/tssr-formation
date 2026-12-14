@@ -1,0 +1,99 @@
+{
+  "module": "m20",
+  "sections": [
+    {
+      "titre": "Projet d'administration complet (infrastructure, réseau, sécurité, sauvegarde, supervision, déploiement)",
+      "blocs": [
+        {"p": "Dans ce projet, tu construis l'infrastructure d'une entreprise fictive, puis tu la maintiens en conditions opérationnelles comme un vrai technicien d'exploitation. Construire ne suffit pas : un jury, comme un employeur, attend que tu saches garder les serveurs disponibles, à jour et sécurisés, et prouver ce que tu as fait. Cette partie te donne la méthode d'exploitation des serveurs Windows et Linux de ton labo : SRV-DC01 (contrôleur de domaine), SRV-LNX01 (serveur Linux) et SRV-SUP01 (supervision)."},
+        {"exemple": {"titre": "L'équipe de maintenance d'un immeuble", "texte": "Elle vérifie chaque matin l'ascenseur et le chauffage (contrôles), prévient avant de couper l'eau (fenêtre de maintenance), ferme le compteur avant de réparer (sauvegarde), note chaque intervention dans le carnet (journal d'exploitation) et ne donne pas le passe-partout à tout le monde (privilèges). L'exploitation d'un serveur suit exactement la même logique."}},
+        {"h": "Le contrôle des rôles"},
+        {"p": "Un serveur porte des rôles : contrôleur de domaine (AD DS), DNS, DHCP, serveur de fichiers. Contrôler un rôle, c'est vérifier qu'il est installé, que ses services tournent et qu'il rend vraiment le service attendu. Sur un contrôleur de domaine, dcdiag fait un bilan complet : avec /q, il n'affiche que les erreurs, donc une sortie vide est une bonne nouvelle."},
+        {"code": {"titre": "Sur SRV-DC01 (PowerShell en administrateur)", "code": "Get-WindowsFeature | Where-Object Installed | Select-Object Name, DisplayName\ndcdiag /q\nGet-Service -Name NTDS, DNS, Netlogon, W32Time, Kdc\nResolve-DnsName lab.local\nGet-SmbShare"}},
+        {"h": "Le suivi des services, sous Windows et sous Linux"},
+        {"tableau": {"colonnes": ["Je veux…", "Sous Windows", "Sous Linux (Debian)"], "lignes": [
+          ["Voir les services en échec", "Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }", "systemctl --failed"],
+          ["L'état d'un service", "Get-Service -Name DNS", "systemctl status ssh"],
+          ["Le redémarrer", "Restart-Service -Name DNS", "sudo systemctl restart ssh"],
+          ["L'espace disque", "Get-Volume", "df -h"],
+          ["Depuis quand le serveur tourne", "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime", "uptime"]
+        ]}},
+        {"h": "L'analyse des journaux et le traitement des événements"},
+        {"p": "Sur un serveur, les journaux sont la première source d'information quand quelque chose ne va pas. Sous Windows : l'Observateur d'événements, avec en plus des journaux propres à chaque rôle (Services d'annuaire, Serveur DNS). Sous Linux : journalctl pour tout ce que gère systemd, et le dossier /var/log. Chaque erreur répétée devient un ticket : on cherche sa cause, on la corrige, on vérifie qu'elle ne revient pas."},
+        {"code": {"titre": "Les erreurs récentes", "code": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1)}\nGet-WinEvent -LogName 'Directory Service' -MaxEvents 20\n# Sur SRV-LNX01 :\njournalctl -p err -b\njournalctl -u ssh --since today"}},
+        {"h": "La supervision"},
+        {"p": "Contrôler à la main, c'est bien ; être prévenu automatiquement, c'est mieux. SRV-SUP01 héberge un outil de supervision comme Zabbix : un agent installé sur chaque serveur remonte les mesures (processeur, mémoire, disques, services, réponse au ping) et l'outil déclenche une alerte quand un seuil est dépassé."},
+        {"tableau": {"colonnes": ["Mesure", "Avertissement", "Critique", "Action"], "lignes": [
+          ["Disque occupé", "80 %", "90 %", "Nettoyer, agrandir le disque, archiver"],
+          ["Mémoire utilisée", "85 % pendant 15 min", "95 %", "Chercher le processus en cause"],
+          ["Service AD, DNS ou SSH", "—", "Arrêté", "Redémarrer, lire le journal, ouvrir un ticket"],
+          ["Serveur injoignable (ping)", "—", "3 échecs de suite", "Vérifier l'hyperviseur, le réseau, la console"]
+        ]}},
+        {"h": "La maintenance planifiée des serveurs"},
+        {"p": "Les serveurs se mettent à jour comme les postes, mais avec plus de précautions : un serveur arrêté bloque tout le monde. On les met à jour dans une fenêtre de maintenance annoncée, un serveur à la fois, en commençant par les moins critiques. S'il y a deux contrôleurs de domaine, on les redémarre l'un après l'autre, jamais ensemble."},
+        {"code": {"titre": "Mettre à jour SRV-LNX01 (Debian)", "code": "sudo apt update\napt list --upgradable\nsudo apt upgrade\nls /var/run/reboot-required"}},
+        {"p": "Le dernier fichier n'existe que si un redémarrage est nécessaire (nouveau noyau, par exemple). Les correctifs de sécurité de Debian peuvent aussi s'installer seuls chaque nuit avec le paquet unattended-upgrades."},
+        {"h": "La sauvegarde avant intervention"},
+        {"p": "Avant de toucher à un serveur, on s'assure de pouvoir revenir en arrière. Sur une VM, le snapshot est le moyen le plus rapide. Pour un contrôleur de domaine, on sauvegarde aussi l'état du système, qui contient la base Active Directory, et les GPO."},
+        {"code": {"titre": "Les sauvegardes avant d'intervenir", "code": "wbadmin start systemstatebackup -backupTarget:E: -quiet\nBackup-GPO -All -Path C:\\Sauvegardes\\GPO\n# Sur Proxmox, pour la VM 101 :\nqm snapshot 101 avant-maj"}},
+        {"attention": "Un snapshot n'est pas une sauvegarde : il est stocké avec la VM et disparaît avec elle. On le supprime après validation de l'intervention, car il grossit et ralentit la VM. Et on ne restaure jamais un vieux snapshot de contrôleur de domaine dans un domaine qui en compte plusieurs : on risque des incohérences dans l'annuaire."},
+        {"h": "Les GPO de sécurité"},
+        {"p": "Les stratégies de groupe appliquent les mêmes règles de sécurité à tous les postes et serveurs du domaine. Bonne pratique : une GPO par thème, avec un nom clair (par exemple « SEC - Pare-feu postes »), liée à la bonne OU, plutôt qu'une seule énorme GPO."},
+        {"tableau": {"colonnes": ["GPO", "Ce qu'elle impose", "Où la lier"], "lignes": [
+          ["Mots de passe et verrouillage", "Longueur minimale, verrouillage après plusieurs échecs", "Domaine (Default Domain Policy)"],
+          ["Audit", "Journaliser connexions, changements de comptes et de groupes", "Contrôleurs de domaine et serveurs"],
+          ["Pare-feu", "Pare-feu Windows actif, règles entrantes limitées", "OU des postes et des serveurs"],
+          ["Windows LAPS", "Mot de passe administrateur local unique et changé automatiquement", "OU des postes et des serveurs membres"],
+          ["Durcissement", "SMBv1 désactivé, macros Office bloquées, stockage USB limité", "OU des postes"]
+        ]}},
+        {"code": {"titre": "Appliquer et vérifier les GPO", "code": "gpupdate /force\ngpresult /r /scope computer\nGet-GPOReport -All -ReportType Html -Path C:\\Interventions\\gpo.html"}},
+        {"h": "Le durcissement des serveurs"},
+        {"liste": [
+          "N'installer que les rôles nécessaires ; préférer l'installation sans interface graphique (Server Core) quand c'est possible.",
+          "Ne jamais naviguer sur Internet ni lire ses e-mails depuis un serveur.",
+          "Bureau à distance uniquement avec l'authentification au niveau du réseau (NLA), et seulement depuis le réseau d'administration.",
+          "Sous Linux : connexion SSH par clé, connexion directe de root interdite, pare-feu ufw actif.",
+          "Désactiver les comptes et services inutilisés, changer tous les mots de passe par défaut."
+        ]},
+        {"h": "La limitation des privilèges"},
+        {"p": "Un compte d'administrateur du domaine volé, c'est toute l'entreprise compromise. On limite donc qui a quels droits, et où ces droits sont utilisés. Le modèle par niveaux, recommandé par l'ANSSI et Microsoft, sépare trois niveaux qui ne se mélangent jamais."},
+        {"tableau": {"colonnes": ["Niveau", "Ce qu'il contient", "Compte utilisé"], "lignes": [
+          ["0", "Active Directory, contrôleurs de domaine", "Compte d'administration du domaine, utilisé seulement sur les contrôleurs"],
+          ["1", "Serveurs membres et applications", "Compte d'administration des serveurs"],
+          ["2", "Postes de travail", "Compte du support pour les postes"]
+        ]}},
+        {"p": "Chaque technicien a son compte normal pour le quotidien et un compte d'administration nominatif séparé (par exemple adm-awa). Le groupe « Admins du domaine » ne contient que quelques comptes, que l'on vérifie régulièrement. Sous Linux, on passe par sudo, qui garde la trace de chaque commande dans le journal."},
+        {"h": "La gestion des changements"},
+        {"p": "Un changement est toute modification de l'infrastructure : nouvelle GPO, mise à jour d'un serveur, nouvelle règle de pare-feu. Selon ITIL, chaque changement est demandé, évalué, approuvé, réalisé puis vérifié, pour éviter qu'une modification improvisée ne cause une panne. Dans GLPI, il s'enregistre comme un « Changement », relié aux tickets qui l'ont motivé."},
+        {"tableau": {"colonnes": ["Type de changement", "Exemple", "Validation"], "lignes": [
+          ["Standard", "Créer un compte, mettre à jour les postes le mois courant", "Procédure déjà approuvée, pas de validation à chaque fois"],
+          ["Normal", "Nouvelle GPO, mise à jour d'un contrôleur de domaine", "Analyse des risques, plan de retour arrière, accord du responsable"],
+          ["Urgent", "Correctif d'une faille activement exploitée", "Accord rapide, documentation complétée juste après"]
+        ]}},
+        {"h": "Le journal d'exploitation"},
+        {"p": "Le journal d'exploitation est le carnet de bord de l'infrastructure : chaque intervention y est notée, dans l'ordre. Quand une panne arrive, c'est le premier document qu'on ouvre pour savoir ce qui a changé récemment."},
+        {"tableau": {"colonnes": ["Date et heure", "Serveur", "Action", "Ticket", "Résultat", "Par"], "lignes": [
+          ["Lundi 20 h 00", "SRV-LNX01", "Snapshot puis apt upgrade, redémarrage", "Changement 12", "OK, services vérifiés", "adm-awa"],
+          ["Lundi 20 h 40", "SRV-DC01", "Sauvegarde de l'état du système, mises à jour, redémarrage", "Changement 12", "OK, dcdiag sans erreur", "adm-awa"]
+        ]}},
+        {"h": "La procédure d'intervention et la preuve de réalisation"},
+        {"etapes": [
+          "Préparer : ticket ou changement approuvé, utilisateurs prévenus, sauvegarde faite, retour arrière écrit.",
+          "Ouvrir une transcription : Start-Transcript sous Windows, ou la commande script sous Linux.",
+          "Intervenir en suivant la procédure, une étape à la fois.",
+          "Vérifier : services, journaux, test fonctionnel (ouverture de session, résolution DNS, accès aux partages).",
+          "Prouver : joindre au ticket la transcription, les captures et la sortie des commandes de vérification.",
+          "Clôturer : remplir le journal d'exploitation et supprimer le snapshot une fois tout validé."
+        ]},
+        {"h": "Les scripts et l'automatisation des contrôles"},
+        {"p": "PowerShell peut interroger tous les serveurs depuis un seul poste d'administration, grâce à la gestion à distance (WinRM, active par défaut sur Windows Server). Un même script lance les contrôles du matin sur tout le parc, et une tâche planifiée l'exécute chaque jour."},
+        {"code": {"titre": "Contrôle du matin depuis le poste d'administration", "code": "$serveurs = \"SRV-DC01\"\n$services = \"NTDS\", \"DNS\", \"Netlogon\", \"W32Time\"\nInvoke-Command -ComputerName $serveurs -ScriptBlock {\n  Get-Service -Name $using:services | Select-Object Name, Status\n  Get-Volume -DriveLetter C | Select-Object DriveLetter, SizeRemaining\n}"}},
+        {"retenir": [
+          "Exploiter, c'est contrôler chaque jour, maintenir dans une fenêtre annoncée et tout tracer.",
+          "Toujours une sauvegarde avant d'intervenir : snapshot, état du système, GPO.",
+          "GPO de sécurité par thème, durcissement, comptes d'administration séparés et modèle par niveaux.",
+          "Chaque changement est approuvé, noté dans le journal d'exploitation et prouvé dans le ticket."
+        ]}
+      ]
+    }
+  ]
+}

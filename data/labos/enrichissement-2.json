@@ -502,6 +502,18 @@
    {
     "titre": "Microsoft – retrait de MDT",
     "url": "https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement"
+   },
+   {
+    "titre": "Microsoft : état des mises à jour Windows et problèmes connus (Windows release health)",
+    "url": "https://learn.microsoft.com/fr-fr/windows/release-health/"
+   },
+   {
+    "titre": "Microsoft : présentation de Windows LAPS",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/laps/laps-overview"
+   },
+   {
+    "titre": "CERT-FR : avis et alertes de sécurité",
+    "url": "https://www.cert.ssi.gouv.fr/"
    }
   ]
  },
@@ -770,6 +782,18 @@
    {
     "titre": "Référentiel du titre TSSR (France compétences)",
     "url": "https://www.francecompetences.fr/recherche/rncp/37682"
+   },
+   {
+    "titre": "Microsoft : fin d'évolution de WSUS (annonce officielle)",
+    "url": "https://techcommunity.microsoft.com/blog/windows-itpro-blog/windows-server-update-services-wsus-deprecation/4250436"
+   },
+   {
+    "titre": "Microsoft : présentation de Windows LAPS",
+    "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/laps/laps-overview"
+   },
+   {
+    "titre": "CERT-FR : avis et alertes de sécurité",
+    "url": "https://www.cert.ssi.gouv.fr/"
    }
   ]
  },
