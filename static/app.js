@@ -449,7 +449,7 @@ const Lecture = {
 };
 /* La première phrase d'un paragraphe forme « l'essentiel », le reste est le détail. */
 function splitEssentiel(text) {
-  const m = String(text).match(/^(.+?[.!?:])(\s+)(.+)$/s);
+  const m = String(text).match(/^(.+?[.!?])(\s+)(.+)$/s);
   return m ? [m[1], m[3]] : [text, ""];
 }
 
