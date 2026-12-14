@@ -269,6 +269,23 @@ class UiTests(unittest.TestCase):
         p.goto(self.base + "/#/cours")
         expect(p.locator('a.course[href="#/cours/m04"] .prog')).to_be_visible()
 
+    def test_fiches_visuelles(self):
+        p = self.page(accept_downloads=True)
+        p.goto(self.base + "/#/cours/m03")
+        bouton = p.locator(".chapter > .row .btn-fiches")
+        expect(bouton).to_contain_text("Fiches")
+        bouton.click()
+        sec = p.locator("#fiches")
+        expect(sec.locator(".fiche-vue svg")).to_contain_text("Module 3")
+        for nom, texte in (("infra", "SRV-DNS"), ("commandes", "nslookup"), ("ports", "443/TCP"), ("cidr", "255.255.255.192")):
+            sec.locator(f'[data-fiche="{nom}"]').click()
+            expect(sec.locator(".fiche-vue svg")).to_contain_text(texte)
+        with p.expect_download() as dl:
+            sec.locator("[data-fiche-png]").click()
+        self.assertEqual(dl.value.suggested_filename, "m03-cidr.png")
+        p.goto(self.base + "/#/cours/cp9-04")
+        expect(p.locator('#fiches [data-fiche="licences"]')).to_be_visible()
+
     def test_memo_cartes_et_police(self):
         p = self.page()
         p.goto(self.base + "/#/memo/m04")

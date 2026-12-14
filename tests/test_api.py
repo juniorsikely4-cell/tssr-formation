@@ -209,6 +209,16 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(len(mc["pourquoi"]["installation"]), len(mc["installation"]))
             self.assertTrue(all(v.get("partie") for v in x["videos"]["cours"]), m["id"])
 
+    def test_fiches_visuelles_chaque_cours(self):
+        st, d = get_json(self.base + "/api/chapters")
+        for c in d["items"]:
+            f = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"]["fiches"]
+            self.assertGreaterEqual(len(f["references"]), 1, c["id"])
+            for r in f["references"]:
+                self.assertTrue(r["titre"] and (r.get("cartes") or r.get("lignes")))
+            for m in f["commandes"]:
+                self.assertTrue(m["cmd"] and m["desc"] and m["ex"])
+
     def test_fiche_inconnue_404(self):
         st, d = get_json(self.base + "/api/terms/nexiste-pas")
         self.assertEqual(st, 404)

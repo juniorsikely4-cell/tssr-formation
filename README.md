@@ -173,6 +173,10 @@ Chacun des 23 modules du parcours contient, en plus du cours, du labo et des vid
 
 Le contenu se trouve dans `data/labos/pedagogie-*.json`, `animations.json` et `pourquoi.json` ; la construction échoue si une rubrique manque ou si un lien est invalide.
 
+## Fiches visuelles
+
+À côté du bouton YouTube, chaque cours a un bouton « Fiches » : des infographies en français (la leçon en un coup d'œil, l'infrastructure du labo, les commandes clés, les sigles, et des fiches de référence comme les ports, le tableau CIDR, les droits Linux, les événements Windows, la règle 3-2-1…). Elles sont dessinées par le site à partir du contenu du cours et se téléchargent en PNG. Les fiches de référence sont dans `data/fiches/references.json`, les descriptions des commandes dans `data/fiches/commandes.json`.
+
 ## Vidéos YouTube
 
 Chacun des 81 cours a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).

@@ -352,3 +352,12 @@ p.why { margin: 6px 0; }
   .memo-cmd pre { background: #f2f2f2; color: #000; white-space: pre-wrap; }
   a { color: #000; text-decoration: none; }
 }
+
+/* fiches visuelles */
+.btn-fiches { padding: 5px 12px; font-size: .86rem; border-color: var(--accent); color: var(--accent); background: var(--surface); }
+.btn-fiches:hover { background: var(--accent); color: var(--accent-ink); }
+.btn-yt + .btn-fiches { margin-left: 6px; }
+.fiche-chips { margin: 8px 0 12px; }
+.fiche-chips [aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fiche-vue { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
+.fiche-vue svg { display: block; width: 100%; height: auto; }

@@ -1,0 +1,1920 @@
+{
+ "_aide": "Fiches visuelles de référence. type « cartes » : titre (t), valeur (v), description (d). type « tableau » : colonnes et lignes. « cours » et « domaines » disent où afficher la fiche.",
+ "ports": {
+  "titre": "Les ports à connaître par cœur",
+  "sous_titre": "Quel service écoute sur quel port",
+  "couleur": "#1d4ed8",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "SSH",
+    "v": "22/TCP",
+    "d": "Administration à distance chiffrée"
+   },
+   {
+    "t": "Telnet",
+    "v": "23/TCP",
+    "d": "Ancien, non chiffré : à éviter"
+   },
+   {
+    "t": "SMTP",
+    "v": "25 · 587/TCP",
+    "d": "Envoi des e-mails"
+   },
+   {
+    "t": "DNS",
+    "v": "53/UDP·TCP",
+    "d": "Noms → adresses IP"
+   },
+   {
+    "t": "DHCP",
+    "v": "67-68/UDP",
+    "d": "Distribution des adresses"
+   },
+   {
+    "t": "TFTP",
+    "v": "69/UDP",
+    "d": "PXE, sauvegarde de configs"
+   },
+   {
+    "t": "HTTP",
+    "v": "80/TCP",
+    "d": "Web non chiffré"
+   },
+   {
+    "t": "Kerberos",
+    "v": "88",
+    "d": "Authentification Active Directory"
+   },
+   {
+    "t": "NTP",
+    "v": "123/UDP",
+    "d": "Synchronisation de l'heure"
+   },
+   {
+    "t": "SNMP",
+    "v": "161-162/UDP",
+    "d": "Supervision des équipements"
+   },
+   {
+    "t": "LDAP",
+    "v": "389 · 636 (LDAPS)",
+    "d": "Interroger l'annuaire"
+   },
+   {
+    "t": "HTTPS",
+    "v": "443/TCP",
+    "d": "Web chiffré (TLS)"
+   },
+   {
+    "t": "SMB",
+    "v": "445/TCP",
+    "d": "Partages de fichiers Windows"
+   },
+   {
+    "t": "Syslog",
+    "v": "514",
+    "d": "Envoi des journaux"
+   },
+   {
+    "t": "IMAP · POP3",
+    "v": "993 · 995",
+    "d": "Lecture des e-mails (chiffrée)"
+   },
+   {
+    "t": "RADIUS",
+    "v": "1812/UDP",
+    "d": "Authentification 802.1X, VPN"
+   },
+   {
+    "t": "MariaDB",
+    "v": "3306/TCP",
+    "d": "Base de données"
+   },
+   {
+    "t": "RDP",
+    "v": "3389/TCP",
+    "d": "Bureau à distance Windows"
+   }
+  ],
+  "note": "Ports bien connus : de 0 à 1023. Un port ouvert = un service à justifier.",
+  "cours": [
+   "m03",
+   "m11",
+   "m14",
+   "m16",
+   "m08",
+   "res-01",
+   "res-04",
+   "cp4-04",
+   "cp7-01",
+   "sec-01",
+   "m22"
+  ]
+ },
+ "cidr": {
+  "titre": "Masques de sous-réseau",
+  "sous_titre": "Tableau CIDR à garder sous la main",
+  "couleur": "#0f766e",
+  "type": "tableau",
+  "colonnes": [
+   "CIDR",
+   "Masque",
+   "Adresses",
+   "Hôtes utilisables"
+  ],
+  "lignes": [
+   [
+    "/8",
+    "255.0.0.0",
+    "16 777 216",
+    "16 777 214"
+   ],
+   [
+    "/16",
+    "255.255.0.0",
+    "65 536",
+    "65 534"
+   ],
+   [
+    "/20",
+    "255.255.240.0",
+    "4 096",
+    "4 094"
+   ],
+   [
+    "/22",
+    "255.255.252.0",
+    "1 024",
+    "1 022"
+   ],
+   [
+    "/23",
+    "255.255.254.0",
+    "512",
+    "510"
+   ],
+   [
+    "/24",
+    "255.255.255.0",
+    "256",
+    "254"
+   ],
+   [
+    "/25",
+    "255.255.255.128",
+    "128",
+    "126"
+   ],
+   [
+    "/26",
+    "255.255.255.192",
+    "64",
+    "62"
+   ],
+   [
+    "/27",
+    "255.255.255.224",
+    "32",
+    "30"
+   ],
+   [
+    "/28",
+    "255.255.255.240",
+    "16",
+    "14"
+   ],
+   [
+    "/29",
+    "255.255.255.248",
+    "8",
+    "6"
+   ],
+   [
+    "/30",
+    "255.255.255.252",
+    "4",
+    "2"
+   ],
+   [
+    "/31",
+    "255.255.255.254",
+    "2",
+    "2 (liaison point à point)"
+   ],
+   [
+    "/32",
+    "255.255.255.255",
+    "1",
+    "1 (une seule machine)"
+   ]
+  ],
+  "note": "Adresses = 2 puissance (32 − préfixe). Hôtes = adresses − 2 (réseau et diffusion).",
+  "cours": [
+   "m03",
+   "m14",
+   "m21",
+   "res-02",
+   "cp4-01",
+   "m20"
+  ]
+ },
+ "adresses": {
+  "titre": "Adresses IPv4 particulières",
+  "sous_titre": "Les reconnaître au premier coup d'œil",
+  "couleur": "#7c3aed",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Privée",
+    "v": "10.0.0.0/8",
+    "d": "Grandes entreprises"
+   },
+   {
+    "t": "Privée",
+    "v": "172.16.0.0/12",
+    "d": "De 172.16 à 172.31"
+   },
+   {
+    "t": "Privée",
+    "v": "192.168.0.0/16",
+    "d": "Box, PME, labos"
+   },
+   {
+    "t": "Boucle locale",
+    "v": "127.0.0.1",
+    "d": "La machine elle-même"
+   },
+   {
+    "t": "APIPA",
+    "v": "169.254.x.x",
+    "d": "Aucun DHCP n'a répondu"
+   },
+   {
+    "t": "Route par défaut",
+    "v": "0.0.0.0/0",
+    "d": "« Toutes destinations »"
+   },
+   {
+    "t": "Diffusion",
+    "v": "255.255.255.255",
+    "d": "Tout le réseau local"
+   },
+   {
+    "t": "Multicast",
+    "v": "224.0.0.0/4",
+    "d": "Un groupe de machines"
+   }
+  ],
+  "note": "Les adresses privées ne circulent pas sur Internet : le NAT les traduit.",
+  "cours": [
+   "m03",
+   "res-02",
+   "cp4-01",
+   "cp1-02",
+   "m11"
+  ]
+ },
+ "osi": {
+  "titre": "Le modèle OSI en 7 couches",
+  "sous_titre": "De haut en bas : de l'application au câble",
+  "couleur": "#b45309",
+  "type": "tableau",
+  "colonnes": [
+   "Couche",
+   "Nom",
+   "Exemples",
+   "Équipement"
+  ],
+  "lignes": [
+   [
+    "7",
+    "Application",
+    "HTTP, DNS, SMTP, SSH",
+    "Serveur, pare-feu applicatif"
+   ],
+   [
+    "6",
+    "Présentation",
+    "Chiffrement, encodage (TLS)",
+    "—"
+   ],
+   [
+    "5",
+    "Session",
+    "Ouverture et maintien des échanges",
+    "—"
+   ],
+   [
+    "4",
+    "Transport",
+    "TCP, UDP · ports",
+    "Pare-feu"
+   ],
+   [
+    "3",
+    "Réseau",
+    "IP, ICMP · adresses IP",
+    "Routeur"
+   ],
+   [
+    "2",
+    "Liaison",
+    "Ethernet, Wi-Fi · adresses MAC",
+    "Switch"
+   ],
+   [
+    "1",
+    "Physique",
+    "Câble, fibre, ondes",
+    "Câbles, répéteur"
+   ]
+  ],
+  "note": "En panne, on remonte les couches : câble, adresse, passerelle, DNS, service.",
+  "cours": [
+   "m03",
+   "res-01",
+   "cp4-04",
+   "cp1-02"
+  ]
+ },
+ "evenements": {
+  "titre": "Événements Windows à connaître",
+  "sous_titre": "Journal Sécurité de l'Observateur d'événements",
+  "couleur": "#be123c",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "4624",
+    "v": "Connexion réussie",
+    "d": "Qui s'est connecté, d'où"
+   },
+   {
+    "t": "4625",
+    "v": "Échec de connexion",
+    "d": "Mauvais mot de passe"
+   },
+   {
+    "t": "4634",
+    "v": "Déconnexion",
+    "d": "Fin de session"
+   },
+   {
+    "t": "4672",
+    "v": "Droits spéciaux",
+    "d": "Connexion d'un administrateur"
+   },
+   {
+    "t": "4720",
+    "v": "Compte créé",
+    "d": "Nouvel utilisateur"
+   },
+   {
+    "t": "4726",
+    "v": "Compte supprimé",
+    "d": "Utilisateur effacé"
+   },
+   {
+    "t": "4728 · 4732",
+    "v": "Ajout à un groupe",
+    "d": "Groupe de sécurité global · local"
+   },
+   {
+    "t": "4740",
+    "v": "Compte verrouillé",
+    "d": "Trop d'échecs"
+   },
+   {
+    "t": "4767",
+    "v": "Compte déverrouillé",
+    "d": "Action du support"
+   },
+   {
+    "t": "1102",
+    "v": "Journal effacé",
+    "d": "Alerte : traces supprimées"
+   }
+  ],
+  "note": "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625}",
+  "cours": [
+   "m04",
+   "m08",
+   "m16",
+   "m19",
+   "ad-01",
+   "sec-02",
+   "cp2-05"
+  ]
+ },
+ "ad": {
+  "titre": "Active Directory en un coup d'œil",
+  "sous_titre": "Les mots qui reviennent tout le temps",
+  "couleur": "#1e40af",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Forêt",
+    "v": "Le tout",
+    "d": "Un ou plusieurs domaines"
+   },
+   {
+    "t": "Domaine",
+    "v": "ad-lab.test",
+    "d": "Comptes et règles communs"
+   },
+   {
+    "t": "OU",
+    "v": "Dossier",
+    "d": "Ranger et cibler les GPO"
+   },
+   {
+    "t": "Groupe global",
+    "v": "GG_",
+    "d": "Les personnes par métier"
+   },
+   {
+    "t": "Groupe local",
+    "v": "DL_",
+    "d": "Les droits sur une ressource"
+   },
+   {
+    "t": "AGDLP",
+    "v": "A→G→DL→P",
+    "d": "Comptes, globaux, locaux, permissions"
+   },
+   {
+    "t": "GPO",
+    "v": "LSDOU",
+    "d": "Local, Site, Domaine, OU"
+   },
+   {
+    "t": "FSMO",
+    "v": "5 rôles",
+    "d": "Schéma, noms, RID, PDC, infrastructure"
+   },
+   {
+    "t": "Kerberos",
+    "v": "Tickets",
+    "d": "Authentification unique"
+   },
+   {
+    "t": "DNS",
+    "v": "Obligatoire",
+    "d": "Les postes trouvent le DC par lui"
+   }
+  ],
+  "note": "Règle d'or : le DNS des postes = le contrôleur de domaine.",
+  "cours": [
+   "m04",
+   "m21",
+   "ad-01",
+   "ad-02",
+   "cp2-01",
+   "cp2-02",
+   "cp2-05",
+   "m13"
+  ]
+ },
+ "chmod": {
+  "titre": "Les droits Linux",
+  "sous_titre": "Lire un rwxr-x--- et écrire un chmod",
+  "couleur": "#15803d",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "r = 4",
+    "v": "Lire",
+    "d": "Voir le contenu"
+   },
+   {
+    "t": "w = 2",
+    "v": "Écrire",
+    "d": "Modifier, supprimer"
+   },
+   {
+    "t": "x = 1",
+    "v": "Exécuter",
+    "d": "Lancer, entrer dans un dossier"
+   },
+   {
+    "t": "755",
+    "v": "rwxr-xr-x",
+    "d": "Scripts, dossiers publics"
+   },
+   {
+    "t": "644",
+    "v": "rw-r--r--",
+    "d": "Fichiers ordinaires"
+   },
+   {
+    "t": "700",
+    "v": "rwx------",
+    "d": "Privé au propriétaire"
+   },
+   {
+    "t": "2770",
+    "v": "rwxrws---",
+    "d": "Dossier d'équipe (hérite du groupe)"
+   },
+   {
+    "t": "1777",
+    "v": "rwxrwxrwt",
+    "d": "Comme /tmp (sticky bit)"
+   }
+  ],
+  "note": "Ordre : propriétaire · groupe · autres. chown change le propriétaire.",
+  "cours": [
+   "m05",
+   "lin-01",
+   "cp3-02",
+   "m22",
+   "cp3-01"
+  ]
+ },
+ "linux": {
+  "titre": "Commandes Linux du quotidien",
+  "sous_titre": "Se déplacer, lire, gérer",
+  "couleur": "#0369a1",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "ls -l",
+    "v": "Lister",
+    "d": "Avec droits et tailles"
+   },
+   {
+    "t": "cd /etc",
+    "v": "Se déplacer",
+    "d": "Changer de dossier"
+   },
+   {
+    "t": "pwd",
+    "v": "Où suis-je ?",
+    "d": "Dossier courant"
+   },
+   {
+    "t": "cp · mv · rm",
+    "v": "Copier · déplacer · supprimer",
+    "d": "rm est définitif"
+   },
+   {
+    "t": "cat · less · tail -f",
+    "v": "Lire",
+    "d": "tail -f suit un journal"
+   },
+   {
+    "t": "grep motif fichier",
+    "v": "Chercher",
+    "d": "Un texte dans un fichier"
+   },
+   {
+    "t": "find / -name x",
+    "v": "Trouver",
+    "d": "Un fichier par son nom"
+   },
+   {
+    "t": "sudo commande",
+    "v": "Administrateur",
+    "d": "Action tracée"
+   },
+   {
+    "t": "apt install",
+    "v": "Installer",
+    "d": "Un paquet Debian"
+   },
+   {
+    "t": "systemctl status",
+    "v": "Services",
+    "d": "start, stop, enable"
+   },
+   {
+    "t": "journalctl -u svc",
+    "v": "Journaux",
+    "d": "D'un service"
+   },
+   {
+    "t": "df -h · free -h",
+    "v": "Disque · mémoire",
+    "d": "Espace et RAM"
+   },
+   {
+    "t": "ip -br a",
+    "v": "Adresses",
+    "d": "Remplace ifconfig"
+   },
+   {
+    "t": "ss -tulpn",
+    "v": "Ports",
+    "d": "Qui écoute sur quoi"
+   },
+   {
+    "t": "ps aux · top",
+    "v": "Processus",
+    "d": "kill PID pour arrêter"
+   }
+  ],
+  "note": "man commande : le manuel de chaque commande.",
+  "cours": [
+   "m05",
+   "m06",
+   "lin-01",
+   "lin-02",
+   "cp3-01",
+   "m13"
+  ]
+ },
+ "systemd": {
+  "titre": "systemctl : gérer les services",
+  "sous_titre": "Démarrer maintenant ≠ démarrer au boot",
+  "couleur": "#4338ca",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "start",
+    "v": "Démarrer",
+    "d": "Maintenant seulement"
+   },
+   {
+    "t": "stop",
+    "v": "Arrêter",
+    "d": "Maintenant seulement"
+   },
+   {
+    "t": "restart",
+    "v": "Redémarrer",
+    "d": "Coupe puis relance"
+   },
+   {
+    "t": "reload",
+    "v": "Recharger",
+    "d": "Relit la configuration sans couper"
+   },
+   {
+    "t": "enable",
+    "v": "Au démarrage",
+    "d": "--now : et tout de suite"
+   },
+   {
+    "t": "disable",
+    "v": "Plus au démarrage",
+    "d": "Le service reste installé"
+   },
+   {
+    "t": "status",
+    "v": "État",
+    "d": "Actif ? dernières lignes de journal"
+   },
+   {
+    "t": "--failed",
+    "v": "En échec",
+    "d": "Tous les services cassés"
+   },
+   {
+    "t": "daemon-reload",
+    "v": "Relire les unités",
+    "d": "Après modification d'un .service"
+   }
+  ],
+  "note": "Journaux d'un service : journalctl -u nom -f",
+  "cours": [
+   "m05",
+   "m13",
+   "m06",
+   "lin-02",
+   "m22"
+  ]
+ },
+ "cron": {
+  "titre": "Planifier avec cron",
+  "sous_titre": "Cinq champs, puis la commande",
+  "couleur": "#a16207",
+  "type": "tableau",
+  "colonnes": [
+   "Exemple",
+   "Signification"
+  ],
+  "lignes": [
+   [
+    "m h jm mois js",
+    "minute · heure · jour du mois · mois · jour de semaine"
+   ],
+   [
+    "*/10 * * * *",
+    "Toutes les 10 minutes"
+   ],
+   [
+    "0 2 * * *",
+    "Chaque nuit à 2 h"
+   ],
+   [
+    "30 7 * * 1-5",
+    "Du lundi au vendredi à 7 h 30"
+   ],
+   [
+    "0 1 1 * *",
+    "Le 1er de chaque mois à 1 h"
+   ],
+   [
+    "@reboot",
+    "À chaque démarrage"
+   ]
+  ],
+  "note": "crontab -e pour éditer · chemins absolus · rediriger la sortie vers un journal.",
+  "cours": [
+   "m06",
+   "m07",
+   "cp6-02",
+   "cp6-03",
+   "aut-01"
+  ]
+ },
+ "dns": {
+  "titre": "Les enregistrements DNS",
+  "sous_titre": "Ce que contient une zone",
+  "couleur": "#047857",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "A",
+    "v": "Nom → IPv4",
+    "d": "srv → 192.168.10.30"
+   },
+   {
+    "t": "AAAA",
+    "v": "Nom → IPv6",
+    "d": "Même chose en IPv6"
+   },
+   {
+    "t": "CNAME",
+    "v": "Alias",
+    "d": "www → srv"
+   },
+   {
+    "t": "MX",
+    "v": "Messagerie",
+    "d": "Serveur qui reçoit les e-mails"
+   },
+   {
+    "t": "NS",
+    "v": "Serveur de noms",
+    "d": "Qui fait autorité sur la zone"
+   },
+   {
+    "t": "SOA",
+    "v": "Identité de la zone",
+    "d": "Numéro de série, durées"
+   },
+   {
+    "t": "PTR",
+    "v": "IP → nom",
+    "d": "Zone inverse"
+   },
+   {
+    "t": "SRV",
+    "v": "Service",
+    "d": "Trouver les contrôleurs de domaine"
+   },
+   {
+    "t": "TXT",
+    "v": "Texte",
+    "d": "SPF, DKIM, vérifications"
+   }
+  ],
+  "note": "Tester : nslookup nom serveur · Resolve-DnsName · dig",
+  "cours": [
+   "m06",
+   "res-05",
+   "cp2-04",
+   "m03",
+   "m21"
+  ]
+ },
+ "dhcp": {
+  "titre": "Le DHCP en 4 étapes",
+  "sous_titre": "DORA et ce que reçoit le poste",
+  "couleur": "#0e7490",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "D",
+    "v": "Discover",
+    "d": "Le poste crie : « une adresse ? »"
+   },
+   {
+    "t": "O",
+    "v": "Offer",
+    "d": "Le serveur propose une adresse"
+   },
+   {
+    "t": "R",
+    "v": "Request",
+    "d": "Le poste accepte"
+   },
+   {
+    "t": "A",
+    "v": "Acknowledge",
+    "d": "Le serveur confirme le bail"
+   },
+   {
+    "t": "Reçu",
+    "v": "IP + masque",
+    "d": "Son adresse dans le réseau"
+   },
+   {
+    "t": "Reçu",
+    "v": "Passerelle",
+    "d": "Pour sortir du réseau"
+   },
+   {
+    "t": "Reçu",
+    "v": "DNS",
+    "d": "Pour traduire les noms"
+   },
+   {
+    "t": "Relais",
+    "v": "ip helper-address",
+    "d": "DHCP central pour plusieurs VLAN"
+   }
+  ],
+  "note": "Adresse 169.254.x.x = aucun DHCP n'a répondu.",
+  "cours": [
+   "m06",
+   "m11",
+   "m14",
+   "res-02",
+   "cp2-04",
+   "m21"
+  ]
+ },
+ "sauvegarde": {
+  "titre": "Sauvegarder sans se tromper",
+  "sous_titre": "Règle 3-2-1 et vocabulaire",
+  "couleur": "#9a3412",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "3",
+    "v": "copies",
+    "d": "Les données + 2 sauvegardes"
+   },
+   {
+    "t": "2",
+    "v": "supports",
+    "d": "Différents (disque, NAS, cloud)"
+   },
+   {
+    "t": "1",
+    "v": "hors site",
+    "d": "Survit à l'incendie et au vol"
+   },
+   {
+    "t": "+1",
+    "v": "hors ligne / immuable",
+    "d": "Contre les rançongiciels"
+   },
+   {
+    "t": "Complète",
+    "v": "Tout",
+    "d": "Simple, lourde"
+   },
+   {
+    "t": "Incrémentielle",
+    "v": "Depuis la dernière",
+    "d": "Légère, restauration plus longue"
+   },
+   {
+    "t": "Différentielle",
+    "v": "Depuis la complète",
+    "d": "Compromis"
+   },
+   {
+    "t": "RPO",
+    "v": "Perte max",
+    "d": "Combien de données on accepte de perdre"
+   },
+   {
+    "t": "RTO",
+    "v": "Arrêt max",
+    "d": "Combien de temps pour redémarrer"
+   },
+   {
+    "t": "Test",
+    "v": "Restaurer",
+    "d": "Une sauvegarde non testée ne vaut rien"
+   }
+  ],
+  "note": "Un snapshot n'est pas une sauvegarde.",
+  "cours": [
+   "m07",
+   "m12",
+   "m18",
+   "m19",
+   "m23",
+   "sav-01",
+   "cp8-01",
+   "cp8-02",
+   "sto-01"
+  ]
+ },
+ "raid": {
+  "titre": "Les niveaux de RAID",
+  "sous_titre": "Performance, capacité, tolérance de panne",
+  "couleur": "#334155",
+  "type": "tableau",
+  "colonnes": [
+   "RAID",
+   "Disques min.",
+   "Panne tolérée",
+   "Usage"
+  ],
+  "lignes": [
+   [
+    "0",
+    "2",
+    "Aucune",
+    "Vitesse, pas de sécurité"
+   ],
+   [
+    "1",
+    "2",
+    "1 disque",
+    "Miroir : système, petits serveurs"
+   ],
+   [
+    "5",
+    "3",
+    "1 disque",
+    "Bon compromis, reconstruction lente"
+   ],
+   [
+    "6",
+    "4",
+    "2 disques",
+    "Gros volumes, NAS"
+   ],
+   [
+    "10",
+    "4",
+    "1 par miroir",
+    "Bases de données, performance + sécurité"
+   ]
+  ],
+  "note": "Le RAID protège d'une panne de disque, pas d'une suppression : ce n'est pas une sauvegarde.",
+  "cours": [
+   "sto-01",
+   "mat-01",
+   "m18",
+   "srv-01"
+  ]
+ },
+ "cisco": {
+  "titre": "La CLI Cisco",
+  "sous_titre": "Modes et commandes de base",
+  "couleur": "#0f172a",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "R1>",
+    "v": "Mode utilisateur",
+    "d": "Consulter seulement"
+   },
+   {
+    "t": "R1#",
+    "v": "Mode privilégié",
+    "d": "enable · show, copy"
+   },
+   {
+    "t": "R1(config)#",
+    "v": "Configuration",
+    "d": "configure terminal"
+   },
+   {
+    "t": "R1(config-if)#",
+    "v": "Interface",
+    "d": "interface g0/0"
+   },
+   {
+    "t": "no shutdown",
+    "v": "Allumer",
+    "d": "Les ports de routeur sont éteints"
+   },
+   {
+    "t": "show ip int brief",
+    "v": "État des interfaces",
+    "d": "up/up = OK"
+   },
+   {
+    "t": "show ip route",
+    "v": "Routes",
+    "d": "C connecté, S statique, O OSPF"
+   },
+   {
+    "t": "show vlan brief",
+    "v": "VLAN",
+    "d": "Ports par VLAN"
+   },
+   {
+    "t": "copy run start",
+    "v": "Enregistrer",
+    "d": "Sinon tout est perdu au redémarrage"
+   },
+   {
+    "t": "?",
+    "v": "Aide",
+    "d": "Liste des commandes possibles"
+   }
+  ],
+  "note": "Tabulation = complétion. do show … depuis le mode configuration.",
+  "cours": [
+   "m03",
+   "m11",
+   "m14",
+   "cp4-02",
+   "res-03",
+   "res-04"
+  ]
+ },
+ "wifi": {
+  "titre": "La sécurité Wi-Fi",
+  "sous_titre": "Du plus faible au plus sûr",
+  "couleur": "#6d28d9",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Ouvert",
+    "v": "Aucune",
+    "d": "Tout passe en clair"
+   },
+   {
+    "t": "WEP",
+    "v": "Cassé",
+    "d": "À ne plus jamais utiliser"
+   },
+   {
+    "t": "WPA",
+    "v": "Obsolète",
+    "d": "À remplacer"
+   },
+   {
+    "t": "WPA2-Personnel",
+    "v": "Clé partagée",
+    "d": "Domicile, petites structures"
+   },
+   {
+    "t": "WPA2-Entreprise",
+    "v": "802.1X + RADIUS",
+    "d": "Un compte par personne"
+   },
+   {
+    "t": "WPA3",
+    "v": "Recommandé",
+    "d": "Protège mieux les mots de passe"
+   }
+  ],
+  "note": "En entreprise : un SSID invités isolé et un SSID interne en mode Entreprise.",
+  "cours": [
+   "m14",
+   "res-03",
+   "cp4-03"
+  ]
+ },
+ "http": {
+  "titre": "Codes de réponse HTTP",
+  "sous_titre": "Ce que dit le serveur web",
+  "couleur": "#c2410c",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "200",
+    "v": "OK",
+    "d": "Tout va bien"
+   },
+   {
+    "t": "301 · 302",
+    "v": "Redirection",
+    "d": "Définitive · temporaire"
+   },
+   {
+    "t": "401",
+    "v": "Non authentifié",
+    "d": "Il faut se connecter"
+   },
+   {
+    "t": "403",
+    "v": "Interdit",
+    "d": "Connecté mais pas autorisé"
+   },
+   {
+    "t": "404",
+    "v": "Introuvable",
+    "d": "Mauvaise adresse"
+   },
+   {
+    "t": "500",
+    "v": "Erreur serveur",
+    "d": "Voir les journaux de l'application"
+   },
+   {
+    "t": "502 · 503",
+    "v": "Indisponible",
+    "d": "Service arrêté ou surchargé"
+   }
+  ],
+  "note": "Tester : curl -I https://site · journaux : /var/log/apache2/",
+  "cours": [
+   "dev-01",
+   "cp3-04",
+   "m02",
+   "cp7-03"
+  ]
+ },
+ "support": {
+  "titre": "Le support utilisateur",
+  "sous_titre": "Niveaux, ticket et bons réflexes",
+  "couleur": "#0d9488",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "N1",
+    "v": "Accueil",
+    "d": "Qualifie, résout le simple"
+   },
+   {
+    "t": "N2",
+    "v": "Technicien",
+    "d": "Postes et serveurs en profondeur"
+   },
+   {
+    "t": "N3",
+    "v": "Experts",
+    "d": "Spécialistes, éditeurs"
+   },
+   {
+    "t": "Incident",
+    "v": "Panne",
+    "d": "Rétablir le service"
+   },
+   {
+    "t": "Demande",
+    "v": "Besoin",
+    "d": "Compte, logiciel, accès"
+   },
+   {
+    "t": "Problème",
+    "v": "Cause",
+    "d": "Qui provoque des incidents répétés"
+   },
+   {
+    "t": "Ticket",
+    "v": "Mémoire",
+    "d": "Tout ce qui est fait y est noté"
+   },
+   {
+    "t": "Clôture",
+    "v": "Validée",
+    "d": "Par l'utilisateur"
+   }
+  ],
+  "note": "Reformuler, diagnostiquer, agir, vérifier, documenter.",
+  "cours": [
+   "m01",
+   "m02",
+   "sup-01",
+   "cp1-01",
+   "glpi-01",
+   "cp1-03"
+  ]
+ },
+ "securite": {
+  "titre": "Hygiène de sécurité",
+  "sous_titre": "Les gestes qui bloquent la plupart des attaques",
+  "couleur": "#b91c1c",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Mises à jour",
+    "v": "Correctifs",
+    "d": "Chaque mois, par anneaux"
+   },
+   {
+    "t": "MFA",
+    "v": "2 facteurs",
+    "d": "Le mot de passe ne suffit plus"
+   },
+   {
+    "t": "Mots de passe",
+    "v": "Longs et uniques",
+    "d": "Gestionnaire de mots de passe"
+   },
+   {
+    "t": "Moindre privilège",
+    "v": "Juste le nécessaire",
+    "d": "Pas d'admin au quotidien"
+   },
+   {
+    "t": "Sauvegardes",
+    "v": "Hors ligne",
+    "d": "Testées régulièrement"
+   },
+   {
+    "t": "Pare-feu",
+    "v": "Refus par défaut",
+    "d": "N'ouvrir que l'utile"
+   },
+   {
+    "t": "Journaux",
+    "v": "Centralisés",
+    "d": "Pour voir et comprendre"
+   },
+   {
+    "t": "Sensibilisation",
+    "v": "Hameçonnage",
+    "d": "Vérifier avant de cliquer"
+   }
+  ],
+  "note": "Référence : guide d'hygiène informatique de l'ANSSI.",
+  "cours": [
+   "m08",
+   "m16",
+   "m19",
+   "sec-01",
+   "sec-02",
+   "cp1-04"
+  ]
+ },
+ "virtualisation": {
+  "titre": "Virtualisation : les repères",
+  "sous_titre": "Hyperviseurs, VM et conteneurs",
+  "couleur": "#1d4ed8",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Type 1",
+    "v": "Sur le matériel",
+    "d": "ESXi, Proxmox, Hyper-V"
+   },
+   {
+    "t": "Type 2",
+    "v": "Sur un système",
+    "d": "VMware Workstation, VirtualBox"
+   },
+   {
+    "t": "VM",
+    "v": "Ordinateur complet",
+    "d": "Son propre système"
+   },
+   {
+    "t": "Conteneur",
+    "v": "Partage le noyau",
+    "d": "Léger, démarre en secondes"
+   },
+   {
+    "t": "Snapshot",
+    "v": "Point de retour",
+    "d": "Pas une sauvegarde"
+   },
+   {
+    "t": "Disque thin",
+    "v": "Grossit à l'usage",
+    "d": "Surveiller l'espace"
+   },
+   {
+    "t": "Modèle",
+    "v": "Image de base",
+    "d": "Pour cloner vite"
+   },
+   {
+    "t": "Proxmox",
+    "v": "https://IP:8006",
+    "d": "Interface web"
+   }
+  ],
+  "note": "Activer Intel VT-x / AMD-V dans le BIOS pour virtualiser.",
+  "cours": [
+   "m09",
+   "m23",
+   "vir-01",
+   "cp5-01",
+   "cp5-02",
+   "dvo-01"
+  ]
+ },
+ "powershell": {
+  "titre": "PowerShell : l'essentiel",
+  "sous_titre": "Verbe-Nom, objets et pipeline",
+  "couleur": "#1e3a8a",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Get-Help x",
+    "v": "Aide",
+    "d": "-Examples pour des exemples"
+   },
+   {
+    "t": "Get-Command *dns*",
+    "v": "Trouver",
+    "d": "Une commande par mot-clé"
+   },
+   {
+    "t": "|",
+    "v": "Pipeline",
+    "d": "Passe les objets à la suite"
+   },
+   {
+    "t": "Where-Object",
+    "v": "Filtrer",
+    "d": "{ $_.Status -eq 'Running' }"
+   },
+   {
+    "t": "Select-Object",
+    "v": "Colonnes",
+    "d": "Name, Status"
+   },
+   {
+    "t": "Sort-Object",
+    "v": "Trier",
+    "d": "-Descending"
+   },
+   {
+    "t": "Export-Csv",
+    "v": "Exporter",
+    "d": "-NoTypeInformation"
+   },
+   {
+    "t": "-WhatIf",
+    "v": "Simuler",
+    "d": "Voir sans rien changer"
+   },
+   {
+    "t": "$var = …",
+    "v": "Variable",
+    "d": "Garder un résultat"
+   },
+   {
+    "t": "foreach",
+    "v": "Boucle",
+    "d": "Traiter une liste"
+   }
+  ],
+  "note": "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser pour lancer ses scripts.",
+  "cours": [
+   "m10",
+   "cp6-01",
+   "aut-01",
+   "m13",
+   "m20"
+  ]
+ },
+ "windows": {
+  "titre": "Dépanner un poste Windows",
+  "sous_titre": "Les outils et commandes du technicien",
+  "couleur": "#0369a1",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "ipconfig /all",
+    "v": "Réseau",
+    "d": "Adresse, passerelle, DNS"
+   },
+   {
+    "t": "ping · tracert",
+    "v": "Connexion",
+    "d": "Joindre une machine, voir le chemin"
+   },
+   {
+    "t": "nslookup",
+    "v": "Noms",
+    "d": "Le DNS répond-il ?"
+   },
+   {
+    "t": "sfc /scannow",
+    "v": "Fichiers système",
+    "d": "Répare les fichiers corrompus"
+   },
+   {
+    "t": "DISM /RestoreHealth",
+    "v": "Image Windows",
+    "d": "Avant sfc si ça échoue"
+   },
+   {
+    "t": "eventvwr",
+    "v": "Journaux",
+    "d": "Erreurs système et applications"
+   },
+   {
+    "t": "taskmgr",
+    "v": "Gestionnaire des tâches",
+    "d": "Processus, démarrage, performances"
+   },
+   {
+    "t": "msconfig · services.msc",
+    "v": "Démarrage",
+    "d": "Services et programmes lancés"
+   },
+   {
+    "t": "gpresult /r",
+    "v": "GPO",
+    "d": "Stratégies appliquées"
+   },
+   {
+    "t": "winver",
+    "v": "Version",
+    "d": "Édition et build de Windows"
+   }
+  ],
+  "note": "Méthode : reproduire, isoler, corriger, vérifier, documenter.",
+  "cours": [
+   "win-01",
+   "win-02",
+   "cp1-02",
+   "m15"
+  ]
+ },
+ "partages": {
+  "titre": "Partages et droits",
+  "sous_titre": "Droits de partage + droits NTFS",
+  "couleur": "#7c2d12",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Partage",
+    "v": "Par le réseau",
+    "d": "Lecture · Modifier · Contrôle total"
+   },
+   {
+    "t": "NTFS",
+    "v": "Sur le disque",
+    "d": "Plus fin : lecture, écriture, modification…"
+   },
+   {
+    "t": "Règle",
+    "v": "Le plus restrictif",
+    "d": "Des deux droits l'emporte"
+   },
+   {
+    "t": "Bonne pratique",
+    "v": "Partage large",
+    "d": "Utilisateurs authentifiés, et filtrer en NTFS"
+   },
+   {
+    "t": "AGDLP",
+    "v": "Groupes",
+    "d": "Jamais de droit à une personne"
+   },
+   {
+    "t": "Héritage",
+    "v": "Du dossier parent",
+    "d": "Le couper avec prudence"
+   },
+   {
+    "t": "SMB",
+    "v": "445/TCP",
+    "d": "Windows, Samba sous Linux"
+   },
+   {
+    "t": "NFS",
+    "v": "2049/TCP",
+    "d": "Partages Linux/Unix"
+   }
+  ],
+  "note": "Vérifier : Get-SmbShareAccess · icacls · testparm (Samba).",
+  "cours": [
+   "cp2-03",
+   "srv-02",
+   "cp3-03",
+   "m20"
+  ]
+ },
+ "vpn": {
+  "titre": "Les VPN",
+  "sous_titre": "Relier en sécurité à travers Internet",
+  "couleur": "#1d4ed8",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Site à site",
+    "v": "Entre deux réseaux",
+    "d": "Agence ↔ siège, permanent"
+   },
+   {
+    "t": "Nomade",
+    "v": "Poste → entreprise",
+    "d": "Télétravail, à la demande"
+   },
+   {
+    "t": "IPsec",
+    "v": "Couche réseau",
+    "d": "Très utilisé en site à site"
+   },
+   {
+    "t": "OpenVPN",
+    "v": "TLS",
+    "d": "Libre, intégré à pfSense"
+   },
+   {
+    "t": "WireGuard",
+    "v": "Moderne",
+    "d": "Simple et rapide"
+   },
+   {
+    "t": "MFA",
+    "v": "Obligatoire",
+    "d": "Pour les accès nomades"
+   },
+   {
+    "t": "Split tunnel",
+    "v": "Partiel",
+    "d": "Seul le trafic d'entreprise passe dans le VPN"
+   },
+   {
+    "t": "Filtrage",
+    "v": "Toujours",
+    "d": "Un VPN n'ouvre pas tout le réseau"
+   }
+  ],
+  "note": "Un VPN chiffre le transport ; le pare-feu décide toujours de ce qui est autorisé.",
+  "cours": [
+   "cp7-02",
+   "m11",
+   "m16"
+  ]
+ },
+ "deploiement": {
+  "titre": "Déployer des postes",
+  "sous_titre": "De l'image au poste prêt",
+  "couleur": "#4d7c0f",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "1. Modèle",
+    "v": "Poste de référence",
+    "d": "Logiciels communs installés"
+   },
+   {
+    "t": "2. Sysprep",
+    "v": "/generalize",
+    "d": "Retire l'identité unique"
+   },
+   {
+    "t": "3. Capture",
+    "v": "Image .wim",
+    "d": "Le modèle devient une image"
+   },
+   {
+    "t": "4. PXE",
+    "v": "Démarrage réseau",
+    "d": "Le poste neuf démarre sans clé USB"
+   },
+   {
+    "t": "5. Installation",
+    "v": "Fichier de réponse",
+    "d": "Aucune question posée"
+   },
+   {
+    "t": "6. Domaine",
+    "v": "Jonction + OU",
+    "d": "Les GPO s'appliquent"
+   },
+   {
+    "t": "Outils",
+    "v": "WDS · Autopilot · ConfigMgr",
+    "d": "MDT est retiré depuis 2026"
+   },
+   {
+    "t": "Contrôle",
+    "v": "Inventaire",
+    "d": "Agent GLPI, BitLocker, mises à jour"
+   }
+  ],
+  "note": "Sans Sysprep, les clones ont la même identité : problèmes dans le domaine.",
+  "cours": [
+   "cp9-01",
+   "m10",
+   "m23",
+   "m19"
+  ]
+ },
+ "sql": {
+  "titre": "SQL : les requêtes de base",
+  "sous_titre": "Lire et modifier une base de données",
+  "couleur": "#0e7490",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "SELECT",
+    "v": "Lire",
+    "d": "SELECT nom FROM postes;"
+   },
+   {
+    "t": "WHERE",
+    "v": "Filtrer",
+    "d": "WHERE ram < 8"
+   },
+   {
+    "t": "ORDER BY",
+    "v": "Trier",
+    "d": "ORDER BY date DESC"
+   },
+   {
+    "t": "INSERT",
+    "v": "Ajouter",
+    "d": "INSERT INTO t VALUES (…)"
+   },
+   {
+    "t": "UPDATE",
+    "v": "Modifier",
+    "d": "Toujours avec un WHERE"
+   },
+   {
+    "t": "DELETE",
+    "v": "Supprimer",
+    "d": "Toujours avec un WHERE"
+   },
+   {
+    "t": "JOIN",
+    "v": "Relier",
+    "d": "Deux tables par une clé"
+   },
+   {
+    "t": "mysqldump",
+    "v": "Sauvegarder",
+    "d": "Exporter une base"
+   }
+  ],
+  "note": "Un UPDATE ou DELETE sans WHERE touche toute la table.",
+  "cours": [
+   "bdd-01",
+   "cp3-04",
+   "m12"
+  ]
+ },
+ "cloud": {
+  "titre": "Les modèles de cloud",
+  "sous_titre": "Qui gère quoi ?",
+  "couleur": "#0284c7",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "IaaS",
+    "v": "Infrastructure",
+    "d": "Tu gères le système (VM Azure, AWS)"
+   },
+   {
+    "t": "PaaS",
+    "v": "Plateforme",
+    "d": "Tu gères l'application"
+   },
+   {
+    "t": "SaaS",
+    "v": "Logiciel",
+    "d": "Tu l'utilises (Microsoft 365)"
+   },
+   {
+    "t": "Public",
+    "v": "Partagé",
+    "d": "Chez un fournisseur"
+   },
+   {
+    "t": "Privé",
+    "v": "Dédié",
+    "d": "Pour une seule organisation"
+   },
+   {
+    "t": "Hybride",
+    "v": "Les deux",
+    "d": "Local + cloud"
+   },
+   {
+    "t": "Entra ID",
+    "v": "Identités cloud",
+    "d": "Comptes Microsoft 365"
+   },
+   {
+    "t": "Responsabilité",
+    "v": "Partagée",
+    "d": "Les données restent à ta charge"
+   }
+  ],
+  "note": "Même dans le cloud : sauvegarde, MFA et droits restent ton travail.",
+  "cours": [
+   "cld-01",
+   "cp9-03",
+   "m01"
+  ]
+ },
+ "licences": {
+  "titre": "Les licences logicielles",
+  "sous_titre": "Rester en règle",
+  "couleur": "#a16207",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "OEM",
+    "v": "Liée au PC",
+    "d": "Meurt avec la machine"
+   },
+   {
+    "t": "Retail (FPP)",
+    "v": "Boîte",
+    "d": "Transférable sur un autre PC"
+   },
+   {
+    "t": "Volume",
+    "v": "Entreprise",
+    "d": "Clé ou activation KMS/MAK"
+   },
+   {
+    "t": "Abonnement",
+    "v": "Par utilisateur",
+    "d": "Microsoft 365"
+   },
+   {
+    "t": "CAL",
+    "v": "Accès client",
+    "d": "Pour se connecter à un serveur Windows"
+   },
+   {
+    "t": "Libre",
+    "v": "Open source",
+    "d": "GPL, MIT… avec leurs obligations"
+   },
+   {
+    "t": "GLPI",
+    "v": "Suivi",
+    "d": "Licences achetées ↔ installées"
+   },
+   {
+    "t": "Audit",
+    "v": "Risque",
+    "d": "Écart = amende ou dépense inutile"
+   }
+  ],
+  "note": "slmgr /dli affiche le type de licence Windows.",
+  "cours": [
+   "cp9-04",
+   "glpi-01",
+   "mat-01"
+  ]
+ },
+ "ansible": {
+  "titre": "Ansible en bref",
+  "sous_titre": "Automatiser sans agent",
+  "couleur": "#b91c1c",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Inventaire",
+    "v": "Les machines",
+    "d": "Regroupées : [linux], [web]"
+   },
+   {
+    "t": "Playbook",
+    "v": "La recette",
+    "d": "Fichier YAML de tâches"
+   },
+   {
+    "t": "Module",
+    "v": "Une action",
+    "d": "apt, user, copy, service…"
+   },
+   {
+    "t": "SSH",
+    "v": "Connexion",
+    "d": "Par clé, sans agent"
+   },
+   {
+    "t": "become",
+    "v": "sudo",
+    "d": "Tâches administrateur"
+   },
+   {
+    "t": "--check",
+    "v": "Simulation",
+    "d": "Voir sans modifier"
+   },
+   {
+    "t": "Idempotence",
+    "v": "changed=0",
+    "d": "Rien ne change si c'est déjà conforme"
+   },
+   {
+    "t": "Variables",
+    "v": "vars/",
+    "d": "Même playbook, données différentes"
+   }
+  ],
+  "note": "ansible -i inventaire.ini linux -m ping pour tester l'accès.",
+  "cours": [
+   "m17",
+   "cp6-03",
+   "dvo-01"
+  ]
+ },
+ "wsus": {
+  "titre": "Gérer les mises à jour",
+  "sous_titre": "WSUS et dépôts Linux",
+  "couleur": "#1e40af",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Patch Tuesday",
+    "v": "2e mardi",
+    "d": "Correctifs mensuels Microsoft"
+   },
+   {
+    "t": "WSUS",
+    "v": "8530/TCP",
+    "d": "Serveur de mises à jour interne"
+   },
+   {
+    "t": "GPO",
+    "v": "Adresse + groupe",
+    "d": "Le poste sait où et dans quel groupe"
+   },
+   {
+    "t": "Anneaux",
+    "v": "Pilotes → production",
+    "d": "On teste avant de généraliser"
+   },
+   {
+    "t": "Échéance",
+    "v": "Date limite",
+    "d": "Installation forcée"
+   },
+   {
+    "t": "Nettoyage",
+    "v": "Régulier",
+    "d": "Sinon le disque déborde"
+   },
+   {
+    "t": "apt update",
+    "v": "Linux",
+    "d": "Rafraîchit la liste des paquets"
+   },
+   {
+    "t": "unattended-upgrades",
+    "v": "Automatique",
+    "d": "Correctifs de sécurité Debian"
+   }
+  ],
+  "note": "Rapport d'état : pourcentage de postes à jour, suivi jusqu'à 100 %.",
+  "cours": [
+   "m15",
+   "cp9-02"
+  ]
+ },
+ "pki": {
+  "titre": "Certificats et PKI",
+  "sous_titre": "Qui garantit qu'un serveur est bien lui ?",
+  "couleur": "#065f46",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Clé privée",
+    "v": "Secrète",
+    "d": "Reste sur le serveur"
+   },
+   {
+    "t": "Clé publique",
+    "v": "Partagée",
+    "d": "Dans le certificat"
+   },
+   {
+    "t": "Certificat",
+    "v": "Carte d'identité",
+    "d": "Nom, clé publique, dates, signature"
+   },
+   {
+    "t": "Autorité (CA)",
+    "v": "Signe",
+    "d": "ADCS en interne, Let's Encrypt public"
+   },
+   {
+    "t": "Chaîne",
+    "v": "Racine → serveur",
+    "d": "La racine doit être de confiance"
+   },
+   {
+    "t": "Expiration",
+    "v": "À surveiller",
+    "d": "Un certificat expiré coupe le service"
+   },
+   {
+    "t": "TLS",
+    "v": "HTTPS, LDAPS",
+    "d": "Chiffre et authentifie"
+   },
+   {
+    "t": "Révocation",
+    "v": "CRL · OCSP",
+    "d": "Annuler un certificat compromis"
+   }
+  ],
+  "note": "openssl x509 -in cert.pem -noout -dates affiche la validité.",
+  "cours": [
+   "cp7-04",
+   "sec-02",
+   "m16"
+  ]
+ }
+}

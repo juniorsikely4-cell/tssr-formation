@@ -855,6 +855,198 @@ async function majProg() {
 }
 if (typeof speechSynthesis !== "undefined") window.addEventListener("hashchange", () => speechSynthesis.cancel());
 
+/* ================================================================== fiches visuelles */
+const FV = { W: 1080, font: "Segoe UI, Roboto, Helvetica, Arial, sans-serif", mono: "Consolas, Menlo, monospace", ink: "#111827", muted: "#4b5563" };
+const xesc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function fvWrap(text, max, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  if (maxLines && lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…"; }
+  return lines;
+}
+const fvText = (x, y, lines, o = {}) => {
+  const size = o.size || 18, lh = o.lh || Math.round(size * 1.3);
+  return `<text x="${x}" y="${y}" font-family="${o.mono ? FV.mono : FV.font}" font-size="${size}" font-weight="${o.weight || 400}" fill="${o.fill || FV.ink}" text-anchor="${o.anchor || "start"}">${
+    [].concat(lines).map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${xesc(l)}</tspan>`).join("")}</text>`;
+};
+function fvCadre(titre, sousTitre, couleur, corps, hCorps, cours) {
+  const W = FV.W, H = 150 + hCorps + 70;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${xesc(titre)}">
+    <style>.sch-node rect,.sch-node ellipse{fill:#f3f4f6;stroke:#111827;stroke-width:1.2}.sch-fw rect,.sch-pt-router rect{fill:#dcfce7;stroke:#15803d}
+    .sch-winsrv rect,.sch-debian rect,.sch-proxmox rect,.sch-pt-server rect{fill:#fffbeb;stroke:#b45309;stroke-width:1.6}.sch-cloud ellipse{fill:#fff;stroke-dasharray:4 3}
+    .sch-t1{font:700 13px ${FV.font};fill:#111827}.sch-t2{font:12px ${FV.mono};fill:#4b5563}.sch-line{stroke:#6b7280;stroke-width:1.6}.sch-line.dash{stroke-dasharray:5 4}.sch-bus{stroke:${couleur};stroke-width:4;stroke-linecap:round}</style>
+    <rect width="${W}" height="${H}" fill="#ffffff"/>
+    <rect x="16" y="16" width="${W - 32}" height="120" rx="22" fill="${couleur}"/>
+    ${fvText(W / 2, 72, titre, { size: 42, weight: 800, fill: "#ffffff", anchor: "middle" })}
+    ${fvText(W / 2, 112, sousTitre, { size: 22, fill: "#ffffff", anchor: "middle" })}
+    <g transform="translate(0,150)">${corps}</g>
+    <line x1="140" y1="${H - 44}" x2="${W - 140}" y2="${H - 44}" stroke="${couleur}" stroke-width="2" opacity=".5"/>
+    ${fvText(W / 2, H - 16, "TSSR Formation · " + cours, { size: 17, fill: FV.muted, anchor: "middle" })}
+  </svg>`;
+}
+/* Grille de cartes : titre (t), valeur (v), description (d) */
+function fvCartes(cartes, couleur) {
+  const cols = cartes.length >= 9 ? 3 : 2, gap = 16, x0 = 30, w = (FV.W - 2 * x0 - gap * (cols - 1)) / cols;
+  const cw = Math.floor(w / (cols === 3 ? 10.5 : 10));
+  const prep = cartes.map((c) => ({ t: fvWrap(c.t, cw - 2, 2), v: fvWrap(c.v, cw, 2), d: fvWrap(c.d, cw + 4, 3) }));
+  let y = 10, out = "";
+  for (let i = 0; i < prep.length; i += cols) {
+    const row = prep.slice(i, i + cols);
+    const h = Math.max(...row.map((p) => 24 + p.t.length * 28 + p.v.length * 24 + p.d.length * 22 + 14));
+    row.forEach((p, j) => {
+      const x = x0 + j * (w + gap);
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${couleur}" fill-opacity=".07" stroke="${couleur}" stroke-opacity=".35"/>
+        <rect x="${x}" y="${y}" width="8" height="${h}" rx="4" fill="${couleur}"/>
+        ${fvText(x + 22, y + 32, p.t, { size: 24, weight: 800, fill: couleur })}
+        ${fvText(x + 22, y + 32 + p.t.length * 28, p.v, { size: 19, weight: 700, lh: 24 })}
+        ${fvText(x + 22, y + 32 + p.t.length * 28 + p.v.length * 24, p.d, { size: 17, fill: FV.muted, lh: 22 })}`;
+    });
+    y += h + gap;
+  }
+  return { svg: out, h: y };
+}
+function fvTableau(colonnes, lignes, couleur) {
+  const x0 = 30, W = FV.W - 60, n = colonnes.length;
+  const poids = colonnes.map((c, i) => Math.max(c.length, ...lignes.map((l) => String(l[i]).length)) + 4);
+  const tot = poids.reduce((a, b) => a + b, 0), larg = poids.map((p) => W * p / tot);
+  const xs = larg.map((_, i) => x0 + larg.slice(0, i).reduce((a, b) => a + b, 0));
+  let y = 10, out = `<rect x="${x0}" y="${y}" width="${W}" height="50" rx="12" fill="${couleur}"/>`;
+  colonnes.forEach((c, i) => { out += fvText(xs[i] + 14, y + 32, c, { size: 19, weight: 700, fill: "#fff" }); });
+  y += 56;
+  lignes.forEach((l, k) => {
+    const cells = l.map((v, i) => fvWrap(v, Math.floor(larg[i] / 10.5), 3));
+    const h = 18 + Math.max(...cells.map((c) => c.length)) * 24;
+    out += `<rect x="${x0}" y="${y}" width="${W}" height="${h}" rx="8" fill="${couleur}" fill-opacity="${k % 2 ? ".04" : ".11"}"/>`;
+    cells.forEach((c, i) => { out += fvText(xs[i] + 14, y + 29, c, { size: 18, weight: i ? 400 : 700, fill: i ? FV.ink : couleur, lh: 24 }); });
+    y += h + 4;
+  });
+  return { svg: out, h: y + 6 };
+}
+function fvNote(note, y, couleur) {
+  if (!note) return { svg: "", h: 0 };
+  const lines = fvWrap(note, 82);
+  const h = 30 + lines.length * 26;
+  return { svg: `<rect x="30" y="${y}" width="${FV.W - 60}" height="${h}" rx="${h / 2 > 30 ? 18 : h / 2}" fill="#0f172a"/>
+    <circle cx="64" cy="${y + h / 2}" r="16" fill="${couleur}"/>${fvText(64, y + h / 2 + 7, "i", { size: 20, weight: 800, fill: "#fff", anchor: "middle" })}
+    ${fvText(96, y + 32, lines, { size: 19, weight: 600, fill: "#ffffff", lh: 26 })}`, h: h + 10 };
+}
+function fvReference(r, cours) {
+  const b = r.type === "tableau" ? fvTableau(r.colonnes, r.lignes, r.couleur) : fvCartes(r.cartes, r.couleur);
+  const n = fvNote(r.note, b.h, r.couleur);
+  return fvCadre(r.titre, r.sous_titre, r.couleur, b.svg + n.svg, b.h + n.h, cours);
+}
+function fvCommandes(c) {
+  const cmds = ((c.extra || {}).fiches || {}).commandes || [], couleur = "#1e3a8a";
+  const cols = 2, gap = 16, w = (FV.W - 60 - gap) / cols, cw = Math.floor(w / 10.5);
+  let y = 10, out = "";
+  for (let i = 0; i < cmds.length; i += cols) {
+    const row = cmds.slice(i, i + cols).map((m) => ({ m, d: fvWrap(m.desc, cw, 2), ex: fvWrap(m.ex, Math.floor((w - 60) / 10), 2) }));
+    const h = Math.max(...row.map((p) => 64 + p.d.length * 22 + p.ex.length * 22 + 26));
+    row.forEach((p, j) => {
+      const x = 30 + j * (w + gap), k = i + j + 1;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+        <circle cx="${x + 34}" cy="${y + 36}" r="20" fill="${["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2"][k % 6]}"/>
+        ${fvText(x + 34, y + 43, String(k), { size: 20, weight: 800, fill: "#fff", anchor: "middle" })}
+        ${fvText(x + 66, y + 44, p.m.cmd, { size: 24, weight: 800, fill: couleur, mono: true })}
+        ${fvText(x + 20, y + 76, p.d, { size: 17, fill: FV.muted, lh: 22 })}
+        <rect x="${x + 16}" y="${y + h - 26 - p.ex.length * 22}" width="${w - 32}" height="${p.ex.length * 22 + 14}" rx="8" fill="#0f172a"/>
+        ${fvText(x + 28, y + h - 26 - p.ex.length * 22 + 22, p.ex.map((l, q) => (q ? "  " : "$ ") + l), { size: 16, fill: "#e2e8f0", mono: true, lh: 22 })}`;
+    });
+    y += h + gap;
+  }
+  return fvCadre("Les commandes clés", c.title, couleur, out, y, c.title);
+}
+function fvSigles(c) {
+  const t = c.terms.filter((x) => x.acronym).slice(0, 12);
+  const g = fvCartes(t.map((x) => ({ t: x.acronym, v: x.name, d: (x.simple || "").length > 110 ? x.simple.slice(0, 107) + "…" : x.simple })), "#0f766e");
+  return fvCadre("Les sigles du cours", "Le nom complet et ce que ça veut dire", "#0f766e", g.svg, g.h, c.title);
+}
+function fvInfra(c) {
+  const lab = (c.extra || {}).labo; if (!lab) return "";
+  const sch = labSchema(lab).match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*>([\s\S]*)<\/svg>/);
+  if (!sch) return "";
+  const [, sw, sh, inner] = sch, scale = (FV.W - 60) / +sw, h = +sh * scale;
+  let out = `<g transform="translate(30,0) scale(${scale})">${inner}</g>`;
+  const rows = (lab.machines || []).map((m) => [m.nom, m.titre, m.ip, m.segment]).concat((lab.appareils || []).map((a) => [a.nom, a.titre, "", ""]));
+  const tb = fvTableau(["Machine", "Système / appareil", "Adresse", "Réseau"].slice(0, lab.machines ? 4 : 2), rows.map((r) => r.slice(0, lab.machines ? 4 : 2)), "#166534");
+  out += `<g transform="translate(0,${h + 10})">${tb.svg}</g>`;
+  const n = fvNote("Objectif : " + lab.objectif, h + 10 + tb.h, "#166534");
+  return fvCadre("L'infrastructure du labo", lab.outil + " · " + lab.duree, "#166534", out + n.svg, h + 10 + tb.h + n.h, c.title);
+}
+function fvLecon(c) {
+  const p = P(c), x = c.extra || {}, couleur = "#1e40af";
+  const boites = [{ t: "C'est quoi ?", l: [c.summary] }];
+  c.sections.slice(0, 6).forEach((s) => boites.push({ t: s.title, l: [splitEssentiel(s.text)[0]] }));
+  const cm = ((x.fiches || {}).commandes || []).slice(0, 4);
+  if (cm.length) boites.push({ t: "Commandes", l: cm.map((m) => "✓ " + m.ex), mono: true });
+  if (p) boites.push({ t: "Bonnes pratiques", l: p.savoir.slice(0, 5).map((s) => "✓ " + s.replace(/^Je sais /, "")) });
+  const q = (x.quiz || [])[0];
+  if (q) boites.push({ t: "Quiz", l: [q.q, ...q.choix.map((ch, i) => `${"ABC"[i]}. ${ch}`)], rep: `Réponse : ${"ABC"[q.bonne]}` });
+  if (c.objectifs && c.objectifs.length) boites.push({ t: "Résumé", l: c.objectifs.map((o) => "✓ " + o) });
+  const w = (FV.W - 60 - 18) / 2, cw = Math.floor(w / 10), colY = [10, 10];
+  let out = "";
+  boites.forEach((b, i) => {
+    const lignes = b.l.flatMap((l) => fvWrap(l, b.mono ? cw - 4 : cw, 4));
+    const h = 64 + lignes.length * 24 + (b.rep ? 26 : 0) + 10;
+    const col = colY[0] <= colY[1] ? 0 : 1, X = 30 + col * (w + 18), Y = colY[col];
+    const label = `${i + 1}. ${b.t.length > 34 ? b.t.slice(0, 33) + "…" : b.t}`;
+    out += `<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="16" fill="#ffffff" stroke="${couleur}" stroke-width="2"/>
+      <rect x="${X + 14}" y="${Y + 12}" width="${Math.min(w - 28, 30 + label.length * 12.5)}" height="38" rx="12" fill="${couleur}" fill-opacity=".1" stroke="${couleur}" stroke-opacity=".4"/>
+      ${fvText(X + 28, Y + 38, label, { size: 20, weight: 800, fill: couleur })}
+      ${fvText(X + 22, Y + 78, lignes, { size: 17, lh: 24, mono: !!b.mono })}
+      ${b.rep ? fvText(X + w - 22, Y + h - 14, b.rep, { size: 15, weight: 700, fill: "#15803d", anchor: "end" }) : ""}`;
+    colY[col] += h + 16;
+  });
+  return fvCadre(c.module != null ? `Module ${c.module} : l'essentiel` : "L'essentiel du cours", c.title, couleur, out, Math.max(...colY), c.title);
+}
+function fichesDe(c) {
+  const f = (c.extra || {}).fiches || {}, l = [{ id: "lecon", nom: "La leçon", make: () => fvLecon(c) }];
+  if ((c.extra || {}).labo) l.push({ id: "infra", nom: "Le labo", make: () => fvInfra(c) });
+  if ((f.commandes || []).length >= 3) l.push({ id: "commandes", nom: "Commandes", make: () => fvCommandes(c) });
+  if (c.terms.filter((x) => x.acronym).length >= 4) l.push({ id: "sigles", nom: "Sigles", make: () => fvSigles(c) });
+  (f.references || []).forEach((r) => l.push({ id: r.id, nom: r.titre, make: () => fvReference(r, c.title) }));
+  return l;
+}
+function fichesBlock(c) {
+  const l = fichesDe(c);
+  return `<section class="block block-fiches" id="fiches" tabindex="-1"><h2><span aria-hidden="true">🖼️</span> Fiches visuelles</h2>
+    <p class="small muted">Des fiches à regarder, à enregistrer dans ta galerie ou à imprimer. Choisis une fiche :</p>
+    <div class="chips fiche-chips" role="tablist" aria-label="Fiches visuelles">${l.map((f, i) => `<button type="button" role="tab" class="chip" data-fiche="${esc(f.id)}" aria-selected="${i === 0}">${esc(f.nom)}</button>`).join("")}</div>
+    <figure class="fiche-vue" aria-live="polite"></figure>
+    <p class="row"><button type="button" class="btn btn-primary btn-sm" data-fiche-png>Télécharger l'image (PNG)</button></p>
+  </section>`;
+}
+function fichesButton(c) {
+  return `<button type="button" class="btn btn-fiches" data-goto="fiches" aria-label="Aller aux fiches visuelles du cours"><span aria-hidden="true">🖼️</span> Fiches · ${fichesDe(c).length}</button>`;
+}
+async function svgVersPng(svg, nom) {
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const cv = document.createElement("canvas"); cv.width = img.naturalWidth * 2; cv.height = img.naturalHeight * 2;
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/png"));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+  } finally { URL.revokeObjectURL(url); }
+}
+async function bindFiches(main, r) {
+  const sec = main.querySelector(".block-fiches"); if (!sec) return;
+  const c = await Api.chapter(r.arg), l = fichesDe(c), vue = sec.querySelector(".fiche-vue");
+  let cur = l[0];
+  const show = (f) => {
+    cur = f;
+    sec.querySelectorAll("[data-fiche]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.fiche === f.id)));
+    vue.innerHTML = f.make(); vue.dataset.vue = f.id;
+  };
+  sec.querySelectorAll("[data-fiche]").forEach((b) => b.addEventListener("click", () => show(l.find((f) => f.id === b.dataset.fiche))));
+  sec.querySelector("[data-fiche-png]").addEventListener("click", () => svgVersPng(cur.make(), `${c.id}-${cur.id}.png`));
+  show(cur);
+}
+
 function moduleLab(c) {
   const lab = (c.extra || {}).labo;
   if (!lab) return "";
@@ -976,7 +1168,7 @@ async function viewChapter(id) {
   return `
   <article class="chapter">
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="#/cours">← Tous les cours</a></nav>
-    <div class="row">${isModule ? `<span class="badge badge-cp">Module ${c.module}</span>` : ""}${cp ? `<span class="badge badge-cp">CP ${c.cp}</span>` : ""}${domBadge(c.domain)}${!isModule && c.demo ? '<span class="badge badge-demo">Chapitre de démonstration</span>' : ""}${videoButton(c)}</div>
+    <div class="row">${isModule ? `<span class="badge badge-cp">Module ${c.module}</span>` : ""}${cp ? `<span class="badge badge-cp">CP ${c.cp}</span>` : ""}${domBadge(c.domain)}${!isModule && c.demo ? '<span class="badge badge-demo">Chapitre de démonstration</span>' : ""}${videoButton(c)}${fichesButton(c)}</div>
     <h1>${esc(c.title)}</h1>
     ${P(c) ? `<div class="row chapter-prog-row"><span class="small">Ta progression</span><span class="chapter-prog">${progBar(progPct(c), "Progression dans ce module")}</span></div>` : ""}
     ${outilsModule(c)}
@@ -988,6 +1180,7 @@ async function viewChapter(id) {
     ${isModule ? moduleLab(c) : ""}
     ${P(c) ? blocErreurs(P(c)) : ""}
     ${videosBlock(c)}
+    ${fichesBlock(c)}
     ${P(c) ? blocAnalogies(P(c)) + blocAnimations(P(c)) : ""}
     ${c.sections.map((s, i) => {
       const pr = isModule && c.extra && c.extra.pratique ? c.extra.pratique[i] : null;
@@ -1097,6 +1290,7 @@ function bindView(r) {
   }
   main.querySelectorAll("[data-prog]").forEach((cb) => cb.addEventListener("change", () => Prog.set(cb.dataset.prog, cb.checked)));
   bindPedagogie(main, r);
+  if (r.name === "cours" && r.arg) bindFiches(main, r);
   main.querySelectorAll(".quiz:not(.pret-q)").forEach((qz) => qz.querySelectorAll(".quiz-btn").forEach((b) => b.addEventListener("click", () => {
     const ok = b.dataset.choix === qz.dataset.bonne, fb = qz.querySelector(".quiz-fb");
     qz.querySelectorAll(".quiz-btn").forEach((x) => { x.classList.remove("is-ok", "is-ko"); x.setAttribute("aria-pressed", "false"); });

@@ -44,6 +44,7 @@ def load_chapters(con):
     chapters += parcours["modules"]
     attach_videos(chapters, specs)
     attach_pedagogie(chapters, parcours["modules"], specs, pratique)
+    attach_fiches(chapters)
     for i, c in enumerate(chapters):
         con.execute("""INSERT OR REPLACE INTO chapters(id,title,domain,summary,sections,demo,position,cp,objectifs,module,extra)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
@@ -117,6 +118,37 @@ def attach_pedagogie(chapters, modules, specs, pratique):
                 v["partie"] = {"num": i + 1, "titre": m["sections"][i]["title"]}
         ex["pedagogie"] = {k: p[k] for k in PEDA_CLES if not k.startswith("pourquoi") and k != "videos"}
         ex["pedagogie"]["animations"] = [dict(anims[a], id=a) for a in p["animations"]]
+
+
+def attach_fiches(chapters):
+    """Fiches visuelles : fiches de référence choisies pour chaque cours et commandes clés
+    tirées des blocs de commandes du cours (décrites dans data/fiches/commandes.json)."""
+    d = os.path.join(ROOT, "data", "fiches")
+    refs = json.load(open(os.path.join(d, "references.json"), encoding="utf-8"))
+    desc = json.load(open(os.path.join(d, "commandes.json"), encoding="utf-8"))
+    refs.pop("_aide", None)
+    ids = {c["id"] for c in chapters}
+    for k, r in refs.items():
+        for cid in r["cours"]:
+            if cid not in ids:
+                sys.exit(f"Fiche {k} : cours inconnu {cid}")
+    for c in chapters:
+        x = c.setdefault("extra", {})
+        blocs = [s.get("code") for s in c["sections"]] + [p.get("code") for p in x.get("pratique", [])] \
+            + [t.get("code") for t in x.get("travaux", [])]
+        cmds, vus = [], set()
+        for b in blocs:
+            for ligne in (b or "").splitlines():
+                ligne = ligne.strip()
+                mots = ligne.split()
+                if not mots or ligne.startswith("#"):
+                    continue
+                cle = mots[1] if mots[0] == "sudo" and len(mots) > 1 else mots[0]
+                if cle in desc and cle not in vus and not cle.startswith("_"):
+                    vus.add(cle)
+                    cmds.append({"cmd": cle, "desc": desc[cle], "ex": ligne if len(ligne) <= 60 else ligne[:57] + "…"})
+        x["fiches"] = {"references": [dict(r, id=k) for k, r in refs.items() if c["id"] in r["cours"]][:3],
+                       "commandes": cmds[:12]}
 
 
 def attach_videos(chapters, specs):
