@@ -211,7 +211,7 @@ class ApiTests(unittest.TestCase):
 
     def test_cours_detaille_m03(self):
         import glob
-        for f in glob.glob(os.path.join(ROOT, "data", "cours", "m*.json")):
+        for f in [g for g in glob.glob(os.path.join(ROOT, "data", "cours", "*.json")) if not g.endswith("programmes.json")]:
             cid = os.path.basename(f)[:-5]
             st, ch = get_json(self.base + f"/api/chapters/{cid}")
             self.assertEqual(st, 200)

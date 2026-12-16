@@ -1,0 +1,299 @@
+{
+ "module": "cp5-01",
+ "sections": [
+  {
+   "titre": "Créer une VM",
+   "blocs": [
+    {
+     "p": "Créer une machine virtuelle prend deux minutes ; bien la créer évite des heures de dépannage. On choisit le système invité, les ressources, le disque et surtout le réseau, en pensant dès le départ au rôle de la machine et à l'endroit où elle sera stockée."
+    },
+    {
+     "h": "Le dimensionnement"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Machine",
+       "Processeurs",
+       "Mémoire",
+       "Disque"
+      ],
+      "lignes": [
+       [
+        "Contrôleur de domaine (avec interface graphique)",
+        "2 vCPU",
+        "4 Go (2,5 Go au minimum)",
+        "60 Go"
+       ],
+       [
+        "Serveur de fichiers ou WSUS",
+        "2 vCPU",
+        "4 Go",
+        "60 Go et plus selon les données"
+       ],
+       [
+        "Poste Windows 11",
+        "2 vCPU",
+        "4 Go",
+        "64 Go, puce TPM virtuelle obligatoire"
+       ],
+       [
+        "Serveur Linux sans interface",
+        "1 à 2 vCPU",
+        "1 à 2 Go",
+        "20 Go"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Additionnez la mémoire des VM allumées en même temps : elle doit rester sous la mémoire physique de l'hôte, en gardant de la marge pour l'hôte lui-même. Sur un PC de 16 Go, trois VM de 4 Go sont la limite raisonnable."
+    },
+    {
+     "h": "Windows 11 et la puce TPM"
+    },
+    {
+     "p": "Windows 11 refuse de s'installer sans puce TPM 2.0. Dans VMware Workstation, l'ajout d'une puce TPM virtuelle impose de chiffrer au moins les fichiers de la VM qui la portent. On choisit le chiffrement partiel et on range le mot de passe proposé dans son coffre : sans lui, la VM ne redémarre plus."
+    },
+    {
+     "h": "Choisir le réseau"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mode",
+       "Ce que voit la VM",
+       "Usage typique"
+      ],
+      "lignes": [
+       [
+        "NAT",
+        "Un réseau privé, avec Internet via l'adresse de l'hôte",
+        "Un lab qui a besoin d'Internet sans être visible du réseau domestique"
+       ],
+       [
+        "Pont (bridged)",
+        "Le même réseau que l'hôte, comme un PC de plus",
+        "Tester un service depuis d'autres machines physiques"
+       ],
+       [
+        "Hôte seul ou segment isolé",
+        "Uniquement les autres VM du même réseau",
+        "Un lab fermé, derrière un pare-feu virtuel"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "En mode NAT, VMware fournit aussi un DHCP. Si un serveur Windows du lab distribue déjà les adresses, décochez le DHCP de VMware dans l'éditeur de réseau virtuel : deux DHCP sur le même réseau donnent aux clients une mauvaise passerelle ou un mauvais DNS, et la jonction au domaine échoue."
+    },
+    {
+     "h": "Où ranger les VM"
+    },
+    {
+     "p": "Les fichiers d'une VM pèsent des dizaines de gigaoctets et changent à chaque démarrage. On les range sur un disque local rapide, jamais dans un dossier synchronisé avec le cloud (OneDrive, Google Drive, Dropbox) : le service essaierait d'envoyer chaque modification, saturerait l'espace en ligne et la connexion, et pourrait corrompre la VM."
+    },
+    {
+     "retenir": [
+      "Dimensionner selon le rôle, et garder la mémoire totale sous celle de l'hôte.",
+      "Windows 11 : puce TPM virtuelle et mot de passe de chiffrement au coffre.",
+      "NAT, pont ou isolé : le réseau se choisit selon ce que la VM doit voir.",
+      "Jamais de VM dans un dossier synchronisé avec le cloud."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Surveiller",
+   "blocs": [
+    {
+     "p": "Un hôte de virtualisation partage ses ressources entre toutes ses VM. Quand l'une d'elles consomme trop, toutes ralentissent. Surveiller, c'est repérer le goulot d'étranglement avant que les utilisateurs ne le ressentent."
+    },
+    {
+     "h": "Les quatre ressources"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ressource",
+       "Signe de saturation",
+       "Où regarder"
+      ],
+      "lignes": [
+       [
+        "Processeur",
+        "VM lentes même pour des tâches simples, temps de réponse qui s'allongent",
+        "Gestionnaire des tâches de l'hôte, onglet Performances ; graphiques de l'hyperviseur"
+       ],
+       [
+        "Mémoire",
+        "L'hôte écrit sur son disque (pagination), tout ralentit d'un coup",
+        "Mémoire disponible de l'hôte ; mémoire réellement utilisée par chaque VM"
+       ],
+       [
+        "Disque",
+        "Accès très lents, file d'attente élevée ; disque presque plein",
+        "Espace libre du volume qui porte les VM ; Moniteur de ressources"
+       ],
+       [
+        "Réseau",
+        "Transferts lents, pertes de paquets",
+        "Débit des cartes virtuelles et de la carte physique"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "L'espace disque, la ressource qui manque le plus souvent"
+    },
+    {
+     "p": "Un disque virtuel « alloué à la demande » grossit au fil du temps, et chaque instantané ajoute un fichier de différences qui grossit lui aussi. Un volume d'hôte plein peut suspendre brutalement toutes les VM. On garde une marge confortable, au moins 15 à 20 % libres, et on surveille la taille des dossiers de VM."
+    },
+    {
+     "code": {
+      "titre": "Taille des dossiers de VM sur l'hôte (PowerShell)",
+      "code": "Get-ChildItem \"$env:USERPROFILE\\Documents\\Virtual Machines\" -Directory | ForEach-Object {\n  [pscustomobject]@{ VM = $_.Name; Go = [math]::Round((Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum / 1GB, 1) }\n} | Sort-Object Go -Descending\nGet-PSDrive C | Select-Object Used, Free"
+     }
+    },
+    {
+     "h": "À l'intérieur des VM"
+    },
+    {
+     "p": "La surveillance de l'hôte ne suffit pas : chaque serveur invité a ses propres services, journaux et disques. On y applique le même contrôle qu'à un serveur physique : services critiques, journaux des dernières 24 heures, espace libre, dernier redémarrage. En entreprise, un outil de supervision (Zabbix, Centreon, PRTG) interroge hôtes et VM toutes les minutes et alerte au-delà d'un seuil."
+    },
+    {
+     "exemple": {
+      "titre": "Comme un immeuble en colocation",
+      "texte": "Si un colocataire prend des douches d'une heure, les autres n'ont plus d'eau chaude. Le gestionnaire de l'immeuble regarde le compteur général, et pas seulement le robinet de chacun : c'est le rôle de la surveillance de l'hôte."
+     }
+    },
+    {
+     "retenir": [
+      "Quatre ressources partagées : processeur, mémoire, disque, réseau.",
+      "L'espace disque de l'hôte est le premier à manquer : instantanés et disques dynamiques grossissent.",
+      "Garder au moins 15 à 20 % d'espace libre sur le volume des VM.",
+      "Surveiller aussi l'intérieur de chaque VM, comme un serveur physique."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Snapshots et modèles",
+   "blocs": [
+    {
+     "p": "L'instantané (snapshot) est l'outil préféré des labs : on photographie une VM, on teste, et si ça casse on revient en arrière en une minute. Bien utilisé, il fait gagner un temps énorme. Mal compris, il remplit les disques et donne une fausse impression de sécurité."
+    },
+    {
+     "h": "Ce qu'est vraiment un instantané"
+    },
+    {
+     "p": "Au moment de l'instantané, le disque d'origine est figé. Toutes les écritures suivantes vont dans un fichier de différences. Revenir à l'instantané, c'est jeter ce fichier. Conséquences : l'instantané dépend du disque d'origine (ce n'est donc pas une sauvegarde), et plus on le garde longtemps, plus le fichier de différences grossit et ralentit la VM."
+    },
+    {
+     "h": "Les bonnes pratiques"
+    },
+    {
+     "liste": [
+      "Un instantané avant chaque étape risquée, avec un nom qui dit l'état : « DC01-apres-promotion », « Depart-Module ».",
+      "On le supprime (on le « consolide ») une fois que l'étape est validée, au lieu d'en accumuler des dizaines.",
+      "On l'utilise pour tester et revenir en arrière, jamais comme seule copie de la VM.",
+      "On le prend de préférence VM éteinte : l'état est plus propre, et le fichier mémoire n'est pas créé."
+     ]
+    },
+    {
+     "attention": "Sur un contrôleur de domaine en production, revenir à un ancien instantané remet l'annuaire en retard sur les autres DC et crée des incohérences. Les hyperviseurs récents savent le détecter, mais la règle reste : un DC se protège par une sauvegarde de l'état du système."
+    },
+    {
+     "h": "Les modèles"
+    },
+    {
+     "p": "Pour créer vite plusieurs VM identiques, on prépare un modèle : un système installé, mis à jour, réglé selon les standards de l'entreprise. Avant de le dupliquer, on le généralise avec sysprep : cela retire l'identifiant de sécurité (SID), le nom et les pilotes propres à la machine. Chaque copie repart alors comme une installation neuve et peut rejoindre le domaine sans conflit."
+    },
+    {
+     "code": {
+      "titre": "Généraliser un modèle Windows avant de le cloner",
+      "code": "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown"
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Comme un brouillon et un tampon",
+      "texte": "L'instantané, c'est un brouillon qu'on peut effacer pour revenir à la version propre. Le modèle, c'est un tampon : on l'imprime autant de fois qu'on veut, et chaque feuille porte ensuite son propre numéro."
+     }
+    },
+    {
+     "retenir": [
+      "Un instantané fige le disque et écrit les changements à part : ce n'est pas une sauvegarde.",
+      "Nom clair, durée de vie courte, consolidation une fois l'étape validée.",
+      "Pas de retour à un ancien instantané sur un DC de production.",
+      "Un modèle se généralise avec sysprep avant d'être cloné."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Maintenance d'un hôte",
+   "blocs": [
+    {
+     "p": "L'hôte de virtualisation est un point unique : s'il s'arrête, toutes ses VM s'arrêtent avec lui. Sa maintenance se prépare donc comme un changement, avec une fenêtre annoncée, un ordre d'arrêt et de redémarrage, et des contrôles après."
+    },
+    {
+     "h": "Avant l'intervention"
+    },
+    {
+     "etapes": [
+      "Annoncer la fenêtre de maintenance aux utilisateurs des services hébergés.",
+      "Vérifier les sauvegardes des VM importantes et l'espace libre de l'hôte.",
+      "Noter l'état de référence : VM allumées, services critiques, dernier contrôle réussi.",
+      "Préparer l'ordre d'arrêt : d'abord les applications et les postes, puis les serveurs membres, en dernier les contrôleurs de domaine et le pare-feu."
+     ]
+    },
+    {
+     "h": "Pendant"
+    },
+    {
+     "p": "On arrête les VM proprement, par l'arrêt du système invité, jamais en coupant l'alimentation virtuelle sauf blocage. On applique ensuite les mises à jour de l'hôte et de l'hyperviseur, on redémarre et on vérifie que l'hôte et son réseau virtuel fonctionnent avant de relancer quoi que ce soit."
+    },
+    {
+     "h": "Après"
+    },
+    {
+     "etapes": [
+      "Redémarrer dans l'ordre inverse : pare-feu et réseau, contrôleurs de domaine, serveurs membres, enfin les postes.",
+      "Contrôler chaque service critique : ouverture de session, DNS, partages, applications.",
+      "Vérifier les journaux : un événement 6008 sur une VM signale qu'elle a été coupée brutalement.",
+      "Écrire la ligne de journal d'exploitation et ranger les preuves."
+     ]
+    },
+    {
+     "h": "Garder l'hôte propre"
+    },
+    {
+     "liste": [
+      "Supprimer les VM qui ne servent plus, et les retirer aussi de la bibliothèque de l'hyperviseur.",
+      "Supprimer les images d'installation et les exports obsolètes, qui occupent souvent des dizaines de gigaoctets.",
+      "Consolider les vieux instantanés.",
+      "Tenir l'inventaire à jour : nom de la VM, rôle, adresse IP, propriétaire, date de création."
+     ]
+    },
+    {
+     "attention": "Dans un lab sur PC portable, la mise en veille de l'hôte met toutes les VM en pause. Au réveil, leur horloge peut avoir dérivé : si l'ouverture de session sur le domaine échoue, vérifiez l'heure avant de chercher plus loin."
+    },
+    {
+     "exemple": {
+      "titre": "Comme la révision d'un immeuble",
+      "texte": "Avant de couper l'eau pour réparer la colonne principale, le syndic prévient tous les habitants, ferme les vannes dans l'ordre, répare, rouvre, puis vérifie qu'il n'y a pas de fuite à chaque étage."
+     }
+    },
+    {
+     "retenir": [
+      "L'hôte est un point unique : sa maintenance est un changement planifié et annoncé.",
+      "Arrêter du plus « haut » au plus « bas », redémarrer dans l'ordre inverse.",
+      "Après : services critiques, journaux (6008), ligne de journal et preuves.",
+      "Faire régulièrement le ménage : VM, images, exports et instantanés inutiles."
+     ]
+    }
+   ]
+  }
+ ]
+}

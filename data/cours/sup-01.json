@@ -1,0 +1,219 @@
+{
+ "module": "sup-01",
+ "sections": [
+  {
+   "titre": "Niveaux de support",
+   "blocs": [
+    {
+     "p": "Un service informatique reçoit chaque jour des demandes très différentes : un mot de passe oublié, une imprimante en panne, un serveur qui ne répond plus. Pour que chacune soit traitée vite et par la bonne personne, on organise le support en niveaux. Chaque niveau sait ce qu'il traite, et ce qu'il transmet."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau",
+       "Qui",
+       "Ce qu'il traite",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Niveau 0",
+        "L'utilisateur lui-même",
+        "Ce qu'il peut résoudre seul grâce à une documentation",
+        "Réinitialiser son mot de passe depuis le portail libre-service"
+       ],
+       [
+        "Niveau 1",
+        "Le centre de services (service desk)",
+        "Accueil, qualification, résolutions simples et connues",
+        "Débloquer un compte, réinstaller un pilote d'imprimante"
+       ],
+       [
+        "Niveau 2",
+        "Les techniciens de proximité ou systèmes",
+        "Diagnostic plus poussé, intervention sur le poste ou le serveur",
+        "Profil Windows corrompu, GPO qui ne s'applique pas"
+       ],
+       [
+        "Niveau 3",
+        "Les experts et les éditeurs",
+        "Problèmes complexes, défauts de produit",
+        "Bug d'une application métier, panne matérielle sous garantie"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "L'escalade"
+    },
+    {
+     "p": "Escalader, c'est transmettre un ticket au niveau supérieur quand on ne peut pas le résoudre dans un délai raisonnable ou qu'on n'a pas les droits nécessaires. Une bonne escalade fait gagner du temps : le ticket contient déjà le diagnostic réalisé, les tests faits et leurs résultats. Une mauvaise escalade oblige le niveau 2 à tout refaire depuis le début."
+    },
+    {
+     "liste": [
+      "Escalade fonctionnelle : vers plus de compétence (du niveau 1 au niveau 2).",
+      "Escalade hiérarchique : vers plus d'autorité, quand une décision ou un arbitrage est nécessaire (un utilisateur VIP, un dépassement de délai important)."
+     ]
+    },
+    {
+     "h": "Les délais et les priorités"
+    },
+    {
+     "p": "La priorité d'un ticket se calcule avec deux critères : l'impact (combien de personnes ou quel service est touché) et l'urgence (à quelle vitesse la situation se dégrade). Un serveur de messagerie en panne pour toute l'entreprise est prioritaire sur l'écran d'un seul poste qui scintille. Les délais à respecter sont écrits dans un accord de niveau de service (SLA)."
+    },
+    {
+     "exemple": {
+      "titre": "Comme les urgences d'un hôpital",
+      "texte": "À l'accueil des urgences, une infirmière évalue chaque patient et lui donne une priorité. Elle soigne elle-même les petites blessures et oriente les cas graves vers le bon médecin, avec un dossier déjà rempli. Le niveau 1 joue exactement ce rôle."
+     }
+    },
+    {
+     "retenir": [
+      "Quatre niveaux : l'utilisateur, le centre de services, les techniciens, les experts.",
+      "On escalade avec un ticket complet : diagnostic, tests, résultats.",
+      "Priorité = impact × urgence ; les délais sont fixés par le SLA."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "ITIL",
+   "blocs": [
+    {
+     "p": "ITIL est un recueil de bonnes pratiques pour gérer les services informatiques. On n'a pas besoin de connaître tout le référentiel pour en tirer l'essentiel : savoir nommer correctement ce qu'on traite, et suivre un cadre quand on modifie le système. Ce vocabulaire est partagé par toutes les entreprises, il permet de se comprendre."
+    },
+    {
+     "h": "Incident, demande, changement, problème"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Type",
+       "Définition",
+       "Exemple",
+       "But"
+      ],
+      "lignes": [
+       [
+        "Incident",
+        "Une interruption ou une dégradation d'un service",
+        "« Je n'arrive plus à imprimer »",
+        "Rétablir le service au plus vite"
+       ],
+       [
+        "Demande de service",
+        "Une demande prévue au catalogue, sans panne",
+        "Créer le compte d'un nouvel arrivant",
+        "Satisfaire la demande dans les délais"
+       ],
+       [
+        "Changement",
+        "Un ajout, une modification ou une suppression qui touche le système",
+        "Afficher un message avant l'ouverture de session sur les postes",
+        "Modifier sans casser"
+       ],
+       [
+        "Problème",
+        "La cause, souvent inconnue, d'un ou plusieurs incidents",
+        "Les sessions s'ouvrent lentement chaque lundi matin",
+        "Trouver la cause et l'éliminer"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La distinction a des conséquences concrètes. Un incident se traite tout de suite ; un changement se prépare, s'approuve et se planifie. Celui qui « répare un incident » en modifiant une GPO à chaud, sans le dire, crée parfois dix nouveaux incidents."
+    },
+    {
+     "h": "Les trois types de changements"
+    },
+    {
+     "liste": [
+      "Standard : courant, à faible risque, déjà approuvé une fois pour toutes, à condition de suivre une procédure écrite et testée (créer un compte, ajouter un utilisateur à un groupe).",
+      "Normal : évalué au cas par cas, il passe par une demande de changement (RFC) et une approbation avant d'être réalisé.",
+      "Urgent : nécessaire tout de suite pour corriger un incident grave ou une faille ; l'approbation est accélérée, mais la documentation est faite quand même, juste après."
+     ]
+    },
+    {
+     "h": "La demande de changement (RFC)"
+    },
+    {
+     "etapes": [
+      "Décrire : ce qui va changer, pourquoi, sur quel périmètre (machines, OU, utilisateurs).",
+      "Évaluer le risque : impact si ça se passe mal × probabilité que ça se passe mal.",
+      "Prévoir le plan de mise en œuvre, le plan de test (comment saura-t-on que c'est réussi ?) et le plan de retour arrière (comment revenir à l'état d'avant, en combien de temps).",
+      "Faire approuver par la personne responsable, puis réaliser dans la fenêtre de maintenance annoncée.",
+      "Clore : résultat, preuves, ce qu'on ferait autrement."
+     ]
+    },
+    {
+     "attention": "Un plan de retour arrière jamais essayé reste une supposition. Quand c'est possible, on le teste dans un lab avant le jour J."
+    },
+    {
+     "retenir": [
+      "Incident = rétablir ; demande = servir ; changement = modifier sans casser ; problème = trouver la cause.",
+      "Changement standard, normal ou urgent : seul le standard se passe d'approbation, grâce à sa procédure testée.",
+      "Une RFC contient toujours un plan de test et un plan de retour arrière."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Communication",
+   "blocs": [
+    {
+     "p": "Le support est un métier de relation. Un technicien brillant qui ne prévient personne, qui parle en sigles ou qui oublie de rappeler laisse un mauvais souvenir, même quand le problème est réglé. La communication se travaille comme une compétence technique."
+    },
+    {
+     "h": "Avec l'utilisateur"
+    },
+    {
+     "liste": [
+      "Reformuler le problème pour vérifier qu'on a bien compris : « Si je résume, depuis ce matin, Outlook ne s'ouvre plus sur votre poste, mais vous recevez vos mails sur le téléphone ? »",
+      "Expliquer ce qu'on va faire, combien de temps ça prendra, et ce qu'on attend de lui (rester devant le poste, fermer ses documents).",
+      "Parler sans jargon : « le serveur qui vérifie les mots de passe » plutôt que « le KDC ».",
+      "Clore avec lui : vérifier ensemble que tout fonctionne avant de fermer le ticket."
+     ]
+    },
+    {
+     "h": "Annoncer un changement"
+    },
+    {
+     "p": "Un changement qui touche les utilisateurs s'annonce avant, et en des termes qu'ils comprennent. Un bon message dit quoi, quand, ce que ça change pour eux, et qui contacter. Il tient en quelques lignes."
+    },
+    {
+     "exemple": {
+      "titre": "Message aux salariés avant un changement",
+      "texte": "Objet : nouveau message à l'ouverture de session. À partir de jeudi, un message de sécurité s'affichera sur votre poste avant l'écran de connexion. Il suffit de cliquer sur OK pour continuer : rien ne change dans votre travail. Une question ? Le service informatique est joignable au poste 2100."
+     }
+    },
+    {
+     "h": "Le journal d'exploitation"
+    },
+    {
+     "p": "La communication se fait aussi par écrit, entre techniciens. Le journal d'exploitation enregistre, au fil de l'eau, chaque fait marquant : date et heure, auteur, machine, type (changement, incident, contrôle, information), description, référence du ticket ou de la RFC, résultat et nom de la preuve. Une ligne, un fait. On n'efface jamais une ligne : une erreur se corrige par une nouvelle ligne qui la signale. C'est ce journal qui permet, des semaines plus tard, de relier une panne à l'intervention qui l'a provoquée."
+    },
+    {
+     "h": "La preuve"
+    },
+    {
+     "liste": [
+      "La machine est identifiable (hostname).",
+      "La date et l'heure sont visibles (Get-Date ou l'horloge).",
+      "Le résultat attendu se voit.",
+      "Elle n'est pas retouchée.",
+      "Elle est nommée et rangée : AAAA-MM-JJ_MACHINE_REFERENCE_objet.png."
+     ]
+    },
+    {
+     "retenir": [
+      "Reformuler, expliquer, parler simplement, clore avec l'utilisateur.",
+      "Un changement s'annonce avant : quoi, quand, ce que ça change, qui contacter.",
+      "Journal d'exploitation : une ligne par fait, on n'efface jamais.",
+      "Une preuve montre la machine, l'heure et le résultat."
+     ]
+    }
+   ]
+  }
+ ]
+}

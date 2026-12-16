@@ -1,0 +1,225 @@
+{
+ "module": "sec-02",
+ "sections": [
+  {
+   "titre": "Durcissement",
+   "blocs": [
+    {
+     "p": "Durcir un système, c'est réduire sa surface d'attaque : tout ce qui n'est pas nécessaire est retiré, désactivé ou verrouillé. Un serveur installé « par défaut » fonctionne, mais il offre plus de portes qu'il n'en faut. Le durcissement se fait au départ, puis se vérifie régulièrement, car un réglage finit toujours par dériver."
+    },
+    {
+     "h": "Les grands principes"
+    },
+    {
+     "liste": [
+      "Moindre service : on désinstalle les rôles et fonctionnalités inutiles, on désactive les services dont on n'a pas besoin.",
+      "Moindre privilège : chaque compte n'a que les droits nécessaires ; les comptes d'administration sont séparés des comptes de travail.",
+      "Protocoles anciens désactivés : SMBv1, NTLMv1, TLS 1.0 et 1.1 n'ont plus leur place dans un réseau récent.",
+      "Mises à jour appliquées dans un délai connu, priorité aux correctifs de sécurité critiques.",
+      "Journalisation activée : sans journaux, impossible de savoir ce qui s'est passé."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Quelques contrôles rapides (PowerShell en administrateur)",
+      "code": "Get-WindowsFeature | Where-Object Installed\nGet-SmbServerConfiguration | Select-Object EnableSMB1Protocol\nGet-LocalGroupMember Administrateurs\nauditpol /get /category:*"
+     }
+    },
+    {
+     "h": "Mots de passe d'administration locale"
+    },
+    {
+     "p": "Si tous les postes ont le même mot de passe d'administrateur local, un attaquant qui le trouve sur un poste les ouvre tous. Windows LAPS règle ce problème : chaque poste reçoit un mot de passe différent, changé automatiquement et stocké dans l'annuaire, lisible seulement par les personnes autorisées."
+    },
+    {
+     "h": "Appliquer et vérifier par GPO"
+    },
+    {
+     "p": "Les réglages de durcissement se déploient par stratégie de groupe : stratégie de mot de passe, verrouillage des comptes, audit, message avant ouverture de session, restriction des droits. Une GPO bien nommée et liée à la bonne OU s'applique à tout le parc d'un coup, et se retire aussi vite. On vérifie ensuite sur un poste avec gpresult /r que la GPO est bien appliquée."
+    },
+    {
+     "attention": "Un durcissement mal préparé casse des usages : une application ancienne qui utilisait SMBv1, un script qui se connectait avec un compte trop puissant. Chaque mesure est un changement : on la teste sur quelques postes avant de la généraliser."
+    },
+    {
+     "exemple": {
+      "titre": "Comme fermer une maison",
+      "texte": "On ne laisse pas les fenêtres du sous-sol ouvertes parce qu'on n'y va jamais. Durcir, c'est faire le tour de la maison, fermer ce qui ne sert pas, et garder la liste des clés."
+     }
+    },
+    {
+     "retenir": [
+      "Durcir = retirer, désactiver, verrouiller ce qui n'est pas nécessaire.",
+      "Moindre service, moindre privilège, protocoles anciens désactivés.",
+      "LAPS : un mot de passe d'administration locale différent par poste.",
+      "Chaque mesure est un changement testé avant d'être généralisé."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Détection",
+   "blocs": [
+    {
+     "p": "On ne protège bien que ce que l'on surveille. La détection consiste à repérer un comportement anormal le plus tôt possible : un service critique qui s'arrête, des échecs de connexion en série, un redémarrage que personne n'a demandé. Pour reconnaître l'anormal, il faut d'abord connaître le normal : c'est l'état de référence."
+    },
+    {
+     "h": "Les journaux Windows"
+    },
+    {
+     "p": "L'Observateur d'événements (eventvwr.msc) regroupe les journaux Système, Application et Sécurité, ainsi que des journaux propres à chaque rôle (Directory Service, DNS Server, DFS Replication). Chaque événement se lit par son niveau, sa source, son numéro (ID), sa date, son ordinateur et sa description. Un ID n'a de sens qu'avec sa source : le même numéro peut désigner deux choses selon le composant qui l'écrit."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "ID",
+       "Journal",
+       "Signification"
+      ],
+      "lignes": [
+       [
+        "6005 / 6006",
+        "Système",
+        "Démarrage et arrêt du service de journalisation : en pratique, démarrage et arrêt de Windows"
+       ],
+       [
+        "6008 / 41",
+        "Système",
+        "L'arrêt précédent était inattendu (coupure, plantage, VM éteinte brutalement)"
+       ],
+       [
+        "1074",
+        "Système",
+        "Arrêt ou redémarrage demandé, avec le compte et la raison"
+       ],
+       [
+        "7036 / 7034",
+        "Système",
+        "Un service a changé d'état / s'est arrêté de façon inattendue"
+       ],
+       [
+        "4624 / 4625",
+        "Sécurité",
+        "Ouverture de session réussie / refusée"
+       ],
+       [
+        "4720 / 4732",
+        "Sécurité",
+        "Compte créé / membre ajouté à un groupe local de sécurité"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Filtrer plutôt que faire défiler"
+    },
+    {
+     "p": "Un journal Système contient des milliers de lignes. On ne le lit pas, on le filtre : par période (dernières 24 heures), par niveau (critique, erreur, avertissement), par ID. Un filtre refait tous les jours s'enregistre en affichage personnalisé, qui peut regrouper plusieurs journaux et se rouvre en un clic."
+    },
+    {
+     "code": {
+      "titre": "Les mêmes filtres en PowerShell",
+      "code": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1)}\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20 | Format-Table TimeCreated, Message -Wrap"
+     }
+    },
+    {
+     "attention": "Pas de 4625 dans le journal Sécurité ? La stratégie d'audit n'enregistre peut-être pas les échecs d'ouverture de session. Vérifiez avec auditpol /get /category:* et corrigez par GPO. Un échec de connexion se lit sur la machine où l'on a tenté de se connecter."
+    },
+    {
+     "h": "Centraliser"
+    },
+    {
+     "p": "Dans une entreprise de plusieurs dizaines de serveurs, personne ne lit les journaux un par un. Ils sont envoyés vers un serveur collecteur ou un SIEM (Wazuh, Splunk, Microsoft Sentinel), qui les conserve, les corrèle et déclenche une alerte quand un scénario connu se produit : vingt échecs de connexion en cinq minutes, un compte ajouté au groupe Admins du domaine en pleine nuit."
+    },
+    {
+     "retenir": [
+      "Connaître le normal (état de référence) pour repérer l'anormal.",
+      "Un événement se lit par niveau, source, ID, date, ordinateur, description.",
+      "On filtre et on enregistre ses filtres en affichages personnalisés.",
+      "En entreprise, les journaux sont centralisés dans un SIEM qui alerte."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Réagir",
+   "blocs": [
+    {
+     "p": "Un serveur en bonne santé produit des erreurs et des avertissements tous les jours. Une erreur n'est pas forcément un incident, et un incident ne laisse pas toujours une erreur. Le travail du technicien, c'est de qualifier : décider ce que mérite chaque événement, puis agir en conséquence."
+    },
+    {
+     "h": "Qualifier en cinq questions"
+    },
+    {
+     "etapes": [
+      "Quand ? Depuis quand, à quelle heure exactement.",
+      "Quoi ? Le niveau, la source, l'ID, la description complète.",
+      "Combien ? Un seul événement, ou le même en boucle.",
+      "Après quoi ? Un redémarrage, une mise à jour, une ligne du journal d'exploitation.",
+      "Quel impact ? Un service touché, des utilisateurs qui se plaignent."
+     ]
+    },
+    {
+     "h": "Trois décisions possibles"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Qualification",
+       "Signe",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "Bruit connu",
+        "Événement attendu, documenté, sans impact",
+        "On le note une fois dans la base de connaissances, puis on l'ignore"
+       ],
+       [
+        "À surveiller",
+        "Pas d'impact pour l'instant, mais un risque",
+        "Ligne au journal d'exploitation et nouveau contrôle à date fixe"
+       ],
+       [
+        "Incident",
+        "Un service est touché ou va l'être",
+        "Ticket, traitement, preuves, ligne au journal"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Trois cas réels",
+      "texte": "Un avertissement DistributedCOM 10016 plusieurs fois par jour depuis l'installation : bruit connu, Microsoft indique qu'il peut être ignoré. Un avertissement « disque presque plein » sur un DC : à surveiller, vite, avec un nettoyage planifié. Quarante échecs 4625 en cinq minutes sur le compte administrateur : incident de sécurité."
+     }
+    },
+    {
+     "attention": "Le niveau affiché par Windows n'est pas la gravité pour l'entreprise. Un arrêt de service demandé par un administrateur est une simple Information (7036), alors qu'il coupe le DNS de tout le domaine. C'est vous qui qualifiez."
+    },
+    {
+     "h": "Répondre à un incident de sécurité"
+    },
+    {
+     "etapes": [
+      "Contenir : isoler le poste du réseau, désactiver le compte visé ou compromis, sans éteindre la machine (la mémoire contient des traces).",
+      "Prévenir : le responsable informatique, et le référent sécurité selon la procédure de l'entreprise.",
+      "Conserver les preuves : exporter les événements (.evtx), noter les heures, les adresses sources, les comptes.",
+      "Éradiquer et rétablir : corriger la cause (mot de passe, faille, configuration), remettre en service, surveiller de près.",
+      "Tirer les leçons : un retour d'expérience écrit, et une mesure pour que ça ne se reproduise pas."
+     ]
+    },
+    {
+     "p": "Pour un échec de connexion massif, on vérifie aussi qu'aucun 4624 n'a suivi : si une ouverture de session a réussi après les échecs, le mot de passe a peut-être été trouvé, et l'incident change de gravité."
+    },
+    {
+     "retenir": [
+      "Qualifier avant d'agir : quand, quoi, combien, après quoi, quel impact.",
+      "Bruit connu, à surveiller ou incident : chaque décision a son action.",
+      "Le niveau Windows n'est pas la gravité métier.",
+      "Incident de sécurité : contenir, prévenir, conserver les preuves, corriger, tirer les leçons."
+     ]
+    }
+   ]
+  }
+ ]
+}

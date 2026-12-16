@@ -1,0 +1,286 @@
+{
+ "module": "cp2-01",
+ "sections": [
+  {
+   "titre": "Préparer le serveur",
+   "blocs": [
+    {
+     "p": "Un contrôleur de domaine (DC) est le serveur le plus important d'un réseau Windows : il garde l'annuaire, vérifie chaque ouverture de session et sert presque toujours de DNS à tout le parc. Avant de le promouvoir, on prépare trois choses qui ne doivent plus jamais changer ensuite : son adresse IP, son nom et son heure."
+    },
+    {
+     "h": "Une adresse IP fixe"
+    },
+    {
+     "p": "Tous les postes interrogent le DC pour trouver le domaine. Si son adresse change, plus personne ne le trouve. On lui donne donc une adresse fixe, choisie dans le plan d'adressage, en dehors de la plage DHCP. Le DNS préféré du DC pointe vers lui-même (ou vers 127.0.0.1 en second), jamais vers la box ou un DNS public : c'est lui qui va porter la zone du domaine."
+    },
+    {
+     "code": {
+      "titre": "Adresse fixe, passerelle et DNS (PowerShell en administrateur)",
+      "code": "Get-NetAdapter\nNew-NetIPAddress -InterfaceAlias Ethernet0 -IPAddress 192.168.10.10 -PrefixLength 24 -DefaultGateway 192.168.10.1\nSet-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.10,127.0.0.1"
+     }
+    },
+    {
+     "h": "Un nom définitif"
+    },
+    {
+     "p": "Windows donne au serveur un nom aléatoire du type WIN-4F7K2Q. On le renomme selon la convention de l'entreprise (SRV-DC01, par exemple) puis on redémarre, avant la promotion. Renommer un DC après coup est possible, mais c'est une opération délicate qu'on évite."
+    },
+    {
+     "h": "Une heure juste"
+    },
+    {
+     "p": "Active Directory s'appuie sur Kerberos, qui refuse les connexions quand l'horloge d'un poste s'écarte de plus de 5 minutes de celle du DC. On règle donc le fuseau horaire dès maintenant. Le premier DC deviendra la référence de temps du domaine ; c'est lui qu'on synchronisera plus tard sur une source fiable."
+    },
+    {
+     "code": {
+      "titre": "Fuseau horaire et nom",
+      "code": "Set-TimeZone -Id \"Romance Standard Time\"\nRename-Computer -NewName SRV-DC01 -Restart"
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Comme l'adresse d'une mairie",
+      "texte": "Tous les habitants doivent savoir où se trouve la mairie. Si elle déménage chaque semaine, plus personne ne peut faire ses démarches. Le DC, c'est la mairie du réseau : une adresse, un nom, des horaires qui ne bougent pas."
+     }
+    },
+    {
+     "attention": "Dans une machine virtuelle clonée sans préparation, deux serveurs partagent le même identifiant de sécurité (SID). Installez le futur DC depuis l'image d'installation, ou généralisez le modèle avec sysprep avant de le cloner."
+    },
+    {
+     "retenir": [
+      "Adresse IP fixe hors plage DHCP, DNS préféré = le DC lui-même.",
+      "Nom définitif et redémarrage avant la promotion.",
+      "Fuseau horaire réglé : Kerberos tolère 5 minutes d'écart au maximum.",
+      "Pas de clone sans sysprep."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Installer et promouvoir",
+   "blocs": [
+    {
+     "p": "La promotion se fait en deux temps : on installe le rôle Services de domaine Active Directory (AD DS), puis on transforme le serveur en contrôleur de domaine en créant une nouvelle forêt. Les deux étapes se font au choix avec le Gestionnaire de serveur ou en PowerShell. PowerShell a un avantage : la commande elle-même sert de trace de ce qui a été fait."
+    },
+    {
+     "h": "Installer le rôle AD DS"
+    },
+    {
+     "p": "L'installation du rôle copie les fichiers et les consoles d'administration, mais ne crée encore aucun domaine. Elle dure quelques minutes, souvent sans rien afficher : c'est normal."
+    },
+    {
+     "code": {
+      "titre": "Rôle AD DS puis nouvelle forêt",
+      "code": "Install-WindowsFeature AD-Domain-Services -IncludeManagementTools\nInstall-ADDSForest -DomainName ad-lab.test -DomainNetbiosName ADLAB -InstallDns"
+     }
+    },
+    {
+     "h": "Le mot de passe DSRM"
+    },
+    {
+     "p": "Pendant la promotion, Windows demande le mot de passe du mode de restauration des services d'annuaire (DSRM). C'est un compte local, propre à chaque DC, qui sert le jour où l'annuaire ne démarre plus : restauration, réparation de la base. Sans lui, pas de réparation possible. On le choisit complexe et on le range immédiatement dans le coffre de mots de passe de l'équipe, jamais dans un fichier texte sur le serveur."
+    },
+    {
+     "h": "Les messages pendant la promotion"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message",
+       "Ce qu'il veut dire",
+       "Faut-il agir ?"
+      ],
+      "lignes": [
+       [
+        "Tous les tests ont réussi",
+        "Les prérequis sont remplis",
+        "Non, on continue"
+       ],
+       [
+        "Impossible de créer une délégation pour ce serveur DNS",
+        "Aucun DNS « au-dessus » ne connaît la zone : normal pour un domaine privé comme ad-lab.test",
+        "Non, sauf si le domaine doit être joignable depuis un DNS existant"
+       ],
+       [
+        "Avertissement sur les algorithmes de chiffrement",
+        "Rappel de compatibilité avec de très anciens systèmes",
+        "Non dans un réseau récent"
+       ],
+       [
+        "Le serveur va redémarrer",
+        "La promotion est terminée",
+        "Attendre : le premier démarrage est long"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Après le redémarrage, il n'y a plus de compte local sur ce serveur : on ouvre la session avec ADLAB\\Administrateur. Le premier démarrage d'un DC affiche longtemps « Application des paramètres de l'ordinateur » : c'est le moment où l'annuaire et le DNS s'initialisent. On ne l'éteint pas pendant ce temps."
+    },
+    {
+     "attention": "Un domaine se nomme avec un suffixe qui vous appartient ou qui est réservé aux réseaux privés (.test, .internal, un sous-domaine de votre nom public). Évitez .local, qui gêne les appareils Apple et certains outils de découverte."
+    },
+    {
+     "retenir": [
+      "Deux temps : installer le rôle AD DS, puis promouvoir (Install-ADDSForest).",
+      "Le mot de passe DSRM est noté dans le coffre de l'équipe dès sa création.",
+      "L'avertissement de délégation DNS est normal pour un domaine privé.",
+      "Après la promotion, on se connecte avec un compte du domaine."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Vérifier",
+   "blocs": [
+    {
+     "p": "Un DC qui démarre n'est pas forcément un DC en bonne santé. Avant d'y joindre le moindre poste, on vérifie qu'il fait bien son travail. Cette vérification devient l'état de référence du serveur : le jour d'une panne, on saura ce qui était normal avant."
+    },
+    {
+     "h": "Les services critiques"
+    },
+    {
+     "p": "Huit services font tourner un contrôleur de domaine. S'ils sont en démarrage automatique et en cours d'exécution, le rôle est vivant."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Nom court",
+       "Rôle",
+       "S'il s'arrête"
+      ],
+      "lignes": [
+       [
+        "NTDS",
+        "La base de l'annuaire",
+        "L'annuaire n'est plus disponible sur ce DC"
+       ],
+       [
+        "DNS",
+        "La résolution des noms",
+        "Les postes ne trouvent plus le domaine"
+       ],
+       [
+        "Netlogon",
+        "L'annonce du DC et l'authentification",
+        "Les ouvertures de session échouent"
+       ],
+       [
+        "Kdc",
+        "Les tickets Kerberos",
+        "Plus d'authentification Kerberos"
+       ],
+       [
+        "DFSR",
+        "La réplication de SYSVOL",
+        "Les GPO divergent entre DC"
+       ],
+       [
+        "W32Time",
+        "L'heure du domaine",
+        "Au-delà de 5 minutes d'écart, Kerberos refuse"
+       ],
+       [
+        "ADWS",
+        "Les consoles et PowerShell AD",
+        "Les outils d'administration ne répondent plus"
+       ],
+       [
+        "LanmanServer",
+        "Les partages SYSVOL et NETLOGON",
+        "Les GPO et scripts ne sont plus distribués"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Contrôle en une fois",
+      "code": "hostname ; Get-Date\nGet-Service NTDS, DNS, Netlogon, Kdc, DFSR, W32Time, ADWS, LanmanServer | Format-Table Name, Status, StartType\ndcdiag /q\nrepadmin /replsummary\nnetdom query fsmo\nnet share"
+     }
+    },
+    {
+     "h": "Les outils de diagnostic"
+    },
+    {
+     "liste": [
+      "dcdiag lance une série de tests de santé ; avec /q il n'affiche que les erreurs. Dans un lab neuf, les tests de journaux (SystemLog, DFSREvent) échouent souvent à cause d'erreurs du premier démarrage : on lit l'erreur, on la qualifie, on ne panique pas.",
+      "repadmin /replsummary résume la réplication entre DC. Avec un seul DC, il n'y a rien à répliquer : le résultat est vide, ce n'est pas une panne.",
+      "netdom query fsmo indique quel DC détient les cinq rôles d'opérations uniques. Sur un premier DC, c'est lui pour les cinq.",
+      "net share doit montrer SYSVOL et NETLOGON : sans eux, les postes ne reçoivent ni GPO ni scripts."
+     ]
+    },
+    {
+     "h": "La résolution des noms"
+    },
+    {
+     "p": "Dernier contrôle, depuis le DC puis depuis un poste : nslookup du nom du domaine et du nom du DC doit répondre avec l'adresse fixe. Si le DNS du poste ne pointe pas vers le DC, la jonction au domaine échouera : c'est la première cause d'échec, loin devant les autres."
+    },
+    {
+     "retenir": [
+      "Les 8 services critiques sont automatiques et en cours d'exécution.",
+      "dcdiag /q, repadmin /replsummary, netdom query fsmo, net share : le bilan de santé.",
+      "Un échec de test dans un lab neuf se lit et se qualifie avant de se réparer.",
+      "La capture de ce bilan devient l'état de référence."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Bonnes pratiques",
+   "blocs": [
+    {
+     "p": "Un DC fonctionne des années. Les bonnes décisions se prennent au premier jour ; les mauvaises se paient pendant toute la vie du domaine."
+    },
+    {
+     "h": "Toujours deux contrôleurs de domaine"
+    },
+    {
+     "p": "Avec un seul DC, la moindre panne arrête toutes les ouvertures de session de l'entreprise. Un second DC, sur un autre hôte physique si possible, garde une copie complète de l'annuaire et du DNS. On n'oublie pas de déclarer les deux DNS dans l'étendue DHCP des postes."
+    },
+    {
+     "h": "Un DC ne fait que du DC"
+    },
+    {
+     "p": "On n'installe sur un contrôleur de domaine ni partage de fichiers d'utilisateurs, ni logiciel métier, ni navigateur pour surfer. Chaque logiciel ajouté est une porte de plus vers le compte le plus puissant du réseau. Les fichiers vont sur un serveur membre, les applications sur leur propre serveur."
+    },
+    {
+     "h": "Les comptes d'administration"
+    },
+    {
+     "liste": [
+      "Un compte personnel pour le travail courant (lire ses mails, ouvrir des tickets), un compte d'administration distinct pour administrer (adm-prenom.nom).",
+      "Le compte Administrateur intégré est renommé ou protégé par un mot de passe long, rangé au coffre, et n'est utilisé qu'en dernier recours.",
+      "On administre le DC à distance (RSAT, PowerShell) depuis un poste d'administration, plutôt qu'en ouvrant une session directement dessus."
+     ]
+    },
+    {
+     "h": "Instantanés et sauvegarde"
+    },
+    {
+     "p": "Dans un lab, un instantané de VM est pratique pour revenir en arrière. En production, on ne restaure jamais un DC à partir d'un vieil instantané : l'annuaire se retrouverait en retard sur les autres DC, ce qui crée des incohérences difficiles à réparer. La protection d'un DC, c'est une sauvegarde de l'état du système, faite avec un outil qui sait sauvegarder Active Directory."
+    },
+    {
+     "code": {
+      "titre": "Sauvegarde de l'état du système (Windows Server Backup)",
+      "code": "Install-WindowsFeature Windows-Server-Backup\nwbadmin start systemstatebackup -backupTarget:E: -quiet"
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Comme le double des clés",
+      "texte": "Une entreprise ne garde pas une seule clé de ses locaux dans la poche du gérant. Il y a un double au coffre et une liste de qui a quoi. Deux DC, un mot de passe DSRM au coffre et des comptes d'administration nominatifs, c'est la même logique."
+     }
+    },
+    {
+     "retenir": [
+      "Deux DC minimum, déclarés tous les deux comme DNS des postes.",
+      "Un DC ne porte que les rôles d'annuaire et de DNS.",
+      "Comptes d'administration séparés et nominatifs.",
+      "En production, on sauvegarde l'état du système ; on ne restaure pas un DC depuis un vieil instantané."
+     ]
+    }
+   ]
+  }
+ ]
+}
