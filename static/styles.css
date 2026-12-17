@@ -570,3 +570,6 @@ p.why { margin: 6px 0; }
 .firstChoices form{display:grid;gap:12px;width:100%;min-width:0}
 #greeting{width:100%;min-width:0;font:inherit;padding:10px;border-radius:8px}
 .firstLesson button,.firstLesson a{scroll-margin-bottom:95px}
+
+.quick a.startHere{background:#75f2da;color:#101334;font-weight:750;padding:8px 16px}
+@media(max-width:620px){.quick a.startHere{width:100%;margin-bottom:4px;font-size:.92rem}}
