@@ -3,7 +3,7 @@
     "pret": [
       {"q": "Quelle commande liste les membres du groupe Admins du domaine ?", "choix": ["Get-ADGroupMember \"Admins du domaine\"", "net view", "whoami"], "bonne": 0, "revoir": "cp2-02"},
       {"q": "Que montre nmap -sV ?", "choix": ["Les ports ouverts et la version des services", "Les utilisateurs connectés", "Les mises à jour"], "bonne": 0, "revoir": "m08"},
-      {"q": "Pourquoi « Tout le monde : contrôle total » sur un partage est dangereux ?", "choix": ["N'importe quel compte peut lire, modifier ou supprimer", "Cela ralentit le serveur", "Ce n'est pas dangereux"], "bonne": 0, "revoir": "cp2-03"},
+      {"q": "Pourquoi « Tout le monde : contrôle total » sur un partage est dangereux ?", "choix": ["Les droits de partage sont excessifs, sous réserve des ACL NTFS", "Cela ralentit le serveur", "Ce n'est pas dangereux"], "bonne": 0, "revoir": "cp2-03"},
       {"q": "Que contient un plan de sauvegarde ?", "choix": ["Données, fréquence, type, rétention, emplacement, RPO/RTO, dernier test", "La liste des postes", "Les mots de passe"], "bonne": 0, "revoir": "m12"},
       {"q": "Qu'est-ce qu'une image de poste généralisée ?", "choix": ["Un modèle Windows passé par Sysprep, prêt à déployer", "Une capture d'écran", "Un poste sans Windows"], "bonne": 0, "revoir": "m10"}
     ],
@@ -45,7 +45,7 @@
       {"q": "Qu'est-ce qu'une bonne alerte de supervision ?", "reponse": "Une alerte qui demande une action, arrive à la bonne personne, avec un seuil réfléchi ; sinon on finit par les ignorer."},
       {"q": "Quelles faiblesses as-tu trouvées et comment les as-tu corrigées ?", "reponse": "Compte admin2 à mot de passe faible retiré des admins puis supprimé ; partage Commun limité aux groupes concernés selon AGDLP ; SSH restreint au réseau d'administration avec ufw."}
     ],
-    "pourquoi_module": ["Le domaine et le poste forment l'infrastructure à auditer.", "Des faiblesses connues permettent de vérifier que ton audit les détecte toutes.", "Le corrigé à part évite de biaiser ton audit : tu cherches comme si tu ne savais rien."],
+    "pourquoi_module": ["Le domaine et le poste forment l'infrastructure à auditer.", "Des faiblesses connues permettent de vérifier que ton audit les détecte toutes.", "La séparation entre cas fictif et observations réelles évite de fragiliser le labo."],
     "pourquoi_pratique": ["Un audit méthodique ne dépend pas de la chance : chaque domaine est vérifié.", "Un plan de sauvegarde non testé n'est qu'une intention.", "Déployer à partir d'une image garantit des postes identiques et conformes.", "Préparer la supervision avant la mise en production évite de découvrir les pannes par les utilisateurs."],
     "videos": {"WCXrwHIsdsY": 0, "DBPMoBDUiTU": 2}
   },

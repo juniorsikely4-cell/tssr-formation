@@ -33,6 +33,9 @@ jobs:
         run: python -m app.veille || true
       - name: Exporter la version web
         run: python scripts/export_static.py
+      - run: python scripts/audit.py
+      - run: node tests/subnet.js
+      - run: node tests/campus.js
       - name: Tests de l'API et des données
         run: python -m unittest tests.test_api
       - uses: actions/upload-pages-artifact@v3

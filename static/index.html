@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TSSR Formation – Dictionnaire, cours et veille</title>
+<title>TSSR Academy – Cours et laboratoires</title>
 <meta name="claude:search" content="Application de formation TSSR (technicien supérieur systèmes et réseaux) : dictionnaire technique en français avec recherche par sigle, filtres par domaine et index A–Z, chapitres de cours reliés aux définitions et rubrique de veille technologique. Interface claire ou sombre, adaptée au téléphone.">
 <meta name="description" content="Application de formation TSSR : dictionnaire technique, cours et veille technologique.">
 <script>
@@ -18,19 +18,25 @@
     try { if (localStorage.getItem("tssr-police") === "dys") document.documentElement.dataset.police = "dys"; } catch (e) {}
   })();
 </script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101028">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="TSSR Academy">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#/" aria-label="TSSR Formation, accueil">
-      <span class="brand-mark" aria-hidden="true">TS</span><span class="brand-text">TSSR Formation</span>
+    <a class="brand" href="#/" aria-label="TSSR Academy, accueil">
+      <img width="40" height="40" src="icon-192.png" alt=""><span class="cyberName">TSSR<small>ACADEMY</small></span>
     </a>
     <nav class="mainnav" aria-label="Navigation principale">
       <a href="#/" data-nav="accueil">Accueil</a>
       <a href="#/dictionnaire" data-nav="dictionnaire">Dictionnaire</a>
       <a href="#/cours" data-nav="cours">Cours</a>
+      <a href="#/labs" data-nav="labs">Laboratoires</a>
       <a href="#/veille" data-nav="veille">Veille</a>
     </nav>
     <form class="search" role="search" id="global-search">
@@ -50,6 +56,9 @@
     </button>
   </div>
 </header>
+<nav class="quick" aria-label="Pratique et spécialisation">
+<a href="#/campus">Campus</a><a href="#/campus/missions">Entreprise</a><a href="#/campus/reseau">Réseau</a><a href="#/campus/examen">Examen</a><a href="#/campus/parcours">Spécialisations</a><a href="#/campus/portfolio">Portfolio</a>
+</nav>
 
 <div id="mode-banner" class="banner" hidden></div>
 <main id="main" tabindex="-1" aria-live="polite"></main>
@@ -58,8 +67,11 @@
   <a href="#/" data-nav="accueil"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3L12 3Z"/></svg>Accueil</a>
   <a href="#/dictionnaire" data-nav="dictionnaire"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Z"/></svg>Dictionnaire</a>
   <a href="#/cours" data-nav="cours"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4 1 9l11 5 9-4.1V17h2V9L12 4Zm-6 9.2V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 2.7-6-2.7Z"/></svg>Cours</a>
+  <a href="#/labs" data-nav="labs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h20v18H2zm2 2v14h16V5zm2 3 2-1 4 5-4 5-2-1 3-4zm6 7h6v2h-6z"/></svg>Labos</a>
   <a href="#/veille" data-nav="veille"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM3 10a11 11 0 0 1 11 11h-3a8 8 0 0 0-8-8v-3Zm0-6a17 17 0 0 1 17 17h-3A14 14 0 0 0 3 7V4Z"/></svg>Veille</a>
 </nav>
+<script src="campus.js"></script>
+<script src="academy.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

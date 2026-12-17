@@ -29,8 +29,8 @@
    "Installe draw.io (diagrams.net) ou utilise sa version web pour les schémas"
   ],
   "verification": {
-   "text": "Le poste reçoit une adresse du pare-feu et sort sur Internet.",
-   "code": "ipconfig /all\nping 9.9.9.9\nwinget --version"
+   "text": "Depuis le poste, identifier le serveur DHCP et la passerelle 192.168.10.1. Tester TCP 443 vers un site autorisé si la sortie Internet est prévue. Une réponse ICMP seule ne valide ni DNS ni HTTPS. Relever séparément la version de WinGet.",
+   "code": "ipconfig /all\nTest-NetConnection www.microsoft.com -Port 443\nwinget --version"
   },
   "snapshot": "M01-pret"
  },
@@ -71,7 +71,7 @@
    "Crée un utilisateur Self-Service et deux groupes techniques : N1 et N2"
   ],
   "verification": {
-   "text": "La page de connexion GLPI s'affiche depuis le poste Windows.",
+   "text": "Depuis Windows, attendre TcpTestSucceeded : True puis ouvrir le portail GLPI dans le navigateur et vérifier la connexion avec le compte Self-Service. Un port ouvert ne prouve pas que GLPI fonctionne.",
    "code": "Test-NetConnection 192.168.10.30 -Port 80"
   },
   "snapshot": "M02-pret"
@@ -184,7 +184,7 @@
    "Active les interfaces du routeur (no shutdown) : les voyants passent au vert"
   ],
   "verification": {
-   "text": "Les interfaces du routeur sont actives.",
+   "text": "Sur R01, G0/0 et G0/1 doivent être up/up avec les adresses .1 des deux LAN. Depuis PC1, joindre sa passerelle puis PC3 (192.168.20.11). Si le premier test seul réussit, contrôler les masques et la passerelle de retour de PC3.",
    "code": "show ip interface brief"
   },
   "snapshot": "Enregistre une copie : m03-depart.pkt"
@@ -229,8 +229,8 @@
    "Sur CLI-W11-01 : Add-Computer -DomainName ad-lab.test -Restart (compte ADLAB\\Administrateur)"
   ],
   "verification": {
-   "text": "Le domaine répond et le poste s'ouvre avec un compte du domaine.",
-   "code": "dcdiag /test:dns\nnltest /dsgetdc:ad-lab.test"
+   "text": "Sur SRV-DC01, exécuter dcdiag /test:dns en élévation. Les contrôles DNS requis doivent réussir. Sur CLI-W11-01, la commande suivante doit identifier SRV-DC01. Ouvrir une session de test et vérifier ADLAB avec whoami.",
+   "code": "nltest /dsgetdc:ad-lab.test\nwhoami"
   },
   "snapshot": "M04-pret"
  },
@@ -269,8 +269,8 @@
    "Depuis CLI-W11-01, ouvre un terminal et connecte-toi : ssh tech@192.168.10.30"
   ],
   "verification": {
-   "text": "La connexion SSH fonctionne et le serveur sort sur Internet.",
-   "code": "ssh tech@192.168.10.30\nping -c 2 deb.debian.org"
+   "text": "Depuis le poste, vérifier l’empreinte SSH par un canal indépendant. Dans la session Debian, vérifier la résolution du dépôt puis sa disponibilité HTTPS avec curl si installé et sortie autorisée. Un échec ICMP seul ne prouve pas une panne Internet.",
+   "code": "ssh tech@192.168.10.30\ngetent hosts deb.debian.org\ncurl -I https://deb.debian.org/"
   },
   "snapshot": "M05-pret"
  },
@@ -316,8 +316,8 @@
    "Le poste CLI-TEST n'aura pas d'adresse tant que le DHCP Debian n'est pas configuré : c'est normal"
   ],
   "verification": {
-   "text": "Les deux interfaces de Debian sont actives.",
-   "code": "ip -br address"
+   "text": "Sur Debian, repérer deux interfaces UP dans les segments prévus. Contrôler que la route par défaut passe par le LAN et non par le segment de test. L’absence de bail sur CLI-TEST est normale avant activation du service.",
+   "code": "ip -br address\nip route show default"
   },
   "snapshot": "M06-pret"
  },
@@ -368,8 +368,8 @@
    "Installe l'agent Zabbix sur SRV-LNX01 et SRV-DC01 en indiquant le serveur 192.168.10.40"
   ],
   "verification": {
-   "text": "Le disque est monté et l'interface Zabbix s'ouvre sur http://192.168.10.40/zabbix.",
-   "code": "lsblk -f\ndf -h /sauvegardes"
+   "text": "Sur SRV-LNX01, findmnt doit identifier le second disque et la cible exacte /sauvegardes. Une sortie vide signale un montage absent. Depuis un navigateur du labo, ouvrir http://192.168.10.40/zabbix et vérifier la réception de données récentes.",
+   "code": "lsblk -f\nfindmnt --mountpoint /sauvegardes\ndf -h /sauvegardes"
   },
   "snapshot": "M07-pret"
  },
@@ -415,12 +415,12 @@
   ],
   "module": [
    "Crée le domaine ad-lab.test sur SRV-DC01 et joins CLI-W11-01 (étapes du module 4)",
-   "Sur SRV-LNX01 : sudo apt install nmap",
+   "Sur SRV-LNX01, dresser la liste des services attendus et de leurs interfaces d’écoute à partir du dossier de configuration.",
    "Crée dans Active Directory un compte utilisateur de test"
   ],
   "verification": {
-   "text": "nmap voit les machines du labo.",
-   "code": "nmap -sn 192.168.10.0/24"
+   "text": "Sur Debian, comparer les services TCP en écoute à l’inventaire autorisé. Une écoute sur 127.0.0.1 est locale. Vérifier les règles du pare-feu séparément, une écoute ne prouve pas l’accessibilité depuis un autre poste.",
+   "code": "ss -ltn"
   },
   "snapshot": "M08-pret"
  },
@@ -461,8 +461,8 @@
    "Télécharge un modèle de conteneur Debian : local > CT Templates > Templates"
   ],
   "verification": {
-   "text": "L'interface web répond et la virtualisation imbriquée est active.",
-   "code": "pveversion\negrep -c '(vmx|svm)' /proc/cpuinfo"
+   "text": "Sur PVE-01, relever la version et vérifier la présence du périphérique KVM. Depuis le poste, ouvrir l’interface HTTPS sur le port 8006. Confirmer l’accélération en démarrant une petite VM avec KVM activé. Les indicateurs CPU seuls ne suffisent pas.",
+   "code": "pveversion\ntest -c /dev/kvm && echo 'KVM présent'"
   },
   "snapshot": "M09-pret"
  },
@@ -510,7 +510,7 @@
    "Installe Visual Studio Code sur MASTER-W11 avec les extensions PowerShell et Remote-SSH"
   ],
   "verification": {
-   "text": "PowerShell s'ouvre sur le serveur et SSH répond sur Debian.",
+   "text": "Dans PowerShell, relever la version locale puis vérifier que la commande distante renvoie la version de Bash de SRV-LNX01. Un délai de connexion et une erreur d’authentification nécessitent des diagnostics différents.",
    "code": "$PSVersionTable.PSVersion\nssh tech@192.168.10.30 'bash --version | head -1'"
   },
   "snapshot": "M10-pret"
@@ -640,8 +640,8 @@
    "Adresse et active toutes les interfaces des routeurs, puis les PC de Paris et SRV-PARIS en adresses fixes"
   ],
   "verification": {
-   "text": "Chaque routeur joint ses voisins directs.",
-   "code": "show ip interface brief\nping 10.0.0.2"
+   "text": "Sur R-PARIS, tester R-LYON (10.0.0.2) et ISP (203.0.113.1). Depuis R-LYON, tester 10.0.0.1 et depuis ISP, 203.0.113.2. Les interfaces concernées doivent être up/up. Ces tests portent seulement sur les liens directs.",
+   "code": "show ip interface brief\nping 10.0.0.2\nping 203.0.113.1"
   },
   "snapshot": "Enregistre une copie : m11-depart.pkt"
  },
@@ -686,8 +686,8 @@
    "Sur SRV-DC01 : Install-WindowsFeature Windows-Server-Backup ; active la Corbeille AD (Enable-ADOptionalFeature)"
   ],
   "verification": {
-   "text": "Le disque E: est visible et l'outil de sauvegarde répond.",
-   "code": "wbadmin get disks\nGet-ADOptionalFeature -Filter *"
+   "text": "Dans PowerShell administrateur sur SRV-DC01, vérifier le volume E:, l’état Installed du composant et le périmètre EnabledScopes de la corbeille. Un disque détecté ne garantit pas une sauvegarde exploitable.",
+   "code": "Get-Volume -DriveLetter E\nGet-WindowsFeature Windows-Server-Backup\nGet-ADOptionalFeature -Filter * | Select-Object Name,EnabledScopes"
   },
   "snapshot": "M12-pret"
  },
@@ -738,8 +738,8 @@
    "Crée l'OU Utilisateurs et un compte tech-n1 sans droit d'administration"
   ],
   "verification": {
-   "text": "Les deux serveurs sont administrables depuis le poste.",
-   "code": "Enter-PSSession SRV-DC01\nssh tech@192.168.10.30"
+   "text": "Depuis CLI-W11-01, avec un compte habilité, relever successivement les noms de SRV-DC01 et de SRV-LNX01. Les deux commandes s’exécutent depuis le poste local. Le compte tech-n1 sans délégation ne doit pas obtenir une session administrative.",
+   "code": "Invoke-Command -ComputerName SRV-DC01 -ScriptBlock { hostname }\nssh tech@192.168.10.30 hostname"
   },
   "snapshot": "M13-pret"
  },
@@ -842,7 +842,7 @@
    "Active les services DHCP et AAA sur SRV-AAA"
   ],
   "verification": {
-   "text": "Les VLAN existent, les trunks sont actifs et SW-CORE connaît les 4 réseaux.",
+   "text": "Sur SW-CORE, comparer VLAN 10, 20, 30 et 99 aux VLAN admis et actifs des trunks. Chaque SVI doit avoir un port actif dans son VLAN. Contrôler les quatre routes connectées et le routage IP avant de conclure.",
    "code": "show vlan brief\nshow interfaces trunk\nshow ip route"
   },
   "snapshot": "Enregistre une copie : m14-depart.pkt"
@@ -896,8 +896,8 @@
    "Crée les groupes d'ordinateurs PILOTES et PRODUCTION"
   ],
   "verification": {
-   "text": "La console WSUS affiche une synchronisation réussie.",
-   "code": "Get-WsusServer | Select Name, PortNumber"
+   "text": "Sur le serveur WSUS, la première commande identifie le serveur et son port. Examiner ensuite la dernière synchronisation terminée, son résultat et sa date. Si aucune session n’est terminée, consulter la console avant de poursuivre.",
+   "code": "$wsus = Get-WsusServer\n$wsus | Select-Object Name,PortNumber\n$wsus.GetSubscription().GetLastSynchronizationInfo() | Format-List *"
   },
   "snapshot": "M15-pret"
  },
@@ -954,7 +954,7 @@
    "Installe le paquet Suricata sur pfSense (System > Package Manager) et active-le sur l'interface DMZ en mode alerte"
   ],
   "verification": {
-   "text": "pfSense voit les deux réseaux et Suricata est démarré.",
+   "text": "Dans pfSense, contrôler les réseaux connectés LAN et DMZ puis le statut de Suricata sur DMZ et ses compteurs de paquets. Depuis le LAN, ce ping ne doit réussir que si ICMP est autorisé. Il ne valide pas le fonctionnement de la sonde.",
    "code": "ping 192.168.50.30"
   },
   "snapshot": "M16-pret"
@@ -1002,10 +1002,10 @@
   ],
   "module": [
    "Sur SRV-LNX01 : génère une clé SSH (ssh-keygen) et copie-la sur SRV-LNX02 (ssh-copy-id)",
-   "Écris l'inventaire /opt/ansible/inventaire.ini avec le groupe [linux] contenant les deux serveurs"
+   "Écris l'inventaire /opt/ansible/inventaire.ini avec le groupe [linux] contenant les deux serveurs. Pour le contrôleur lui-même, utiliser ansible_connection=local. Pour SRV-LNX02, renseigner ansible_host=192.168.10.36 et le compte SSH autorisé."
   ],
   "verification": {
-   "text": "Ansible joint les deux serveurs.",
+   "text": "Attendre deux résultats SUCCESS avec pong. Ce module Ansible valide l’exécution Python via le transport configuré, pas une réponse ICMP. Pour UNREACHABLE, vérifier l’inventaire, le compte et la clé SSH.",
    "code": "ansible -i /opt/ansible/inventaire.ini linux -m ping"
   },
   "snapshot": "M17-pret"
@@ -1056,8 +1056,8 @@
    "Exporte en PDF la documentation du labo et le PRA"
   ],
   "verification": {
-   "text": "Snapshots et sauvegardes sont à jour.",
-   "code": "wbadmin get versions\nls -lh /sauvegardes"
+   "text": "Sur Windows, relever le point de sauvegarde avec wbadmin get versions. Sur Debian, vérifier le montage et la date des fichiers. Contrôler les snapshots dans VMware. Restaurer un fichier témoin à part et comparer son empreinte avant de déclarer la copie valide.",
+   "code": "findmnt --mountpoint /sauvegardes\nls -lh /sauvegardes"
   },
   "snapshot": "M18-pret"
  },
@@ -1111,12 +1111,12 @@
   ],
   "module": [
    "Crée le domaine et joins le poste (module 4)",
-   "Crée volontairement 3 faiblesses : un compte admin2 avec un mot de passe faible membre des Admins du domaine, un partage « Commun » en contrôle total pour Tout le monde, le port 22 de Debian ouvert à tout le réseau",
-   "Note ces faiblesses à part : elles serviront de corrigé (ou demande à quelqu'un de les créer sans te les dire)"
+   "Étudie uniquement cet extrait fictif hors ligne : admin2 est administrateur du domaine sans justification, Commun autorise le contrôle total à Tout le monde, le filtrage SSH accepte tous les segments. Ne reproduis pas ces écarts sur les machines.",
+   "Prépare trois lignes de constat avec impact, correction proposée et test de validation. Garde les configurations réelles du labo restrictives."
   ],
   "verification": {
-   "text": "Tout fonctionne, mais les faiblesses sont présentes.",
-   "code": "Get-SmbShareAccess Commun\nnmap 192.168.10.0/24"
+   "text": "Distinguer les trois constats du dossier fictif des preuves effectivement observées sur le serveur Windows. Contrôler les ACL de partage et NTFS ensemble. L’absence de partage Commun dans le labo est acceptable, le cas reste documentaire.",
+   "code": "Get-SmbShare | Select-Object Name,Path"
   },
   "snapshot": "M19-pret"
  },
@@ -1173,7 +1173,8 @@
    "Prends un snapshot à chaque étape validée"
   ],
   "verification": {
-   "text": "Chaque étape est validée par une commande et une capture avant de passer à la suivante."
+   "text": "Sur chaque poste Windows, comparer adresse, masque, DNS et passerelle au plan approuvé. Conserver une capture anonymisée avec nom de machine et date, puis tester le service prévu avant de passer à l’étape suivante.",
+   "code": "hostname\nipconfig /all"
   },
   "snapshot": "P20-etape-N"
  },
@@ -1222,7 +1223,8 @@
    "Valide le plan d'adressage avant d'installer les serveurs"
   ],
   "verification": {
-   "text": "La maquette et les serveurs utilisent le même plan d'adressage."
+   "text": "Sur le commutateur de niveau 3 de la maquette, confronter VLAN, interfaces et réseaux connectés au plan. Vérifier séparément les paramètres IP des VM. Packet Tracer et VMware restent deux environnements indépendants.",
+   "code": "show vlan brief\nshow ip interface brief\nshow ip route"
   },
   "snapshot": "P21-pret"
  },
@@ -1275,11 +1277,11 @@
   ],
   "module": [
    "Crée le domaine ad-lab.test (module 4) et l'enregistrement DNS srv-lnx01 → 192.168.10.30",
-   "Dans pfSense, autorise le réseau ADM à joindre les serveurs en SSH, RDP et HTTPS"
+   "Sur l’interface ADM de pfSense, autorise depuis CLI-ADM01 le DNS UDP et TCP 53 vers 192.168.10.10, puis uniquement les flux administratifs nécessaires vers les hôtes concernés (SSH vers 192.168.10.30, RDP ou HTTPS si requis)."
   ],
   "verification": {
-   "text": "Le serveur Linux est résolu par son nom depuis le poste d'administration.",
-   "code": "Resolve-DnsName srv-lnx01.ad-lab.test\nssh tech@srv-lnx01.ad-lab.test"
+   "text": "Depuis CLI-ADM01, attendre l’adresse IPv4 192.168.10.30 puis confirmer le nom du serveur en SSH. Si la résolution échoue, vérifier le DNS du poste, l’enregistrement A et les règles ADM vers le contrôleur.",
+   "code": "Resolve-DnsName srv-lnx01.ad-lab.test -Type A\nssh tech@srv-lnx01.ad-lab.test hostname"
   },
   "snapshot": "P22-pret"
  },
@@ -1329,7 +1331,7 @@
    "Prépare une image de poste généralisée (module 7)"
   ],
   "verification": {
-   "text": "Le stockage de sauvegarde est actif dans Proxmox.",
+   "text": "Sur PVE-01, backup-nfs doit être active et disposer d’espace libre. Vérifier que le stockage accepte les sauvegardes. Tester une sauvegarde de VM de labo et sa restauration sous un autre identifiant, réseau déconnecté.",
    "code": "pvesm status"
   },
   "snapshot": "P23-pret"

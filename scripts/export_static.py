@@ -18,6 +18,9 @@ from app.domains import DOMAINES, VEILLE_DOMAINES, SYSTEMES_CMD, REFERENTIEL  # 
 
 
 def main():
+    if not os.path.exists(db.DB_PATH) or not os.path.getsize(db.DB_PATH):
+        import build_db
+        build_db.main()
     con = db.connect()
     s = db.stats(con)
     terms = [{"slug": r["slug"], "name": r["name"], "domain": r["domain"], "acronym": r["acronym"],
@@ -45,7 +48,7 @@ def main():
     out = os.path.join(ROOT, "dist")
     os.makedirs(out, exist_ok=True)
     open(os.path.join(out, ".nojekyll"), "w").close()  # GitHub Pages : servir les fichiers tels quels
-    for f in ("index.html", "app.js", "styles.css"):
+    for f in ("index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "diagnostic.pdf", "campus.js", "academy.js", "app.js", "styles.css"):
         shutil.copy(os.path.join(ROOT, "static", f), out)
     shutil.copytree(os.path.join(ROOT, "static", "fonts"), os.path.join(out, "fonts"), dirs_exist_ok=True)
     # Mesure d'audience facultative, sans cookies (GoatCounter) : data/site.json
@@ -71,10 +74,14 @@ def versionner(out):
     """Ajoute un numéro de version aux fichiers appelés par la page, pour qu'une mise à jour
     du site s'affiche tout de suite au lieu de l'ancienne version gardée par le navigateur."""
     h = hashlib.sha1()
-    for f in ("app.js", "styles.css", "data.json"):
+    for f in ("manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "diagnostic.pdf", "campus.js", "academy.js", "app.js", "styles.css", "data.json"):
         with open(os.path.join(out, f), "rb") as fh:
             h.update(fh.read())
+    worker = open(os.path.join(ROOT, "static", "sw.js"), encoding="utf-8").read()
+    h.update(worker.encode())
+    h.update(open(os.path.join(out, "index.html"), "rb").read())
     v = h.hexdigest()[:10]
+    open(os.path.join(out, "sw.js"), "w", encoding="utf-8").write(worker.replace("__VERSION__", v))
     js = os.path.join(out, "app.js")
     code = open(js, encoding="utf-8").read()
     if 'fetch("data.json")' not in code:
@@ -82,7 +89,7 @@ def versionner(out):
     open(js, "w", encoding="utf-8").write(code.replace('fetch("data.json")', f'fetch("data.json?v={v}")', 1))
     idx = os.path.join(out, "index.html")
     html = open(idx, encoding="utf-8").read()
-    for f in ("styles.css", "app.js"):
+    for f in ("styles.css", "campus.js", "academy.js", "app.js"):
         attr = "href" if f.endswith(".css") else "src"
         if f'{attr}="{f}"' not in html:
             sys.exit(f"export : {f} introuvable dans index.html")

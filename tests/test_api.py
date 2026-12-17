@@ -25,7 +25,9 @@ class ApiTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.proc.terminate()
+        cls.proc.wait(timeout=5)
         cls.feed.shutdown()
+        cls.feed.server_close()
 
     def terms(self, **p):
         st, d = get_json(self.base + "/api/terms?" + urllib.parse.urlencode(p))
@@ -284,6 +286,7 @@ class ImportTests(unittest.TestCase):
 
     def tearDown(self):
         self.feed.shutdown()
+        self.feed.server_close()
 
     def run_import(self, path, *extra):
         return subprocess.run([sys.executable, os.path.join(ROOT, "import_termes.py"), path, "--base", self.db, *extra],
@@ -330,7 +333,6 @@ cours: res-02
         self.assertEqual(cmd["command"], "ip -br a | grep UP")  # le tube dans la commande est conservé
         # recherche par sigle et par synonyme du terme importé (index plein texte à jour)
         sys.path.insert(0, ROOT)
-        os.environ["TSSR_DB"] = self.db
         from app import db
         c2 = db.connect(self.db)
         self.assertEqual(db.search_terms(c2, "TTA")["items"][0]["name"], "Terme de test A")

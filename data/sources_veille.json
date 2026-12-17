@@ -1,7 +1,83 @@
 [
-  {"id": "certfr", "name": "CERT-FR (ANSSI) – flux complet", "url": "https://cert.cyber.gouv.fr/feed/", "home": "https://cert.cyber.gouv.fr/", "domain": "cybersecurite", "lang": "fr", "enabled": true},
-  {"id": "certfr-alertes", "name": "CERT-FR – alertes de sécurité", "url": "https://cert.cyber.gouv.fr/alerte/feed/", "home": "https://cert.cyber.gouv.fr/", "domain": "cybersecurite", "lang": "fr", "enabled": true},
-  {"id": "itconnect", "name": "IT-Connect", "url": "https://www.it-connect.fr/feed/", "home": "https://www.it-connect.fr/", "domain": "systemes", "lang": "fr", "enabled": true},
-  {"id": "lmi", "name": "Le Monde Informatique", "url": "https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml", "home": "https://www.lemondeinformatique.fr/", "domain": "systemes", "lang": "fr", "enabled": true},
-  {"id": "lemagit", "name": "LeMagIT", "url": "https://www.lemagit.fr/rss/ContentSyndication.xml", "home": "https://www.lemagit.fr/", "domain": "systemes", "lang": "fr", "enabled": true}
+  {
+    "id": "certfr",
+    "name": "CERT-FR (ANSSI) – flux complet",
+    "url": "https://cert.cyber.gouv.fr/feed/",
+    "home": "https://cert.cyber.gouv.fr/",
+    "domain": "cybersecurite",
+    "lang": "fr",
+    "enabled": true
+  },
+  {
+    "id": "certfr-alertes",
+    "name": "CERT-FR – alertes de sécurité",
+    "url": "https://cert.cyber.gouv.fr/alerte/feed/",
+    "home": "https://cert.cyber.gouv.fr/",
+    "domain": "cybersecurite",
+    "lang": "fr",
+    "enabled": true
+  },
+  {
+    "id": "itconnect",
+    "name": "IT-Connect",
+    "url": "https://www.it-connect.fr/feed/",
+    "home": "https://www.it-connect.fr/",
+    "domain": "systemes",
+    "lang": "fr",
+    "enabled": true
+  },
+  {
+    "id": "lmi",
+    "name": "Le Monde Informatique",
+    "url": "https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml",
+    "home": "https://www.lemondeinformatique.fr/",
+    "domain": "systemes",
+    "lang": "fr",
+    "enabled": true
+  },
+  {
+    "id": "lemagit",
+    "name": "LeMagIT",
+    "url": "https://www.lemagit.fr/rss/ContentSyndication.xml",
+    "home": "https://www.lemagit.fr/",
+    "domain": "systemes",
+    "lang": "fr",
+    "enabled": true
+  },
+  {
+    "id": "msrc",
+    "name": "Microsoft Security Response Center · CVE",
+    "url": "https://api.msrc.microsoft.com/update-guide/rss",
+    "home": "https://api.msrc.microsoft.com/update-guide/rss",
+    "domain": "cybersecurite",
+    "lang": "en",
+    "enabled": true
+  },
+  {
+    "id": "cisco",
+    "name": "Cisco Security Advisories",
+    "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml",
+    "home": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml",
+    "domain": "cybersecurite",
+    "lang": "en",
+    "enabled": true
+  },
+  {
+    "id": "ubuntu",
+    "name": "Ubuntu Security Notices",
+    "url": "https://ubuntu.com/security/notices/rss.xml",
+    "home": "https://ubuntu.com/security/notices/rss.xml",
+    "domain": "systemes",
+    "lang": "en",
+    "enabled": true
+  },
+  {
+    "id": "aws",
+    "name": "AWS News Blog",
+    "url": "https://aws.amazon.com/blogs/aws/feed/",
+    "home": "https://aws.amazon.com/blogs/aws/feed/",
+    "domain": "cloud",
+    "lang": "en",
+    "enabled": true
+  }
 ]

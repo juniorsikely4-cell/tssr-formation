@@ -122,7 +122,7 @@ def parse_feed(xml_bytes):
                           "published": parse_date(it.findtext("pubDate") or it.findtext(
                               "{http://purl.org/dc/elements/1.1/}date")),
                           "text": it.findtext("description") or ""})
-    return [i for i in items if i["title"] and i["url"]]
+    return [i for i in items if i["title"] and i["url"] and i["url"].startswith(("https://", "http://"))]
 
 
 def load_sources():
@@ -156,9 +156,9 @@ def refresh(con=None, timeout=12):
                     fr = src.get("lang", "fr") == "fr"
                     con.execute("""INSERT INTO veille_articles(source_id,title,url,published,summary_fr,tssr_note,domain,
                                    lang,demo,fetched_at) VALUES(?,?,?,?,?,?,?,?,0,?)
-                                   ON CONFLICT(url) DO UPDATE SET title=excluded.title, summary_fr=excluded.summary_fr,
+                                   ON CONFLICT(url) DO UPDATE SET published=excluded.published, title=excluded.title, summary_fr=excluded.summary_fr,
                                    tssr_note=excluded.tssr_note, domain=excluded.domain""",
-                                (src["id"], it["title"], it["url"], it["published"] or now,
+                                (src["id"], it["title"], it["url"], it["published"],
                                  short_summary(it["text"]) if fr else None,
                                  tssr_note(dom, it["title"], clean(it["text"])), dom, src.get("lang", "fr"), now))
                     n += 1
@@ -171,7 +171,7 @@ def refresh(con=None, timeout=12):
                             (msg, now, src["id"]))
                 report.append({"id": src["id"], "status": "erreur", "error": msg})
         # purge : on garde 90 jours
-        con.execute("DELETE FROM veille_articles WHERE demo=0 AND published < ?", (now - 90 * 86400,))
+        con.execute("DELETE FROM veille_articles WHERE demo=0 AND COALESCE(published,fetched_at) < ?", (now - 90 * 86400,))
         db.set_meta(con, "veille_last_refresh", now)
         con.commit()
     if own:

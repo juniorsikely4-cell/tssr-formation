@@ -42,7 +42,9 @@ class UiTests(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
         cls.proc.terminate()
+        cls.proc.wait(timeout=5)
         cls.feed.shutdown()
+        cls.feed.server_close()
 
     def page(self, **ctx):
         c = self.browser.new_context(**ctx)
@@ -60,6 +62,23 @@ class UiTests(unittest.TestCase):
             p.screenshot(path=os.path.join(SHOTS, name + ".png"), full_page=False)
 
     # ------------------------------------------------------------ thème
+    def test_cyber_academy(self):
+        p = self.page(color_scheme="dark", viewport={"width":390,"height":844})
+        p.goto(self.base + "/")
+        expect(p.locator(".cyberArt")).to_be_visible()
+        expect(p.locator(".skillCards a")).to_have_count(3)
+        p.click("#cyberMotion")
+        p.reload()
+        expect(p.locator("#cyberMotion")).to_have_attribute("aria-pressed","false")
+        expect(p.locator(".cyberFloat")).to_have_css("animation-play-state","paused")
+        p.click(".cyberCTA")
+        expect(p.locator("#star")).to_be_visible()
+        p.click(".brand")
+        expect(p.locator(".cyberCTA")).to_contain_text("Continuer")
+        for width in [320,360,390,768,910,1366]:
+            p.set_viewport_size({"width":width,"height":844})
+            self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),width)
+
     def test_theme_systeme_puis_memorise(self):
         ctx = self.browser.new_context(color_scheme="dark")
         self.addCleanup(ctx.close)
@@ -367,6 +386,7 @@ class StaticModeTests(unittest.TestCase):
         port = free_port()
         srv = ThreadingHTTPServer(("127.0.0.1", port), partial(QuietHandler, directory=os.path.join(ROOT, "dist")))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
         with sync_playwright() as pw:
             exe = os.environ.get("TSSR_CHROME")
@@ -382,6 +402,168 @@ class StaticModeTests(unittest.TestCase):
             p.goto(f"http://127.0.0.1:{port}/#/veille")
             expect(p.locator(".article").first).to_be_visible()
             expect(p.locator("#refresh")).to_have_count(0)
+            p.set_viewport_size({"width":390,"height":844})
+            p.set_default_timeout(4000)
+            p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+            errors=p.evaluate("""async () => {
+                const errors=[];
+                const check=(html,expected,id)=>{
+                    const dom=document.createElement('template');
+                    dom.innerHTML=html;
+                    if(dom.content.querySelector('h1')?.textContent!==expected) errors.push(id);
+                    for(const a of dom.content.querySelectorAll('a[href^="#/terme/"]'))
+                        if(!Local.bySlug.has(decodeURIComponent(a.getAttribute('href').split('/')[2]))) errors.push(a.href);
+                };
+                for(const t of Local.d.terms) check(await viewTerm(t.slug),t.name,t.slug);
+                for(const c of Local.d.chapters) {
+                    const html=await viewChapter(c.id);
+                    check(html,c.title,c.id);
+                    if(!html.includes("data-quiz=")) errors.push(c.id);
+                }
+                return errors;
+            }""")
+            self.assertEqual(errors,[])
+            p.evaluate("location.hash='/'")
+            p.locator("#track").wait_for(state="attached")
+            p.locator(".hero > details").first.locator("summary").click()
+            p.select_option("#track","5")
+            expect(p.locator("#track")).to_have_value("5")
+            p.evaluate("location.hash='/cours/sec-01'")
+            p.click(".levels summary")
+            p.select_option("#depth",label="Avancé")
+            expect(p.locator("#reading p")).to_be_visible()
+            p.locator(".quiz[data-quiz] .quiz-btn").first.click()
+            expect(p.locator(".quiz-fb").first).to_be_visible()
+            p.evaluate("location.hash='/veille'")
+            expect(p.locator(".article").first).to_be_visible()
+            p.context.set_offline(True)
+            p.reload()
+            expect(p.locator(".article").first).to_be_visible()
+            def campus(route, selector):
+                p.evaluate("(r)=>location.hash='/campus/'+r", route)
+                p.locator(selector).first.wait_for()
+                self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),390,route)
+            campus("missions","#tickets")
+            expect(p.locator("[data-case]")).to_have_count(12)
+            p.click('[data-case="0"]')
+            for answer in ["Get-Service","Relancer le spouleur","Page de test"]:
+                p.locator("#steps button",has_text=answer).click()
+            p.check("#approval")
+            p.fill("#ticketNote","Spouleur arrêté, service relancé et test imprimé.")
+            p.click("#documentCase button")
+            expect(p.locator(".correction")).to_contain_text("5/5")
+            campus("portfolio","#reportExport")
+            expect(p.locator(".note")).to_contain_text("Spouleur")
+            campus("reseau","#networkForm")
+            p.click("#networkForm button")
+            expect(p.locator("#packet")).to_contain_text("réussi")
+            p.select_option("[name=gateway1]","0")
+            p.click("#networkForm button")
+            expect(p.locator("#packet")).to_contain_text("retour")
+            p.click("#newPC")
+            expect(p.locator("#networkForm fieldset")).to_have_count(3)
+            campus("parcours","#pathPick")
+            expect(p.locator("#pathPick option")).to_have_count(18)
+            for i in range(18):
+                p.select_option("#pathPick",str(i))
+                expect(p.locator("#lesson h2")).to_be_visible()
+                self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),390)
+            p.fill("#solve input","RPO")
+            p.click("#solve button")
+            expect(p.locator("#feedback")).to_contain_text("Exact")
+            campus("entretien","#speech")
+            p.fill("#speech","Vérifier le périmètre")
+            campus("examen","#begin")
+            p.click("#begin")
+            p.locator("[name=q0]").first.check()
+            p.reload()
+            expect(p.locator("[name=q0]").first).to_be_checked()
+            p.once("dialog",lambda d:d.accept())
+            p.click("#finish")
+            expect(p.locator(".correction")).to_have_count(20)
+            p.click("#again")
+            p.click("#retry")
+            expect(p.locator("#remain")).to_be_visible()
+            p.evaluate("""() => {
+                const s=JSON.parse(localStorage['tssr-campus']);
+                s.exam.until=1;
+                localStorage['tssr-campus']=JSON.stringify(s);
+            }""")
+            p.reload()
+            expect(p.locator(".correction").first).to_be_visible()
+            p.evaluate("location.hash='/labs'")
+            p.locator("#log").wait_for()
+            self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),390)
+            def command(shell, cmd):
+                p.select_option("#shell", shell)
+                p.fill("#console input", cmd)
+                p.press("#console input","Enter")
+            command("CMD","ipconfig /all")
+            command("CMD","nslookup paie.lab")
+            expect(p.locator("#log")).to_contain_text("délai dépassé")
+            command("PowerShell","Set-DnsClientServerAddress -InterfaceIndex 4 -ServerAddresses 192.168.10.10")
+            command("CMD","nslookup paie.lab")
+            p.fill("#report","DNS corrigé 192.168.10.10, paie.lab donne 192.168.10.40")
+            p.click("#closeTicket")
+            expect(p.locator("#grade")).to_contain_text("5/5")
+            command("Linux","systemctl is-active bind9")
+            expect(p.locator("#log")).to_contain_text("active")
+            for cmd in ("enable","configure terminal","interface fa0/1","switchport access vlan 20","end","show vlan brief"):
+                command("Cisco IOS",cmd)
+            expect(p.locator("#log")).to_contain_text("20 TEST active Fa0/1")
+            p.click('[data-tab="1"]')
+            expect(p.locator("#result")).to_contain_text("192.168.10.127")
+            p.click("#random")
+            p.fill("#exercise input","0")
+            p.press("#exercise input","Enter")
+            expect(p.locator("#exercise")).to_contain_text("multiple")
+            for tab, selector in [(2,"#training"),(3,"#ports")]:
+                p.click(f'[data-tab="{tab}"]')
+                p.fill(selector+" input","test")
+                p.press(selector+" input","Enter")
+                expect(p.locator(selector)).to_contain_text("Réponse attendue")
+            p.click('[data-tab="2"]')
+            expect(p.locator("#foundCmd")).to_have_text("32 fiches")
+            p.fill("#commandFilter","show interfaces trunk")
+            expect(p.locator("#foundCmd")).to_have_text("1 fiche")
+            p.click('[data-tab="4"]')
+            p.click("#infra button")
+            expect(p.locator("#trace")).to_contain_text("APIPA")
+            for name,value in dict(port="10",router="192.168.10.1",ou="RH",group="RH-Lecture",acl="TCP 443").items():
+                p.select_option(f"#infra [name={name}]",label=value)
+            p.check("[name=gpo]")
+            p.check("[name=dhcp]")
+            p.fill("[name=address]","192.168.20.40")
+            p.click("#infra button")
+            expect(p.locator("#trace")).to_contain_text("Résolu")
+            p.locator("#osi").press("Home")
+            expect(p.locator("#layers")).to_contain_text("Bits")
+            p.click('[data-tab="5"]')
+            with p.expect_download() as pdf:
+                p.click("a[download]")
+            self.assertTrue(pdf.value.path().read_bytes().startswith(b"%PDF-"))
+            p.click("#startOral")
+            expect(p.locator("#startOral")).to_be_disabled()
+            with p.expect_download() as tp:
+                p.click('[data-file="cahier-vlan.md"]')
+            self.assertIn("dot1Q",tp.value.path().read_text())
+            p.evaluate("location.hash='/cours/m01'")
+            p.click("#star")
+            p.locator(".study details summary").first.click()
+            p.fill("#notes","Mon test")
+            p.locator(".quiz[data-quiz] .quiz-btn").first.click()
+            p.evaluate("location.hash='/'")
+            p.locator(".hero > details").last.locator("summary").click()
+            with p.expect_download() as downloaded:
+                p.click("#backup")
+            p.evaluate("localStorage.clear()")
+            p.once("dialog",lambda dialog:dialog.accept())
+            with p.expect_navigation():
+                p.set_input_files("#importData",downloaded.value.path())
+            p.locator(".hero").wait_for()
+            expect(p.locator(".note")).to_have_text("Mon test")
+            self.assertTrue(p.evaluate("JSON.parse(localStorage['tssr-academy']).scores.m01"))
+            self.assertEqual(p.evaluate("JSON.parse(localStorage['tssr-campus']).reports[0].score"),5)
             b.close()
 
 
