@@ -346,9 +346,9 @@
  ],
  "m19": [
   {
-   "consigne": "Audite l'infrastructure comme si tu la découvrais : inventaire, comptes à privilèges, partages, ports ouverts, sauvegardes, journaux.",
-   "code": "Get-ADGroupMember \"Admins du domaine\"\nGet-SmbShare | Get-SmbShareAccess\nnmap -sV 192.168.10.0/24",
-   "attendu": "Un rapport d'audit qui retrouve au moins les 3 faiblesses créées."
+   "consigne": "Confronte l’extrait fictif du dossier aux règles du moindre privilège. Compare avec l’inventaire local autorisé des partages. Ne modifie pas les droits pour fabriquer un écart.",
+   "code": "Get-SmbShare | Select-Object Name,Path",
+   "attendu": "Trois écarts documentaires avec preuve, impact, mesure et test de non-régression. Les observations locales restent séparées."
   },
   {
    "consigne": "Construis le plan de sauvegarde complet de l'infrastructure (tableau du module 15) et teste une restauration.",

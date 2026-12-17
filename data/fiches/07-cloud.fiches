@@ -54,7 +54,7 @@ cours: cld-01
 ## Microsoft Entra ID
 syn: Azure AD; Azure Active Directory; Entra
 simple: Annuaire cloud de Microsoft qui gère les identités pour Microsoft 365 et les applications en ligne.
-tech: Authentification moderne (OAuth 2.0, OpenID Connect, SAML), MFA, accès conditionnel, inscription des appareils, SSO vers des milliers d'applications. Synchronisable avec l'AD local par Entra Connect.
+tech: Authentification moderne (OpenID Connect, SAML), autorisation déléguée avec OAuth 2.0, MFA, accès conditionnel, inscription des appareils, SSO vers des milliers d'applications. Synchronisable avec l'AD local par Entra Connect.
 cas: On impose la MFA aux administrateurs et on bloque les connexions depuis des pays inhabituels avec l'accès conditionnel.
 voir: Entra Connect; MFA; Accès conditionnel; Active Directory
 cours: cld-01

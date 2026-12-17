@@ -58,11 +58,12 @@ def make_env(tmp, feed_port):
 
 def start_app(env):
     port = free_port()
-    proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "server.py"), "--port", str(port), "--no-veille"],
-                            env=env, stdout=subprocess.DEVNULL, stderr=open(os.path.join(os.path.dirname(env["TSSR_DB"]), "server.log"), "w"), cwd=ROOT)
+    with open(os.path.join(os.path.dirname(env["TSSR_DB"]), "server.log"), "w") as log:
+        proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "server.py"), "--port", str(port), "--no-veille"],
+                            env=env, stdout=subprocess.DEVNULL, stderr=log, cwd=ROOT)
     for _ in range(50):
         try:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/stats", timeout=1)
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/stats", timeout=1).close()
             break
         except Exception:
             time.sleep(0.1)

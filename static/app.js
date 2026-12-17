@@ -180,7 +180,7 @@ async function render(opts = {}) {
   if (keepFocusOnce) { opts = Object.assign({ keepFocus: true, keepSearch: true }, opts); keepFocusOnce = false; }
   const r = parseRoute();
   const token = ++renderToken;
-  const navKey = { accueil: "accueil", dictionnaire: "dictionnaire", terme: "dictionnaire", cours: "cours", labo: "cours", memo: "cours", reviser: "cours", veille: "veille" }[r.name] || "";
+  const navKey = { labs:"labs", accueil: "accueil", dictionnaire: "dictionnaire", terme: "dictionnaire", cours: "cours", labo: "cours", memo: "cours", reviser: "cours", veille: "veille" }[r.name] || "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", false));
   document.querySelectorAll(`[data-nav="${navKey}"]`).forEach((a) => a.setAttribute("aria-current", "page"));
   if (r.name !== "dictionnaire" && !opts.keepSearch) $("#q").value = "";
@@ -192,6 +192,8 @@ async function render(opts = {}) {
     else if (r.name === "terme") html = await viewTerm(r.arg);
     else if (r.name === "cours" && r.arg) html = await viewChapter(r.arg);
     else if (r.name === "cours") html = await viewCourses();
+    else if (r.name === "campus") html = Campus.page(r.arg);
+    else if (r.name === "labs") html = Academy.labs();
     else if (r.name === "veille") html = await viewVeille(r.params);
     else if (r.name === "memo" && r.arg) html = await viewMemo(r.arg);
     else if (r.name === "reviser") html = await viewReviser(r.arg);
@@ -199,10 +201,12 @@ async function render(opts = {}) {
     if (token !== renderToken) return; // une navigation plus récente a eu lieu
     main.innerHTML = html;
     bindView(r);
+    Academy.bind(r, main);
+    Campus.bind(r);
     if (!opts.keepFocus) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     const notion = r.params.get("n");
     if (notion) allerNotion(notion);
-    document.title = (main.querySelector("h1")?.textContent || "TSSR Formation") + " – TSSR Formation";
+    document.title = (main.querySelector("h1")?.textContent || "TSSR Formation") + " – TSSR Academy";
     // Mesure d'audience sans cookies (GoatCounter), si elle est activée à la publication
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "/" + (location.hash || "#/").slice(1).split("?")[0], title: document.title }); } catch (e) {}
   } catch (e) {
@@ -240,15 +244,14 @@ async function viewHome() {
     `<a class="chip" href="${dictHash({ d: [k] })}">${esc(v)} <span class="n">${s.by_domain[k] || 0}</span></a>`).join("");
   return `
   <section class="hero">
-    <h1>Votre boîte à outils TSSR</h1>
-    <p>Un dictionnaire technique expliqué simplement, des chapitres de cours reliés aux définitions et une veille
-       sur les systèmes, réseaux, cybersécurité, cloud et support.</p>
+    ${Academy.dashboard((await Api.chapters()).items)}
     <form class="hero-search" id="hero-search" role="search">
       <label class="sr-only" for="hq">Rechercher dans le dictionnaire</label>
       <input id="hq" type="search" placeholder="Ex. : APIPA, AD, sauvegarde incrémentielle…" autocomplete="off">
       <button class="btn btn-primary" type="submit">Rechercher</button>
     </form>
   </section>
+  ${Campus.menu()}
   ${suivi}
   <div class="stats" role="list">
     <div class="stat" role="listitem"><b>${s.terms}</b><span class="muted">fiches rédigées</span></div>
@@ -548,11 +551,13 @@ const Cartes = {
     for (const t of c.terms) if (!d[t.slug]) d[t.slug] = { n: t.name, s: t.simple || "", m: c.id, box: 0, due: this.today() };
     this.save(d);
   },
-  dues(mod) { const t = this.today(); return Object.entries(this.all()).filter(([, v]) => v.due <= t && (!mod || v.m === mod)); },
+  dues(mod) { const t = this.today(); return Object.entries(this.all()).filter(([, v]) => v.due <= t && (!mod || v.m === mod)).sort((a,b) => (b[1].errors || 0) - (a[1].errors || 0)); },
   repondre(slug, ok) {
     const d = this.all(), v = d[slug]; if (!v) return;
+    if (!ok) v.errors = (v.errors || 0) + 1;
     v.box = ok ? Math.min(v.box + 1, this.JOURS.length) : 0;
-    v.due = this.today() + 86400000 * (ok ? this.JOURS[v.box - 1] : 1);
+    const next = new Date(this.today());
+    v.due = next.setDate(next.getDate() + (ok ? this.JOURS[v.box - 1] : 1));
     this.save(d);
   },
 };
@@ -1216,6 +1221,8 @@ async function viewChapter(id) {
     <div class="row">${isModule ? `<span class="badge badge-cp">Module ${c.module}</span>` : ""}${cp ? `<span class="badge badge-cp">CP ${c.cp}</span>` : ""}${domBadge(c.domain)}${!isModule && c.demo ? '<span class="badge badge-demo">Chapitre de démonstration</span>' : ""}${videoButton(c)}${fichesButton(c)}</div>
     <h1>${esc(c.title)}</h1>
     ${P(c) ? `<div class="row chapter-prog-row"><span class="small">Ta progression</span><span class="chapter-prog">${progBar(progPct(c), "Progression dans ce module")}</span></div>` : ""}
+    ${Academy.notebook(c)}
+    ${Academy.levels(c)}
     ${outilsModule(c)}
     ${per ? `<p class="small muted">Partie ${per.num} : ${esc(per.titre)}</p>` : ""}
     ${cp ? `<p class="small muted">Compétence : ${esc(cp.titre)}</p>` : ""}
@@ -1235,11 +1242,11 @@ async function viewChapter(id) {
       return `<section class="${pr ? "objectif" : ""}" id="partie-${i + 1}" tabindex="-1"><h2><span class="step">${i + 1}</span>${esc(s.title)}</h2>
       ${pr ? `<h3 class="part">Théorie</h3>` : ""}<p${s.cours ? ` class="cours-bref"` : ""}>${s.cours ? `<b>En bref :</b> ` : ""}<span class="ess">${linkTerms(ess, c.terms)}</span>${det ? ` <span class="det">${linkTerms(det, c.terms)}</span>` : ""}</p>${s.cours ? coursHtml(s.cours, c.terms) : `<div class="det">${codeBox(s.code)}</div>`}
       ${vids.length ? `<p class="small"><button type="button" class="vid-partie" data-goto="videos-cours">🎬 Vidéo conseillée pour cette partie : ${esc(vids.map((v) => v.titre).join(" · "))}</button></p>` : ""}
-      ${pr ? `<div class="pratique"><h3 class="part">Pratique</h3><p>${esc(pr.consigne)}</p>${pr.pourquoi ? `<p class="small why"><b>Pourquoi cet exercice ?</b> ${esc(pr.pourquoi)}</p>` : ""}${codeBox(pr.code, "Dans ton labo")}
-        <p class="small"><b>Résultat attendu :</b> ${esc(pr.attendu)}</p>${check(`${c.id}-pratique-${i}`, "Exercice réalisé")}</div>` : ""}
+      ${pr ? `<div class="pratique"><h3 class="part">Pratique</h3><p>${linkTerms(pr.consigne,c.terms)}</p>${pr.pourquoi ? `<p class="small why"><b>Pourquoi cet exercice ?</b> ${esc(pr.pourquoi)}</p>` : ""}${codeBox(pr.code, "Dans ton labo")}
+        <p class="small"><b>Résultat attendu :</b> ${linkTerms(pr.attendu,c.terms)}</p>${check(`${c.id}-pratique-${i}`, "Exercice réalisé")}</div>` : ""}
       </section>`; }).join("")}
     ${P(c) ? blocPaliers(c, P(c)) + blocPannes(c, P(c)) : ""}
-    ${isModule ? moduleExtras(c) : ""}
+    ${isModule ? moduleExtras(c) : Academy.review(c)}
     ${P(c) ? blocSituation(c, P(c)) + blocJury(P(c)) + blocSavoir(c, P(c)) : ""}
     <section class="block"><h2>Définitions utiles pour ce chapitre (${c.terms.length})</h2>
       <div class="links">${c.terms.map((t) => `<a href="#/terme/${encodeURIComponent(t.slug)}">${esc(t.name)}</a>`).join("")}</div>
@@ -1255,7 +1262,7 @@ function articleHtml(a) {
     <div class="row small">
       <span class="badge">${esc(vd)}</span>
       ${a.demo ? '<span class="badge badge-demo">Article de démonstration</span>' : ""}
-      <span class="muted">${esc(a.source_name || "Source")} · <time datetime="${new Date((a.published || 0) * 1000).toISOString()}">${fmtDate(a.published)}</time></span>
+      <span class="muted">${esc(a.source_name || "Source")} · ${a.published ? `<time datetime="${new Date(a.published * 1000).toISOString()}">${fmtDate(a.published)}</time>` : "Date indisponible"}</span>
     </div>
     <h3><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}<span class="sr-only"> (ouvre la source dans un nouvel onglet)</span></a></h3>
     ${a.summary_fr ? `<p>${esc(a.summary_fr)}</p>` : `<p class="muted small">Résumé en français indisponible pour cette source : consultez l'article d'origine.</p>`}
@@ -1339,9 +1346,11 @@ function bindView(r) {
   if (r.name === "cours" && r.arg) bindFiches(main, r);
   main.querySelectorAll(".quiz:not(.pret-q)").forEach((qz) => qz.querySelectorAll(".quiz-btn").forEach((b) => b.addEventListener("click", () => {
     const ok = b.dataset.choix === qz.dataset.bonne, fb = qz.querySelector(".quiz-fb");
+    if (!qz.dataset.scored) { Academy.score(r.arg, ok); qz.dataset.scored = "1"; }
     qz.querySelectorAll(".quiz-btn").forEach((x) => { x.classList.remove("is-ok", "is-ko"); x.setAttribute("aria-pressed", "false"); });
     b.classList.add(ok ? "is-ok" : "is-ko"); b.setAttribute("aria-pressed", "true");
-    fb.hidden = false; fb.textContent = (ok ? "Bonne réponse. " : "Pas tout à fait. ") + fb.dataset.expl;
+    const reason = !ok && b.dataset.reason ? b.textContent + " : " + b.dataset.reason + " " : "";
+    fb.hidden = false; fb.textContent = reason + (ok ? "Bonne réponse. " : "Pas tout à fait. ") + fb.dataset.expl;
   })));
   main.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => {
     const t = document.getElementById(b.dataset.jump);
@@ -1377,6 +1386,7 @@ function initSearch() {
   Lecture.init();
   Police.init();
   await Api.init();
+  if (Api.mode === "autonome" && navigator.serviceWorker) navigator.serviceWorker.register("./sw.js").catch(console.warn);
   initSearch();
   window.addEventListener("hashchange", () => render());
   render({ keepFocus: true });

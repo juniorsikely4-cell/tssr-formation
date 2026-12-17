@@ -1,7 +1,6 @@
 # TSSR Formation : dictionnaire, cours et veille
 
-Application web responsive (palette champagne, vert technique et noir) (ordinateur et téléphone) organisée en quatre rubriques :
-**Accueil**, **Dictionnaire**, **Cours** et **Veille**.
+Application responsive pour ordinateur et téléphone. Voir [le bilan, les limites et le plan de recette de l’académie](ACADEMIE.md). Les cinq entrées principales sont **Accueil**, **Dictionnaire**, **Cours**, **Laboratoires** et **Veille**.
 
 - Serveur : Python 3.10 ou plus récent, **aucune bibliothèque à installer** (SQLite et son index plein texte FTS5 sont fournis avec Python).
 - Interface : HTML, CSS et JavaScript sans framework.
@@ -43,8 +42,8 @@ Dans cette version, la recherche se fait dans le navigateur et la veille n'affic
 
 | Élément | Contenu |
 |---|---|
-| Fiches rédigées | **463** fiches en français, sur 17 domaines (voir `data/fiches/*.fiches`) |
-| Commandes commentées | 195 fiches avec au moins une commande (système, rôle de la commande, ce qu'elle permet de vérifier) |
+| Fiches rédigées | **476** fiches en français, sur 17 domaines (voir `data/fiches/*.fiches`) |
+| Commandes commentées | 200 fiches avec au moins une commande (système, rôle de la commande, ce qu'elle permet de vérifier) |
 | Chapitres du référentiel | **58 chapitres** répartis sur les 9 CP du titre TSSR (REAC 2023) (`data/chapitres.json` + `data/chapitres_complements.json`) |
 | Parcours pas à pas | **23 modules** progressifs répartis en **7 parties** (`data/parcours.json`) |
 | Labos et pratique | Chaque module commence par la **création complète de son labo**, sans dépendre des modules précédents : VMware Workstation (réseau virtuel, création et installation de chaque VM, configuration, vérification, snapshot) ou Packet Tracer (appareils, câblage, plan d'adressage, configuration de base). Les machines sont décrites à partir de modèles (`data/labos/catalogue.json`) et de fiches par module (`data/labos/specs.json`). Puis un exercice pratique par objectif, des travaux supplémentaires, un quiz et des sources officielles |

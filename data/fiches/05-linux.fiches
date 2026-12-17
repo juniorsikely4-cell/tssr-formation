@@ -77,7 +77,7 @@ voir: sudo; Droits Linux
 cours: lin-01
 
 ## Gestionnaire de paquets
-syn: apt; dnf; paquet logiciel; dépôt
+syn: apt; dnf; paquet logiciel
 simple: Outil qui installe, met à jour et supprime les logiciels en gérant automatiquement leurs dépendances.
 tech: apt (Debian/Ubuntu) et dnf (Red Hat/Rocky) téléchargent depuis des dépôts signés. Toujours rafraîchir l'index avant d'installer. Les dépôts sont définis dans /etc/apt/sources.list(.d) ou /etc/yum.repos.d.
 cas: Avant d'installer Apache sur Debian, on met à jour la liste des paquets puis le système.
@@ -286,3 +286,12 @@ cas: Avant une mise à jour de GLPI, on archive le dossier de l'application avec
 cmd: linux | tar -czf /sauvegardes/glpi-$(date +%F).tar.gz /var/www/glpi | Crée une archive datée du dossier GLPI | Vérifie avec tar -tzf que l'archive contient bien les fichiers
 voir: Sauvegarde; Script Bash
 cours: lin-01; sav-01
+
+## Dépôt de paquets
+syn: Dépôt; package repository; dépôt logiciel
+simple: Catalogue de logiciels et de mises à jour dans lequel le gestionnaire de paquets vient chercher les versions disponibles.
+tech: APT vérifie la signature des métadonnées du dépôt puis les empreintes des index et des paquets. HTTPS protège le transport mais ne remplace pas cette vérification. Pour un dépôt tiers, limiter la clé à sa source avec Signed-By. En cas d’erreur de signature, contrôler l’heure, la suite et la clé publiée par le fournisseur sans désactiver la validation. Référence Debian : apt-secure(8).
+cas: Après une migration Debian, un serveur ne reçoit plus de correctifs. Le technicien compare la suite indiquée dans /etc/apt/sources.list.d/ à la version installée, corrige la source puis contrôle la version candidate.
+cmd: linux | apt-cache policy openssh-server | Affiche les versions installée et candidate et leurs priorités | Vérifie la provenance de la version candidate dans les index locaux
+voir: Gestionnaire de paquets; Distribution Linux
+cours: lin-01

@@ -302,7 +302,7 @@
       {"q": "Qu'est-ce qu'une stratégie de mot de passe affinée ?", "reponse": "Une règle différente de celle du domaine, appliquée à un groupe précis, par exemple 16 caractères pour les administrateurs."},
       {"q": "Quelles sont tes trois premières mesures sur un poste exposé ?", "reponse": "Appliquer les correctifs, retirer les droits administrateur inutiles, vérifier pare-feu et antivirus actifs."}
     ],
-    "pourquoi_module": ["Les règles de mot de passe et les GPO de sécurité se gèrent dans le domaine.", "nmap sert à mesurer l'exposition de ses propres machines, comme le ferait un attaquant.", "Un compte de test évite de verrouiller ou de dégrader le compte administrateur."],
+    "pourquoi_module": ["Les règles de mot de passe et les GPO de sécurité se gèrent dans le domaine.", "Une écoute locale doit être confrontée aux règles de filtrage et au dossier des services attendus.", "Un compte de test évite de verrouiller ou de dégrader le compte administrateur."],
     "pourquoi_pratique": ["Penser en DICT oblige à voir ce que chaque panne ou attaque ferait vraiment perdre.", "Les comptes administrateurs sont les plus visés : ils méritent une règle plus stricte.", "Une session laissée ouverte est une porte ouverte à qui passe devant le poste.", "Ces trois mesures bloquent une grande partie des attaques courantes.", "Comparer avant/après prouve l'effet du durcissement avec des faits."],
     "videos": {"oQbO_z9Fvro": 1, "SSq4MmYdni8": 3}
   }

@@ -1,0 +1,115 @@
+@dom reseaux
+
+## SLAAC
+sigle: Stateless Address Autoconfiguration
+syn: autoconfiguration IPv6 sans état
+simple: Un poste compose une adresse IPv6 à partir d’un préfixe annoncé par le routeur, comme un habitant qui complète une adresse de rue avec son numéro.
+tech: Les annonces RA portent une option de préfixe avec le drapeau autonome A. Sur Ethernet, le poste utilise généralement un /64 et choisit un identifiant d’interface, puis vérifie l’unicité locale avec DAD. La durée de vie du routeur par défaut se distingue de celle du préfixe. Référence : RFC 4862.
+cas: Un portable a une adresse globale mais aucune route par défaut. Le technicien contrôle la durée de vie du routeur dans les annonces au lieu de changer le DNS.
+cmd: linux | ip -6 route show default | Affiche les routes IPv6 par défaut | Rechercher une passerelle locale au lien et l’interface de sortie
+voir: IPv6; DHCPv6
+cours: res-02
+
+## DHCPv6
+sigle: Dynamic Host Configuration Protocol for IPv6
+syn: configuration dynamique IPv6
+simple: Service qui distribue aux clients IPv6 des paramètres réseau, parfois des adresses et, pour certains routeurs, des préfixes.
+tech: Le client écoute sur UDP 546, les serveurs et relais sur UDP 547. Le service peut fournir des options seules ou gérer des baux. La route par défaut des postes provient habituellement des annonces de routeur IPv6 et non du bail DHCPv6. Référence : RFC 8415.
+cas: Le DNS est distribué correctement mais les connexions hors du réseau local échouent. Vérifier les annonces RA et la route par défaut avant de toucher aux baux.
+cmd: powershell | Get-NetIPConfiguration | Inventorie les interfaces Windows | Comparer adresses IPv6, passerelle et DNS de la carte concernée
+voir: IPv6; SLAAC; DHCP
+cours: res-02
+
+## DORA
+sigle: Discover, Offer, Request, Acknowledge
+syn: cycle initial DHCPv4
+simple: Le client cherche un serveur, reçoit une proposition, demande l’adresse choisie puis reçoit confirmation. C’est une réservation en quatre échanges.
+tech: En acquisition initiale DHCPv4, le client utilise UDP 68 et le serveur UDP 67. Le DHCPREQUEST indique généralement le serveur sélectionné, pour que les autres retirent leur offre. Le renouvellement d’un bail peut commencer directement par une demande. Référence : RFC 2131.
+cas: Une trace du labo montre plusieurs Discover sans Offer. Vérifier l’étendue disponible, le VLAN et le relais. Le DNS n’est pas requis pour recevoir le bail.
+cmd: windows | ipconfig /all | Affiche le serveur et les dates du bail | Un bail actif confirme une attribution mais ne montre pas les quatre paquets passés
+voir: DHCP; Bail DHCP; Relais DHCP
+cours: res-02; cp2-04
+
+## MSS
+sigle: Maximum Segment Size
+syn: taille maximale des données d’un segment TCP
+simple: Limite annoncée par chaque extrémité TCP pour la quantité de données qu’elle peut recevoir dans un segment.
+tech: La MSS exclut les en-têtes IP et TCP. Sur un chemin IPv4 à MTU 1500 sans options, 1500 moins 20 moins 20 donne 1460 octets. Les options et encapsulations réduisent la charge utile réelle. Ne pas confondre MSS et fenêtre de réception. Référence : RFC 6691.
+cas: Après ajout d’un tunnel, les petites requêtes passent et les transferts stagnent. Le technicien vérifie la MTU de chemin et les messages ICMP nécessaires avant de modifier les limites.
+cmd: linux | ss -ti | Affiche les informations TCP des connexions actives | Comparer les indications mss et pmtu quand elles sont disponibles
+voir: TCP; MTU
+cours: res-01; res-04
+
+## LLDP
+sigle: Link Layer Discovery Protocol
+syn: découverte des voisins de liaison
+simple: Un équipement annonce son identité et son port à son voisin directement connecté, comme une étiquette au bout d’un câble.
+tech: LLDP transporte des attributs de type, longueur et valeur dans des trames Ethernet de type 0x88CC. Les informations expirent après leur durée de vie. Il n’utilise aucun port TCP ou UDP et ne constitue pas une preuve d’identité. Référence : IEEE 802.1AB.
+cas: Avant un changement de baie, le technicien compare le port annoncé au plan de brassage. Un voisin absent peut avoir LLDP désactivé.
+voir: VLAN; Trunk
+cours: res-03; cp4-02
+
+## VXLAN
+sigle: Virtual Extensible Local Area Network
+syn: extension virtuelle de réseau local
+simple: Technique qui transporte des trames Ethernet dans un réseau IP, comme des enveloppes placées dans un colis routable.
+tech: Les extrémités VTEP associent un segment logique à un identifiant VNI sur 24 bits. Le transport utilise généralement UDP 4789. L’encapsulation augmente la taille des paquets et ne fournit pas de chiffrement par elle-même. Référence : RFC 7348.
+cas: Deux VM du même segment communiquent sur un hôte mais pas entre hôtes. Comparer les VNI, la joignabilité des VTEP et la MTU du réseau de transport.
+voir: VLAN; MTU
+cours: res-03
+
+## RTP
+sigle: Real-time Transport Protocol
+syn: transport des médias en temps réel
+simple: Protocole qui transporte les morceaux d’une conversation audio ou vidéo et fournit de quoi les remettre dans le bon ordre.
+tech: Les numéros de séquence aident à repérer les pertes et les horodatages à recaler la lecture. Les ports UDP sont généralement négociés pour la session. RTP seul ne garantit ni livraison, ni délai, ni confidentialité. Référence : RFC 3550.
+cas: Un appel est établi mais le son passe dans un seul sens. Sur la trace de test autorisée, comparer les flux média des deux côtés et les ports annoncés.
+voir: Téléphonie IP; UDP
+cours: res-01
+
+## eBGP
+sigle: External Border Gateway Protocol
+syn: peering BGP externe
+simple: Échange de routes entre deux systèmes autonomes, par exemple une entreprise et son opérateur.
+tech: BGP utilise TCP 179. En eBGP les voisins appartiennent à des systèmes autonomes distincts. Une session établie ne garantit pas que les préfixes attendus sont acceptés. Les politiques d’import et d’export limitent les annonces. Référence : RFC 4271.
+cas: Une liaison de secours est active sans route utilisable. L’équipe réseau compare les préfixes autorisés au contrat et au tableau des routes reçues.
+voir: BGP; TCP
+cours: res-04
+
+@dom cloud
+
+## OpenID Connect
+syn: OIDC
+syn: identité fédérée OpenID Connect
+simple: Couche d’identité qui permet à une application de faire confirmer une connexion par un fournisseur de confiance.
+tech: OpenID Connect s’appuie sur OAuth 2.0 et ajoute le jeton d’identité ID Token. L’application vérifie notamment signature, émetteur, audience, expiration et nonce lorsque celui-ci a été envoyé. Un jeton d’identité ne doit pas servir de jeton d’accès à une API. Référence : OpenID Connect Core 1.0.
+cas: Après changement d’environnement, les utilisateurs se connectent mais l’application rejette la réponse. Comparer l’audience et l’émetteur aux valeurs attendues sans copier les jetons dans un ticket.
+voir: Microsoft Entra ID; OAuth 2.0
+cours: cld-01
+
+## OAuth 2.0
+syn: délégation d’autorisation
+simple: Cadre permettant à une application de recevoir un accès limité à une ressource sans obtenir le mot de passe de son utilisateur.
+tech: Le serveur d’autorisation délivre un jeton d’accès utilisable auprès du serveur de ressources. Les permissions doivent correspondre à la tâche. Pour les clients publics, utiliser le flux code avec PKCE. L’authentification de l’utilisateur par l’application relève notamment d’OpenID Connect. Références : RFC 6749 et RFC 9700.
+cas: Un outil de calendrier ne doit que lire les rendez-vous. L’administrateur limite le consentement à la lecture au lieu d’accorder la modification de toutes les boîtes.
+voir: OpenID Connect; PKCE
+cours: cld-01
+
+## PKCE
+sigle: Proof Key for Code Exchange
+syn: preuve de possession pour échange de code
+simple: Une application qui demande un code d’autorisation conserve une preuve temporaire qu’elle devra présenter pour l’échanger.
+tech: Le client génère une valeur aléatoire unique par demande. Avec S256, il envoie une empreinte encodée lors de l’autorisation puis présente la valeur initiale au point de terminaison des jetons. Cette valeur ne doit pas être inscrite dans les journaux. Référence : RFC 7636.
+cas: Une application mobile perd sa transaction en redémarrant pendant la connexion. L’équipe réinitialise la demande et vérifie la gestion locale de la session.
+voir: OAuth 2.0; OpenID Connect
+cours: cld-01
+
+@dom devops
+
+## Sonde de disponibilité Kubernetes
+syn: readiness probe; readiness
+simple: Test qui détermine si un conteneur est prêt à recevoir le trafic de son service.
+tech: Si la sonde échoue au-delà du seuil, le pod devient non prêt. Par défaut les points de terminaison non prêts ne reçoivent plus le trafic normal du Service. Cette sonde ne redémarre pas le conteneur, contrairement à une sonde de vivacité en échec persistant. Référence : documentation Kubernetes, Liveness, Readiness, and Startup Probes.
+cas: Après un déploiement, le processus démarre vite mais charge ses données pendant trente secondes. La sonde empêche le service de lui envoyer trop tôt des requêtes.
+voir: Kubernetes
+cours: cp5-02

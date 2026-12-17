@@ -115,7 +115,7 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--no-veille", action="store_true", help="ne pas actualiser la veille automatiquement")
     a = ap.parse_args()
-    if not os.path.exists(db.DB_PATH):
+    if not os.path.exists(db.DB_PATH) or not os.path.getsize(db.DB_PATH):
         print("Première utilisation : création de la base à partir des données initiales…")
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import build_db
