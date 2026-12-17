@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict");
 const vm=require("node:vm");
-const campus=vm.runInNewContext(require("node:fs").readFileSync("static/campus.js","utf8")+"\nCampus");
+const campus=vm.runInNewContext(require("node:fs").readFileSync("static/simulations.js","utf8")+"\n"+require("node:fs").readFileSync("static/campus.js","utf8")+"\nCampus");
 const net={routing:true,allow:true,nodes:[10,20].map(v=>({subnet:v,vlan:v,gateway:v,host:12,up:true}))};
 assert.ok(campus.validNet(net));
 assert.ok(campus.trace(net,0,1).ok);

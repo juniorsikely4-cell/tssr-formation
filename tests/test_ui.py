@@ -90,8 +90,8 @@ class UiTests(unittest.TestCase):
         p.goto(self.base + "/")
         expect(p.locator(".cyberCTA")).to_contain_text("Je pars de zéro")
         p.click(".cyberCTA")
-        p.click(".firstLesson summary")
-        expect(p.locator(".firstLesson details p")).to_be_visible()
+        p.click(".firstLesson > details:not(.labMap) summary")
+        expect(p.locator(".firstLesson > details:not(.labMap) p")).to_be_visible()
         def choose(label):
             p.locator(".firstChoices").get_by_role("button", name=label, exact=True).click()
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),320)
@@ -121,9 +121,60 @@ class UiTests(unittest.TestCase):
         p.click(".firstLesson a")
         expect(p.locator("#star")).to_be_visible()
         p.evaluate("location.hash='/cours'")
-        expect(p.locator(".firstLink")).to_contain_text("Revoir les bases")
+        expect(p.locator(".firstLink")).to_contain_text("6 sur 60")
         p.click(".firstLink")
-        expect(p.locator(".firstLesson h2")).to_have_text("Écrire un message")
+        expect(p.locator(".firstLesson h2")).to_have_text("Identifier ton ordinateur")
+
+    def test_simulations_systemes_reseaux(self):
+        p = self.page(viewport={"width":320,"height":780})
+        p.goto(self.base + "/#/campus/debut")
+        p.locator(".labMap").wait_for()
+        # Ancienne sauvegarde des six premiers exercices.
+        p.evaluate("""() => {
+          localStorage['tssr-campus']=JSON.stringify({basics:6,reports:[],errors:[],history:[],exam:null,drafts:{},network:null});
+        }""")
+        p.reload()
+        expect(p.locator(".firstLesson h2")).to_have_text("Identifier ton ordinateur")
+        p.click(".labMap > summary")
+        p.locator(".labMap details summary").nth(4).click()
+        p.click('[data-go="26"]')
+        p.fill("#labEntry","incorrect")
+        p.press("#labEntry","Enter")
+        expect(p.locator("progress")).to_have_attribute("value","6")
+        for value in ["ipconfig","192.168.10.24"]:
+            p.fill("#labEntry",value)
+            p.press("#labEntry","Enter")
+        expect(p.locator("progress")).to_have_attribute("value","7")
+        p.reload()
+        expect(p.locator(".firstLesson h2")).to_have_text("Choisir une adresse libre")
+        # Exercer chaque action, erreur et validation dans le DOM réel.
+        p.evaluate("""() => {
+          const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+          check(simulations.length===54,'volume');
+          for(const [i,s] of simulations.entries()){
+            const find=sel=>document.querySelector(sel);
+            find('[data-go="'+(i+6)+'"]').click();
+            check(find('.firstLesson h2').textContent===s.title,s.title);
+            s.actions.forEach(([action],k)=>{
+              if(action.startsWith('>')){
+                const field=find('#labEntry');
+                field.value='erreur';
+                field.form.requestSubmit();
+                check(find('#labEntry')===field,s.title);
+                field.value=action.slice(1);
+                field.form.requestSubmit();
+              }else{
+                find('[data-act="-1"]').click();
+                check(find('.firstLesson [role=status]').textContent===s.reason,s.title);
+                find('[data-act="'+k+'"]').click();
+              }
+              check(document.documentElement.scrollWidth<=320,s.title+' déborde');
+            });
+            check(find('.labTrace').textContent.includes(s.actions.at(-1)[1]),s.title);
+          }
+        }""")
+        expect(p.locator("progress")).to_have_attribute("value","60")
+        expect(p.locator(".firstLesson [role=status]")).to_contain_text("60 simulations")
 
     def test_theme_systeme_puis_memorise(self):
         ctx = self.browser.new_context(color_scheme="dark")

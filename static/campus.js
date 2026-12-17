@@ -10,6 +10,8 @@ const Campus=(()=>{
        !array(d.errors,text)||!array(d.reports,h=>integer(h.date)&&integer(h.id)&&integer(h.score)&&text(h.note))||
        !d.drafts||Array.isArray(d.drafts)||typeof d.drafts!=="object"||!Object.values(d.drafts).every(text)) throw Error("Profil incorrect");
     if(d.basics!==undefined && (!integer(d.basics)||d.basics>steps.length)) throw Error("Progression incorrecte");
+    if(d.passed!==undefined&&(!array(d.passed,n=>integer(n)&&n<steps.length)||new Set(d.passed).size!==d.passed.length))throw Error("Étapes invalides");
+    if(d.resume!==undefined&&(!integer(d.resume)||d.resume>=steps.length))throw Error("Reprise invalide");
     const e=d.exam;
     if(e && (!integer(e.until)||!array(e.ids,text)||!e.ids.length||!array(e.answers,n=>integer(n)||n===null)||e.ids.length!==e.answers.length)) throw Error("Examen incorrect");
     if(d.network && !validNet(d.network)) throw Error("Réseau incorrect");
@@ -80,15 +82,25 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
       result:"Compte protégé", why:"L’école confirme que le message est faux. Cette tentative de te tromper s’appelle l’hameçonnage. Signale le message à l’école."
     }
   ];
+  steps.push(...simulations);
+  const starts=workshops.map((w,i)=>workshops.slice(0,i).reduce((n,g)=>n+g[1],0));
   let state=fresh();
   try {
     const raw=localStorage.getItem(key);
     if(raw){const saved=JSON.parse(raw);validate(saved);state=saved;}
   } catch {}
-  const done=()=>state.basics||0;
+  const passed=new Set(state.passed||Array.from({length:state.basics||0},(_,i)=>i));
+  const done=()=>passed.size;
+  const firstFree=()=>Math.max(0,steps.findIndex((_,i)=>!passed.has(i)));
+  function remember(index){
+    state.resume=index;
+    state.passed=[...passed];
+    state.basics=done();
+    save();
+  }
   const basicsLabel=()=>done()===steps.length?"Revoir les bases":done()?"Reprendre mes premiers pas":"Je pars de zéro";
   function invitation(){
-    return `<a class="firstLink" href="#/campus/debut"><strong>${basicsLabel()} →</strong><span>De ton premier message à la sécurité en ligne · ${done()} sur ${steps.length} étapes réussies</span></a>`;
+    return `<a class="firstLink" href="#/campus/debut"><strong>${basicsLabel()} →</strong><span>Ordinateur, systèmes et réseaux · ${done()} sur ${steps.length} étapes réussies</span></a>`;
   }
   const drawings={
     mouse:'<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M12 2v7M7 9h10"/>',
@@ -101,27 +113,97 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
     phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'
   };
   const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${drawings[id]}</svg>`;
+  function lab(root,step,group,success){
+    let pos=0;
+    const history=[];
+    const choices=root.querySelector(".firstChoices"),feedback=root.querySelector('[role="status"]');
+    const order=shuffle(step.actions.map((_,i)=>i).concat(-1));
+    const inputLabel=action=>{
+      if(/^>\d+$/.test(action))return "Nombre attendu, sans unité";
+      if(/^>\d+\./.test(action))return "Saisis les quatre nombres séparés par des points";
+      if(action===">lea.martin"||action===">Stage")return "Nom à saisir";
+      return "Commande à saisir dans le terminal simulé";
+    };
+    function draw(){
+      const [action]=step.actions[pos];
+      const typing=action.startsWith(">");
+      const remaining=order.filter(i=>i===-1||i>=pos&&!step.actions[i][0].startsWith(">"));
+      const previous=history.at(-1);
+      choices.innerHTML=`<div class="labState" aria-live="polite">
+        <small>Geste ${pos+1} sur ${step.actions.length}</small>
+        <div class="labFlow">${icon(workshops[group][2])}<span></span>${icon(group===3||group===4||group===7?"wifi":"screen")}</div>
+        ${previous?`<strong>${esc(previous)}</strong>`:""}
+        </div>
+        ${typing?`<form><label for="labEntry">${inputLabel(action)}</label><input id="labEntry" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"><button class="btn" type="submit">Valider</button></form>`:
+        remaining.map(i=>`<button class="btn" data-act="${i}">${esc(i===-1?step.trap:step.actions[i][0])}</button>`).join("")}
+        <details><summary>Indice pour ce geste</summary> ${esc(action.replace(/^>/,""))}</details>`;
+      if(typing){
+        const field=choices.querySelector("input");
+        choices.querySelector("form").onsubmit=e=>{
+          e.preventDefault();
+          const normalize=s=>s.trim().replace(/\s+/g," ");
+          const value=normalize(field.value),target=action.slice(1);
+          if(value===target||([3,7].includes(group)&&value.toLowerCase()===target.toLowerCase()))advance();
+          else{warn("Vérifie les chiffres, les espaces et les majuscules. Ouvre l’indice pour voir la saisie attendue.");field.focus();}
+        };
+      }else choices.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+        const i=Number(b.dataset.act);
+        if(i===pos)advance();
+        else warn(i===-1?step.reason:"Ce geste vient plus tard. Il faut d’abord effectuer l’action suivante : "+action+".");
+      });
+      if(pos){
+        choices.querySelector("input,button").focus({preventScroll:true});
+        choices.scrollIntoView({block:"nearest"});
+      }
+    }
+    function warn(message){
+      feedback.textContent=message;
+      feedback.scrollIntoView({block:"nearest"});
+    }
+    function advance(){
+      feedback.textContent="";
+      history.push(step.actions[pos++][1]);
+      if(pos===step.actions.length)success(history);
+      else draw();
+    }
+    draw();
+  }
   function basics(root){
-    let index=done()===steps.length?0:done();
+    let index=state.resume??firstFree();
+    const jump=n=>{index=n;remember(n);show();};
+    function catalog(){
+      return workshops.map(([title,count],g)=>{
+        const start=starts[g],list=steps.slice(start,start+count);
+        const score=list.filter((_,k)=>passed.has(start+k)).length;
+        return `<details><summary>${title} · ${score}/${count}</summary>${list.map((s,k)=>`<button type="button" data-go="${start+k}">${passed.has(start+k)?"✓ ":""}${start+k+1}. ${s.title}</button>`).join("")}</details>`;
+      }).join("");
+    }
     function show(depth=0){
+      const group=starts.filter(n=>index>=n).length-1;
       const step=steps[index], path=["Ce PC","Documents","Cours"].slice(0,depth+1).join(" → ");
       const options=step.folders?step.folders[depth].map(name=>[
         depth===2?"file":"folder",name,name===["Documents","Cours","Bonjour.txt"][depth]?null:"Regarde le chemin demandé. Tu es encore dans "+path+"."
-      ]):step.choices;
+      ]):step.choices||[];
       root.innerHTML=`<div class="firstLesson">
-        <small>Étape ${index+1} sur ${steps.length} · Simulation</small>
+        <details class="labMap"><summary>Choisir une simulation · ${done()}/60 réussies</summary>${catalog()}</details>
+        <small>${workshops[group][0]} · Simulation ${index+1}/60</small>
         <progress value="${done()}" max="${steps.length}" aria-label="Étapes réussies"></progress>
         <h2 tabindex="-1">${step.title}</h2><p>${step.intro}</p>
         <details><summary>Je n’ai pas compris</summary><p>${step.hint}</p></details>
         <h3>${step.task}</h3>
-        <div class="miniPC"><div class="miniTitle"><i></i>${step.folders?path:"Mon ordinateur"}</div>
+        <div class="miniPC"><div class="miniTitle"><i></i>${step.folders?path:step.actions?"Laboratoire isolé · simulation":"Mon ordinateur"}</div>
         <div class="firstChoices">${options.map(([id,label])=>`<button class="btn" type="button">${icon(id)}${label}</button>`).join("")}</div></div>
         <div role="status"></div>
         ${index?'<button class="btn" id="backStep">← Étape précédente</button>':""}
         </div>`;
       const choices=root.querySelector(".firstChoices"), feedback=root.querySelector('[role="status"]');
-      if(index)root.querySelector("#backStep").onclick=()=>{index--;show();};
-      choices.querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{
+      root.querySelector(".labMap").onclick=e=>{
+        const target=e.target.closest("[data-go]");
+        if(target)jump(Number(target.dataset.go));
+      };
+      if(index)root.querySelector("#backStep").onclick=()=>jump(index-1);
+      if(step.actions)lab(root,step,group,success);
+      else choices.querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{
         const reason=options[i][2];
         if(reason){feedback.innerHTML=`<p>${reason} Tu peux réessayer.</p>`;return;}
         if(step.folders && depth<2){show(depth+1);return;}
@@ -143,16 +225,21 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
         }
         success();
       });
-      function success(){
-        state.basics=Math.max(done(),index+1);
-        save();
+      function success(history){
+        passed.add(index);
+        const nextIndex=steps.findIndex((_,i)=>i>index&&!passed.has(i));
+        const follow=nextIndex<0?firstFree():nextIndex;
+        remember(done()===steps.length?0:follow);
         root.querySelector("progress").value=done();
-        choices.innerHTML=`<strong>✓ ${step.result}</strong>`;
-        feedback.innerHTML=`<p>${step.why}</p>${index+1===steps.length?
-          '<h3>Tu as réussi les six étapes !</h3><a class="btn btn-primary" href="#/cours/m01">Premier cours · Les outils du quotidien →</a>':
-          '<button class="btn btn-primary" id="nextStep">Étape suivante →</button>'}`;
+        root.querySelector(".labMap").innerHTML=`<summary>Choisir une simulation · ${done()}/60 réussies</summary>${catalog()}`;
+
+        choices.innerHTML=history?`<ol class="labTrace">${history.map(line=>"<li>"+esc(line)+"</li>").join("")}</ol>`:`<strong>✓ ${step.result}</strong>`;
+        feedback.innerHTML=`<p>${step.why}</p>${done()===steps.length?
+          '<h3>Tu as réussi les 60 simulations !</h3><a class="btn btn-primary" href="#/campus/missions">Entreprise virtuelle →</a>':
+          '<button class="btn btn-primary" id="nextStep">Étape suivante → '+steps[follow].title+'</button>'}
+          ${index===5?'<p><a href="#/cours/m01">Premier cours · Les outils du quotidien →</a></p>':""}`;
         const next=feedback.querySelector("#nextStep");
-        if(next)next.onclick=()=>{index++;show();};
+        if(next)next.onclick=()=>jump(follow);
         feedback.querySelector(".btn").focus();
       }
       if(depth) choices.querySelector("button").focus();
@@ -170,7 +257,7 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
       <div class="cyberCopy">
         <div class="cyberKicker"><i></i>TSSR Academy · ${last?"En cours":"Bienvenue"}</div>
         <h1>${last?"Reprendre<br><span>ma formation.</span>":guided?"L’informatique<br><span>pas à pas.</span>":"Prêt pour ton<br><span>premier cours ?</span>"}</h1>
-        <p>${last?esc(last.title):guided?"Découvre ton ordinateur en six étapes. Tu peux te tromper et réessayer à ton rythme.":"Découvre les outils du quotidien."}</p>
+        <p>${last?esc(last.title):guided?"60 simulations pour découvrir ton ordinateur, Windows, Linux et les réseaux. Tu peux te tromper et réessayer à ton rythme.":"Découvre les outils du quotidien."}</p>
       </div>
       ${shield()}
       <a class="btn cyberCTA" href="${route}">${guided?basicsLabel():last?"Continuer le cours":"Commencer ma formation"} <span aria-hidden="true">→</span></a>

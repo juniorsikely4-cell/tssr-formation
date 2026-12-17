@@ -573,3 +573,19 @@ p.why { margin: 6px 0; }
 
 .quick a.startHere{background:#75f2da;color:#101334;font-weight:750;padding:8px 16px}
 @media(max-width:620px){.quick a.startHere{width:100%;margin-bottom:4px;font-size:.92rem}}
+
+.labMap{margin-bottom:16px}
+.labMap details{padding:9px 0;border-top:1px solid var(--border)}
+.labMap button{display:block;width:100%;text-align:left;background:var(--surface);color:var(--text);border:1px solid var(--border);font:inherit;padding:10px;border-radius:8px;cursor:pointer}
+.labMap button:hover{border-color:var(--accent)}
+.firstChoices details{width:100%;background:#151539;color:white}
+.labState,.labTrace{width:100%;overflow-wrap:anywhere;white-space:pre-line}
+.labTrace{padding-left:22px;margin:0}
+.labTrace li:last-child{color:#86ffdb;font-weight:bold}
+.labFlow{display:flex;align-items:center;margin:10px 0;gap:12px}
+.labFlow span{flex:1;background:#949acf;height:2px;position:relative}
+.labFlow span:after{content:"";position:absolute;top:-4px;left:95%;width:10px;height:10px;border-radius:100%;background:#86ffdb;box-shadow:0 0 12px #86ffdb}
+@media(prefers-reduced-motion:no-preference){.labFlow span:after{animation:labMove 1s ease-in-out}}
+@keyframes labMove{from{left:0}}
+#labEntry{width:100%;min-width:0;padding:10px;font:inherit;border-radius:8px}
+.firstLesson [role=status]{scroll-margin-bottom:95px;overflow-wrap:anywhere}

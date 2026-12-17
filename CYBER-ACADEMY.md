@@ -14,8 +14,10 @@ Les tests Chromium en vue mobile ne remplacent pas une installation sur appareil
 
 ## Mes premiers pas
 
-Le parcours autonome `#/campus/debut` est proposé sur l’accueil et au-dessus du catalogue. Le bouton de reprise du dernier cours reste disponible pour les lecteurs déjà engagés. Six simulations introduisent le clavier, les fichiers, les dossiers, le Wi-Fi, le navigateur et la protection du compte. Aucun message n’est envoyé et aucun fichier réel n’est créé.
+Le parcours `#/campus/debut` comprend 60 simulations réparties en dix thèmes. Le menu « Choisir une simulation » permet de les ouvrir dans le désordre. Chaque réussite compte une fois. La suite propose la prochaine simulation non réussie. Après les 60, un lien ouvre les missions en entreprise.
 
-Le nombre d’étapes réussies est conservé dans `tssr-campus.basics` et inclus dans la sauvegarde locale. Une étape inachevée recommence à son début. Une fois les six étapes terminées, le parcours peut être rejoué sans effacer les acquis. Ces exercices guidés ne modifient pas les scores des examens.
+Les six exercices initiaux restent dans `static/campus.js`. Les 54 autres sont décrits dans `static/simulations.js`. Chaque scénario guide une suite de gestes. Le préfixe > désigne une saisie à reproduire. Le navigateur compare le texte aux réponses du scénario sans exécuter de commande. Les sorties sont préparées pour le cas illustré. Les autres commandes, variantes de syntaxe et ordres pourtant possibles sur du vrai matériel ne sont pas tous reconnus. Aucun accès à une machine réelle, aucun mot de passe demandé.
 
-Le test `test_premiers_pas` couvre le parcours mobile, les indices, les erreurs, le rechargement, le retour arrière, le passage au premier cours et la relecture.
+La sauvegarde locale tssr-campus conserve la liste passed des simulations réussies et l’index resume. Les anciennes sauvegardes contenant seulement basics conservent leurs premières étapes. Un exercice interrompu reprend au premier geste. Le score des examens est indépendant.
+
+Les tests mobiles test_premiers_pas et test_simulations_systemes_reseaux couvrent les 60 simulations, la reprise, les saisies incorrectes, la navigation libre et la migration. Pour modifier le catalogue, conserver les index enregistrés et vérifier la répartition des thèmes.
