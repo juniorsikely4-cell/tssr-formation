@@ -589,3 +589,36 @@ p.why { margin: 6px 0; }
 @keyframes labMove{from{left:0}}
 #labEntry{width:100%;min-width:0;padding:10px;font:inherit;border-radius:8px}
 .firstLesson [role=status]{scroll-margin-bottom:95px;overflow-wrap:anywhere}
+
+/* Ateliers visuels et accompagnement */
+.visualLink{display:block;max-width:740px;margin:12px auto;padding:15px 20px;background:linear-gradient(115deg,#171842,#38337c);border-radius:16px;text-decoration:none;color:#80ffe4;font-weight:750}
+.visualLink span{display:block;color:white;font-size:.88rem;font-weight:500}
+.bench{max-width:850px;margin:auto;overflow-wrap:anywhere}
+.benchPanel{margin:12px 0;padding:clamp(12px,3vw,26px);background:var(--surface);border:1px solid var(--border);border-radius:18px}
+.bench h2{margin:6px 0}
+.bench button,.mentor button,.milestones button{cursor:pointer;min-height:44px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font:600 .93rem/1.35 system-ui}
+.bench button:hover,.mentor button:hover,.milestones button:hover{border-color:var(--accent)}
+.bench .chosen,.mentor button[aria-pressed=true]{color:var(--accent-ink);background:var(--accent)}
+.benchBody{color:#f4f4ff;background:radial-gradient(ellipse at 60% 0%,#32366d,#0c102c);padding:14px;border-radius:14px}
+.benchBody svg{display:block;margin:auto;width:100%;max-width:430px;fill:white;font:600 13px system-ui}
+.benchBody button{background:#292c56;border-color:#62639a;color:white}
+.benchBody .chosen{color:#121333;background:#7af2cd}
+.benchRow,.benchGrid,.mentor>div:first-child,.milestones details>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.benchRow{display:flex;flex-wrap:wrap}
+.benchRow button{flex:1 1 auto}
+.bench [role=status],.mentor [aria-live]:not(:empty){padding:12px;border-radius:10px;background:var(--accent-soft);scroll-margin-bottom:96px;white-space:pre-line}
+.mentor{margin-bottom:15px}
+.milestones{margin-bottom:14px}
+.milestones small{display:block;font-weight:500}
+.mentor.solo~.miniPC details{display:none}
+.osWindow{background:#f5f7ff;color:#161840;padding:16px;border-radius:12px}
+.bench input{display:block;font:inherit;width:100%;min-width:0;padding:9px;border-radius:8px;margin:6px 0}
+.tinyShell{background:#080c1e;color:#a6ffdc;border-radius:12px;padding:12px;font-family:monospace}
+.tinyShell pre{white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;background:transparent;padding:0}
+.caseLog{padding-left:22px}
+.caseLog li:last-child{color:#76ffe1}
+@media(prefers-reduced-motion:reduce){.travel{display:none}}
+@media(max-width:480px){.benchGrid button,.mentor button,.milestones button{font-size:.84rem;padding:8px 4px;overflow-wrap:anywhere}.benchBody{padding:10px}}
+.connect{margin-top:14px}
+.connect summary{cursor:pointer;font-weight:bold;padding:10px 0}
+.connect svg{height:42px;width:54px}

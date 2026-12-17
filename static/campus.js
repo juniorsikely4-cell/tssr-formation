@@ -11,6 +11,7 @@ const Campus=(()=>{
        !d.drafts||Array.isArray(d.drafts)||typeof d.drafts!=="object"||!Object.values(d.drafts).every(text)) throw Error("Profil incorrect");
     if(d.basics!==undefined && (!integer(d.basics)||d.basics>steps.length)) throw Error("Progression incorrecte");
     if(d.passed!==undefined&&(!array(d.passed,n=>integer(n)&&n<steps.length)||new Set(d.passed).size!==d.passed.length))throw Error("Étapes invalides");
+    if(d.visual!==undefined&&!array(d.visual,k=>["0","1","2","3","dns","cable","gateway","ports"].includes(k)))throw Error("Atelier invalide");
     if(d.resume!==undefined&&(!integer(d.resume)||d.resume>=steps.length))throw Error("Reprise invalide");
     const e=d.exam;
     if(e && (!integer(e.until)||!array(e.ids,text)||!e.ids.length||!array(e.answers,n=>integer(n)||n===null)||e.ids.length!==e.answers.length)) throw Error("Examen incorrect");
@@ -169,6 +170,15 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
     draw();
   }
   function basics(root){
+    let alone=false;
+    const levels=[["Découverte",[0]],["Initiation",[1,2]],["Apprenti",[3,4]],["Technicien",[5,6,7]],["Professionnel",[9]],["Cybersécurité",[8]]];
+    function milestones(){
+      return levels.map(([label,groups],i)=>{
+        const ids=groups.flatMap(g=>Array.from({length:workshops[g][1]},(_,n)=>starts[g]+n));
+        const count=ids.filter(n=>passed.has(n)).length;
+        return `<button type="button" data-go="${ids.find(n=>!passed.has(n))??ids[0]}"><small>${i+1} · ${count}/${ids.length} ${count===ids.length?"✓":""}</small>${label}</button>`;
+      }).join("");
+    }
     let index=state.resume??firstFree();
     const jump=n=>{index=n;remember(n);show();};
     function catalog(){
@@ -186,10 +196,11 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
       ]):step.choices||[];
       root.innerHTML=`<div class="firstLesson">
         <details class="labMap"><summary>Choisir une simulation · ${done()}/60 réussies</summary>${catalog()}</details>
+        <div class="milestones"><details><summary>Mes six niveaux</summary><div>${milestones()}</div></details></div>
         <small>${workshops[group][0]} · Simulation ${index+1}/60</small>
         <progress value="${done()}" max="${steps.length}" aria-label="Étapes réussies"></progress>
         <h2 tabindex="-1">${step.title}</h2><p>${step.intro}</p>
-        <details><summary>Je n’ai pas compris</summary><p>${step.hint}</p></details>
+        ${Ateliers.coach(null,alone)}
         <h3>${step.task}</h3>
         <div class="miniPC"><div class="miniTitle"><i></i>${step.folders?path:step.actions?"Laboratoire isolé · simulation":"Mon ordinateur"}</div>
         <div class="firstChoices">${options.map(([id,label])=>`<button class="btn" type="button">${icon(id)}${label}</button>`).join("")}</div></div>
@@ -197,7 +208,11 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
         ${index?'<button class="btn" id="backStep">← Étape précédente</button>':""}
         </div>`;
       const choices=root.querySelector(".firstChoices"), feedback=root.querySelector('[role="status"]');
-      root.querySelector(".labMap").onclick=e=>{
+      const demo=step.actions?step.actions.map(([a])=>a.replace(/^>/,"")).join(" → "):
+        step.folders?"Documents → Cours → Bonjour.txt":options.find(o=>!o[2])[1]+(index===0?" → tape Bonjour → Valider":"");
+      const example=step.actions?step.actions[0][0].replace(/^>/,"")+" → "+step.actions[0][1]:step.result+" · "+step.why;
+      Ateliers.bindCoach(root,[step.hint,example,demo],value=>alone=value);
+      root.querySelector(".milestones").onclick=root.querySelector(".labMap").onclick=e=>{
         const target=e.target.closest("[data-go]");
         if(target)jump(Number(target.dataset.go));
       };
@@ -231,6 +246,7 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
         const follow=nextIndex<0?firstFree():nextIndex;
         remember(done()===steps.length?0:follow);
         root.querySelector("progress").value=done();
+        root.querySelector(".milestones details div").innerHTML=milestones();
         root.querySelector(".labMap").innerHTML=`<summary>Choisir une simulation · ${done()}/60 réussies</summary>${catalog()}`;
 
         choices.innerHTML=history?`<ol class="labTrace">${history.map(line=>"<li>"+esc(line)+"</li>").join("")}</ol>`:`<strong>✓ ${step.result}</strong>`;
@@ -287,7 +303,8 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
   }
   const menu=()=>`<nav class="campusCards" aria-label="Ateliers">${modules.map(([id,title,desc],i)=>`<a href="#/campus/${id}"><small>0${i+1} &nbsp; / &nbsp; TSSR</small><h2>${title} ↗</h2><span>${desc}</span></a>`).join("")}</nav>`;
   function page(id){
-    if(id==="debut")return '<a href="#/cours">← Tous les cours</a><h1>Mes premiers pas</h1><section id="studio"></section>';
+    if(id==="visuel")return '<a href="#/campus/debut">← Mes premiers pas</a><h1>Ateliers visuels</h1><section id="studio"></section>';
+    if(id==="debut")return '<a href="#/cours">← Tous les cours</a><h1>Mes premiers pas</h1><a class="visualLink" href="#/campus/visuel">Ateliers visuels → <span>Mon PC · Réseau · Windows · Linux · Dépannage</span></a><section id="studio"></section>';
     const m=modules.find(m=>m[0]===id);
     return m?`<a href="#/campus">← Tous les ateliers</a><h1>${m[1]}</h1><section class="workshop studio" id="studio"></section>`:
       `<h1>Campus</h1>${menu()}<div class="row"><a class="btn" href="#/labs">Laboratoires</a><a class="btn" href="#/reviser">Cartes du jour</a><a class="btn" href="#/cours">Catalogue de cours</a></div>`;
@@ -594,7 +611,7 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
     bindMotion();
     const root=$("#studio");
     if(!root)return;
-    const action=new Map([["debut",basics],["missions",missions],["examen",exam],["reseau",network],["parcours",tracks],["portfolio",portfolio],["entretien",interview]]).get(r.arg);
+    const action=new Map([["visuel",el=>Ateliers.start(el,state,save)],["debut",basics],["missions",missions],["examen",exam],["reseau",network],["parcours",tracks],["portfolio",portfolio],["entretien",interview]]).get(r.arg);
     Promise.resolve(action(root)).catch(()=>{root.textContent="Chargement impossible. Vérifiez la disponibilité des cours puis réessayez.";});
   }
   return {page,bind,banner,invitation,menu,validate,trace,validNet};
