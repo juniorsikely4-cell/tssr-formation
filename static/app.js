@@ -247,7 +247,7 @@ async function viewHome() {
     ${Academy.dashboard((await Api.chapters()).items)}
     <form class="hero-search" id="hero-search" role="search">
       <label class="sr-only" for="hq">Rechercher dans le dictionnaire</label>
-      <input id="hq" type="search" placeholder="Ex. : APIPA, AD, sauvegarde incrémentielle…" autocomplete="off">
+      <input id="hq" type="search" placeholder="Ex. : clavier, Wi-Fi, mot de passe…" autocomplete="off">
       <button class="btn btn-primary" type="submit">Rechercher</button>
     </form>
   </section>
@@ -351,6 +351,7 @@ async function viewCourses() {
   const parcours = S().parcours;
   const mods = items.filter((c) => c.module != null), autres = items.filter((c) => c.module == null);
   return `<h1>Cours</h1>
+  ${Campus.invitation()}
   <nav class="chips" aria-label="Aller à">
     <button type="button" class="chip" data-jump="parcours">Parcours (${mods.length} modules)</button>
     <button type="button" class="chip" data-jump="complementaires">Cours complémentaires (${autres.length})</button>
