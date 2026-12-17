@@ -9,15 +9,11 @@ const Campus=(()=>{
     if(!d||!array(d.history,h=>integer(h.date)&&integer(h.n)&&integer(h.good)&&h.good<=h.n)||
        !array(d.errors,text)||!array(d.reports,h=>integer(h.date)&&integer(h.id)&&integer(h.score)&&text(h.note))||
        !d.drafts||Array.isArray(d.drafts)||typeof d.drafts!=="object"||!Object.values(d.drafts).every(text)) throw Error("Profil incorrect");
+    if(d.basics!==undefined && (!integer(d.basics)||d.basics>steps.length)) throw Error("Progression incorrecte");
     const e=d.exam;
     if(e && (!integer(e.until)||!array(e.ids,text)||!e.ids.length||!array(e.answers,n=>integer(n)||n===null)||e.ids.length!==e.answers.length)) throw Error("Examen incorrect");
     if(d.network && !validNet(d.network)) throw Error("Réseau incorrect");
   }
-  let state=fresh();
-  try {
-    const raw=localStorage.getItem(key);
-    if(raw){const saved=JSON.parse(raw);validate(saved);state=saved;}
-  } catch {}
   function save(){
     try {localStorage.setItem(key,JSON.stringify(state));}
     catch {if(!$("#campus-alert")) $("#main").insertAdjacentHTML("afterbegin",'<p id="campus-alert" role="alert">Stockage indisponible. Exportez votre travail avant de quitter.</p>');}
@@ -39,24 +35,152 @@ function wire(d,col="#6effd8",delay=0){return `<path d="${d}" stroke="${col}" op
 ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})">${wire(i<4?"M38 43H125L166 84H215":"M63 16H158L180 38H240",i<4?"#c78cff":"#60e8ff",i*.56)}<circle cx="215" cy="84" r="6" fill="#86ecff"/></g>`)}
 <g class="cyberFloat" style="filter:drop-shadow(0 10px 20px #4110ce)"><path d="M250 45L331 79V142Q331 210 250 254Q169 210 169 142V79Z" fill="url(#cyberBlue)" stroke="#9befff" stroke-width="4"/><path d="M250 62L318 90V145Q313 201 250 237Z" fill="#251378" opacity=".7"/><path d="M250 62L318 90V145Q313 201 250 237Q187 201 182 145V90Z" fill="none" stroke="#c3bbff"/><path d="M215 144L241 170L290 117" stroke="#81fbff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>`;
   }
+  // Chaque choix agit uniquement sur la scène affichée.
+  const steps=[
+    {
+      title:"Écrire un message", intro:"Un ordinateur reçoit tes gestes et te montre le résultat. Le clavier sert à écrire, l’écran affiche le texte et la souris permet de pointer et de cliquer.",
+      hint:"Imagine une machine à écrire. Les touches sont ton clavier et la feuille que tu regardes est ton écran.",
+      task:"Quel outil utiliser pour taper « Bonjour » sur cet ordinateur ?",
+      choices:[["mouse","Souris","Elle permet de choisir où écrire. Cherche les touches avec des lettres."],["keys","Clavier"],["screen","Écran","Cet écran affiche le message. Il faut encore le saisir avec des touches."]],
+      result:"Bonjour !", why:"Tu as choisi le clavier. Sur un téléphone, il apparaît directement sur l’écran."
+    },
+    {
+      title:"Garder ton texte", intro:"Une application est un outil qui réalise une tâche. Ici, tu écris dans une application de notes. Pour conserver le texte après avoir éteint l’ordinateur, enregistre-le dans un fichier.",
+      hint:"Ton brouillon est sur une ardoise. Enregistrer, c’est le recopier dans un cahier avant d’effacer l’ardoise.",
+      task:"La sauvegarde automatique est désactivée. Que fais-tu avant de fermer ta note ?",
+      choices:[["file","Enregistrer sous Bonjour.txt"],["screen","Fermer sans enregistrer","Tu perdrais ce brouillon. Il est toujours là dans l’exercice, essaie de le conserver."]],
+      result:"Bonjour.txt enregistré", why:"Le fichier a maintenant un nom. La fin « .txt » indique qu’il contient du texte simple."
+    },
+    {
+      title:"Ranger et retrouver", intro:"Un dossier regroupe des fichiers. Il peut aussi contenir d’autres dossiers. Cet ensemble de branches s’appelle une arborescence.",
+      hint:"Imagine une armoire appelée Documents. Dans son tiroir Cours, il y a une feuille appelée Bonjour.txt.",
+      task:"Retrouve Bonjour.txt. Ouvre d’abord Documents, puis Cours et enfin le fichier.",
+      folders:[["Documents","Images"],["Photos","Cours"],["Bonjour.txt","Planning.txt"]],
+      result:"Bonjour !", why:"Documents → Cours → Bonjour.txt est le chemin que tu viens de suivre. C’est l’adresse de ta note dans cet ordinateur."
+    },
+    {
+      title:"Se connecter au réseau", intro:"Un réseau relie des appareils pour qu’ils échangent des informations. Le Wi-Fi est une façon de les relier sans câble à une petite boîte, souvent appelée box.",
+      hint:"La box est comme la porte de ta maison. Le Wi-Fi te permet de rejoindre la porte. Pour aller plus loin, il faut aussi que la route vers Internet soit ouverte.",
+      task:"Ton ordinateur indique « Wi-Fi désactivé ». Le réseau de la maison est déjà enregistré. Comment le rejoindre sans câble ?",
+      choices:[["file","Ouvrir Bonjour.txt","Ta note est sur l’ordinateur. L’ouvrir ne change rien à la connexion."],["wifi","Activer le Wi-Fi"],["mouse","Brancher une souris","La souris sert à pointer. Cherche le réglage de la connexion sans fil."]],
+      result:"Connecté à Maison", why:"Ton ordinateur est relié à la box. Pour vérifier l’accès à Internet, essaie ensuite d’ouvrir un site."
+    },
+    {
+      title:"Ouvrir une page web", intro:"Un navigateur, comme Firefox ou Safari, est une application qui affiche des sites. Tu écris l’adresse du site dans la barre en haut de sa fenêtre.",
+      hint:"Un navigateur ressemble à un taxi. Tu lui donnes une adresse, il va chercher la page pour toi.",
+      task:"Internet fonctionne. Où saisir l’adresse du site de ton école pour lire une annonce ?",
+      choices:[["web","Dans le navigateur"],["file","Dans Bonjour.txt","Le fichier garderait l’adresse comme du texte. Choisis l’application qui affiche des sites."]],
+      result:"École · Cours à 9 h", why:"Le navigateur a demandé la page à un autre ordinateur, le serveur, qui lui a envoyé l’annonce."
+    },
+    {
+      title:"Protéger ton compte", intro:"Un compte est ton espace personnel. Un message prétend venir de l’école et menace de fermer ton compte si tu ne donnes pas ton mot de passe immédiatement.",
+      hint:"Ton mot de passe est comme la clé de chez toi. Si une personne inconnue la réclame, vérifie son identité par un autre moyen.",
+      task:"Comment vérifier ce message sans donner ton mot de passe ?",
+      choices:[["web","Suivre le lien du message","Ce lien pourrait mener à une copie du site. Utilise un contact que tu connais déjà."],["keys","Répondre avec mon mot de passe","Même le service informatique n’a pas besoin de ton mot de passe. Garde-le secret."],["phone","Appeler le numéro habituel de l’école"]],
+      result:"Compte protégé", why:"L’école confirme que le message est faux. Cette tentative de te tromper s’appelle l’hameçonnage. Signale le message à l’école."
+    }
+  ];
+  let state=fresh();
+  try {
+    const raw=localStorage.getItem(key);
+    if(raw){const saved=JSON.parse(raw);validate(saved);state=saved;}
+  } catch {}
+  const done=()=>state.basics||0;
+  const basicsLabel=()=>done()===steps.length?"Revoir les bases":done()?"Reprendre mes premiers pas":"Je pars de zéro";
+  function invitation(){
+    return `<a class="firstLink" href="#/campus/debut"><strong>${basicsLabel()} →</strong><span>De ton premier message à la sécurité en ligne · ${done()} sur ${steps.length} étapes réussies</span></a>`;
+  }
+  const drawings={
+    mouse:'<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M12 2v7M7 9h10"/>',
+    keys:'<rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2M9 9h.2M13 9h.2M17 9h.2M5 12h.2M9 12h.2M13 12h.2M17 12h.2M8 15h8"/>',
+    screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/>',
+    file:'<path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h4"/>',
+    folder:'<path d="M2 5h8l2 3h10v12H2zM2 10h20"/>',
+    wifi:'<path d="M2 8q10-9 20 0M5 12q7-7 14 0M8 16q4-4 8 0M12 20h.1"/>',
+    web:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
+    phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'
+  };
+  const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${drawings[id]}</svg>`;
+  function basics(root){
+    let index=done()===steps.length?0:done();
+    function show(depth=0){
+      const step=steps[index], path=["Ce PC","Documents","Cours"].slice(0,depth+1).join(" → ");
+      const options=step.folders?step.folders[depth].map(name=>[
+        depth===2?"file":"folder",name,name===["Documents","Cours","Bonjour.txt"][depth]?null:"Regarde le chemin demandé. Tu es encore dans "+path+"."
+      ]):step.choices;
+      root.innerHTML=`<div class="firstLesson">
+        <small>Étape ${index+1} sur ${steps.length} · Simulation</small>
+        <progress value="${done()}" max="${steps.length}" aria-label="Étapes réussies"></progress>
+        <h2 tabindex="-1">${step.title}</h2><p>${step.intro}</p>
+        <details><summary>Je n’ai pas compris</summary><p>${step.hint}</p></details>
+        <h3>${step.task}</h3>
+        <div class="miniPC"><div class="miniTitle"><i></i>${step.folders?path:"Mon ordinateur"}</div>
+        <div class="firstChoices">${options.map(([id,label])=>`<button class="btn" type="button">${icon(id)}${label}</button>`).join("")}</div></div>
+        <div role="status"></div>
+        ${index?'<button class="btn" id="backStep">← Étape précédente</button>':""}
+        </div>`;
+      const choices=root.querySelector(".firstChoices"), feedback=root.querySelector('[role="status"]');
+      if(index)root.querySelector("#backStep").onclick=()=>{index--;show();};
+      choices.querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{
+        const reason=options[i][2];
+        if(reason){feedback.innerHTML=`<p>${reason} Tu peux réessayer.</p>`;return;}
+        if(step.folders && depth<2){show(depth+1);return;}
+        if(index===0){
+          choices.innerHTML='<form><label for="greeting">Tape Bonjour avec ton clavier</label><input id="greeting" type="text" autocomplete="off" maxlength="20" required><button class="btn" type="submit">Valider</button></form>';
+          feedback.textContent="";
+          const field=choices.querySelector("input");
+          field.focus();
+          choices.querySelector("form").onsubmit=event=>{
+            event.preventDefault();
+            if(field.value.trim().toLowerCase()!=="bonjour"){
+              feedback.textContent="Essaie encore. Recopie le mot Bonjour, sans ponctuation.";
+              field.focus();
+              return;
+            }
+            success();
+          };
+          return;
+        }
+        success();
+      });
+      function success(){
+        state.basics=Math.max(done(),index+1);
+        save();
+        root.querySelector("progress").value=done();
+        choices.innerHTML=`<strong>✓ ${step.result}</strong>`;
+        feedback.innerHTML=`<p>${step.why}</p>${index+1===steps.length?
+          '<h3>Tu as réussi les six étapes !</h3><a class="btn btn-primary" href="#/cours/m01">Premier cours · Les outils du quotidien →</a>':
+          '<button class="btn btn-primary" id="nextStep">Étape suivante →</button>'}`;
+        const next=feedback.querySelector("#nextStep");
+        if(next)next.onclick=()=>{index++;show();};
+        feedback.querySelector(".btn").focus();
+      }
+      if(depth) choices.querySelector("button").focus();
+      else root.querySelector("h2").focus({preventScroll:true});
+      if(depth===0)window.scrollTo(0,0);
+    }
+    show();
+  }
   function banner(last){
     const latest=state.history.at(-1);
     const action=state.exam||state.errors.length?"examen":"missions";
-    const route=last?"#/cours/"+encodeURIComponent(last.id):"#/cours/m01";
+    const guided=!last && done()<steps.length;
+    const route=guided?"#/campus/debut":last?"#/cours/"+encodeURIComponent(last.id):"#/cours/m01";
     return `<div class="cyberHero">
       <div class="cyberCopy">
         <div class="cyberKicker"><i></i>TSSR Academy · ${last?"En cours":"Bienvenue"}</div>
-        <h1>${last?"Reprendre<br><span>ma formation.</span>":"Apprendre.<br><span>Pratiquer.</span><br>Maîtriser."}</h1>
-        <p>${last?esc(last.title):"Du support informatique à la cybersécurité"}</p>
+        <h1>${last?"Reprendre<br><span>ma formation.</span>":guided?"L’informatique<br><span>pas à pas.</span>":"Prêt pour ton<br><span>premier cours ?</span>"}</h1>
+        <p>${last?esc(last.title):guided?"Découvre ton ordinateur en six étapes. Tu peux te tromper et réessayer à ton rythme.":"Découvre les outils du quotidien."}</p>
       </div>
       ${shield()}
-      <a class="btn cyberCTA" href="${route}">${last?"Continuer le cours":"Commencer ma formation"} <span aria-hidden="true">→</span></a>
+      <a class="btn cyberCTA" href="${route}">${guided?basicsLabel():last?"Continuer le cours":"Commencer ma formation"} <span aria-hidden="true">→</span></a>
       <button id="cyberMotion" type="button" aria-label="Animations de la bannière" aria-pressed="true">Pause</button>
     </div>
-    <div class="cyberSummary"><h2>Mon tableau de bord</h2>
+    ${guided?"":invitation()}
+    ${guided && !latest && !state.exam && !state.reports.length ? `<div class="cyberSummary"><h2>À ton rythme</h2><a href="#/cours">Tous les cours →</a></div><p class="muted small">Chaque étape réussie est mémorisée dans ce navigateur.</p>` : `<div class="cyberSummary"><h2>Mon tableau de bord</h2>
       <a href="#/campus/${action}">${state.exam?"Reprendre l’examen":state.errors.length?"Revoir mes erreurs":"Prendre un ticket"} →</a>
     </div>
-    <p class="muted small">${state.reports.length?state.reports.length+" intervention"+(state.reports.length>1?"s":""):"Première intervention à réaliser"} · ${latest?"Dernier examen "+latest.good+"/"+latest.n:"Premier examen à passer"}</p>`;
+    <p class="muted small">${state.reports.length?state.reports.length+" intervention"+(state.reports.length>1?"s":""):"Première intervention à réaliser"} · ${latest?"Dernier examen "+latest.good+"/"+latest.n:"Premier examen à passer"}</p>`} `;
   }
   function bindMotion(){
     const toggle=$("#cyberMotion");
@@ -76,6 +200,7 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
   }
   const menu=()=>`<nav class="campusCards" aria-label="Ateliers">${modules.map(([id,title,desc],i)=>`<a href="#/campus/${id}"><small>0${i+1} &nbsp; / &nbsp; TSSR</small><h2>${title} ↗</h2><span>${desc}</span></a>`).join("")}</nav>`;
   function page(id){
+    if(id==="debut")return '<a href="#/cours">← Tous les cours</a><h1>Mes premiers pas</h1><section id="studio"></section>';
     const m=modules.find(m=>m[0]===id);
     return m?`<a href="#/campus">← Tous les ateliers</a><h1>${m[1]}</h1><section class="workshop studio" id="studio"></section>`:
       `<h1>Campus</h1>${menu()}<div class="row"><a class="btn" href="#/labs">Laboratoires</a><a class="btn" href="#/reviser">Cartes du jour</a><a class="btn" href="#/cours">Catalogue de cours</a></div>`;
@@ -382,8 +507,8 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
     bindMotion();
     const root=$("#studio");
     if(!root)return;
-    const action=new Map([["missions",missions],["examen",exam],["reseau",network],["parcours",tracks],["portfolio",portfolio],["entretien",interview]]).get(r.arg);
+    const action=new Map([["debut",basics],["missions",missions],["examen",exam],["reseau",network],["parcours",tracks],["portfolio",portfolio],["entretien",interview]]).get(r.arg);
     Promise.resolve(action(root)).catch(()=>{root.textContent="Chargement impossible. Vérifiez la disponibilité des cours puis réessayez.";});
   }
-  return {page,bind,banner,menu,validate,trace,validNet};
+  return {page,bind,banner,invitation,menu,validate,trace,validNet};
 })();
