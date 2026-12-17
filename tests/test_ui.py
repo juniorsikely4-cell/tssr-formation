@@ -75,9 +75,15 @@ class UiTests(unittest.TestCase):
         expect(p.locator("#star")).to_be_visible()
         p.click(".brand")
         expect(p.locator(".cyberCTA")).to_contain_text("Continuer")
+        p.reload()
+        start = p.locator(".quick .startHere")
+        expect(start).to_have_text("Je pars de zéro")
         for width in [320,360,390,768,910,1366]:
             p.set_viewport_size({"width":width,"height":844})
+            expect(start).to_be_in_viewport()
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),width)
+        start.click()
+        expect(p.locator(".firstLesson h2")).to_have_text("Écrire un message")
 
     def test_premiers_pas(self):
         p = self.page(viewport={"width":320,"height":740}, reduced_motion="reduce")
@@ -479,6 +485,8 @@ class StaticModeTests(unittest.TestCase):
             p.context.set_offline(True)
             p.reload()
             expect(p.locator(".article").first).to_be_visible()
+            p.click(".startHere")
+            expect(p.locator(".firstLesson")).to_be_visible()
             def campus(route, selector):
                 p.evaluate("(r)=>location.hash='/campus/'+r", route)
                 p.locator(selector).first.wait_for()
