@@ -20,7 +20,9 @@
         "Seul le pare-feu touche Internet : toutes les autres machines passent par lui, ce qui permet de filtrer."
       ],
       "installation": [
-        "Les options par défaut conviennent à un labo ; ZFS protège mieux le système en cas d'arrêt brutal.",
+        "L'installeur est petit et va chercher la dernière version de pfSense : sans Internet, il ne peut pas continuer.",
+        "L'installeur passe par la carte WAN pour télécharger : si tu choisis la mauvaise carte, il ne trouve pas Internet.",
+        "CE est l'édition gratuite. Les options par défaut conviennent à un labo ; ZFS protège mieux le système en cas d'arrêt brutal.",
         "Si les interfaces sont inversées, le LAN se retrouve exposé et Internet ne répond pas : c'est l'erreur la plus fréquente.",
         "L'adresse LAN du pare-feu devient la passerelle de toutes les machines du labo.",
         "Le mot de passe par défaut est connu de tous : on le change toujours avant de faire quoi que ce soit d'autre."

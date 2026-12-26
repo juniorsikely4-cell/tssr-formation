@@ -76,11 +76,11 @@
       "nom": "FW-01",
       "titre": "Pare-feu pfSense",
       "modele": "pfsense",
-      "notes": null,
+      "notes": "Si l’installeur s’arrête faute de mémoire, éteins la VM et donne-lui 2 Go. Si la liste des cartes te fait hésiter, compare les adresses MAC avec celles de VMware (carte réseau > Avancé).",
       "reglages": [
        [
         "Image ISO",
-        "pfSense CE (ISO AMD64, site de Netgate)"
+        "pfSense CE (installeur Netgate, ISO AMD64 : boutique Netgate, compte gratuit, fichier .iso.gz à décompresser)"
        ],
        [
         "Système invité (assistant VMware)",
@@ -125,8 +125,10 @@
        "Carte réseau 1 = NAT (WAN, vers Internet) ; carte réseau 2 = segment LAN LAB-LAN"
       ],
       "installation": [
-       "Démarre sur l'ISO et choisis « Install pfSense », options par défaut (ZFS, disque unique)",
-       "Au redémarrage, retire l'ISO puis attribue les interfaces : WAN = em0 (NAT), LAN = em1",
+       "Démarre sur l’ISO et accepte la licence, puis choisis « Install ». L’installeur télécharge pfSense : ton ordinateur doit être connecté à Internet",
+       "Interface WAN : choisis la première carte (em0, ou vmx0), en DHCP. Interface LAN : choisis la deuxième (em1, ou vmx1) et garde les valeurs proposées, tu les changeras juste après",
+       "À la question sur pfSense Plus, choisis « Install CE ». Garde ensuite les options par défaut (ZFS, un seul disque) et la version « Current Stable Version »",
+       "Au redémarrage, retire l’ISO. Si WAN et LAN sont inversés, corrige avec l’option 1 du menu console",
        "Option 2 du menu console : adresse LAN 192.168.10.1/24, pas de passerelle sur le LAN, serveur DHCP LAN activé (plage 192.168.10.100 à 192.168.10.199)",
        "Depuis une VM du LAN, ouvre https://192.168.10.1 (identifiants par défaut admin / pfsense) et change immédiatement le mot de passe dans l'assistant"
       ],

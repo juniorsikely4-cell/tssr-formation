@@ -23,7 +23,7 @@
  "vmware": {
   "pfsense": {
    "titre": "Pare-feu pfSense",
-   "iso": "pfSense CE (ISO AMD64, site de Netgate)",
+   "iso": "pfSense CE (installeur Netgate, ISO AMD64 : boutique Netgate, compte gratuit, fichier .iso.gz à décompresser)",
    "type_os": "Autre > FreeBSD 14 64 bits",
    "cpu": 1,
    "ram": "1 Go",
@@ -34,8 +34,10 @@
     "Carte réseau 1 = NAT (WAN, vers Internet) ; carte réseau 2 = segment LAN {segment}"
    ],
    "installation": [
-    "Démarre sur l'ISO et choisis « Install pfSense », options par défaut (ZFS, disque unique)",
-    "Au redémarrage, retire l'ISO puis attribue les interfaces : WAN = em0 (NAT), LAN = em1",
+    "Démarre sur l’ISO et accepte la licence, puis choisis « Install ». L’installeur télécharge pfSense : ton ordinateur doit être connecté à Internet",
+    "Interface WAN : choisis la première carte (em0, ou vmx0), en DHCP. Interface LAN : choisis la deuxième (em1, ou vmx1) et garde les valeurs proposées, tu les changeras juste après",
+    "À la question sur pfSense Plus, choisis « Install CE ». Garde ensuite les options par défaut (ZFS, un seul disque) et la version « Current Stable Version »",
+    "Au redémarrage, retire l’ISO. Si WAN et LAN sont inversés, corrige avec l’option 1 du menu console",
     "Option 2 du menu console : adresse LAN {ip}/{prefixe}, pas de passerelle sur le LAN, serveur DHCP LAN {dhcp}",
     "Depuis une VM du LAN, ouvre https://{ip} (identifiants par défaut admin / pfsense) et change immédiatement le mot de passe dans l'assistant"
    ],
