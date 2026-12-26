@@ -19,9 +19,18 @@ from app import db, importer, veille, verification  # noqa: E402
 def load_chapters(con):
     """Chapitres de base + chapitres complémentaires organisés par CP du titre TSSR."""
     chapters = []
-    for f in ("chapitres.json", "chapitres_complements.json"):
+    for f in ("chapitres.json", "chapitres_complements.json", "chapitres_pratique.json"):
         with open(os.path.join(ROOT, "data", f), encoding="utf-8") as fh:
             chapters += json.load(fh)
+    # Quiz de compréhension des cours complémentaires (ceux des modules sont dans data/labos)
+    with open(os.path.join(ROOT, "data", "quiz_complements.json"), encoding="utf-8") as fh:
+        quiz = json.load(fh)
+    inconnus = set(quiz) - {c["id"] for c in chapters}
+    if inconnus:
+        sys.exit(f"quiz_complements.json : cours inconnus {sorted(inconnus)}")
+    for c in chapters:
+        if c["id"] in quiz:
+            c.setdefault("extra", {})["quiz"] = quiz[c["id"]]
     # Parcours pas à pas : modules, labos (création complète), pratique et enrichissements
     with open(os.path.join(ROOT, "data", "parcours.json"), encoding="utf-8") as fh:
         parcours = json.load(fh)
@@ -242,6 +251,8 @@ def attach_videos(chapters, specs):
     deja = {}
     for c in chapters:
         cours = v["cours"].get(c["id"])
+        if not cours and c.get("sans_video"):
+            continue  # aucune vidéo vérifiée pour ce cours : la rubrique n'est pas affichée
         if not cours:
             sys.exit(f"Aucune vidéo d'explication pour le cours {c['id']}")
         for x in cours:

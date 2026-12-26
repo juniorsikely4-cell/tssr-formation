@@ -1,7 +1,7 @@
 const version = "__VERSION__";
 const prefix = "tssr-" + self.registration.scope + "|";
 const current = prefix + version;
-const files = ["./", "index.html", "diagnostic.pdf", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "fonts/OpenDyslexic-Regular.woff", "fonts/OpenDyslexic-Bold.woff", ...["ateliers.js","simulations.js","campus.js","app.js","academy.js","styles.css","data.json"].map(f=>f+"?v="+version)];
+const files = ["./", "index.html", "diagnostic.pdf", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "fonts/OpenDyslexic-Regular.woff", "fonts/OpenDyslexic-Bold.woff", ...["ateliers.js","simulations.js","pratique.js","pratique.json","campus.js","app.js","academy.js","styles.css","data.json"].map(f=>f+"?v="+version)];
 self.oninstall = event => event.waitUntil(caches.open(current).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting()));
 self.onactivate = event => event.waitUntil(self.clients.claim().then(()=>caches.keys()).then(keys=>Promise.all(
   keys.filter(k=>k.startsWith(prefix) && k!==current).map(k=>caches.delete(k))

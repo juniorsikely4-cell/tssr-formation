@@ -317,7 +317,7 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
   let clock;
   async function exam(root){
     root.textContent="Chargement des questions…";
-    const list=(await Api.chapters()).items.filter(c=>c.module!=null);
+    const list=(await Api.chapters()).items; // modules et cours complémentaires
     const bank=new Map();
     for(const entry of list){
       if(!root.isConnected) return;
@@ -601,6 +601,7 @@ ${repeat(8,i=>`<g transform="translate(250 150) scale(${i%2?1:-1} ${i%4<2?1:-1})
       <label>Ma réponse<textarea id="speech" maxlength="4000" rows="6">${esc(state.drafts["oral"+i])}</textarea></label>
       <details><summary>Comparer aux attendus</summary><ol>${[c[3],c[4],c[5],"Risque à éviter · "+c[7],c[8]].map(s=>"<li>"+esc(s)+"</li>").join("")}</ol>
       <p lang="en">How would you explain the impact and verify the service is back?</p></details>
+      <p><a href="#/oral">S’entraîner aux questions du jury →</a></p>
       <button class="btn" id="nextCase">Autre situation</button> <button class="btn" id="saveSpeech">Exporter la réponse</button>`;
     $("#speech").oninput=e=>{state.drafts["oral"+i]=e.target.value;save();};
     $("#saveSpeech").onclick=()=>telecharger("entretien.txt",c[0]+"\n"+$("#speech").value);

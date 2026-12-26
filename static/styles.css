@@ -622,3 +622,46 @@ p.why { margin: 6px 0; }
 .connect{margin-top:14px}
 .connect summary{cursor:pointer;font-weight:bold;padding:10px 0}
 .connect svg{height:42px;width:54px}
+
+/* Rubrique Pratique (infrastructure, appels, oral, anglais) */
+.prat [hidden]{display:none!important}
+.prat .card{margin:16px 0}
+.prat .scroll table{overflow-wrap:break-word}
+.prat .scroll td:first-child{min-width:100px}
+.prat h2.big-h{margin-top:26px}
+.titre26 summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.titre26 h3{margin-top:16px}
+@media(max-width:620px){.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.quick a{text-align:center;width:auto;padding:8px 4px}.quick a.startHere{grid-column:1/-1}}
+.prat .etapes { list-style: none; padding: 0; display: grid; gap: 8px; }
+.prat .etapes .course { display: flex; align-items: center; gap: 6px; }
+.prat .etapes .course .step { flex: none; }
+.prat .etapes .course > span:last-child { display: flex; flex-direction: column; }
+.prat .step-off { background: var(--surface-2); color: var(--text); }
+.prat .pq { background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; font-size: .97rem !important; }
+.prat .manip { padding-left: 1.4em; }
+.prat .manip > li { margin: 0 0 22px; padding-left: 4px; }
+.prat .manip > li::marker { font-weight: 700; color: var(--accent); }
+.prat .schema { margin: 12px auto; max-width: 560px; }
+.prat .schema svg { width: 100%; height: auto; display: block; }
+.prat .schema text { font-family: inherit; fill: var(--text); text-anchor: middle; }
+.prat .schema .n { font-size: 11.5px; font-weight: 700; } .prat .schema .s { font-size: 10px; fill: var(--muted); }
+.prat .schema g rect { fill: var(--surface); stroke: var(--border); }
+.prat .schema .fw rect { fill: var(--accent); stroke: var(--accent); } .prat .schema .fw text { fill: var(--accent-ink); }
+.prat .schema .net rect { fill: var(--brand-bg); } .prat .schema .net text { fill: var(--brand-ink); }
+.prat .schema .z { fill: var(--surface-2); stroke: var(--accent); stroke-dasharray: 4 3; }
+.prat .schema .zt { text-anchor: start; font-size: 11.5px; font-weight: 700; } .prat .schema .zi { text-anchor: end; font-size: 10px; fill: var(--muted); }
+.prat .schema .l { fill: none; stroke: var(--accent); stroke-width: 2; } .prat .schema .cap { font-size: 11px; fill: var(--muted); }
+.prat .stars { color: var(--accent); font-size: 1.1rem; letter-spacing: 2px; }
+.prat .ko { color: var(--err); }
+.prat .res { margin: 4px 0 8px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface); }
+.prat .quiz-btn { width: 100%; } .prat .quiz-btn[disabled].is-ok, .prat .quiz-btn[disabled].is-ko { opacity: 1; }
+.prat .quiz-btn.is-sel { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.prat .exam-top, .prat .between { display: flex; justify-content: space-between; align-items: center; }
+.prat .flash { background: var(--surface); border: 1px solid var(--border); border-top: 6px solid var(--accent); border-radius: 16px; padding: 28px 20px; min-height: 260px; text-align: center; max-width: 620px; margin: 0 auto; }
+.prat .flash .row { justify-content: center; margin-top: 14px; } .prat .flash-q { font-size: 1.6rem; font-weight: 700; margin: 6px 0 14px; overflow-wrap: anywhere; }
+.prat .lu { display: flex; align-items: center; gap: 12px; min-height: 44px; } .prat .lu input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.prat .oral-q { font-size: 1.3rem; font-weight: 700; line-height: 1.35; margin: 6px 0 14px; }
+.prat .card + .card, .prat .card + .block { margin-top: 16px; }
+.prat .mot { font: inherit; color: var(--accent); background: none; border: 0; border-bottom: 2px dotted var(--accent); padding: 0; cursor: pointer; }
+.prat .trad { background: var(--accent-soft); border-radius: 6px; font-weight: 600; }
+.prat .saisie { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; }

@@ -137,6 +137,10 @@ Les tests de veille utilisent des flux RSS et Atom locaux (`tests/fixtures`), do
 - **Recherche très large :** quand plus de 20 000 fiches correspondent, seuls les 1 000 résultats les plus pertinents restent consultables. L'interface invite alors à affiner la recherche.
 - **Limite de ce test :** il porte sur les performances. Il ne vérifie pas la qualité rédactionnelle d'un million de fiches, que seul un catalogue réel permettra d'évaluer.
 
+### Rubrique Pratique
+
+`static/pratique.js` affiche l'atelier Infrastructure (15 étapes), les appels d'utilisateurs, l'oral du jury et l'anglais technique. Tous les textes sont dans `static/pratique.json`. Les quiz des cours complémentaires sont dans `data/quiz_complements.json`, le cours sur l'IA dans `data/chapitres_pratique.json` et ses fiches dans `data/fiches/20-pratique.fiches`.
+
 ## 8. Structure
 
 ```
@@ -178,4 +182,4 @@ Le contenu se trouve dans `data/labos/pedagogie-*.json`, `animations.json` et `p
 
 ## Vidéos YouTube
 
-Chacun des 81 cours a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).
+Chaque cours (sauf `ia-01`, sans vidéo vérifiée pour l'instant) a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).

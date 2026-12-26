@@ -1,0 +1,1858 @@
+{
+ "win-01": [
+  {
+   "q": "Pourquoi travailler au quotidien avec un compte standard ?",
+   "choix": [
+    "Un logiciel piégé aura moins de droits pour abîmer le système",
+    "Windows réserve les mises à jour de sécurité aux comptes standards",
+    "Un compte standard n'a pas besoin de mot de passe"
+   ],
+   "bonne": 0,
+   "explication": "Le moindre privilège limite les dégâts. L'UAC demande une élévation seulement quand il le faut."
+  },
+  {
+   "q": "Un service Windows refuse de démarrer. Où lire le détail de l'erreur ?",
+   "choix": [
+    "Dans la Gestion des disques (diskmgmt.msc)",
+    "Dans l'Observateur d'événements (eventvwr.msc)",
+    "Dans le Gestionnaire de périphériques (devmgmt.msc)"
+   ],
+   "bonne": 1,
+   "explication": "L'Observateur d'événements regroupe les journaux du système et des applications."
+  },
+  {
+   "q": "En entreprise, comment règle-t-on Windows Update sur 200 postes ?",
+   "choix": [
+    "En laissant chaque poste décider seul de l'heure et du contenu",
+    "En demandant à chaque utilisateur de le faire",
+    "Avec une GPO, WSUS ou Intune, depuis un point central"
+   ],
+   "bonne": 2,
+   "explication": "Un réglage central est identique partout et se vérifie facilement."
+  }
+ ],
+ "win-02": [
+  {
+   "q": "Pourquoi tester une seule hypothèse à la fois ?",
+   "choix": [
+    "Pour éviter que l'Observateur d'événements ne se remplisse trop",
+    "Pour savoir quelle action a vraiment réglé le problème",
+    "Parce que Windows refuse deux réglages en même temps"
+   ],
+   "bonne": 1,
+   "explication": "Si tu changes trois choses d'un coup, tu ne sais pas laquelle était la bonne."
+  },
+  {
+   "q": "Un poste a l'adresse 169.254.12.7. Que cela signifie-t-il ?",
+   "choix": [
+    "Son serveur DNS ne connaît pas le nom du site demandé",
+    "Il est connecté à Internet en direct",
+    "Il n'a reçu aucune réponse d'un serveur DHCP"
+   ],
+   "bonne": 2,
+   "explication": "Windows s'attribue une adresse 169.254 (APIPA) quand aucun DHCP ne répond."
+  },
+  {
+   "q": "Quelle commande vérifie et répare les fichiers système de Windows ?",
+   "choix": [
+    "sfc /scannow",
+    "ipconfig /all",
+    "nslookup"
+   ],
+   "bonne": 0,
+   "explication": "sfc contrôle les fichiers protégés ; DISM répare ensuite l'image si besoin."
+  }
+ ],
+ "sup-01": [
+  {
+   "q": "La même panne revient chaque lundi chez dix personnes. Selon ITIL, que faut-il ouvrir ?",
+   "choix": [
+    "Une demande de service, pour un nouveau besoin",
+    "Un changement, pour remplacer les postes",
+    "Un problème, pour chercher la cause commune"
+   ],
+   "bonne": 2,
+   "explication": "Un problème s'intéresse à la cause d'incidents répétés."
+  },
+  {
+   "q": "À quoi sert un SLA ?",
+   "choix": [
+    "À fixer les délais de prise en charge et de résolution",
+    "À décider quels techniciens peuvent accéder aux serveurs de production",
+    "À chiffrer les échanges avec l'utilisateur"
+   ],
+   "bonne": 0,
+   "explication": "C'est l'engagement de service entre le support et ses utilisateurs."
+  },
+  {
+   "q": "Quand peut-on clore un ticket ?",
+   "choix": [
+    "Dès que le technicien a appliqué une solution qui marche d'habitude",
+    "Quand l'utilisateur confirme que tout fonctionne",
+    "À la fin de la journée, dans tous les cas"
+   ],
+   "bonne": 1,
+   "explication": "Sans confirmation, le ticket risque d'être rouvert et l'utilisateur mécontent."
+  }
+ ],
+ "glpi-01": [
+  {
+   "q": "Que faire juste après l'installation de GLPI ?",
+   "choix": [
+    "Changer les mots de passe des comptes par défaut",
+    "Donner le profil Super-Admin à toute l'équipe du support",
+    "Supprimer la base de données d'installation"
+   ],
+   "bonne": 0,
+   "explication": "Les identifiants par défaut sont publics : c'est la première porte à fermer."
+  },
+  {
+   "q": "Quel est le rôle de l'agent GLPI installé sur un poste ?",
+   "choix": [
+    "Permettre au technicien de prendre la main à distance sur le poste",
+    "Remonter le matériel et les logiciels au serveur",
+    "Prendre la main à distance sur l'écran"
+   ],
+   "bonne": 1,
+   "explication": "L'inventaire se met à jour tout seul, sans saisie à la main."
+  },
+  {
+   "q": "Un salarié doit seulement créer et suivre ses tickets. Quel profil lui donner ?",
+   "choix": [
+    "Technicien",
+    "Super-Admin",
+    "Self-Service"
+   ],
+   "bonne": 2,
+   "explication": "Self-Service donne le strict nécessaire à un utilisateur."
+  }
+ ],
+ "mat-01": [
+  {
+   "q": "Quels éléments Windows 11 exige-t-il ?",
+   "choix": [
+    "Une carte graphique dédiée et 32 Go de mémoire",
+    "Secure Boot et un module TPM 2.0",
+    "Une carte graphique dédiée"
+   ],
+   "bonne": 1,
+   "explication": "Ils protègent le démarrage et les clés de chiffrement."
+  },
+  {
+   "q": "Avant de toucher une barrette de mémoire, que fait-on ?",
+   "choix": [
+    "On met l'ordinateur en veille et on débranche seulement l'écran et le clavier",
+    "On lance une défragmentation du disque",
+    "On coupe l'alimentation et on se décharge de l'électricité statique"
+   ],
+   "bonne": 2,
+   "explication": "Une décharge invisible suffit à détruire un composant."
+  },
+  {
+   "q": "Quel outil donne l'état de santé d'un disque ?",
+   "choix": [
+    "Le relevé SMART",
+    "Le journal DHCP",
+    "Le test de débit Internet"
+   ],
+   "bonne": 0,
+   "explication": "SMART signale par exemple les secteurs réalloués, souvent avant la panne."
+  }
+ ],
+ "cp1-01": [
+  {
+   "q": "Avant de réinitialiser un mot de passe par téléphone, que fait-on ?",
+   "choix": [
+    "On lui demande son ancien mot de passe",
+    "On ferme le ticket pour gagner du temps",
+    "On vérifie l'identité de la personne"
+   ],
+   "bonne": 2,
+   "explication": "Un pirate peut se faire passer pour un salarié. C'est une attaque classique."
+  },
+  {
+   "q": "Quel est le meilleur titre de ticket ?",
+   "choix": [
+    "Outlook ne démarre plus – PC-COMPTA-03",
+    "Problème urgent !!!",
+    "Panne informatique de Mme Martin"
+   ],
+   "bonne": 0,
+   "explication": "Un collègue doit comprendre le sujet sans ouvrir le ticket."
+  },
+  {
+   "q": "Que détermine-t-on à partir de l'impact et de l'urgence ?",
+   "choix": [
+    "L'adresse IP du poste",
+    "La priorité du ticket",
+    "Le numéro de série du matériel"
+   ],
+   "bonne": 1,
+   "explication": "La priorité fixe ensuite le délai prévu par le SLA."
+  }
+ ],
+ "cp1-02": [
+  {
+   "q": "L'application marche sur le poste voisin avec le même compte. Où est sans doute la cause ?",
+   "choix": [
+    "Sur le premier poste",
+    "Sur le serveur",
+    "Dans le compte de l'utilisateur"
+   ],
+   "bonne": 0,
+   "explication": "Si cela fonctionne ailleurs, la cause est locale."
+  },
+  {
+   "q": "Le poste est lent. Quel outil ouvrir en premier ?",
+   "choix": [
+    "Le Gestionnaire de périphériques",
+    "Le Gestionnaire des tâches",
+    "L'éditeur de stratégie de groupe"
+   ],
+   "bonne": 1,
+   "explication": "Il montre en un coup d'œil si le processeur, la mémoire ou le disque sature."
+  },
+  {
+   "q": "Le relevé SMART d'un disque est mauvais. Quelle est la première action ?",
+   "choix": [
+    "Défragmenter le disque",
+    "Installer un nettoyeur de fichiers",
+    "Sauvegarder les données"
+   ],
+   "bonne": 2,
+   "explication": "Le disque peut lâcher à tout moment : on protège d'abord les données, puis on le remplace."
+  }
+ ],
+ "cp1-03": [
+  {
+   "q": "Que doit-on faire avant de prendre la main sur un poste ?",
+   "choix": [
+    "Prévenir son responsable, sans déranger l'utilisateur concerné",
+    "Demander l'accord de l'utilisateur et lui expliquer",
+    "Couper son antivirus"
+   ],
+   "bonne": 1,
+   "explication": "C'est une question de respect et de confidentialité."
+  },
+  {
+   "q": "Un mail ne s'affiche pas dans Outlook mais il est visible dans le webmail. D'où vient le problème ?",
+   "choix": [
+    "Du serveur de messagerie",
+    "De la personne qui a envoyé le mail",
+    "Du poste, par exemple du profil Outlook"
+   ],
+   "bonne": 2,
+   "explication": "Si tout va bien en ligne, le serveur a fait son travail."
+  },
+  {
+   "q": "Un inconnu au téléphone te demande d'installer un outil de prise en main. Que fais-tu ?",
+   "choix": [
+    "Je refuse et je le signale",
+    "Je l'installe puis je le supprime",
+    "Je l'installe s'il a l'air sérieux"
+   ],
+   "bonne": 0,
+   "explication": "C'est la méthode des faux supports techniques. On n'utilise que les outils de l'entreprise."
+  }
+ ],
+ "cp1-04": [
+  {
+   "q": "Un utilisateur a saisi son mot de passe sur un faux site. Que fait-on tout de suite ?",
+   "choix": [
+    "On supprime le mail de sa boîte et on lui demande de faire attention",
+    "On éteint le serveur de messagerie",
+    "On change le mot de passe et on révoque les sessions"
+   ],
+   "bonne": 2,
+   "explication": "Le voleur peut agir en quelques minutes. On vérifie aussi la MFA et les règles de la boîte."
+  },
+  {
+   "q": "Quelles données le technicien peut-il consulter ?",
+   "choix": [
+    "Seulement celles qui sont nécessaires à l'intervention",
+    "Toutes celles du poste, puisqu'il a les droits d'administrateur",
+    "Aucune, même avec l'accord de l'utilisateur"
+   ],
+   "bonne": 0,
+   "explication": "Avoir un accès technique ne donne pas le droit de tout regarder."
+  },
+  {
+   "q": "Le « directeur » appelle et exige un accès immédiat. Que faire ?",
+   "choix": [
+    "Lui ouvrir un accès provisoire, puis vérifier plus tard",
+    "Vérifier son identité par un canal connu",
+    "Lui envoyer le mot de passe par SMS"
+   ],
+   "bonne": 1,
+   "explication": "L'urgence et l'autorité sont les deux leviers préférés des escrocs."
+  }
+ ],
+ "srv-01": [
+  {
+   "q": "Quel réglage faire avant d'installer un rôle sur un serveur ?",
+   "choix": [
+    "Lui donner une adresse IP fixe",
+    "Lui installer une suite bureautique",
+    "Désactiver son pare-feu"
+   ],
+   "bonne": 0,
+   "explication": "On doit toujours retrouver un serveur à la même adresse."
+  },
+  {
+   "q": "Quel est l'intérêt d'une installation Core ?",
+   "choix": [
+    "Une console graphique plus complète pour administrer le serveur",
+    "Moins de composants, donc moins de failles possibles",
+    "L'accès gratuit à tous les rôles"
+   ],
+   "bonne": 1,
+   "explication": "Sans bureau graphique, il y a moins à mettre à jour et moins à attaquer."
+  },
+  {
+   "q": "Quelle commande ajoute un rôle en PowerShell ?",
+   "choix": [
+    "Get-Service",
+    "New-ADUser",
+    "Install-WindowsFeature"
+   ],
+   "bonne": 2,
+   "explication": "Exemple : Install-WindowsFeature DNS -IncludeManagementTools."
+  }
+ ],
+ "srv-02": [
+  {
+   "q": "Partage : « Contrôle total ». NTFS : « Lecture ». Que peut faire l'utilisateur par le réseau ?",
+   "choix": [
+    "Tout faire, y compris supprimer",
+    "Lire seulement",
+    "Rien du tout"
+   ],
+   "bonne": 1,
+   "explication": "C'est la combinaison la plus restrictive qui s'applique."
+  },
+  {
+   "q": "Pourquoi donner les droits à des groupes ?",
+   "choix": [
+    "Windows refuse les droits NTFS donnés directement à une personne",
+    "Les fichiers s'ouvrent plus vite",
+    "Une arrivée ou un départ se gère en changeant un groupe"
+   ],
+   "bonne": 2,
+   "explication": "Avec 40 salariés et 200 dossiers, la gestion par personne devient vite impossible."
+  },
+  {
+   "q": "Quel est l'avantage de DFS ?",
+   "choix": [
+    "Un seul chemin d'accès pour plusieurs partages",
+    "Un chiffrement des disques du serveur",
+    "Une copie de sauvegarde hors ligne"
+   ],
+   "bonne": 0,
+   "explication": "L'utilisateur garde le même chemin, même si le serveur change derrière."
+  }
+ ],
+ "ad-01": [
+  {
+   "q": "Pourquoi installer au moins deux contrôleurs de domaine ?",
+   "choix": [
+    "Pour répartir les utilisateurs : une moitié sur chaque serveur",
+    "Pour séparer les mots de passe et les noms",
+    "Pour que les connexions marchent encore si l'un tombe"
+   ],
+   "bonne": 2,
+   "explication": "Les deux ont une copie de l'annuaire : c'est la tolérance de panne."
+  },
+  {
+   "q": "Un poste ne trouve pas le domaine. Que vérifier en premier ?",
+   "choix": [
+    "Le serveur DNS configuré sur le poste",
+    "La version du navigateur installée sur le poste",
+    "La taille du disque dur"
+   ],
+   "bonne": 0,
+   "explication": "Le poste trouve le contrôleur grâce au DNS. C'est la première cause d'échec."
+  },
+  {
+   "q": "À quoi sert Kerberos ?",
+   "choix": [
+    "À distribuer automatiquement les adresses IP aux postes du domaine",
+    "À authentifier les utilisateurs avec des tickets",
+    "À sauvegarder l'annuaire chaque nuit"
+   ],
+   "bonne": 1,
+   "explication": "Le mot de passe ne circule pas sur le réseau à chaque accès."
+  }
+ ],
+ "ad-02": [
+  {
+   "q": "Dans quel ordre les GPO s'appliquent-elles ?",
+   "choix": [
+    "Local, site, domaine, OU",
+    "OU, domaine, site, local",
+    "Domaine, local, OU, site"
+   ],
+   "bonne": 0,
+   "explication": "LSDOU : la dernière appliquée l'emporte en cas de conflit."
+  },
+  {
+   "q": "Quelle commande montre les GPO réellement appliquées ?",
+   "choix": [
+    "gpupdate /force",
+    "gpresult /r",
+    "ipconfig /all"
+   ],
+   "bonne": 1,
+   "explication": "gpupdate applique, gpresult montre le résultat."
+  },
+  {
+   "q": "Une GPO n'agit pas sur un poste. Que vérifier ?",
+   "choix": [
+    "Que l'utilisateur est administrateur local de son poste",
+    "Que l'écran est bien branché",
+    "Que le poste est dans l'OU où la GPO est liée"
+   ],
+   "bonne": 2,
+   "explication": "Une GPO ne touche que les objets situés sous l'endroit où elle est liée."
+  }
+ ],
+ "cp2-01": [
+  {
+   "q": "À quoi sert le mot de passe DSRM ?",
+   "choix": [
+    "À ouvrir la session de chaque utilisateur",
+    "À réparer l'annuaire en mode restauration",
+    "À chiffrer les partages de fichiers"
+   ],
+   "bonne": 1,
+   "explication": "On l'utilise rarement, mais le jour où il le faut, il est indispensable."
+  },
+  {
+   "q": "Quel service est installé avec le premier contrôleur de domaine ?",
+   "choix": [
+    "La messagerie",
+    "Le serveur web",
+    "Le DNS"
+   ],
+   "bonne": 2,
+   "explication": "Active Directory dépend entièrement du DNS."
+  },
+  {
+   "q": "Peut-on installer un logiciel de comptabilité sur un contrôleur de domaine ?",
+   "choix": [
+    "Non, un DC ne doit rien héberger d'autre",
+    "Oui, si le logiciel est installé sur un disque séparé",
+    "Oui, mais seulement le week-end"
+   ],
+   "bonne": 0,
+   "explication": "Une faille du logiciel donnerait accès à toutes les clés de l'entreprise."
+  }
+ ],
+ "cp2-02": [
+  {
+   "q": "Que signifie AGDLP ?",
+   "choix": [
+    "Compte → GPO → DNS → lecteur → partage",
+    "Annuaire → groupe → disque → lecteur → poste",
+    "Compte → groupe global → groupe local → permissions"
+   ],
+   "bonne": 2,
+   "explication": "On ne donne jamais un droit directement à une personne."
+  },
+  {
+   "q": "Un salarié quitte l'entreprise. Que fait-on de son compte ?",
+   "choix": [
+    "On le désactive d'abord",
+    "On le supprime dans la minute",
+    "On le donne à son remplaçant"
+   ],
+   "bonne": 0,
+   "explication": "Supprimé trop vite, on perdrait l'accès à ses données et à ses droits."
+  },
+  {
+   "q": "Une OU donne-t-elle des droits sur un dossier ?",
+   "choix": [
+    "Oui, tous ses membres peuvent lire les dossiers partagés",
+    "Non, elle sert aux GPO et à la délégation",
+    "Oui, mais en lecture seule"
+   ],
+   "bonne": 1,
+   "explication": "Pour les droits sur un dossier, on utilise des groupes."
+  }
+ ],
+ "cp2-03": [
+  {
+   "q": "Où voir le droit réel d'un utilisateur sur un dossier ?",
+   "choix": [
+    "Dans l'onglet Accès effectif",
+    "Dans le Gestionnaire des tâches",
+    "Dans la console DHCP"
+   ],
+   "bonne": 0,
+   "explication": "Sécurité > Avancé > Accès effectif fait le calcul à ta place."
+  },
+  {
+   "q": "Tu ajoutes Karim au groupe, mais l'accès reste refusé. Pourquoi ?",
+   "choix": [
+    "Il faut attendre la prochaine sauvegarde du serveur",
+    "Il n'a pas encore rouvert sa session",
+    "Le partage doit être recréé"
+   ],
+   "bonne": 1,
+   "explication": "Les groupes sont lus à l'ouverture de session."
+  },
+  {
+   "q": "Qu'apportent les clichés instantanés ?",
+   "choix": [
+    "Les fichiers sont protégés même si le serveur est détruit",
+    "Les droits se règlent automatiquement",
+    "L'utilisateur récupère lui-même une ancienne version"
+   ],
+   "bonne": 2,
+   "explication": "Pratique, mais ce n'est pas une sauvegarde : tout reste sur le même serveur."
+  }
+ ],
+ "cp2-04": [
+  {
+   "q": "Que transmet l'option DHCP 003 ?",
+   "choix": [
+    "L'adresse des serveurs DNS",
+    "L'adresse du routeur (passerelle)",
+    "Le nom de domaine"
+   ],
+   "bonne": 1,
+   "explication": "003 routeur, 006 DNS, 015 nom de domaine."
+  },
+  {
+   "q": "Pourquoi réserver une adresse à une imprimante ?",
+   "choix": [
+    "Pour qu'elle puisse imprimer sans passer par le réseau",
+    "Pour la cacher aux utilisateurs",
+    "Pour qu'elle garde toujours la même adresse"
+   ],
+   "bonne": 2,
+   "explication": "Les postes la retrouvent toujours, sans configuration manuelle sur l'imprimante."
+  },
+  {
+   "q": "À quoi sert un redirecteur DNS ?",
+   "choix": [
+    "À résoudre les noms que le serveur ne connaît pas",
+    "À transmettre les demandes DHCP vers un autre réseau",
+    "À effacer les vieux enregistrements"
+   ],
+   "bonne": 0,
+   "explication": "Le serveur répond pour ses zones et transmet le reste."
+  }
+ ],
+ "cp2-05": [
+  {
+   "q": "Quelle édition de Windows peut rejoindre un domaine ?",
+   "choix": [
+    "L'édition Famille",
+    "Toutes les éditions",
+    "L'édition Pro"
+   ],
+   "bonne": 2,
+   "explication": "L'édition Famille n'a pas cette fonction. Les éditions Entreprise et Éducation l'ont aussi."
+  },
+  {
+   "q": "Un compte se verrouille sans arrêt. Quelle est une cause fréquente ?",
+   "choix": [
+    "Un téléphone qui utilise l'ancien mot de passe",
+    "Un poste resté allumé tout le week-end sans être utilisé",
+    "Un disque trop rempli"
+   ],
+   "bonne": 0,
+   "explication": "L'appareil réessaie tout seul, jusqu'au verrouillage."
+  },
+  {
+   "q": "« La relation d'approbation a échoué ». Avec quel compte se connecter pour réparer ?",
+   "choix": [
+    "Le compte invité",
+    "L'administrateur local du poste",
+    "N'importe quel compte du domaine"
+   ],
+   "bonne": 1,
+   "explication": "Le poste ne fait plus confiance au domaine : il faut un compte local."
+  }
+ ],
+ "lin-01": [
+  {
+   "q": "Où se trouvent les fichiers de configuration sous Linux ?",
+   "choix": [
+    "Dans /etc",
+    "Dans /home",
+    "Dans /dev"
+   ],
+   "bonne": 0,
+   "explication": "/etc pour la configuration, /var/log pour les journaux, /home pour les comptes."
+  },
+  {
+   "q": "Quelle commande change le propriétaire d'un fichier ?",
+   "choix": [
+    "chmod",
+    "chown",
+    "sudo"
+   ],
+   "bonne": 1,
+   "explication": "chown pour le propriétaire, chmod pour les droits."
+  },
+  {
+   "q": "Que faire avant d'installer un paquet avec apt ?",
+   "choix": [
+    "Redémarrer le serveur pour libérer la mémoire",
+    "Supprimer les anciens journaux",
+    "Mettre à jour la liste avec apt update"
+   ],
+   "bonne": 2,
+   "explication": "Sinon apt peut chercher une version qui n'existe plus."
+  }
+ ],
+ "lin-02": [
+  {
+   "q": "Que veut dire « enabled » pour un service ?",
+   "choix": [
+    "Il est en cours d'exécution en ce moment même",
+    "Il démarre automatiquement avec la machine",
+    "Il est protégé par un mot de passe"
+   ],
+   "bonne": 1,
+   "explication": "Attention : un service peut être « enabled » mais arrêté en ce moment."
+  },
+  {
+   "q": "Quelle est la meilleure façon de se connecter en SSH ?",
+   "choix": [
+    "Avec le compte root et un mot de passe court",
+    "Avec Telnet en secours",
+    "Avec une clé, sans connexion root directe"
+   ],
+   "bonne": 2,
+   "explication": "Une clé ne se devine pas, contrairement à un mot de passe."
+  },
+  {
+   "q": "Quel outil exécute une tâche chaque nuit à 2 h ?",
+   "choix": [
+    "cron",
+    "chmod",
+    "journalctl"
+   ],
+   "bonne": 0,
+   "explication": "cron planifie, journalctl lit les journaux."
+  }
+ ],
+ "bdd-01": [
+  {
+   "q": "Que faire avant de lancer un DELETE ?",
+   "choix": [
+    "Un DELETE sans condition, pour comparer",
+    "Une suppression des index",
+    "Un SELECT avec la même condition"
+   ],
+   "bonne": 2,
+   "explication": "Tu vois exactement les lignes qui vont disparaître."
+  },
+  {
+   "q": "À quoi sert une clé étrangère ?",
+   "choix": [
+    "À relier une table à une autre",
+    "À chiffrer la base de données",
+    "À ouvrir la base sans mot de passe"
+   ],
+   "bonne": 0,
+   "explication": "Exemple : chaque ticket contient le numéro de son demandeur."
+  },
+  {
+   "q": "Quel compte une application doit-elle utiliser ?",
+   "choix": [
+    "Le compte root, pour éviter les erreurs",
+    "Un compte dédié avec des droits limités",
+    "Le compte personnel du technicien"
+   ],
+   "bonne": 1,
+   "explication": "Si l'application est piratée, les autres bases restent à l'abri."
+  }
+ ],
+ "cp3-01": [
+  {
+   "q": "Pourquoi n'installer que le strict minimum sur un serveur ?",
+   "choix": [
+    "Moins de logiciels, donc moins de failles",
+    "Le serveur n'a alors plus jamais besoin de mises à jour",
+    "Parce que Debian refuse le reste"
+   ],
+   "bonne": 0,
+   "explication": "Ce qui n'est pas installé ne peut pas être attaqué."
+  },
+  {
+   "q": "Que fait fail2ban ?",
+   "choix": [
+    "Il oblige les utilisateurs à changer de mot de passe après chaque échec",
+    "Il bloque les adresses qui échouent trop souvent à se connecter",
+    "Il sauvegarde les comptes utilisateurs"
+   ],
+   "bonne": 1,
+   "explication": "Il lit les journaux et réagit aux essais répétés."
+  },
+  {
+   "q": "À quoi sert unattended-upgrades ?",
+   "choix": [
+    "À empêcher toute mise à jour pendant les heures de travail",
+    "À créer des comptes en série",
+    "À installer seul les mises à jour de sécurité"
+   ],
+   "bonne": 2,
+   "explication": "Les failles sont corrigées même quand personne n'y pense."
+  }
+ ],
+ "cp3-02": [
+  {
+   "q": "Que signifie le droit 750 ?",
+   "choix": [
+    "Lecture et écriture pour le propriétaire et le groupe, lecture seule pour tous les autres",
+    "Tout pour le propriétaire, lecture et exécution pour le groupe, rien pour les autres",
+    "Tout pour le groupe, rien pour le propriétaire"
+   ],
+   "bonne": 1,
+   "explication": "7 = rwx, 5 = r-x, 0 = aucun droit."
+  },
+  {
+   "q": "À quoi sert le bit SGID sur un dossier d'équipe ?",
+   "choix": [
+    "Seul le créateur d'un fichier peut ensuite le supprimer",
+    "Seul root peut lire le dossier",
+    "Les nouveaux fichiers héritent du groupe du dossier"
+   ],
+   "bonne": 2,
+   "explication": "Sans lui, chaque fichier prendrait le groupe principal de son auteur."
+  },
+  {
+   "q": "Comment vérifier que les droits sont bons ?",
+   "choix": [
+    "Tester avec un membre et avec un non-membre",
+    "Se connecter en root et ouvrir chaque fichier du dossier",
+    "Regarder la taille du dossier"
+   ],
+   "bonne": 0,
+   "explication": "root passe outre les droits : son test ne prouve rien."
+  }
+ ],
+ "cp3-03": [
+  {
+   "q": "Quel service partage un dossier Linux avec des postes Windows ?",
+   "choix": [
+    "NFS",
+    "cron",
+    "Samba"
+   ],
+   "bonne": 2,
+   "explication": "Samba parle SMB, la langue des partages Windows."
+  },
+  {
+   "q": "Sur quel port écoute SMB ?",
+   "choix": [
+    "445",
+    "22",
+    "2049"
+   ],
+   "bonne": 0,
+   "explication": "445 pour SMB, 2049 pour NFS, 22 pour SSH."
+  },
+  {
+   "q": "Pourquoi désactiver SMB1 ?",
+   "choix": [
+    "Elle prend trop de place sur le disque",
+    "C'est une version ancienne et dangereuse",
+    "Elle est réservée aux imprimantes"
+   ],
+   "bonne": 1,
+   "explication": "Des attaques célèbres se sont répandues grâce à elle."
+  }
+ ],
+ "cp3-04": [
+  {
+   "q": "Que veut dire LAMP ?",
+   "choix": [
+    "Linux, Apache, MariaDB, PHP",
+    "Linux, Active Directory, Mail, Proxy",
+    "LAN, Adresse, Masque, Passerelle"
+   ],
+   "bonne": 0,
+   "explication": "C'est la base de très nombreuses applications web."
+  },
+  {
+   "q": "Vers quel dossier faire pointer le site GLPI ?",
+   "choix": [
+    "Le dossier config",
+    "Le dossier public",
+    "La racine du disque"
+   ],
+   "bonne": 1,
+   "explication": "Les fichiers de configuration restent ainsi hors de portée du navigateur."
+  },
+  {
+   "q": "Pourquoi donner les fichiers de GLPI à www-data ?",
+   "choix": [
+    "C'est le compte de l'administrateur",
+    "C'est le compte de la base de données",
+    "C'est le compte utilisé par Apache"
+   ],
+   "bonne": 2,
+   "explication": "Sans cela, GLPI ne pourrait pas écrire ses documents."
+  }
+ ],
+ "res-01": [
+  {
+   "q": "À quelle couche OSI se trouve l'adresse MAC ?",
+   "choix": [
+    "Couche 3, réseau",
+    "Couche 2, liaison",
+    "Couche 7, application"
+   ],
+   "bonne": 1,
+   "explication": "MAC = 2, IP = 3, ports = 4."
+  },
+  {
+   "q": "Dans quel ordre dépanne-t-on un réseau ?",
+   "choix": [
+    "De l'application vers le câble uniquement",
+    "Au hasard, selon l'intuition",
+    "Du câble vers l'application"
+   ],
+   "bonne": 2,
+   "explication": "Inutile de tester le DNS si le câble est débranché."
+  },
+  {
+   "q": "Que fait l'encapsulation ?",
+   "choix": [
+    "Elle ajoute un en-tête à chaque couche",
+    "Elle chiffre le contenu pour qu'il soit illisible en chemin",
+    "Elle mélange plusieurs messages"
+   ],
+   "bonne": 0,
+   "explication": "Segment, puis paquet, puis trame : comme des enveloppes l'une dans l'autre."
+  }
+ ],
+ "res-02": [
+  {
+   "q": "Combien de machines peut-on placer dans un /26 ?",
+   "choix": [
+    "64",
+    "126",
+    "62"
+   ],
+   "bonne": 2,
+   "explication": "64 adresses, moins le réseau et la diffusion."
+  },
+  {
+   "q": "Un poste joint ses voisins mais pas Internet. Que vérifier ?",
+   "choix": [
+    "La passerelle par défaut",
+    "Le nom de l'ordinateur dans le domaine",
+    "La taille de l'écran"
+   ],
+   "bonne": 0,
+   "explication": "La passerelle est la porte de sortie du réseau local."
+  },
+  {
+   "q": "Quel est le premier message d'un client DHCP ?",
+   "choix": [
+    "Offer",
+    "Discover",
+    "Acknowledge"
+   ],
+   "bonne": 1,
+   "explication": "DORA : Discover, Offer, Request, Acknowledge."
+  }
+ ],
+ "res-03": [
+  {
+   "q": "Comment un switch sait-il vers quel port envoyer une trame ?",
+   "choix": [
+    "Grâce à sa table d'adresses MAC",
+    "Grâce à l'adresse IP inscrite dans la trame",
+    "Grâce au serveur DNS"
+   ],
+   "bonne": 0,
+   "explication": "Il apprend quelle adresse MAC est derrière chaque port."
+  },
+  {
+   "q": "Que faut-il pour que deux VLAN communiquent ?",
+   "choix": [
+    "Un câble croisé entre deux ports d'accès",
+    "Un routeur ou un switch de niveau 3",
+    "Un second SSID"
+   ],
+   "bonne": 1,
+   "explication": "Un VLAN est un réseau à part : on passe de l'un à l'autre par du routage."
+  },
+  {
+   "q": "Quel lien transporte plusieurs VLAN ?",
+   "choix": [
+    "Un port d'accès",
+    "Un câble console",
+    "Un lien trunk (802.1Q)"
+   ],
+   "bonne": 2,
+   "explication": "Le trunk ajoute une étiquette à chaque trame."
+  }
+ ],
+ "res-05": [
+  {
+   "q": "Quel enregistrement indique le serveur de messagerie d'un domaine ?",
+   "choix": [
+    "A",
+    "MX",
+    "PTR"
+   ],
+   "bonne": 1,
+   "explication": "A pour une adresse IPv4, PTR pour l'inverse, MX pour le courrier."
+  },
+  {
+   "q": "Un poste du domaine utilise un DNS public. Que se passe-t-il ?",
+   "choix": [
+    "Il se connecte au domaine, mais un peu plus lentement",
+    "Rien, tous les DNS sont identiques",
+    "Il ne trouve plus le contrôleur de domaine"
+   ],
+   "bonne": 2,
+   "explication": "Un DNS public ne connaît pas les noms internes de l'entreprise."
+  },
+  {
+   "q": "À quoi sert NTP ?",
+   "choix": [
+    "À mettre les machines à l'heure",
+    "À envoyer des mails",
+    "À partager des fichiers"
+   ],
+   "bonne": 0,
+   "explication": "Une heure fausse bloque Kerberos et rend les journaux illisibles."
+  }
+ ],
+ "cp4-01": [
+  {
+   "q": "Quelle est l'adresse de diffusion de 192.168.10.64/26 ?",
+   "choix": [
+    "192.168.10.255",
+    "192.168.10.64",
+    "192.168.10.127"
+   ],
+   "bonne": 2,
+   "explication": "64 adresses : de .64 à .127. La dernière est la diffusion."
+  },
+  {
+   "q": "Tu dois loger 50 postes. Quel est le plus petit réseau possible ?",
+   "choix": [
+    "/26, avec 62 machines",
+    "/27, avec 30 machines",
+    "/28, avec 14 machines"
+   ],
+   "bonne": 0,
+   "explication": "Un /27 est trop petit. On garde toujours un peu de marge."
+  },
+  {
+   "q": "Par quel réseau commence-t-on un découpage ?",
+   "choix": [
+    "Le plus petit",
+    "Le plus grand",
+    "Celui des serveurs"
+   ],
+   "bonne": 1,
+   "explication": "On évite ainsi de laisser des trous inutilisables."
+  }
+ ],
+ "cp4-02": [
+  {
+   "q": "Que signifie le symbole # sur un switch Cisco ?",
+   "choix": [
+    "On est en mode privilégié",
+    "On est en mode utilisateur simple",
+    "Le switch est en panne"
+   ],
+   "bonne": 0,
+   "explication": "On y accède avec la commande enable."
+  },
+  {
+   "q": "Pourquoi remplacer Telnet par SSH ?",
+   "choix": [
+    "SSH est plus coloré",
+    "SSH chiffre les échanges",
+    "Telnet ne marche que la nuit"
+   ],
+   "bonne": 1,
+   "explication": "Avec Telnet, le mot de passe circule en clair."
+  },
+  {
+   "q": "Tu redémarres le switch et tout est perdu. Qu'as-tu oublié ?",
+   "choix": [
+    "copy startup-config running-config",
+    "enable",
+    "copy running-config startup-config"
+   ],
+   "bonne": 2,
+   "explication": "La configuration active vit en mémoire : il faut l'enregistrer."
+  }
+ ],
+ "cp4-03": [
+  {
+   "q": "En 2,4 GHz, quels canaux ne se chevauchent pas ?",
+   "choix": [
+    "1, 2 et 3",
+    "1, 6 et 11",
+    "5, 10 et 15"
+   ],
+   "bonne": 1,
+   "explication": "Des bornes voisines sur ces canaux ne se gênent pas."
+  },
+  {
+   "q": "Où relier le Wi-Fi des invités ?",
+   "choix": [
+    "Au VLAN des postes, avec un mot de passe différent",
+    "Au même VLAN que la comptabilité",
+    "À un VLAN qui n'accède qu'à Internet"
+   ],
+   "bonne": 2,
+   "explication": "Un visiteur ne doit rien voir de l'entreprise."
+  },
+  {
+   "q": "Quel serveur vérifie les comptes en WPA-Entreprise ?",
+   "choix": [
+    "Un serveur RADIUS",
+    "Un serveur d'impression",
+    "Un serveur WSUS"
+   ],
+   "bonne": 0,
+   "explication": "Chacun utilise son propre compte, au lieu d'une clé partagée."
+  }
+ ],
+ "cp4-04": [
+  {
+   "q": "Le ping vers une IP marche, mais pas vers un nom. Quel service tester ?",
+   "choix": [
+    "Le DHCP",
+    "L'impression",
+    "Le DNS"
+   ],
+   "bonne": 2,
+   "explication": "nslookup permet de le confirmer."
+  },
+  {
+   "q": "Quelle commande teste si un port précis répond ?",
+   "choix": [
+    "Test-NetConnection avec -Port",
+    "ping suivi du numéro de port",
+    "ipconfig /release"
+   ],
+   "bonne": 0,
+   "explication": "ping ne teste aucun port, seulement la présence de la machine."
+  },
+  {
+   "q": "Dans Wireshark, des SYN restent sans réponse. Qu'est-ce que cela suggère ?",
+   "choix": [
+    "Le serveur a bien répondu, mais la réponse est chiffrée",
+    "Un pare-feu bloque ou le service est injoignable",
+    "La capture est parfaite"
+   ],
+   "bonne": 1,
+   "explication": "Le client demande une connexion et personne ne lui répond."
+  }
+ ],
+ "vir-01": [
+  {
+   "q": "Quel est un hyperviseur de type 2 ?",
+   "choix": [
+    "VMware Workstation",
+    "Proxmox VE",
+    "VMware ESXi"
+   ],
+   "bonne": 0,
+   "explication": "Le type 2 s'installe sur un système déjà présent, comme Windows."
+  },
+  {
+   "q": "Un snapshot remplace-t-il une sauvegarde ?",
+   "choix": [
+    "Oui, à condition d'en garder plusieurs à des dates différentes",
+    "Non, il dépend de la VM et de son stockage",
+    "Oui, si on en prend plusieurs"
+   ],
+   "bonne": 1,
+   "explication": "Si le disque meurt, la VM et son snapshot disparaissent ensemble."
+  },
+  {
+   "q": "Quel mode réseau met la VM directement sur le réseau réel ?",
+   "choix": [
+    "Le mode NAT",
+    "Le réseau interne",
+    "Le mode pont (bridge)"
+   ],
+   "bonne": 2,
+   "explication": "En NAT, la VM sort en passant par l'ordinateur hôte."
+  }
+ ],
+ "cld-01": [
+  {
+   "q": "Microsoft 365 est un exemple de :",
+   "choix": [
+    "IaaS",
+    "SaaS",
+    "PaaS"
+   ],
+   "bonne": 1,
+   "explication": "Le logiciel est prêt à l'emploi : tu n'installes pas de serveur."
+  },
+  {
+   "q": "Dans le cloud, qui est responsable des comptes et des données ?",
+   "choix": [
+    "Le fournisseur, dans tous les cas",
+    "Personne",
+    "Le client"
+   ],
+   "bonne": 2,
+   "explication": "Le fournisseur protège l'infrastructure, pas tes mauvais réglages."
+  },
+  {
+   "q": "Que fait Entra Connect ?",
+   "choix": [
+    "Il synchronise les comptes locaux vers le cloud",
+    "Il remplace Active Directory par un annuaire uniquement en ligne",
+    "Il accélère la connexion Internet"
+   ],
+   "bonne": 0,
+   "explication": "L'utilisateur garde le même identifiant au bureau et en ligne."
+  }
+ ],
+ "dvo-01": [
+  {
+   "q": "Quelle est la différence entre une image et un conteneur ?",
+   "choix": [
+    "Une image contient un système complet, un conteneur non",
+    "Il n'y a aucune différence",
+    "Le conteneur est l'image en train de fonctionner"
+   ],
+   "bonne": 2,
+   "explication": "L'image est le moule, le conteneur est l'objet qui en sort."
+  },
+  {
+   "q": "Que fait une chaîne CI/CD ?",
+   "choix": [
+    "Elle teste et déploie à chaque modification",
+    "Elle sauvegarde le code chaque nuit sur un serveur",
+    "Elle distribue des adresses IP"
+   ],
+   "bonne": 0,
+   "explication": "Les erreurs sont vues tôt, avant la production."
+  },
+  {
+   "q": "Quel est l'intérêt de l'Infrastructure as Code ?",
+   "choix": [
+    "On n'a plus besoin de serveurs",
+    "On peut recréer l'infrastructure à l'identique",
+    "On évite d'écrire de la documentation à jamais"
+   ],
+   "bonne": 1,
+   "explication": "Tout est décrit dans des fichiers versionnés."
+  }
+ ],
+ "cp5-01": [
+  {
+   "q": "Que se passe-t-il quand un datastore est plein ?",
+   "choix": [
+    "Les VM peuvent se figer",
+    "Les VM accélèrent",
+    "Les snapshots s'effacent seuls"
+   ],
+   "bonne": 0,
+   "explication": "Une VM a besoin d'écrire en permanence. On surveille donc l'espace libre."
+  },
+  {
+   "q": "Combien de temps garder un snapshot ?",
+   "choix": [
+    "Un an minimum",
+    "Quelques jours au plus",
+    "Aussi longtemps que possible"
+   ],
+   "bonne": 1,
+   "explication": "Il grossit sans cesse et ralentit la VM."
+  },
+  {
+   "q": "Que fait-on avant de mettre à jour un hôte en cluster ?",
+   "choix": [
+    "On supprime ses VM",
+    "On débranche le stockage",
+    "On le passe en mode maintenance"
+   ],
+   "bonne": 2,
+   "explication": "Les VM partent sur les autres hôtes, sans coupure."
+  }
+ ],
+ "cp5-02": [
+  {
+   "q": "En quoi un conteneur diffère-t-il d'une VM ?",
+   "choix": [
+    "Il contient un système complet",
+    "Il partage le noyau de l'hôte",
+    "Il a besoin de son propre écran"
+   ],
+   "bonne": 1,
+   "explication": "C'est pour cela qu'il démarre en quelques secondes."
+  },
+  {
+   "q": "Comment garder les données d'un conteneur supprimé ?",
+   "choix": [
+    "Avec un écran de veille",
+    "Avec un second réseau",
+    "Avec un volume"
+   ],
+   "bonne": 2,
+   "explication": "Sans volume, les données partent avec le conteneur."
+  },
+  {
+   "q": "À quoi sert Docker Compose ?",
+   "choix": [
+    "À décrire plusieurs conteneurs dans un fichier",
+    "À transformer une machine virtuelle existante en conteneur",
+    "À transformer une VM en conteneur"
+   ],
+   "bonne": 0,
+   "explication": "Exemple : une application et sa base, lancées ensemble."
+  }
+ ],
+ "dev-01": [
+  {
+   "q": "Quel format une API REST renvoie-t-elle le plus souvent ?",
+   "choix": [
+    "DOCX",
+    "MP3",
+    "JSON"
+   ],
+   "bonne": 2,
+   "explication": "Un texte structuré, lisible par l'humain et par la machine."
+  },
+  {
+   "q": "Où ne faut-il jamais écrire un mot de passe ?",
+   "choix": [
+    "En clair dans le code",
+    "Dans un coffre de mots de passe",
+    "Dans un gestionnaire de secrets"
+   ],
+   "bonne": 0,
+   "explication": "Le code se copie et se partage : le secret partirait avec."
+  },
+  {
+   "q": "PowerShell et Python sont des langages :",
+   "choix": [
+    "Compilés uniquement",
+    "Interprétés",
+    "Réservés aux sites web"
+   ],
+   "bonne": 1,
+   "explication": "Le programme est lu et exécuté sans étape de compilation à lancer soi-même."
+  }
+ ],
+ "aut-01": [
+  {
+   "q": "Quelle est la forme d'une cmdlet PowerShell ?",
+   "choix": [
+    "Verbe-Nom",
+    "Nom.extension",
+    "Lettre-Chiffre"
+   ],
+   "bonne": 0,
+   "explication": "Get-Service, New-ADUser : le nom dit ce que fait la commande."
+  },
+  {
+   "q": "Que transporte le pipeline de PowerShell ?",
+   "choix": [
+    "Seulement du texte brut",
+    "Des objets",
+    "Des images"
+   ],
+   "bonne": 1,
+   "explication": "On peut donc filtrer directement sur une propriété."
+  },
+  {
+   "q": "Par quoi commence un script Bash ?",
+   "choix": [
+    "<?php",
+    "@echo off",
+    "#!/bin/bash"
+   ],
+   "bonne": 2,
+   "explication": "Cette ligne indique quel programme doit lire le script."
+  }
+ ],
+ "cp6-01": [
+  {
+   "q": "À quoi sert -WhatIf ?",
+   "choix": [
+    "À enregistrer dans un journal tout ce que fait la commande",
+    "À voir ce que ferait la commande, sans l'exécuter",
+    "À lancer la commande plus vite"
+   ],
+   "bonne": 1,
+   "explication": "À utiliser avant toute suppression ou modification en masse."
+  },
+  {
+   "q": "Quelle commande montre des exemples d'utilisation ?",
+   "choix": [
+    "Get-Member",
+    "Start-Transcript",
+    "Get-Help avec -Examples"
+   ],
+   "bonne": 2,
+   "explication": "Get-Member montre les propriétés, Start-Transcript garde un journal."
+  },
+  {
+   "q": "Que fait un bloc try/catch ?",
+   "choix": [
+    "Il réagit proprement à une erreur",
+    "Il relance la commande jusqu'à ce qu'elle réussisse",
+    "Il cache le mot de passe"
+   ],
+   "bonne": 0,
+   "explication": "Le script peut ainsi prévenir ou s'arrêter au lieu de continuer n'importe comment."
+  }
+ ],
+ "cp6-02": [
+  {
+   "q": "Que fait set -euo pipefail ?",
+   "choix": [
+    "Il affiche chaque ligne du script avant de l'exécuter",
+    "Il chiffre le script",
+    "Il arrête le script dès qu'une erreur survient"
+   ],
+   "bonne": 2,
+   "explication": "Continuer après une erreur peut faire de gros dégâts."
+  },
+  {
+   "q": "Quel outil relit un script Bash et signale les erreurs courantes ?",
+   "choix": [
+    "shellcheck",
+    "journalctl",
+    "cron"
+   ],
+   "bonne": 0,
+   "explication": "À lancer avant chaque mise en service."
+  },
+  {
+   "q": "Que signifie un code de retour égal à 0 ?",
+   "choix": [
+    "La commande a échoué",
+    "La commande a réussi",
+    "La commande n'existe pas"
+   ],
+   "bonne": 1,
+   "explication": "Tout autre nombre indique un problème."
+  }
+ ],
+ "cp6-03": [
+  {
+   "q": "Avec quel compte lancer une tâche planifiée ?",
+   "choix": [
+    "Un compte de service aux droits minimaux",
+    "Le compte de l'administrateur du domaine",
+    "Le compte d'un collègue absent"
+   ],
+   "bonne": 0,
+   "explication": "Si la tâche est détournée, les dégâts restent limités."
+  },
+  {
+   "q": "Quel est l'intérêt de Git pour tes scripts ?",
+   "choix": [
+    "Lancer automatiquement les scripts à heure fixe",
+    "Savoir qui a changé quoi et revenir en arrière",
+    "Envoyer les scripts par mail"
+   ],
+   "bonne": 1,
+   "explication": "Chaque commit est une étape que l'on peut retrouver."
+  },
+  {
+   "q": "À quoi sert le fichier .gitignore ?",
+   "choix": [
+    "À supprimer l'historique",
+    "À bloquer un utilisateur",
+    "À exclure des fichiers du dépôt"
+   ],
+   "bonne": 2,
+   "explication": "On y met par exemple les fichiers contenant des secrets."
+  }
+ ],
+ "res-04": [
+  {
+   "q": "Quand la route 0.0.0.0/0 est-elle utilisée ?",
+   "choix": [
+    "Quand deux routes vers le même réseau sont disponibles",
+    "Quand aucune route plus précise n'existe",
+    "Quand le DNS ne répond pas"
+   ],
+   "bonne": 1,
+   "explication": "C'est la route par défaut, le plus souvent vers Internet."
+  },
+  {
+   "q": "Que permet le PAT ?",
+   "choix": [
+    "À chaque poste d'obtenir sa propre adresse publique fixe",
+    "À un switch de créer des VLAN",
+    "À tout un réseau de partager une adresse publique"
+   ],
+   "bonne": 2,
+   "explication": "Le routeur distingue les connexions grâce aux ports."
+  },
+  {
+   "q": "Quelle est la bonne règle de base d'un pare-feu ?",
+   "choix": [
+    "Tout refuser, puis ouvrir le nécessaire",
+    "Tout ouvrir, puis fermer ce qui pose problème",
+    "N'ouvrir que la nuit"
+   ],
+   "bonne": 0,
+   "explication": "On ne peut pas lister tous les dangers, mais on peut lister ses besoins."
+  }
+ ],
+ "sec-01": [
+  {
+   "q": "Que désigne le « I » de DICT ?",
+   "choix": [
+    "L'identification : on sait qui a lu la donnée",
+    "L'identité de l'administrateur",
+    "L'intégrité : la donnée n'a pas été modifiée"
+   ],
+   "bonne": 2,
+   "explication": "Disponibilité, intégrité, confidentialité, traçabilité."
+  },
+  {
+   "q": "Qu'est-ce que la MFA ajoute au mot de passe ?",
+   "choix": [
+    "Une seconde preuve, comme un code sur le téléphone",
+    "Un second mot de passe, plus long que le premier et mémorisé",
+    "Un antivirus sur le poste"
+   ],
+   "bonne": 0,
+   "explication": "Un mot de passe volé ne suffit plus pour entrer."
+  },
+  {
+   "q": "Pourquoi garder une sauvegarde hors ligne ?",
+   "choix": [
+    "Elle est mise à jour en temps réel, sans aucun délai",
+    "Un rançongiciel ne peut pas l'atteindre",
+    "Elle prend moins de place"
+   ],
+   "bonne": 1,
+   "explication": "Ce qui n'est pas branché ne peut pas être chiffré."
+  }
+ ],
+ "sec-02": [
+  {
+   "q": "Un poste est infecté. Quel est le premier geste ?",
+   "choix": [
+    "L'isoler du réseau sans l'éteindre",
+    "Le formater immédiatement",
+    "Continuer à l'utiliser pour observer"
+   ],
+   "bonne": 0,
+   "explication": "On stoppe la propagation et on garde les traces en mémoire."
+  },
+  {
+   "q": "Que veut dire « durcir » un serveur ?",
+   "choix": [
+    "Ajouter de la mémoire pour qu'il résiste aux fortes charges",
+    "Retirer ou fermer tout ce qui est inutile",
+    "Le mettre dans une armoire métallique"
+   ],
+   "bonne": 1,
+   "explication": "On réduit la surface d'attaque."
+  },
+  {
+   "q": "À quoi sert un SIEM ?",
+   "choix": [
+    "À bloquer les courriers indésirables avant leur arrivée",
+    "À créer des comptes utilisateurs",
+    "À regrouper et analyser les journaux"
+   ],
+   "bonne": 2,
+   "explication": "Un signal faible sur trois machines devient visible quand on les rapproche."
+  }
+ ],
+ "cp7-01": [
+  {
+   "q": "Dans quel ordre pfSense lit-il les règles ?",
+   "choix": [
+    "Toutes les règles sont lues et la plus restrictive est appliquée",
+    "De haut en bas, la première qui correspond s'applique",
+    "Au hasard"
+   ],
+   "bonne": 1,
+   "explication": "Une règle « bloquer » placée trop haut coupe tout ce qui suit."
+  },
+  {
+   "q": "À quoi sert une DMZ ?",
+   "choix": [
+    "À donner aux serveurs un accès direct au réseau interne",
+    "À stocker les sauvegardes",
+    "À isoler les serveurs exposés à Internet"
+   ],
+   "bonne": 2,
+   "explication": "Si le serveur web est piraté, le reste du réseau est protégé."
+  },
+  {
+   "q": "Que faire avant de modifier un pare-feu ?",
+   "choix": [
+    "Sauvegarder sa configuration",
+    "Supprimer toutes les règles",
+    "Couper les journaux"
+   ],
+   "bonne": 0,
+   "explication": "Une erreur peut te couper l'accès : prévois le retour en arrière."
+  }
+ ],
+ "cp7-02": [
+  {
+   "q": "Quel VPN relie en permanence le siège et l'agence ?",
+   "choix": [
+    "Un VPN nomade",
+    "Un VPN invité",
+    "Un VPN site à site"
+   ],
+   "bonne": 2,
+   "explication": "Les deux pare-feux gardent le tunnel ouvert, sans action des salariés."
+  },
+  {
+   "q": "Le tunnel IPsec ne monte pas du tout. Que comparer d'abord ?",
+   "choix": [
+    "Les paramètres de phase 1 des deux côtés",
+    "Les mots de passe Windows des utilisateurs",
+    "La taille des fichiers échangés"
+   ],
+   "bonne": 0,
+   "explication": "Les deux côtés doivent être strictement identiques."
+  },
+  {
+   "q": "Le tunnel est monté, mais rien ne passe. Où chercher ?",
+   "choix": [
+    "Clé partagée et chiffrement de la phase 1 du tunnel",
+    "Réseaux de phase 2, routes, règles de pare-feu",
+    "Version du navigateur"
+   ],
+   "bonne": 1,
+   "explication": "Le tunnel existe : c'est ce qu'on laisse passer dedans qui pose problème."
+  }
+ ],
+ "cp7-03": [
+  {
+   "q": "Quelle est la différence entre un IDS et un IPS ?",
+   "choix": [
+    "L'IDS alerte, l'IPS bloque",
+    "L'IDS bloque, l'IPS alerte",
+    "L'IDS est réservé au Wi-Fi"
+   ],
+   "bonne": 0,
+   "explication": "On commence souvent en détection pour ne pas couper des flux utiles."
+  },
+  {
+   "q": "Par quoi se termine une ACL ?",
+   "choix": [
+    "Par une autorisation générale",
+    "Par un refus implicite",
+    "Par un redémarrage"
+   ],
+   "bonne": 1,
+   "explication": "Ce qui n'est pas autorisé est refusé, même si ce n'est pas écrit."
+  },
+  {
+   "q": "Que fait un proxy web ?",
+   "choix": [
+    "Il traduit les noms de sites en adresses IP pour les postes",
+    "Il chiffre les disques",
+    "Il relaie, filtre et journalise les accès web"
+   ],
+   "bonne": 2,
+   "explication": "Les postes passent par lui au lieu de sortir directement."
+  }
+ ],
+ "cp7-04": [
+  {
+   "q": "Quelle clé faut-il garder secrète ?",
+   "choix": [
+    "La clé publique",
+    "La clé privée",
+    "Les deux"
+   ],
+   "bonne": 1,
+   "explication": "La clé publique est faite pour être distribuée."
+  },
+  {
+   "q": "Pourquoi TLS combine-t-il deux chiffrements ?",
+   "choix": [
+    "L'un sert pour l'envoi des données et l'autre pour la réception",
+    "Parce qu'aucun des deux ne fonctionne seul",
+    "L'asymétrique échange la clé, le symétrique va vite"
+   ],
+   "bonne": 2,
+   "explication": "On prend le meilleur de chaque famille."
+  },
+  {
+   "q": "Comment éviter une panne due à un certificat expiré ?",
+   "choix": [
+    "Un inventaire et une alerte 30 jours avant",
+    "Des certificats renouvelés seulement après une panne",
+    "Retirer le chiffrement"
+   ],
+   "bonne": 0,
+   "explication": "L'expiration est connue d'avance : c'est une panne évitable."
+  }
+ ],
+ "sto-01": [
+  {
+   "q": "Combien de disques un RAID 5 peut-il perdre ?",
+   "choix": [
+    "Deux",
+    "Aucun",
+    "Un"
+   ],
+   "bonne": 2,
+   "explication": "RAID 6 en tolère deux, RAID 5 un seul."
+  },
+  {
+   "q": "Un fichier est effacé par erreur. Le RAID 1 aide-t-il ?",
+   "choix": [
+    "Non, il est effacé sur les deux disques",
+    "Oui, on le récupère en retirant le premier disque",
+    "Oui, après un redémarrage"
+   ],
+   "bonne": 0,
+   "explication": "Le RAID protège d'une panne de disque, pas d'une erreur."
+  },
+  {
+   "q": "Que fournit un SAN aux serveurs ?",
+   "choix": [
+    "Des dossiers partagés en SMB",
+    "Des volumes en mode bloc",
+    "Des adresses IP"
+   ],
+   "bonne": 1,
+   "explication": "Le serveur le voit comme un disque à lui. Le NAS, lui, partage des fichiers."
+  }
+ ],
+ "sav-01": [
+  {
+   "q": "Que contient une sauvegarde incrémentielle ?",
+   "choix": [
+    "Les changements depuis la dernière sauvegarde",
+    "Tous les fichiers, mais seulement ceux des utilisateurs importants",
+    "Les changements depuis la dernière complète"
+   ],
+   "bonne": 0,
+   "explication": "La différentielle repart toujours de la dernière complète."
+  },
+  {
+   "q": "Que dit la règle 3-2-1 ?",
+   "choix": [
+    "3 serveurs, 2 disques, 1 technicien",
+    "3 copies, 2 supports, 1 hors site",
+    "3 ans, 2 mois, 1 jour"
+   ],
+   "bonne": 1,
+   "explication": "Un incendie ou un vol ne peut pas tout emporter."
+  },
+  {
+   "q": "Que mesure le RPO ?",
+   "choix": [
+    "La durée maximale pendant laquelle le service peut rester coupé",
+    "Le prix de la sauvegarde",
+    "La quantité de données que l'on accepte de perdre"
+   ],
+   "bonne": 2,
+   "explication": "Le RTO, lui, mesure la durée d'interruption."
+  }
+ ],
+ "cp8-01": [
+  {
+   "q": "Qui doit décider du RPO et du RTO ?",
+   "choix": [
+    "Le technicien, d'après la taille des disques disponibles",
+    "Les métiers, avec l'aide de l'informatique",
+    "Le technicien, seul"
+   ],
+   "bonne": 1,
+   "explication": "Eux seuls savent ce que coûte une heure d'arrêt."
+  },
+  {
+   "q": "On accepte de perdre 1 heure de travail au plus. À quel rythme sauvegarder ?",
+   "choix": [
+    "Une fois par nuit, quand tout le monde est parti",
+    "Une fois par semaine",
+    "Au moins toutes les heures"
+   ],
+   "bonne": 2,
+   "explication": "Le rythme découle directement du RPO."
+  },
+  {
+   "q": "Pourquoi séparer les comptes de sauvegarde du domaine ?",
+   "choix": [
+    "Un domaine piraté ne donne pas accès aux sauvegardes",
+    "Le domaine n'accepte pas les comptes utilisés par un logiciel",
+    "Pour gagner de la place"
+   ],
+   "bonne": 0,
+   "explication": "Les rançongiciels cherchent d'abord à détruire les sauvegardes."
+  }
+ ],
+ "cp8-02": [
+  {
+   "q": "Comment savoir si une sauvegarde est bonne ?",
+   "choix": [
+    "En vérifiant que le logiciel affiche « Réussi »",
+    "En lisant son nom",
+    "En la restaurant pour de vrai"
+   ],
+   "bonne": 2,
+   "explication": "Une sauvegarde jamais restaurée n'est qu'un espoir."
+  },
+  {
+   "q": "Dans un PRA, que redémarre-t-on avant les applications ?",
+   "choix": [
+    "Le réseau, l'annuaire et le stockage",
+    "Les postes des salariés et leurs imprimantes",
+    "Les postes des salariés"
+   ],
+   "bonne": 0,
+   "explication": "Une application ne sert à rien sans réseau, sans comptes et sans données."
+  },
+  {
+   "q": "Où restaurer une base pour un test ?",
+   "choix": [
+    "Par-dessus la production",
+    "Dans une base de test",
+    "Sur le poste d'un utilisateur"
+   ],
+   "bonne": 1,
+   "explication": "Écraser la production par erreur créerait une vraie panne."
+  }
+ ],
+ "cp9-01": [
+  {
+   "q": "À quoi sert Sysprep ?",
+   "choix": [
+    "À généraliser un poste avant de capturer son image",
+    "À copier l'image capturée sur plusieurs postes en même temps",
+    "À sauvegarder les fichiers de l'utilisateur"
+   ],
+   "bonne": 0,
+   "explication": "Il retire ce qui est propre au poste d'origine, pour que chaque copie soit unique."
+  },
+  {
+   "q": "Que veut dire démarrer en PXE ?",
+   "choix": [
+    "Démarrer depuis une clé USB",
+    "Démarrer depuis le réseau",
+    "Démarrer en mode sans échec"
+   ],
+   "bonne": 1,
+   "explication": "Le DHCP indique au poste où trouver le serveur de déploiement."
+  },
+  {
+   "q": "Quel est l'avantage de Windows Autopilot ?",
+   "choix": [
+    "Le poste reçoit l'image complète depuis le serveur PXE local",
+    "Il remplace le matériel en panne",
+    "Le poste se prépare chez l'utilisateur, sans image"
+   ],
+   "bonne": 2,
+   "explication": "Le poste neuf se configure par Internet, avec Intune."
+  }
+ ],
+ "cp9-02": [
+  {
+   "q": "Pourquoi approuver d'abord pour un groupe Test ?",
+   "choix": [
+    "Les correctifs s'installent sans redémarrage sur ces postes",
+    "Un mauvais correctif ne touche que quelques postes",
+    "Microsoft l'impose par contrat"
+   ],
+   "bonne": 1,
+   "explication": "On élargit à la production quand tout va bien."
+  },
+  {
+   "q": "Comment dire aux postes d'utiliser WSUS ?",
+   "choix": [
+    "Avec un câble dédié",
+    "Avec un second antivirus",
+    "Avec une GPO"
+   ],
+   "bonne": 2,
+   "explication": "La GPO contient l'adresse du serveur WSUS."
+  },
+  {
+   "q": "Que fait un miroir de paquets Linux local ?",
+   "choix": [
+    "Il évite à chaque serveur de télécharger sur Internet",
+    "Il installe les mises à jour Windows sur les serveurs Linux",
+    "Il copie les comptes utilisateurs"
+   ],
+   "bonne": 0,
+   "explication": "Il économise la bande passante et permet de figer les versions."
+  }
+ ],
+ "cp9-03": [
+  {
+   "q": "Quelle est la différence entre RDS et VDI ?",
+   "choix": [
+    "En VDI, tous les utilisateurs partagent le même serveur",
+    "Il n'y en a aucune",
+    "En VDI, chacun a sa propre machine virtuelle"
+   ],
+   "bonne": 2,
+   "explication": "RDS partage un serveur : plus économique, mais moins isolé."
+  },
+  {
+   "q": "Un client léger est volé. Que perd l'entreprise ?",
+   "choix": [
+    "L'appareil, mais pas de données",
+    "Tous les documents enregistrés sur son disque",
+    "L'annuaire complet"
+   ],
+   "bonne": 0,
+   "explication": "Rien n'est stocké dessus : il affiche seulement la session."
+  },
+  {
+   "q": "Quel est le principal risque du BYOD ?",
+   "choix": [
+    "Des salariés qui refusent de changer d'appareil tous les ans",
+    "Des données d'entreprise sur un appareil personnel",
+    "Une facture d'électricité plus élevée"
+   ],
+   "bonne": 1,
+   "explication": "On les isole avec un MDM ou un bureau virtuel, et on l'écrit dans la charte."
+  }
+ ],
+ "cp9-04": [
+  {
+   "q": "120 installations, 100 licences achetées. Que faire ?",
+   "choix": [
+    "Régulariser : acheter ou désinstaller",
+    "Attendre l'audit de l'éditeur pour en parler avec lui",
+    "Supprimer l'inventaire"
+   ],
+   "bonne": 0,
+   "explication": "L'écart expose l'entreprise lors d'un audit de l'éditeur."
+  },
+  {
+   "q": "Qu'est-ce qu'une CAL ?",
+   "choix": [
+    "Une licence qui permet de revendre le logiciel",
+    "Une licence d'accès client à un serveur",
+    "Un type de sauvegarde"
+   ],
+   "bonne": 1,
+   "explication": "Le serveur a sa licence, et chaque utilisateur ou appareil qui s'y connecte aussi."
+  },
+  {
+   "q": "Un logiciel libre est-il sans aucune règle ?",
+   "choix": [
+    "Oui, le code peut être réutilisé sans aucune condition",
+    "Oui, s'il est gratuit",
+    "Non, sa licence comporte des obligations"
+   ],
+   "bonne": 2,
+   "explication": "Certaines licences demandent par exemple de redistribuer le code modifié."
+  }
+ ]
+}

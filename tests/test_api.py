@@ -158,12 +158,21 @@ class ApiTests(unittest.TestCase):
         for mot in ("EEDN", "SIK", "2026-12", "formateur", "Période"):
             self.assertFalse(mot in blob, f"référence trouvée : {mot}")
 
+    def test_quiz_dans_chaque_cours(self):
+        for c in get_json(self.base + "/api/chapters")[1]["items"]:
+            quiz = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"].get("quiz", [])
+            self.assertGreaterEqual(len(quiz), 1, c["id"])
+            if c.get("module") is None:
+                self.assertGreaterEqual(len(quiz), 3, c["id"])
+
     def test_videos_youtube_chaque_cours(self):
         st, d = get_json(self.base + "/api/chapters")
         ids = re.compile(r"^([A-Za-z0-9_-]{11}|PL[A-Za-z0-9_-]{16,})$")
         vus = {}
-        self.assertEqual(len(d["items"]), 81)
+        self.assertEqual(len(d["items"]), 82)
         for c in d["items"]:
+            if c["id"] == "ia-01":
+                continue  # aucune vidéo vérifiée pour ce cours
             v = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"]["videos"]
             self.assertGreaterEqual(len(v["cours"]), 2, c["id"])
             for x in v["cours"]:

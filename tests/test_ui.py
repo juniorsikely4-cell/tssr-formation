@@ -343,7 +343,7 @@ class UiTests(unittest.TestCase):
         p.goto(self.base + "/#/cours")
         expect(p.locator("section.periode")).to_have_count(11)
         expect(p.locator("#partie-1")).to_contain_text("Socle technique et méthodologique du TSSR")
-        expect(p.locator("#complementaires .course")).to_have_count(58)
+        expect(p.locator("#complementaires .course")).to_have_count(59)
         expect(p.locator("section.periode .course")).to_have_count(23)
         self.shot(p, "parcours")
         p.locator("#partie-3 .course").first.click()
@@ -521,6 +521,53 @@ class UiTests(unittest.TestCase):
         p.keyboard.press("Enter")
         expect(p.locator(".result h3").first).to_have_text("DHCP")
         self.assertEqual(p.evaluate("document.activeElement.id"), "q")  # la saisie n'est pas interrompue
+
+    def test_pratique(self):
+        p = self.page(viewport={"width": 390, "height": 844})
+        p.goto(self.base + "/#/pratique")
+        expect(p.locator(".prat .course")).to_have_count(6)
+        # atelier infrastructure
+        p.goto(self.base + "/#/infra")
+        expect(p.locator(".etapes li")).to_have_count(15)
+        p.goto(self.base + "/#/infra/1")
+        p.locator("article input[type=checkbox]").last.check()
+        p.goto(self.base + "/#/infra")
+        expect(p.locator(".prat .card b").first).to_contain_text("1 étape sur 15")
+        # appel d'utilisateur : on trouve la cause
+        p.goto(self.base + "/#/pannes")
+        p.locator(".prat .course").first.click()
+        p.locator("[data-test]").nth(0).click()
+        p.locator("[data-test]").nth(1).click()
+        while p.locator("[data-cause]:not([disabled])").count():
+            p.locator("[data-cause]:not([disabled])").first.click()
+        expect(p.locator("#fin")).to_contain_text("La réparation")
+        # oral : simulation de l'entretien final jusqu'au bilan
+        p.goto(self.base + "/#/oral")
+        p.click('[data-simu="final"]')
+        for _ in range(5):
+            p.click("#or-voir")
+            p.locator("[data-pt]").first.check()
+            p.click("#or-next")
+        expect(p.locator("h1")).to_contain_text("Bilan")
+        # anglais : un texte puis une séance de vocabulaire
+        p.goto(self.base + "/#/anglais")
+        p.locator(".prat .course").first.click()
+        p.locator(".mot").first.click()
+        expect(p.locator(".trad").first).to_be_visible()
+        p.goto(self.base + "/#/anglais/mots")
+        for _ in range(10):
+            p.locator("[data-voc]").first.click()
+            p.click("#vo-next")
+        expect(p.locator("#vo-re")).to_be_visible()
+        # les résultats sont dans la clé acceptée par la sauvegarde
+        self.assertEqual(p.evaluate("Object.keys(JSON.parse(localStorage['tssr-pratique'])).sort()"), ["oral", "pannes", "voc"])
+        p.evaluate("Pratique.validate(JSON.parse(localStorage['tssr-pratique']))")
+        # cours sur l'IA et nouveau titre
+        p.goto(self.base + "/#/cours/ia-01")
+        expect(p.locator(".quiz[data-bonne]").first).to_be_visible()
+        p.goto(self.base + "/#/cours")
+        p.locator(".titre26 summary").click()
+        expect(p.locator(".titre26")).to_contain_text("RNCP 42463")
 
     def test_mobile(self):
         p = self.page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

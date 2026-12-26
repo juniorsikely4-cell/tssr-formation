@@ -180,7 +180,7 @@ async function render(opts = {}) {
   if (keepFocusOnce) { opts = Object.assign({ keepFocus: true, keepSearch: true }, opts); keepFocusOnce = false; }
   const r = parseRoute();
   const token = ++renderToken;
-  const navKey = { labs:"labs", accueil: "accueil", dictionnaire: "dictionnaire", terme: "dictionnaire", cours: "cours", labo: "cours", memo: "cours", reviser: "cours", veille: "veille" }[r.name] || "";
+  const navKey = { labs:"labs", pratique:"labs", infra:"labs", pannes:"labs", oral:"labs", anglais:"labs", accueil: "accueil", dictionnaire: "dictionnaire", terme: "dictionnaire", cours: "cours", labo: "cours", memo: "cours", reviser: "cours", veille: "veille" }[r.name] || "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", false));
   document.querySelectorAll(`[data-nav="${navKey}"]`).forEach((a) => a.setAttribute("aria-current", "page"));
   if (r.name !== "dictionnaire" && !opts.keepSearch) $("#q").value = "";
@@ -194,6 +194,7 @@ async function render(opts = {}) {
     else if (r.name === "cours") html = await viewCourses();
     else if (r.name === "campus") html = Campus.page(r.arg);
     else if (r.name === "labs") html = Academy.labs();
+    else if (Pratique.names.includes(r.name)) html = await Pratique.view(r);
     else if (r.name === "veille") html = await viewVeille(r.params);
     else if (r.name === "memo" && r.arg) html = await viewMemo(r.arg);
     else if (r.name === "reviser") html = await viewReviser(r.arg);
@@ -203,6 +204,7 @@ async function render(opts = {}) {
     bindView(r);
     Academy.bind(r, main);
     Campus.bind(r);
+    Pratique.bind(r);
     if (!opts.keepFocus) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     const notion = r.params.get("n");
     if (notion) allerNotion(notion);
@@ -252,6 +254,7 @@ async function viewHome() {
     </form>
   </section>
   ${Campus.menu()}
+  ${Pratique.menu()}
   ${suivi}
   <div class="stats" role="list">
     <div class="stat" role="listitem"><b>${s.terms}</b><span class="muted">fiches rédigées</span></div>
@@ -359,7 +362,7 @@ async function viewCourses() {
   <section id="parcours" tabindex="-1">${parcours ? coursesFormation(items, parcours) : ""}</section>
   <section id="complementaires" class="complementaires" tabindex="-1">
     <h2 class="big-h">Cours complémentaires</h2>
-    ${coursesReferentiel(autres)}
+    ${coursesReferentiel(autres, items)}
   </section>`;
 }
 
@@ -385,7 +388,7 @@ function coursesFormation(items, parcours) {
   ${parts}`;
 }
 
-function coursesReferentiel(items) {
+function coursesReferentiel(items, tous) {
   const ref = S().referentiel;
   const card = (c) => `
     <a class="course" href="#/cours/${encodeURIComponent(c.id)}">
@@ -407,7 +410,8 @@ function coursesReferentiel(items) {
       }).join("")}
     </section>`).join("");
   return `
-  <p>Ces cours sont classés selon le référentiel officiel du titre professionnel TSSR (version 2023) :
+  ${Pratique.titre2026(tous)}
+  <p>Ces cours sont classés selon le référentiel du titre professionnel TSSR (version 2023) :
      ${Object.keys(ref.blocs).length} activités types et ${Object.keys(ref.cp).length} compétences professionnelles (CP).
      <b>${items.length} chapitres</b>.</p>
   <nav class="chips" aria-label="Aller à une compétence">${jump}</nav>
@@ -1201,7 +1205,7 @@ function moduleExtras(c) {
       ${check(`${c.id}-travail-${i}`, "Travail réalisé")}</div>`).join("")}</section>`;
   if (x.quiz && x.quiz.length) html += `<section class="block"><h2>Quiz de révision</h2>
     ${x.quiz.map((q, i) => `<div class="quiz" data-quiz="${i}" data-bonne="${q.bonne}"><p><b>${i + 1}. ${esc(q.q)}</b></p>
-      <div class="quiz-choix">${q.choix.map((ch, j) => `<button type="button" class="btn quiz-btn" data-choix="${j}">${esc(ch)}</button>`).join("")}</div>
+      <div class="quiz-choix">${Pratique.shuffle(q.choix.map((ch, j) => [ch, j])).map(([ch, j]) => `<button type="button" class="btn quiz-btn" data-choix="${j}">${esc(ch)}</button>`).join("")}</div>
       <p class="quiz-fb small" role="status" hidden data-expl="${esc(q.explication)}"></p></div>`).join("")}</section>`;
   if (x.sources && x.sources.length) html += `<section class="block bloc-detail"><h2>Sources officielles</h2><ul>
     ${x.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.titre)}</a></li>`).join("")}</ul></section>`;
@@ -1213,6 +1217,7 @@ async function viewChapter(id) {
   const ref = S().referentiel || { cp: {} };
   const cp = ref.cp[String(c.cp)];
   const isModule = c.module != null;
+  const riche = isModule || !!(c.extra && c.extra.labo); // cours avec labo complet
   const par = S().parcours;
   const per = isModule && par ? par.parties.find((p) => p.modules.includes(c.id)) : null;
   const navLink = (x, label) => x ? `<a class="btn" href="#/cours/${encodeURIComponent(x.id)}">${label}<span class="small muted"> ${esc(x.title)}</span></a>` : "<span></span>";
@@ -1231,13 +1236,13 @@ async function viewChapter(id) {
     ${c.objectifs && c.objectifs.length ? `<section class="block block-obj"><h2>Objectifs</h2><ul>${c.objectifs.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></section>` : ""}
     ${blocProgrammes(c)}
     ${P(c) ? blocPret(c, P(c)) : ""}
-    ${isModule ? moduleLab(c) : ""}
+    ${riche ? moduleLab(c) : ""}
     ${P(c) ? blocErreurs(P(c)) : ""}
     ${videosBlock(c)}
     ${fichesBlock(c)}
     ${P(c) ? blocAnalogies(P(c)) + blocAnimations(P(c)) : ""}
     ${c.sections.map((s, i) => {
-      const pr = isModule && c.extra && c.extra.pratique ? c.extra.pratique[i] : null;
+      const pr = riche && c.extra && c.extra.pratique ? c.extra.pratique[i] : null;
       const [ess, det] = splitEssentiel(s.text);
       const vids = (((c.extra || {}).videos || {}).cours || []).filter((v) => v.partie && v.partie.num === i + 1);
       return `<section class="${pr ? "objectif" : ""}" id="partie-${i + 1}" tabindex="-1"><h2><span class="step">${i + 1}</span>${esc(s.title)}</h2>
@@ -1247,7 +1252,7 @@ async function viewChapter(id) {
         <p class="small"><b>Résultat attendu :</b> ${linkTerms(pr.attendu,c.terms)}</p>${check(`${c.id}-pratique-${i}`, "Exercice réalisé")}</div>` : ""}
       </section>`; }).join("")}
     ${P(c) ? blocPaliers(c, P(c)) + blocPannes(c, P(c)) : ""}
-    ${isModule ? moduleExtras(c) : Academy.review(c)}
+    ${moduleExtras(c)}${isModule ? "" : Academy.review(c)}
     ${P(c) ? blocSituation(c, P(c)) + blocJury(P(c)) + blocSavoir(c, P(c)) : ""}
     <section class="block"><h2>Définitions utiles pour ce chapitre (${c.terms.length})</h2>
       <div class="links">${c.terms.map((t) => `<a href="#/terme/${encodeURIComponent(t.slug)}">${esc(t.name)}</a>`).join("")}</div>

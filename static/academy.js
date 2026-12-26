@@ -109,7 +109,7 @@ const Academy = (() => {
       <details><summary>Sauvegarde locale</summary><p>Notes, favoris, scores, progression et cartes. Le fichier contient vos notes en clair. La restauration remplace ces données.</p>
       <button class="btn" id="backup">Exporter</button> <label>Restaurer <input type="file" id="importData" accept=".json"></label><p role="status" id="importStatus"></p></details>`;
   }
-  const allowed = k => /^(tssr-(academy|campus|cartes|prog-[\w-]+))$/.test(k);
+  const allowed = k => /^(tssr-(academy|campus|cartes|pratique|prog-[\w-]+))$/.test(k);
   function snapshot() {
     return Object.fromEntries(Object.keys(localStorage).filter(allowed).map(k=>[k,localStorage.getItem(k)]));
   }
@@ -121,6 +121,7 @@ const Academy = (() => {
       if (!allowed(k) || typeof v!=="string") throw Error();
       const p=JSON.parse(v);
       if (k==="tssr-campus") Campus.validate(p);
+      else if (k==="tssr-pratique") Pratique.validate(p);
       else if (k===key) {
         if ((p.track!==undefined && (!int(p.track)||!tracks[p.track])) || typeof p.last!=="string" || ![p.notes,p.stars,p.scores].every(record) ||
           !Object.values(p.notes).every(n=>typeof n==="string") ||
