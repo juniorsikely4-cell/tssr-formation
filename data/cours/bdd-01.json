@@ -1,0 +1,201 @@
+{
+ "module": "bdd-01",
+ "sections": [
+  {
+   "titre": "Modèle relationnel",
+   "blocs": [
+    {
+     "p": "Un tableur suffit pour une liste de courses. Pour mille clients et dix mille factures, il faut une base de données. Elle range les informations dans des tables qui se répondent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Table clients",
+       "",
+       ""
+      ],
+      "lignes": [
+       [
+        "id",
+        "nom",
+        "ville"
+       ],
+       [
+        "1",
+        "Kone",
+        "Lyon"
+       ],
+       [
+        "2",
+        "Martin",
+        "Paris"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La deuxième table note les factures :"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Table factures",
+       "",
+       ""
+      ],
+      "lignes": [
+       [
+        "id",
+        "client_id",
+        "montant"
+       ],
+       [
+        "101",
+        "1",
+        "250"
+       ],
+       [
+        "102",
+        "1",
+        "80"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La colonne id est la clé primaire : un numéro unique par ligne. client_id est une clé étrangère : elle pointe vers un client. La facture 102 appartient donc à Kone, sans recopier son nom. Si Kone déménage, on change une seule ligne."
+    },
+    {
+     "h": "Le SGBD"
+    },
+    {
+     "p": "C'est le logiciel qui garde les tables et répond aux questions. Tu croiseras surtout ceux-ci."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "SGBD",
+       "Où",
+       "Port"
+      ],
+      "lignes": [
+       [
+        "MariaDB, MySQL",
+        "Sites web, GLPI, Zabbix",
+        "3306"
+       ],
+       [
+        "PostgreSQL",
+        "Applications métiers",
+        "5432"
+       ],
+       [
+        "SQL Server",
+        "Logiciels de gestion sous Windows",
+        "1433"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "La bibliothèque",
+      "texte": "Un fichier des lecteurs, un fichier des livres, un fichier des emprunts. L'emprunt ne recopie pas l'adresse du lecteur : il note son numéro de carte."
+     }
+    },
+    {
+     "retenir": [
+      "Table, ligne, colonne. Clé primaire : unique. Clé étrangère : lien.",
+      "Chaque information est écrite une seule fois."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "SQL",
+   "blocs": [
+    {
+     "p": "SQL est la langue pour parler à une base. Quatre verbes suffisent au technicien."
+    },
+    {
+     "code": {
+      "titre": "Un terrain d'essai (sudo mariadb)",
+      "code": "CREATE DATABASE essai;\nUSE essai;\nCREATE TABLE clients (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(50), ville VARCHAR(50));\nCREATE TABLE factures (id INT AUTO_INCREMENT PRIMARY KEY, client_id INT, montant INT, FOREIGN KEY (client_id) REFERENCES clients(id));\nINSERT INTO clients (nom, ville) VALUES ('Kone','Lyon'), ('Martin','Paris');\nINSERT INTO factures (client_id, montant) VALUES (1,250), (1,80), (2,40);"
+     }
+    },
+    {
+     "code": {
+      "titre": "Lire, filtrer, relier, modifier",
+      "code": "SELECT nom, ville FROM clients WHERE ville = 'Lyon';\nSELECT c.nom, SUM(f.montant) AS total FROM clients c JOIN factures f ON f.client_id = c.id GROUP BY c.nom;\nUPDATE clients SET ville = 'Nice' WHERE id = 2;\nDELETE FROM factures WHERE id = 3;"
+     }
+    },
+    {
+     "p": "JOIN relie deux tables par leur clé. WHERE choisit les lignes. GROUP BY fait un total par client."
+    },
+    {
+     "attention": "Un UPDATE ou un DELETE sans WHERE touche toute la table. Prends l'habitude : écris d'abord SELECT * avec ta condition, regarde les lignes, puis remplace SELECT * par l'action."
+    },
+    {
+     "p": "Pour revenir en arrière : tape START TRANSACTION; avant, puis ROLLBACK; pour annuler ou COMMIT; pour valider."
+    },
+    {
+     "retenir": [
+      "SELECT lit, INSERT ajoute, UPDATE modifie, DELETE supprime.",
+      "WHERE d'abord testé avec un SELECT."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Exploitation",
+   "blocs": [
+    {
+     "p": "Le technicien n'invente pas la base : il la garde en vie. Trois sujets reviennent : les comptes, les sauvegardes, la lenteur."
+    },
+    {
+     "h": "Un compte par application"
+    },
+    {
+     "code": {
+      "titre": "Un compte limité à une seule base",
+      "code": "CREATE USER 'appli'@'localhost' IDENTIFIED BY 'MOT-DE-PASSE';\nGRANT SELECT, INSERT, UPDATE, DELETE ON essai.* TO 'appli'@'localhost';\nSHOW GRANTS FOR 'appli'@'localhost';"
+     }
+    },
+    {
+     "p": "« @'localhost' » veut dire que ce compte ne peut se connecter que depuis le serveur lui-même."
+    },
+    {
+     "h": "Sauvegarder et restaurer"
+    },
+    {
+     "code": {
+      "titre": "Dans le terminal Linux, pas dans MariaDB",
+      "code": "sudo mariadb-dump --single-transaction essai > essai.sql\nls -lh essai.sql\nsudo mariadb -e \"CREATE DATABASE essai_test\"\nsudo mariadb essai_test < essai.sql\nsudo mariadb -e \"SELECT COUNT(*) FROM essai_test.clients\""
+     }
+    },
+    {
+     "p": "On restaure dans une base de test pour vérifier, sans toucher à la vraie. Copier les fichiers de la base pendant qu'elle travaille donne une copie inutilisable."
+    },
+    {
+     "h": "Quand c'est lent"
+    },
+    {
+     "liste": [
+      "Le disque est-il plein ? Une base sans place s'arrête.",
+      "Une requête tourne-t-elle depuis longtemps ? SHOW PROCESSLIST;",
+      "Manque-t-il un index ? C'est comme l'index à la fin d'un livre : sans lui, on relit toutes les pages."
+     ]
+    },
+    {
+     "attention": "Une base n'a rien à faire sur Internet. Elle écoute en local, ou pour le seul serveur qui l'utilise."
+    },
+    {
+     "retenir": [
+      "Un compte par application, droits limités.",
+      "mariadb-dump, puis restauration de test."
+     ]
+    }
+   ]
+  }
+ ]
+}

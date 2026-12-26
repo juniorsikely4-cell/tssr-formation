@@ -1,0 +1,197 @@
+{
+ "module": "lin-02",
+ "sections": [
+  {
+   "titre": "Services",
+   "blocs": [
+    {
+     "p": "Un service est un programme qui tourne en arrière-plan : le serveur web, SSH, la base de données. Sous Linux, systemd les gère, et tu lui parles avec systemctl."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Commande",
+       "Effet"
+      ],
+      "lignes": [
+       [
+        "systemctl status ssh",
+        "Montre l'état et les dernières lignes du journal"
+       ],
+       [
+        "sudo systemctl start ssh",
+        "Démarre maintenant"
+       ],
+       [
+        "sudo systemctl restart ssh",
+        "Arrête puis redémarre"
+       ],
+       [
+        "sudo systemctl reload apache2",
+        "Relit la configuration sans couper"
+       ],
+       [
+        "sudo systemctl enable ssh",
+        "Démarrera à chaque allumage"
+       ],
+       [
+        "systemctl --failed",
+        "Liste les services en panne"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Démarré et activé : deux choses différentes"
+    },
+    {
+     "p": "« active » dit que le service tourne maintenant. « enabled » dit qu'il démarrera au prochain allumage. Un service démarré mais pas activé disparaît après un redémarrage : c'est une panne classique du lundi matin."
+    },
+    {
+     "h": "Les journaux"
+    },
+    {
+     "code": {
+      "titre": "Lire avec journalctl",
+      "code": "journalctl -u ssh -n 30\njournalctl -u ssh --since \"1 hour ago\"\njournalctl -p err -b\nsudo journalctl -f"
+     }
+    },
+    {
+     "p": "-u choisit le service, -n le nombre de lignes, -p err les erreurs, -b depuis le démarrage, -f suit en direct."
+    },
+    {
+     "attention": "Sur Debian 12 et 13, les fichiers /var/log/syslog et /var/log/auth.log n'existent plus par défaut. Beaucoup de vieux tutoriels les citent encore. Utilise journalctl."
+    },
+    {
+     "retenir": [
+      "status, start, restart, enable.",
+      "Tourne maintenant (active) et tournera demain (enabled).",
+      "Une panne ? journalctl -u nom-du-service."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Accès distant",
+   "blocs": [
+    {
+     "p": "SSH ouvre un terminal sur une autre machine, à travers un canal chiffré. C'est l'outil de tous les jours sur Linux."
+    },
+    {
+     "code": {
+      "titre": "Se connecter et copier",
+      "code": "ssh tech@192.168.10.30\nscp rapport.txt tech@192.168.10.30:/tmp/"
+     }
+    },
+    {
+     "p": "À la première connexion, SSH affiche l'empreinte du serveur et demande de confirmer. Il la retient. Si elle change un jour, il refuse de se connecter : soit le serveur a été réinstallé, soit quelqu'un se fait passer pour lui."
+    },
+    {
+     "h": "Remplacer le mot de passe par une clé"
+    },
+    {
+     "etapes": [
+      "Sur ton poste, crée une paire de clés : ssh-keygen -t ed25519",
+      "Envoie la clé publique : ssh-copy-id tech@192.168.10.30 (depuis Linux). Depuis Windows, utilise la commande ci-dessous.",
+      "Connecte-toi : le serveur ne demande plus le mot de passe du compte.",
+      "Seulement ensuite, interdis les mots de passe."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Envoyer sa clé depuis Windows PowerShell",
+      "code": "type $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh tech@192.168.10.30 \"mkdir -p .ssh && cat >> .ssh/authorized_keys && chmod 700 .ssh && chmod 600 .ssh/authorized_keys\""
+     }
+    },
+    {
+     "code": {
+      "titre": "Durcir SSH, sur le serveur",
+      "code": "echo \"PermitRootLogin no\nPasswordAuthentication no\" | sudo tee /etc/ssh/sshd_config.d/durcissement.conf\nsudo sshd -t && sudo systemctl restart ssh"
+     }
+    },
+    {
+     "attention": "Garde ta première session ouverte et teste la connexion dans une deuxième fenêtre. Si tu t'es trompé, la première te permet de réparer."
+    },
+    {
+     "retenir": [
+      "Clé privée chez toi, clé publique sur le serveur.",
+      "On teste la clé avant d'interdire les mots de passe."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Planification et pare-feu",
+   "blocs": [
+    {
+     "p": "Deux outils de plus complètent un serveur : l'un agit à ta place la nuit, l'autre ferme les portes."
+    },
+    {
+     "h": "cron, le réveil"
+    },
+    {
+     "p": "Une ligne de cron a cinq cases, puis la commande : minute, heure, jour du mois, mois, jour de la semaine."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ligne",
+       "Quand"
+      ],
+      "lignes": [
+       [
+        "0 2 * * *",
+        "Tous les jours à 2 h"
+       ],
+       [
+        "*/15 * * * *",
+        "Toutes les 15 minutes"
+       ],
+       [
+        "30 7 * * 1",
+        "Chaque lundi à 7 h 30"
+       ],
+       [
+        "0 0 1 * *",
+        "Le premier de chaque mois"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Créer et vérifier",
+      "code": "crontab -e\ncrontab -l\njournalctl -u cron --since today"
+     }
+    },
+    {
+     "p": "Écris des chemins complets dans tes scripts : cron connaît très peu de dossiers. Et garde une trace en ajoutant >> /var/log/monscript.log 2>&1 à la fin de la ligne."
+    },
+    {
+     "h": "ufw, le portier"
+    },
+    {
+     "code": {
+      "titre": "N'ouvrir que l'utile, dans cet ordre",
+      "code": "sudo apt install ufw\nsudo ufw allow OpenSSH\nsudo ufw allow 80/tcp\nsudo ufw enable\nsudo ufw status verbose"
+     }
+    },
+    {
+     "attention": "Autorise OpenSSH avant ufw enable. Dans l'autre ordre, tu te coupes toi-même du serveur, et il faut passer par la console de la VM."
+    },
+    {
+     "h": "fail2ban"
+    },
+    {
+     "p": "Il lit les journaux et bloque pendant un moment une adresse qui se trompe trop souvent de mot de passe. C'est une protection en plus, pas un remplacement de la clé SSH."
+    },
+    {
+     "retenir": [
+      "Cinq cases : minute, heure, jour, mois, jour de semaine.",
+      "SSH d'abord, pare-feu ensuite."
+     ]
+    }
+   ]
+  }
+ ]
+}

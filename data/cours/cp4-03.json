@@ -1,0 +1,265 @@
+{
+ "module": "cp4-03",
+ "sections": [
+  {
+   "titre": "Couverture",
+   "blocs": [
+    {
+     "p": "Un bon Wi-Fi se prépare avec un plan des locaux, pas en ajoutant des bornes au hasard."
+    },
+    {
+     "etapes": [
+      "Prends le plan et note où travaillent les gens, et combien ils sont.",
+      "Repère les obstacles : le béton, le métal, les ascenseurs et l'eau arrêtent les ondes.",
+      "Place les bornes au plafond, au milieu des zones utilisées, pas dans le couloir ou un faux plafond métallique.",
+      "Donne un canal différent à chaque borne voisine.",
+      "Mesure sur place, puis ajuste."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Signal mesuré",
+       "Qualité"
+      ],
+      "lignes": [
+       [
+        "– 50 dBm",
+        "Excellent"
+       ],
+       [
+        "– 67 dBm",
+        "Le minimum pour la voix et la visio"
+       ],
+       [
+        "– 75 dBm",
+        "Lent"
+       ],
+       [
+        "– 85 dBm",
+        "Inutilisable"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Le nombre est négatif : plus il est proche de zéro, meilleur est le signal."
+    },
+    {
+     "h": "Plus de puissance n'est pas la solution"
+    },
+    {
+     "p": "Une borne très puissante est entendue de loin par un téléphone, mais elle n'entend pas le téléphone, qui crie moins fort. Mieux vaut plusieurs bornes calmes qu'une seule qui hurle. Et chaque borne partage son débit entre tous ses utilisateurs : dans une salle pleine, on compte le nombre d'appareils, pas seulement la surface."
+    },
+    {
+     "h": "L'alimentation"
+    },
+    {
+     "p": "Les bornes reçoivent souvent le courant par le câble réseau : c'est le PoE. Vérifie que le switch sait en fournir, et assez pour toutes les bornes."
+    },
+    {
+     "retenir": [
+      "On mesure, on place, on remesure.",
+      "2,4 GHz : canaux 1, 6, 11 seulement.",
+      "– 67 dBm ou mieux pour la visio."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "SSID et VLAN",
+   "blocs": [
+    {
+     "p": "Un seul Wi-Fi pour tout le monde mettrait le téléphone d'un visiteur à côté du serveur de fichiers. On crée donc un réseau par usage, chacun relié à son VLAN."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "SSID",
+       "Pour qui",
+       "VLAN",
+       "Accès"
+      ],
+      "lignes": [
+       [
+        "Entreprise",
+        "Salariés, postes gérés",
+        "10",
+        "Serveurs et Internet"
+       ],
+       [
+        "Invites",
+        "Visiteurs, téléphones personnels",
+        "30",
+        "Internet seulement"
+       ],
+       [
+        "Objets",
+        "Imprimantes, écrans, caméras",
+        "40",
+        "Uniquement le nécessaire"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Comment ça marche"
+    },
+    {
+     "p": "La borne est branchée sur un port trunk. Elle pose l'étiquette du bon VLAN selon le SSID choisi. Le pare-feu applique ensuite les règles, comme pour un poste câblé."
+    },
+    {
+     "h": "Le Wi-Fi des invités"
+    },
+    {
+     "etapes": [
+      "Un VLAN séparé, avec son propre DHCP.",
+      "Une règle de pare-feu : interdire tous les réseaux privés, puis autoriser Internet.",
+      "L'isolation des clients : deux visiteurs ne se voient pas entre eux.",
+      "Un mot de passe changé régulièrement, ou une page d'accueil."
+     ]
+    },
+    {
+     "attention": "Ne multiplie pas les SSID. Chacun envoie des annonces en permanence et prend du temps d'antenne. Trois ou quatre suffisent."
+    },
+    {
+     "exemple": {
+      "titre": "L'hôtel",
+      "texte": "Les clients ont le hall et le restaurant. Le personnel a en plus les cuisines et les bureaux. Même bâtiment, portes différentes."
+     }
+    },
+    {
+     "retenir": [
+      "Un SSID = un usage = un VLAN.",
+      "Invités : Internet et rien d'autre."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurité",
+   "blocs": [
+    {
+     "p": "En Wi-Fi, un inconnu dans la rue est déjà « branché » : seul le chiffrement l'arrête."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mode",
+       "Qui entre",
+       "Quand quelqu'un part"
+      ],
+      "lignes": [
+       [
+        "Personnel (WPA3)",
+        "Tous ceux qui ont le mot de passe",
+        "Il faut le changer partout"
+       ],
+       [
+        "Entreprise (802.1X)",
+        "Chacun avec son compte ou son certificat",
+        "On désactive un seul compte"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les trois acteurs du mode Entreprise"
+    },
+    {
+     "etapes": [
+      "L'appareil présente son compte ou son certificat.",
+      "La borne ne décide rien : elle transmet.",
+      "Le serveur RADIUS vérifie dans Active Directory et répond oui ou non. Il peut aussi choisir le VLAN."
+     ]
+    },
+    {
+     "p": "Sous Windows, le rôle RADIUS s'appelle NPS (Network Policy Server). La borne et le serveur partagent un secret, qui prouve qu'ils se connaissent."
+    },
+    {
+     "h": "Le certificat du serveur"
+    },
+    {
+     "p": "L'appareil doit vérifier qu'il parle au vrai serveur RADIUS. Sinon, une fausse borne avec le même nom peut récolter les mots de passe. On déploie donc le réglage par GPO, avec le nom du serveur attendu, au lieu de laisser chacun cliquer sur « Accepter »."
+    },
+    {
+     "attention": "Le bouton WPS et les anciens modes WEP et WPA se désactivent. Garde un mode mixte WPA2/WPA3 seulement si des appareils anciens l'exigent."
+    },
+    {
+     "retenir": [
+      "La borne transmet, le RADIUS décide.",
+      "On vérifie le certificat, on ne clique pas « Accepter » à l'aveugle."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Dépanner",
+   "blocs": [
+    {
+     "p": "« Le Wi-Fi ne marche pas » cache trois pannes très différentes. Trouve d'abord laquelle."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce que voit l'utilisateur",
+       "Étape en panne",
+       "Où chercher"
+      ],
+      "lignes": [
+       [
+        "Le réseau n'apparaît pas",
+        "Radio",
+        "Borne éteinte, trop loin, bande non gérée"
+       ],
+       [
+        "« Impossible de se connecter »",
+        "Authentification",
+        "Mot de passe, compte, RADIUS"
+       ],
+       [
+        "Connecté, mais sans Internet",
+        "Réseau",
+        "DHCP, VLAN, DNS"
+       ],
+       [
+        "Ça marche, puis ça coupe",
+        "Qualité",
+        "Signal faible, canal encombré, itinérance"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Sur le poste",
+      "code": "netsh wlan show interfaces\nnetsh wlan show networks mode=bssid\nnetsh wlan show wlanreport"
+     }
+    },
+    {
+     "p": "La première commande donne le signal, le canal et la vitesse. La troisième fabrique une page web avec l'historique des connexions et des coupures : un trésor quand la panne est intermittente."
+    },
+    {
+     "h": "Les bons réflexes"
+    },
+    {
+     "etapes": [
+      "Un seul appareil ou tous ? Un seul : l'appareil. Tous : la borne ou le réseau.",
+      "Un seul endroit ou partout ? Un seul : la couverture.",
+      "Le même appareil marche-t-il avec un câble ? Oui : le problème est bien le Wi-Fi.",
+      "« Oublier ce réseau », puis se reconnecter : cela efface un ancien mot de passe."
+     ]
+    },
+    {
+     "attention": "Un téléphone récent peut changer d'adresse MAC pour protéger la vie privée. Une réservation DHCP ou un filtrage par adresse MAC ne le reconnaîtra plus."
+    },
+    {
+     "retenir": [
+      "Radio, authentification, réseau, qualité : quelle étape bloque ?",
+      "wlanreport pour les coupures au hasard."
+     ]
+    }
+   ]
+  }
+ ]
+}

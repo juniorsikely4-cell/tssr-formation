@@ -1,0 +1,248 @@
+{
+ "module": "cp1-04",
+ "sections": [
+  {
+   "titre": "Données personnelles",
+   "blocs": [
+    {
+     "p": "Une donnée personnelle, c'est toute information qui permet de reconnaître quelqu'un : un nom, un e-mail, un numéro de téléphone, une photo, une adresse IP. Le technicien en voit partout. Le RGPD, la loi européenne, fixe des règles simples."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Principe",
+       "Ce que ça change pour toi"
+      ],
+      "lignes": [
+       [
+        "Finalité",
+        "Tu consultes un dossier pour réparer, pas par curiosité"
+       ],
+       [
+        "Minimisation",
+        "Tu ne demandes que les informations utiles au ticket"
+       ],
+       [
+        "Durée limitée",
+        "Tu supprimes la copie de travail après l'intervention"
+       ],
+       [
+        "Sécurité",
+        "Clé USB chiffrée, poste verrouillé, jamais de copie chez soi"
+       ],
+       [
+        "Droits des personnes",
+        "Chacun peut demander à voir ou corriger ce qui le concerne"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Trois situations"
+    },
+    {
+     "liste": [
+      "Tu répares un PC et tu vois des photos de famille : tu ne les ouvres pas, et tu n'en parles pas.",
+      "Tu copies des fichiers pour changer un disque : tu utilises un support de l'entreprise, puis tu l'effaces.",
+      "Un PC portable est volé : tu préviens tout de suite. L'entreprise n'a que 72 heures pour signaler à la CNIL une fuite qui présente un risque pour les personnes."
+     ]
+    },
+    {
+     "attention": "La charte informatique s'applique aussi au technicien. Avoir le droit technique d'ouvrir un dossier ne donne pas le droit de le lire."
+    },
+    {
+     "retenir": [
+      "Donnée personnelle = tout ce qui permet de reconnaître quelqu'un.",
+      "On ne regarde que le nécessaire, on ne garde rien.",
+      "Une fuite se signale immédiatement au responsable."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Un utilisateur signale un mail suspect",
+   "blocs": [
+    {
+     "p": "Quand un utilisateur signale un message louche, commence par le remercier. S'il a peur d'être grondé, il se taira la prochaine fois."
+    },
+    {
+     "h": "Reconnaître le piège"
+    },
+    {
+     "liste": [
+      "L'adresse réelle ne correspond pas au nom affiché.",
+      "Le message presse : « dans 24 heures », « dernier avis ».",
+      "Le lien, survolé sans cliquer, mène ailleurs que prévu.",
+      "On demande un mot de passe, un code ou un virement."
+     ]
+    },
+    {
+     "h": "Que faire ? Tout dépend de ce qui s'est passé"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Situation",
+       "Actions"
+      ],
+      "lignes": [
+       [
+        "Il n'a pas cliqué",
+        "Signaler avec le bouton prévu, supprimer, faire bloquer l'expéditeur"
+       ],
+       [
+        "Il a cliqué, sans rien saisir",
+        "Vérifier le poste avec l'antivirus, surveiller"
+       ],
+       [
+        "Il a donné son mot de passe",
+        "Changer le mot de passe, fermer toutes les sessions, vérifier la MFA et les règles de la boîte"
+       ],
+       [
+        "Il a ouvert une pièce jointe",
+        "Couper le réseau du poste, ne pas l'éteindre, prévenir la sécurité"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Changer le mot de passe ne suffit pas : l'attaquant peut garder une session ouverte ou avoir ajouté son propre téléphone comme deuxième facteur. Vérifie toujours les deux."
+    },
+    {
+     "p": "Pense aussi aux collègues : le même message a sans doute été envoyé à toute l'entreprise. Une alerte courte évite dix autres victimes."
+    },
+    {
+     "retenir": [
+      "Remercier, puis demander : cliqué ? saisi ? ouvert ?",
+      "Mot de passe donné : mot de passe, sessions, MFA, règles.",
+      "Pièce jointe ouverte : on isole le poste sans l'éteindre."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Vérifier avant d'agir",
+   "blocs": [
+    {
+     "p": "Les pirates visent souvent le support : il peut réinitialiser un mot de passe en trente secondes. Ils n'attaquent pas la machine, ils racontent une histoire. C'est l'ingénierie sociale."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Technique",
+       "Ce que tu entends"
+      ],
+      "lignes": [
+       [
+        "L'urgence",
+        "« Je suis devant le client, dépêchez-vous ! »"
+       ],
+       [
+        "L'autorité",
+        "« Je suis le directeur, faites ce que je dis. »"
+       ],
+       [
+        "La sympathie",
+        "« Vous êtes le seul qui m'aide, merci… »"
+       ],
+       [
+        "La connaissance",
+        "« Karim de la compta m'a dit de vous appeler. »"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La réponse qui protège"
+    },
+    {
+     "etapes": [
+      "Reste poli : « Je m'en occupe. Je vous rappelle sur votre numéro interne. »",
+      "Raccroche et compose toi-même le numéro de l'annuaire, pas celui qu'on te donne.",
+      "Si personne ne répond, demande la validation du responsable.",
+      "Note l'appel dans un ticket, même s'il s'arrête là."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le faux directeur",
+      "texte": "Un vendredi à 17 h 30, « le directeur » demande un nouveau mot de passe et un code MFA. Hugo répond : « Je vous rappelle tout de suite. » Le vrai directeur, surpris, n'avait rien demandé. Trente secondes ont évité une catastrophe."
+     }
+    },
+    {
+     "attention": "Avec l'intelligence artificielle, une voix ou une vidéo peut être imitée. Reconnaître la voix ne suffit plus : seul le rappel par un canal connu compte."
+    },
+    {
+     "retenir": [
+      "Urgence, autorité, sympathie : des signaux d'alerte.",
+      "On rappelle le numéro de l'annuaire, pour tout le monde."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sensibiliser",
+   "blocs": [
+    {
+     "p": "Sensibiliser, ce n'est pas faire peur. C'est donner trois ou quatre réflexes que les gens retiennent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Réflexe",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "Verrouiller avec Windows + L en se levant",
+        "Une session ouverte, c'est ton nom sur les actions d'un autre"
+       ],
+       [
+        "Un mot de passe différent par service, dans un gestionnaire",
+        "Un site piraté n'ouvre pas les autres"
+       ],
+       [
+        "Activer la MFA",
+        "Le mot de passe volé ne suffit plus"
+       ],
+       [
+        "Signaler le moindre doute",
+        "Une alerte rapide arrête l'attaque"
+       ],
+       [
+        "Ne pas brancher une clé trouvée",
+        "Elle peut contenir un piège"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Comment le dire"
+    },
+    {
+     "liste": [
+      "Court et régulier : cinq minutes par mois valent mieux qu'une journée par an.",
+      "Avec un exemple réel, sans jamais citer la personne concernée.",
+      "Avec un geste précis à faire, pas une menace.",
+      "Dans un format accessible : texte clair, sous-titres sur une vidéo."
+     ]
+    },
+    {
+     "h": "Et l'intelligence artificielle ?"
+    },
+    {
+     "p": "Ajoute une règle : on ne colle ni mot de passe, ni nom de client, ni contrat dans une IA grand public. On utilise celle que l'entreprise a validée, et on relit sa réponse."
+    },
+    {
+     "attention": "Un utilisateur puni pour avoir cliqué cachera la prochaine erreur. Récompense le signalement, même tardif."
+    },
+    {
+     "retenir": [
+      "Peu de messages, répétés, avec un geste concret.",
+      "On remercie ceux qui signalent."
+     ]
+    }
+   ]
+  }
+ ]
+}

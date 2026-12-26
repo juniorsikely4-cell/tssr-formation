@@ -1,0 +1,415 @@
+{
+ "module": "m13",
+ "sections": [
+  {
+   "titre": "Les rôles d'un serveur Windows",
+   "blocs": [
+    {
+     "p": "Un serveur Windows neuf ne sert à rien : il attend que tu lui donnes un rôle. La bonne question n'est pas « que puis-je installer ? » mais « de quoi l'entreprise a-t-elle besoin ? »"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Besoin",
+       "Rôle",
+       "À côté de quoi il ne va pas"
+      ],
+      "lignes": [
+       [
+        "Comptes et connexions",
+        "AD DS, DNS",
+        "Rien d'autre sur ce serveur"
+       ],
+       [
+        "Dossiers communs",
+        "Serveur de fichiers, FSRM",
+        "Pas sur le contrôleur de domaine"
+       ],
+       [
+        "Mises à jour",
+        "WSUS",
+        "Demande de la mémoire et du disque"
+       ],
+       [
+        "Site interne",
+        "IIS",
+        "Isolé s'il est visible de l'extérieur"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Dans un labo, on regroupe les rôles pour économiser la mémoire. En entreprise, on les sépare : une panne ou un redémarrage ne touche alors qu'un service."
+    },
+    {
+     "code": {
+      "titre": "Inventaire d'un serveur que tu ne connais pas",
+      "code": "Get-ComputerInfo -Property CsName, OsName, OsLastBootUpTime\nGet-WindowsFeature | Where-Object Installed | Select-Object Name, DisplayName\nGet-SmbShare\nGet-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess | Sort-Object LocalPort -Unique"
+     }
+    },
+    {
+     "h": "Un partage propre avec un quota"
+    },
+    {
+     "code": {
+      "titre": "Sur SRV-DC01, avec le disque D: du labo",
+      "code": "Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools\nNew-Item D:\\Commun -ItemType Directory\nNew-SmbShare -Name Commun -Path D:\\Commun -ChangeAccess \"Utilisateurs du domaine\"\nNew-FsrmQuota -Path D:\\Commun -Size 2GB\nNew-FsrmFileScreen -Path D:\\Commun -IncludeGroup \"Fichiers audio et vidéo\"\nGet-FsrmFileGroup | Select-Object Name"
+     }
+    },
+    {
+     "p": "Le nom du groupe de fichiers dépend de la langue de Windows : la dernière commande donne la liste exacte."
+    },
+    {
+     "attention": "Un disque D: neuf doit d'abord être initialisé et formaté (diskmgmt.msc). Sinon, « le chemin est introuvable »."
+    },
+    {
+     "retenir": [
+      "Un besoin, un rôle, un serveur si possible.",
+      "FSRM : un quota et un filtre par dossier."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Gestion des utilisateurs et groupes AD",
+   "blocs": [
+    {
+     "p": "Le support reçoit dix demandes de mot de passe par jour. Faut-il rendre chaque technicien administrateur du domaine ? Surtout pas. On donne exactement ce droit-là, sur cette OU-là : c'est la délégation."
+    },
+    {
+     "h": "Pas à pas"
+    },
+    {
+     "etapes": [
+      "Ouvre dsa.msc (Utilisateurs et ordinateurs Active Directory).",
+      "Crée un groupe GG_Support_N1 et mets-y tech-n1.",
+      "Clic droit sur l'OU Utilisateurs > Délégation de contrôle.",
+      "Ajoute GG_Support_N1.",
+      "Coche « Réinitialiser les mots de passe utilisateur et forcer le changement à la prochaine ouverture de session ».",
+      "Termine, puis teste depuis CLI-W11-01 avec le compte tech-n1."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Installer les outils sur le poste (administrateur)",
+      "code": "Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Test avec tech-n1",
+       "Résultat attendu"
+      ],
+      "lignes": [
+       [
+        "Réinitialiser un mot de passe",
+        "Réussi"
+       ],
+       [
+        "Supprimer un compte",
+        "Refusé"
+       ],
+       [
+        "Modifier un compte hors de l'OU",
+        "Refusé"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Les deux refus comptent autant que la réussite."
+    },
+    {
+     "h": "Qui a reçu quoi ?"
+    },
+    {
+     "code": {
+      "titre": "Relire les droits d'une OU",
+      "code": "dsacls \"OU=Utilisateurs,DC=ad-lab,DC=test\" | findstr /i GG_Support"
+     }
+    },
+    {
+     "h": "Séparer les comptes"
+    },
+    {
+     "p": "Une même personne a deux comptes : awa pour ses mails, adm-awa pour administrer. Le compte puissant ne lit jamais de mail et ne navigue jamais : on ne le perd donc pas en cliquant sur un piège."
+    },
+    {
+     "attention": "On délègue à un groupe, pas à une personne. Sinon, le droit reste après son départ, et personne ne s'en souvient."
+    },
+    {
+     "retenir": [
+      "Le droit juste, sur l'OU juste, à un groupe.",
+      "Deux comptes pour chaque administrateur."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Administration Linux",
+   "blocs": [
+    {
+     "p": "Administrer un serveur Linux au quotidien, c'est répéter une petite ronde. Elle prend cinq minutes et évite la plupart des mauvaises surprises."
+    },
+    {
+     "code": {
+      "titre": "La ronde du matin",
+      "code": "uptime\nsystemctl --failed\ndf -h\nfree -h\njournalctl -p err --since yesterday\napt list --upgradable\nlast -n 5"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Commande",
+       "Tu t'inquiètes si…"
+      ],
+      "lignes": [
+       [
+        "uptime",
+        "La charge dépasse le nombre de processeurs"
+       ],
+       [
+        "systemctl --failed",
+        "Il y a une ligne"
+       ],
+       [
+        "df -h",
+        "Une partition dépasse 85 %"
+       ],
+       [
+        "free -h",
+        "« available » est presque à zéro"
+       ],
+       [
+        "last",
+        "Tu vois un nom ou une adresse inconnue"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Confier la ronde à un service systemd"
+    },
+    {
+     "p": "Un service décrit quoi lancer. Un timer décrit quand."
+    },
+    {
+     "code": {
+      "titre": "Créer le script, le service et le timer",
+      "code": "sudo tee /opt/scripts/check.sh > /dev/null <<'FIN'\n#!/bin/bash\necho \"Echecs : $(systemctl --failed --no-legend | wc -l)\"\ndf -h / | tail -1\nFIN\nsudo chmod +x /opt/scripts/check.sh\nsudo tee /etc/systemd/system/check.service > /dev/null <<'FIN'\n[Unit]\nDescription=Ronde du serveur\n[Service]\nType=oneshot\nExecStart=/opt/scripts/check.sh\nFIN\nsudo tee /etc/systemd/system/check.timer > /dev/null <<'FIN'\n[Unit]\nDescription=Ronde toutes les 10 minutes\n[Timer]\nOnCalendar=*:0/10\nPersistent=true\n[Install]\nWantedBy=timers.target\nFIN\nsudo systemctl daemon-reload\nsudo systemctl enable --now check.timer\nsystemctl list-timers check.timer\nsudo systemctl start check.service\njournalctl -u check.service -n 5"
+     }
+    },
+    {
+     "p": "Crée d'abord le dossier avec sudo mkdir -p /opt/scripts si besoin. Persistent rattrape une exécution manquée quand le serveur était éteint."
+    },
+    {
+     "retenir": [
+      "Une ronde courte, tous les jours.",
+      ".service = quoi, .timer = quand. daemon-reload après chaque changement."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Supervision des serveurs avec outils intégrés",
+   "blocs": [
+    {
+     "p": "Superviser, c'est regarder avant que ça casse. Les deux systèmes ont déjà des outils, sans rien installer."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Question",
+       "Windows",
+       "Linux"
+      ],
+      "lignes": [
+       [
+        "Qui consomme ?",
+        "Gestionnaire des tâches",
+        "top, htop"
+       ],
+       [
+        "Comment ça évolue ?",
+        "Moniteur de performances (perfmon)",
+        "vmstat 5, sar"
+       ],
+       [
+        "Quelles erreurs ?",
+        "Observateur d'événements",
+        "journalctl -p err"
+       ],
+       [
+        "Vue d'ensemble",
+        "Windows Admin Center",
+        "Cockpit (à installer)"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Mesurer pendant une minute",
+      "code": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 5 -MaxSamples 12"
+     }
+    },
+    {
+     "p": "Sur un Windows en français, les noms des compteurs sont traduits : « \\Processeur(_Total)\\% temps processeur » et « \\Mémoire\\Mégaoctets disponibles ». Get-Counter -ListSet * | Select-Object CounterSetName donne la liste."
+    },
+    {
+     "code": {
+      "titre": "La même chose sous Linux",
+      "code": "vmstat 5 12"
+     }
+    },
+    {
+     "h": "Lire sans se tromper"
+    },
+    {
+     "liste": [
+      "Un pic à 100 % pendant 3 secondes est normal. 90 % pendant une heure ne l'est pas.",
+      "Sous Linux, une mémoire « used » élevée n'est pas grave : regarde « available ». La mémoire libre sert de cache.",
+      "Un disque très occupé rend tout lent, même avec un processeur au repos."
+     ]
+    },
+    {
+     "h": "L'état de référence"
+    },
+    {
+     "p": "Mesure un jour où tout va bien et garde les chiffres. Le jour de la plainte, tu compares. Sans référence, « 60 % de processeur » ne veut rien dire."
+    },
+    {
+     "attention": "Regarder à la main ne suffit plus dès qu'on a cinq serveurs. L'étape suivante est un outil qui prévient tout seul, comme Zabbix, dans le module « Sauvegarde et supervision »."
+    },
+    {
+     "retenir": [
+      "On regarde la durée, pas le pic.",
+      "On mesure aussi quand tout va bien."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Comparaison des gestions des OS serveur",
+   "blocs": [
+    {
+     "p": "Windows et Linux semblent très différents. En réalité, un administrateur fait les mêmes choses sur les deux."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Tâche",
+       "Windows Server",
+       "Debian"
+      ],
+      "lignes": [
+       [
+        "Créer un compte local",
+        "New-LocalUser awa",
+        "sudo adduser awa"
+       ],
+       [
+        "Ajouter à un groupe",
+        "Add-LocalGroupMember",
+        "sudo usermod -aG"
+       ],
+       [
+        "Installer un service",
+        "Install-WindowsFeature",
+        "sudo apt install"
+       ],
+       [
+        "Démarrer un service",
+        "Start-Service",
+        "sudo systemctl start"
+       ],
+       [
+        "Voir les ports ouverts",
+        "Get-NetTCPConnection -State Listen",
+        "sudo ss -tulpn"
+       ],
+       [
+        "Lire les journaux",
+        "Get-WinEvent",
+        "journalctl"
+       ],
+       [
+        "Planifier",
+        "Planificateur de tâches",
+        "cron, timer"
+       ],
+       [
+        "Ouvrir un port",
+        "New-NetFirewallRule",
+        "sudo ufw allow"
+       ],
+       [
+        "Se connecter à distance",
+        "Enter-PSSession, RDP",
+        "ssh"
+       ],
+       [
+        "Mettre à jour",
+        "WSUS, Windows Update",
+        "sudo apt upgrade"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les vraies différences"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Windows",
+       "Linux"
+      ],
+      "lignes": [
+       [
+        "Réglages",
+        "Registre, consoles, GPO",
+        "Fichiers texte dans /etc"
+       ],
+       [
+        "Licences",
+        "Payantes, avec CAL",
+        "Libres, support en option"
+       ],
+       [
+        "Redémarrages",
+        "Souvent après les mises à jour",
+        "Surtout pour le noyau"
+       ],
+       [
+        "Gérer 100 machines",
+        "GPO, Intune",
+        "Ansible"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Comment choisir ?"
+    },
+    {
+     "p": "L'annuaire et les logiciels de gestion Windows vont sur Windows. Les sites web, les conteneurs, la supervision vont souvent sur Linux. La plupart des entreprises ont les deux, et recherchent des techniciens à l'aise partout."
+    },
+    {
+     "exemple": {
+      "titre": "Voiture manuelle ou automatique",
+      "texte": "Le code de la route est le même. Tu changes de commandes, pas de façon de conduire."
+     }
+    },
+    {
+     "retenir": [
+      "Mêmes tâches, mêmes principes, autres commandes.",
+      "Moindre privilège, mises à jour, journaux, sauvegardes : partout."
+     ]
+    }
+   ]
+  }
+ ]
+}

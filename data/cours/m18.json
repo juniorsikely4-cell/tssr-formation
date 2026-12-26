@@ -1,0 +1,372 @@
+{
+ "module": "m18",
+ "sections": [
+  {
+   "titre": "Notions de continuité de service",
+   "blocs": [
+    {
+     "p": "La question n'est pas « est-ce que ça va tomber en panne ? » mais « quand, et que se passera-t-il ? » La continuité consiste à préparer la réponse."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Disponibilité promise",
+       "Arrêt permis par an"
+      ],
+      "lignes": [
+       [
+        "99 %",
+        "Environ 3 jours et demi"
+       ],
+       [
+        "99,9 %",
+        "Environ 9 heures"
+       ],
+       [
+        "99,99 %",
+        "Moins d'une heure"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Chaque 9 de plus coûte beaucoup plus cher que le précédent. On ne promet pas 99,99 % à un wiki."
+    },
+    {
+     "h": "Doubler ce qui compte"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Redondance"
+      ],
+      "lignes": [
+       [
+        "Disque",
+        "RAID"
+       ],
+       [
+        "Alimentation",
+        "Deux blocs, sur deux circuits"
+       ],
+       [
+        "Courant",
+        "Onduleur, puis groupe électrogène"
+       ],
+       [
+        "Switch",
+        "Deux switchs empilés, liens doublés"
+       ],
+       [
+        "Contrôleur de domaine",
+        "Un second DC"
+       ],
+       [
+        "Hyperviseur",
+        "Un cluster avec haute disponibilité"
+       ],
+       [
+        "Internet",
+        "Un second fournisseur, par un autre chemin"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "L'onduleur, plus subtil qu'il n'en a l'air"
+    },
+    {
+     "p": "Il ne sert pas à travailler dans le noir, mais à éteindre proprement. Il doit donc prévenir les serveurs, par USB ou par le réseau, pour qu'ils s'arrêtent avant la fin de la batterie. Et ses batteries se changent tous les 3 à 5 ans."
+    },
+    {
+     "h": "Actif-passif ou actif-actif"
+    },
+    {
+     "p": "Actif-passif : le second attend. Simple, mais il faut vérifier qu'il est prêt. Actif-actif : les deux travaillent. Attention : si chacun est à 70 %, un seul ne pourra pas tout porter."
+    },
+    {
+     "attention": "Une redondance jamais testée est une croyance. Débranche pour de vrai, un jour choisi, avec un plan de retour."
+    },
+    {
+     "retenir": [
+      "On double selon la valeur, pas par réflexe.",
+      "Deux éléments sur la même multiprise n'en font qu'un."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Analyse des risques système",
+   "blocs": [
+    {
+     "p": "Analyser les risques d'un système, c'est se promener dedans en se demandant à chaque pas : et si ça lâchait ?"
+    },
+    {
+     "etapes": [
+      "Suis le trajet d'un utilisateur : poste, switch, pare-feu, DNS, serveur, base.",
+      "Pour chaque étape, note ce qui peut arriver.",
+      "Donne une probabilité et un impact, de 1 à 4.",
+      "Multiplie et trie.",
+      "Pour les plus hauts, choisis une mesure, un responsable, une date."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Risque",
+       "P",
+       "I",
+       "Score",
+       "Mesure",
+       "Qui",
+       "Quand"
+      ],
+      "lignes": [
+       [
+        "Sauvegarde jamais testée",
+        "3",
+        "4",
+        "12",
+        "Test trimestriel",
+        "Hugo",
+        "Ce mois"
+       ],
+       [
+        "Salle à 32 degrés l'été",
+        "3",
+        "3",
+        "9",
+        "Climatisation, sonde",
+        "Direction",
+        "Juin"
+       ],
+       [
+        "Un seul DC",
+        "2",
+        "4",
+        "8",
+        "Installer SRV-DC02",
+        "Awa",
+        "Mars"
+       ],
+       [
+        "Seul Marc connaît la paie",
+        "2",
+        "3",
+        "6",
+        "Procédure écrite",
+        "Marc",
+        "Avril"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les risques qu'on oublie"
+    },
+    {
+     "liste": [
+      "Les personnes : maladie, départ, vacances en même temps.",
+      "Les fournisseurs : l'éditeur qui ferme, le contrat non renouvelé.",
+      "Les dates : certificat, nom de domaine, licence, garantie.",
+      "La salle : chaleur, eau, porte ouverte, câble arraché par le ménage."
+     ]
+    },
+    {
+     "h": "Ce que tu présentes au responsable"
+    },
+    {
+     "p": "Pas les vingt lignes. Les trois premières, avec le coût de la mesure et le coût de l'arrêt. « Un second DC coûte 1 500 euros. Une journée sans connexion en coûte 12 000. »"
+    },
+    {
+     "exemple": {
+      "titre": "Préparer une randonnée",
+      "texte": "On regarde la météo, on prend de l'eau, une carte et une trousse de secours. On ne prend pas un parachute."
+     }
+    },
+    {
+     "retenir": [
+      "Suivre le trajet, noter, multiplier, trier.",
+      "Un risque sans responsable ni date ne sera pas traité."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Gestion des interruptions planifiées",
+   "blocs": [
+    {
+     "p": "La plupart des pannes graves arrivent après un changement. Bonne nouvelle : contrairement à une panne, un changement se prépare."
+    },
+    {
+     "h": "La fiche de changement"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Rubrique",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Quoi",
+        "Mise à jour de SRV-LNX01"
+       ],
+       [
+        "Pourquoi",
+        "Correctifs de sécurité"
+       ],
+       [
+        "Quand",
+        "Samedi, 8 h à 10 h"
+       ],
+       [
+        "Qui est touché",
+        "GLPI indisponible, 30 personnes"
+       ],
+       [
+        "Risque",
+        "Moyen"
+       ],
+       [
+        "Retour arrière",
+        "Snapshot, 10 minutes"
+       ],
+       [
+        "Point de décision",
+        "Si ce n'est pas bon à 9 h 30, on revient en arrière"
+       ],
+       [
+        "Validé par",
+        "Le responsable"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "L'heure de décision est l'idée la plus précieuse. Elle évite de chercher jusqu'à 14 h en disant « encore cinq minutes »."
+    },
+    {
+     "h": "L'annonce aux utilisateurs"
+    },
+    {
+     "p": "« Samedi, de 8 h à 10 h, GLPI sera indisponible. Vos tickets sont conservés. En cas d'urgence, appelez le 4500. » Quoi, quand, ce que ça change, qui appeler."
+    },
+    {
+     "h": "Le déroulé"
+    },
+    {
+     "code": {
+      "titre": "Sur SRV-LNX01, après le snapshot",
+      "code": "systemctl --failed\nsudo apt update && sudo apt full-upgrade\nsudo reboot"
+     }
+    },
+    {
+     "code": {
+      "titre": "Après le redémarrage",
+      "code": "uptime\nsystemctl --failed\ncurl -I http://localhost\njournalctl -p err -b --no-pager | tail"
+     }
+    },
+    {
+     "p": "Compare avec l'état d'avant : un service déjà en panne avant n'est pas ta faute, mais il faut le savoir avant de commencer."
+    },
+    {
+     "h": "Clore"
+    },
+    {
+     "p": "Teste avec un vrai utilisateur, annonce la fin, écris le compte rendu et supprime le snapshot sous une semaine."
+    },
+    {
+     "attention": "On ne change qu'une chose par intervention. Deux changements ensemble, et tu ne sauras pas lequel a cassé."
+    },
+    {
+     "retenir": [
+      "Fiche, annonce, snapshot, heure de décision, compte rendu.",
+      "Revenir en arrière à temps n'est pas un échec."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Plan d'urgence informatique",
+   "blocs": [
+    {
+     "p": "Il est 7 h, plus rien ne marche, le téléphone sonne sans arrêt. Dans cet état, personne ne réfléchit bien. Le plan d'urgence pense à ta place."
+    },
+    {
+     "h": "Il tient sur une page"
+    },
+    {
+     "etapes": [
+      "Qui appeler, dans l'ordre, avec les numéros.",
+      "Les cinq premiers gestes, selon la situation.",
+      "L'ordre de redémarrage.",
+      "Où sont les accès de secours et les sauvegardes.",
+      "Qui parle aux utilisateurs, et toutes les combien de temps."
+     ]
+    },
+    {
+     "h": "Trois fiches réflexes"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Rançongiciel",
+       "Panne d'Internet",
+       "Contrôleur de domaine en panne"
+      ],
+      "lignes": [
+       [
+        "1. Débrancher le réseau, pas le courant",
+        "1. Un site ou tous ?",
+        "1. Le second DC répond-il ?"
+       ],
+       [
+        "2. Couper l'accès aux sauvegardes",
+        "2. Voyants de la box",
+        "2. Alimentation, console de la VM"
+       ],
+       [
+        "3. Prévenir le responsable",
+        "3. Appeler le fournisseur, noter le numéro",
+        "3. DNS des postes vers le second DC"
+       ],
+       [
+        "4. Ne rien effacer, noter l'heure",
+        "4. Basculer sur la 4G de secours",
+        "4. Restaurer selon le PRA"
+       ],
+       [
+        "5. Aide : cybermalveillance.gouv.fr",
+        "5. Annoncer",
+        "5. Annoncer"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Communiquer pendant la crise"
+    },
+    {
+     "p": "Messagerie en panne ? Prévois un autre canal : liste de numéros, groupe de SMS, affiche à l'entrée. Dis ce que tu sais, ce que tu ne sais pas, et l'heure du prochain message. Le silence inquiète plus que la mauvaise nouvelle."
+    },
+    {
+     "h": "S'entraîner"
+    },
+    {
+     "p": "Une fois par an, sans prévenir l'équipe à la minute près : « Le serveur de fichiers est mort. On fait quoi ? » Même assis autour d'une table, l'exercice révèle les trous."
+    },
+    {
+     "attention": "Un plan imprimé a une date. Vérifie les numéros tous les six mois : l'ancien prestataire ne répondra pas."
+    },
+    {
+     "retenir": [
+      "Une page, imprimée, datée, dans trois endroits.",
+      "Isoler, prévenir, noter, communiquer."
+     ]
+    }
+   ]
+  }
+ ]
+}

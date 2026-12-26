@@ -1,0 +1,275 @@
+{
+ "module": "m04",
+ "sections": [
+  {
+   "titre": "Le rôle d'un annuaire",
+   "blocs": [
+    {
+     "p": "Imagine une école où chaque salle aurait sa propre liste d'élèves. Un nouvel élève devrait s'inscrire vingt fois. Un annuaire est la liste unique, consultée par toutes les salles."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Sans annuaire",
+       "Avec Active Directory"
+      ],
+      "lignes": [
+       [
+        "Un compte par PC",
+        "Un seul compte pour tout"
+       ],
+       [
+        "Un mot de passe par application",
+        "Une connexion ouvre tout"
+       ],
+       [
+        "Départ : vingt comptes à fermer",
+        "Un seul compte à désactiver"
+       ],
+       [
+        "Réglages poste par poste",
+        "Des GPO pour tous"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Deux langues à connaître"
+    },
+    {
+     "p": "LDAP sert à poser des questions à l'annuaire : « donne-moi l'adresse mail de Karim ». GLPI, le Wi-Fi ou une imprimante s'en servent. Kerberos sert à prouver son identité, avec des tickets, sans faire voyager le mot de passe."
+    },
+    {
+     "h": "Le DNS, l'ami indispensable"
+    },
+    {
+     "p": "Un poste ne connaît pas l'adresse du contrôleur de domaine. Il la demande au DNS. Donc : DNS du poste = contrôleur de domaine. Retiens cette phrase, elle résout la moitié des pannes de domaine."
+    },
+    {
+     "code": {
+      "titre": "Vérifier sur le poste de ton labo",
+      "code": "whoami\necho %LOGONSERVER%\nnslookup ad-lab.test\nnltest /dsgetdc:ad-lab.test"
+     }
+    },
+    {
+     "p": "Dans PowerShell, écris $env:LOGONSERVER à la place de %LOGONSERVER%."
+    },
+    {
+     "p": "Pour installer le domaine pas à pas, avec chaque message expliqué, ouvre le cours « Installer un contrôleur de domaine »."
+    },
+    {
+     "retenir": [
+      "Un annuaire : un compte, une porte, pour tout.",
+      "LDAP interroge, Kerberos authentifie, DNS fait trouver."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Utilisateurs/groupes dans AD",
+   "blocs": [
+    {
+     "p": "Trois objets suffisent pour commencer : l'OU range, l'utilisateur se connecte, le groupe donne les droits."
+    },
+    {
+     "code": {
+      "titre": "Créer les trois, dans l'ordre (sur SRV-DC01)",
+      "code": "New-ADOrganizationalUnit Compta -Path \"DC=ad-lab,DC=test\"\nNew-ADGroup GG_Compta -GroupScope Global -Path \"OU=Compta,DC=ad-lab,DC=test\"\nNew-ADUser -Name \"Awa Diallo\" -SamAccountName adiallo -UserPrincipalName adiallo@ad-lab.test `\n  -Path \"OU=Compta,DC=ad-lab,DC=test\" -AccountPassword (Read-Host \"Mot de passe\" -AsSecureString) `\n  -ChangePasswordAtLogon $true -Enabled $true\nAdd-ADGroupMember GG_Compta -Members adiallo\nGet-ADPrincipalGroupMembership adiallo | Select-Object Name"
+     }
+    },
+    {
+     "p": "Le caractère ` à la fin d'une ligne veut dire « la commande continue en dessous »."
+    },
+    {
+     "h": "AGDLP, expliqué avec une histoire"
+    },
+    {
+     "p": "Awa est comptable : elle entre dans GG_Compta. Le dossier Compta accepte les membres de DL_Compta_RW. On met GG_Compta dans DL_Compta_RW. Demain, Awa part et Lea arrive : on change une seule ligne dans GG_Compta, et on ne touche jamais au dossier."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Erreur",
+       "Ce qu'on voit"
+      ],
+      "lignes": [
+       [
+        "Mot de passe trop simple",
+        "Le compte est créé, mais désactivé"
+       ],
+       [
+        "Mauvais chemin d'OU",
+        "« Objet introuvable »"
+       ],
+       [
+        "Droit donné à la personne",
+        "Dans deux ans, personne ne sait pourquoi elle a accès"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Le chemin se lit de droite à gauche. « OU=Compta,DC=ad-lab,DC=test » : dans le domaine ad-lab.test, l'OU Compta."
+    },
+    {
+     "retenir": [
+      "L'OU range, le groupe ouvre.",
+      "Compte → GG → DL → droit."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "GPO",
+   "blocs": [
+    {
+     "p": "Tu veux que tous les comptables aient le lecteur Z:. Tu pourrais passer sur 30 postes. Ou créer une GPO en deux minutes."
+    },
+    {
+     "h": "Pas à pas"
+    },
+    {
+     "etapes": [
+      "Sur SRV-DC01, ouvre gpmc.msc.",
+      "Clic droit sur l'OU Compta > Créer un objet GPO dans ce domaine, et le lier ici. Nom : U_Lecteur_Compta.",
+      "Clic droit sur la GPO > Modifier.",
+      "Configuration utilisateur > Préférences > Paramètres Windows > Mappages de lecteurs > Nouveau > Lecteur mappé.",
+      "Action « Mettre à jour », emplacement \\\\SRV-DC01\\Compta, lettre Z.",
+      "Sur le poste, ouvre la session d'Awa, puis lance gpupdate /force."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Vérifier",
+      "code": "gpupdate /force\ngpresult /r"
+     }
+    },
+    {
+     "h": "Pourquoi ça ne marche pas ? Les trois causes"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Cause",
+       "Contrôle"
+      ],
+      "lignes": [
+       [
+        "L'utilisateur n'est pas dans l'OU",
+        "Regarde où est son compte"
+       ],
+       [
+        "Réglage dans la mauvaise moitié",
+        "Lecteur = utilisateur ; pare-feu = ordinateur"
+       ],
+       [
+        "Le partage n'existe pas ou refuse",
+        "Ouvre \\\\SRV-DC01\\Compta à la main"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "L'ordre LSDOU"
+    },
+    {
+     "p": "Local, Site, Domaine, OU. La dernière lue gagne. Une règle sur l'OU l'emporte donc sur une règle du domaine."
+    },
+    {
+     "attention": "Ne modifie pas la « Default Domain Policy » pour tout et n'importe quoi. Garde-la pour les mots de passe et le verrouillage. Une GPO par besoin, avec un nom clair."
+    },
+    {
+     "retenir": [
+      "On lie la GPO là où sont les objets visés.",
+      "gpresult /r est ton premier réflexe."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Logs et audits",
+   "blocs": [
+    {
+     "p": "Un matin, un dossier a disparu. Qui l'a supprimé ? Sans journaux, personne ne le saura jamais. L'audit consiste à demander à Windows de noter ce qui compte."
+    },
+    {
+     "h": "Activer l'audit"
+    },
+    {
+     "code": {
+      "titre": "Voir ce qui est noté aujourd'hui",
+      "code": "auditpol /get /category:*"
+     }
+    },
+    {
+     "p": "On le règle ensuite par GPO, liée aux contrôleurs de domaine et aux postes : Configuration ordinateur > Paramètres Windows > Paramètres de sécurité > Configuration avancée de la stratégie d'audit."
+    },
+    {
+     "h": "Les numéros à connaître"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Numéro",
+       "Sens",
+       "Où le lire"
+      ],
+      "lignes": [
+       [
+        "4624",
+        "Session ouverte",
+        "La machine où l'on se connecte"
+       ],
+       [
+        "4625",
+        "Échec d'ouverture de session",
+        "La machine où l'on se connecte"
+       ],
+       [
+        "4771",
+        "Mauvais mot de passe (Kerberos)",
+        "Le contrôleur de domaine"
+       ],
+       [
+        "4740",
+        "Compte verrouillé",
+        "Le contrôleur de domaine"
+       ],
+       [
+        "4720",
+        "Compte créé",
+        "Le contrôleur de domaine"
+       ],
+       [
+        "4728",
+        "Ajout à un groupe global",
+        "Le contrôleur de domaine"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Piège très courant : si Karim se trompe de mot de passe sur son poste, le 4625 est écrit sur son poste, pas sur le serveur. Le contrôleur de domaine, lui, écrit un 4771."
+    },
+    {
+     "code": {
+      "titre": "Chercher au bon endroit",
+      "code": "# Sur le poste\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 5\n# Sur SRV-DC01\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4771} -MaxEvents 5 | Format-List TimeCreated, Message"
+     }
+    },
+    {
+     "h": "Garder assez longtemps"
+    },
+    {
+     "p": "Le journal Sécurité a une taille limitée : quand il est plein, il efface le plus ancien. Augmente sa taille par GPO et envoie une copie vers un serveur central."
+    },
+    {
+     "retenir": [
+      "4624 réussi, 4625 échec, 4740 verrouillé, 4771 échec vu par le DC.",
+      "On cherche l'échec sur la bonne machine."
+     ]
+    }
+   ]
+  }
+ ]
+}

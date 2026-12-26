@@ -1,0 +1,259 @@
+{
+ "module": "cp3-02",
+ "sections": [
+  {
+   "titre": "Utilisateurs et groupes",
+   "blocs": [
+    {
+     "p": "Sur un serveur partagé, on ne donne pas des droits à Awa, Karim et Lea un par un. On crée un groupe, et on y met les personnes."
+    },
+    {
+     "code": {
+      "titre": "Un groupe et deux membres",
+      "code": "sudo groupadd compta\nsudo adduser awa\nsudo adduser karim\nsudo usermod -aG compta awa\nsudo usermod -aG compta karim\ngetent group compta\nid awa"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Fichier",
+       "Ce qu'il contient"
+      ],
+      "lignes": [
+       [
+        "/etc/passwd",
+        "Les comptes (lisible par tous, sans mot de passe)"
+       ],
+       [
+        "/etc/shadow",
+        "Les mots de passe transformés (root seulement)"
+       ],
+       [
+        "/etc/group",
+        "Les groupes et leurs membres"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Gérer la vie d'un compte"
+    },
+    {
+     "code": {
+      "titre": "Bloquer, débloquer, forcer un changement",
+      "code": "sudo usermod -L karim\nsudo usermod -U karim\nsudo chage -d 0 karim\nsudo deluser karim compta"
+     }
+    },
+    {
+     "p": "chage -d 0 oblige à changer le mot de passe à la prochaine connexion. -L bloque le mot de passe, mais pas une clé SSH déjà installée : pour un départ, retire aussi la clé."
+    },
+    {
+     "attention": "L'ajout à un groupe ne compte qu'à la prochaine connexion. « Permission denied » juste après l'ajout est donc normal."
+    },
+    {
+     "retenir": [
+      "adduser pour une personne, groupadd pour une équipe.",
+      "usermod -aG : le a est vital."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Lire les droits",
+   "blocs": [
+    {
+     "p": "ls -l affiche les droits. Avec un peu d'entraînement, tu les lis comme un mot."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Droits",
+       "Chiffre",
+       "En français"
+      ],
+      "lignes": [
+       [
+        "rw-r--r--",
+        "644",
+        "Je modifie, tout le monde lit"
+       ],
+       [
+        "rw-r-----",
+        "640",
+        "Je modifie, mon groupe lit, les autres rien"
+       ],
+       [
+        "rwxr-x---",
+        "750",
+        "Je fais tout, mon groupe entre et exécute"
+       ],
+       [
+        "rwx------",
+        "700",
+        "Privé"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Exerce-toi"
+    },
+    {
+     "code": {
+      "titre": "Dans ton dossier personnel",
+      "code": "mkdir droits && cd droits\necho \"bonjour\" > note.txt\nls -l note.txt\nchmod 600 note.txt\nls -l note.txt\nstat -c '%a %U %G' note.txt"
+     }
+    },
+    {
+     "p": "stat affiche directement le chiffre, le propriétaire et le groupe."
+    },
+    {
+     "h": "La question à se poser"
+    },
+    {
+     "p": "Pour chaque fichier : qui doit le modifier ? qui doit le lire ? et surtout, qui ne doit rien voir ? Un fichier qui contient un mot de passe est en 600, sans exception."
+    },
+    {
+     "h": "Quand trois publics ne suffisent pas"
+    },
+    {
+     "p": "Les ACL ajoutent une personne précise sans toucher au reste : sudo apt install acl, puis setfacl -m u:lea:r note.txt. Un + apparaît alors à la fin des droits dans ls -l. getfacl note.txt montre le détail."
+    },
+    {
+     "attention": "chmod -R 777 sur un dossier « pour que ça marche » est la faute la plus fréquente. Elle ouvre tout, et elle est difficile à défaire."
+    },
+    {
+     "retenir": [
+      "Lire = 4, écrire = 2, exécuter = 1.",
+      "Un secret : 600. Un dossier d'équipe : 2770."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Dossier partagé d'équipe",
+   "blocs": [
+    {
+     "p": "Awa crée un fichier dans le dossier commun. Par défaut, il appartient au groupe « awa », pas au groupe « compta » : Karim ne peut pas l'ouvrir. Le bit SGID corrige cela."
+    },
+    {
+     "code": {
+      "titre": "Le dossier commun",
+      "code": "sudo mkdir -p /srv/compta\nsudo chown root:compta /srv/compta\nsudo chmod 2770 /srv/compta\nls -ld /srv/compta"
+     }
+    },
+    {
+     "h": "Lire 2770"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Chiffre",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "2",
+        "SGID : les nouveaux fichiers prennent le groupe du dossier"
+       ],
+       [
+        "7",
+        "Le propriétaire fait tout"
+       ],
+       [
+        "7",
+        "Le groupe fait tout"
+       ],
+       [
+        "0",
+        "Les autres n'entrent même pas"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Dans ls -ld, tu vois rwxrws--- : le s à la place du x est le signe du SGID."
+    },
+    {
+     "h": "Et l'écriture ?"
+    },
+    {
+     "p": "Le nouveau fichier est bien au groupe compta, mais souvent en lecture seule pour lui (644). Pour que les collègues puissent aussi écrire, pose un réglage par défaut sur le dossier."
+    },
+    {
+     "code": {
+      "titre": "Écriture automatique pour le groupe",
+      "code": "sudo apt install acl\nsudo setfacl -d -m g:compta:rwX /srv/compta\ngetfacl /srv/compta"
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Le classeur du service",
+      "texte": "Quand tu ranges une feuille dans le classeur du service, elle appartient au service, plus à toi. Le SGID fait cela automatiquement."
+     }
+    },
+    {
+     "retenir": [
+      "2770 : un dossier d'équipe fermé aux autres.",
+      "SGID pour le groupe, ACL par défaut pour l'écriture."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Vérifier",
+   "blocs": [
+    {
+     "p": "Un droit n'est vrai que s'il a été testé avec deux personnes : une qui doit entrer, une qui doit être refusée."
+    },
+    {
+     "code": {
+      "titre": "Se mettre à la place de quelqu'un",
+      "code": "sudo -u awa touch /srv/compta/essai-awa.txt\nls -l /srv/compta\nsudo -u karim sh -c 'echo \"vu par karim\" >> /srv/compta/essai-awa.txt'\nsudo adduser lea\nsudo -u lea ls /srv/compta"
+     }
+    },
+    {
+     "p": "Les trois premières commandes doivent réussir. La dernière doit répondre « Permission denied » : c'est la réponse attendue, et la preuve que le dossier est bien fermé."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Problème",
+       "Vérification"
+      ],
+      "lignes": [
+       [
+        "Un membre est refusé",
+        "id awa : le groupe apparaît-il ? Session rouverte ?"
+       ],
+       [
+        "Le fichier est au mauvais groupe",
+        "ls -ld : vois-tu le s ?"
+       ],
+       [
+        "Un étranger entre",
+        "Le dernier chiffre est-il bien 0 ?"
+       ],
+       [
+        "Le dossier semble bon, mais « refusé »",
+        "namei -l /srv/compta : un dossier parent bloque"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "namei -l affiche les droits de chaque dossier du chemin. Il suffit qu'un seul parent soit fermé pour tout bloquer."
+    },
+    {
+     "attention": "Nettoie après le test : supprime le compte lea avec sudo deluser --remove-home lea et les fichiers d'essai."
+    },
+    {
+     "retenir": [
+      "sudo -u nom : tester sans changer de session.",
+      "Le refus fait partie du test."
+     ]
+    }
+   ]
+  }
+ ]
+}

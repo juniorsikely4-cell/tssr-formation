@@ -1,0 +1,286 @@
+{
+ "module": "m17",
+ "sections": [
+  {
+   "titre": "Introduction à l'automatisation système",
+   "blocs": [
+    {
+     "p": "Tu as déjà des scripts. L'étape suivante est de décrire l'état voulu de vingt serveurs dans un seul fichier. C'est ce que fait Ansible, avec SSH, sans rien installer sur les cibles."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "Contrôleur",
+        "La machine qui lance Ansible (SRV-LNX01)"
+       ],
+       [
+        "Inventaire",
+        "La liste des serveurs, par groupe"
+       ],
+       [
+        "Module",
+        "Une action : installer, copier, démarrer"
+       ],
+       [
+        "Playbook",
+        "La liste ordonnée des tâches, en YAML"
+       ],
+       [
+        "Idempotence",
+        "Relancer ne change rien si tout est déjà bon"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Préparer (sur SRV-LNX01)",
+      "code": "sudo apt install ansible\nsudo mkdir -p /opt/ansible && sudo chown $USER /opt/ansible\nssh-keygen -t ed25519\nssh-copy-id tech@192.168.10.36\ncd /opt/ansible"
+     }
+    },
+    {
+     "code": {
+      "titre": "inventaire.ini",
+      "code": "[linux]\nsrv-lnx01 ansible_connection=local\nsrv-lnx02 ansible_host=192.168.10.36 ansible_user=tech"
+     }
+    },
+    {
+     "code": {
+      "titre": "base.yml",
+      "code": "- name: Socle commun des serveurs Linux\n  hosts: linux\n  become: true\n  tasks:\n    - name: Installer les outils\n      ansible.builtin.apt:\n        name:\n          - chrony\n          - htop\n          - ufw\n        state: present\n        update_cache: true\n\n    - name: Démarrer la synchronisation de l'heure\n      ansible.builtin.service:\n        name: chrony\n        state: started\n        enabled: true"
+     }
+    },
+    {
+     "code": {
+      "titre": "Tester, simuler, appliquer, recommencer",
+      "code": "ansible -i inventaire.ini linux -m ping\nansible-playbook -i inventaire.ini base.yml --syntax-check\nansible-playbook -i inventaire.ini base.yml --check -K\nansible-playbook -i inventaire.ini base.yml -K\nansible-playbook -i inventaire.ini base.yml -K"
+     }
+    },
+    {
+     "p": "-K demande le mot de passe sudo. La dernière exécution doit afficher changed=0 partout."
+    },
+    {
+     "attention": "Si SRV-LNX02 est un clone de SRV-LNX01, change son nom (hostnamectl set-hostname srv-lnx02) et son adresse avant tout. Sinon, tu configures deux fois la même machine."
+    },
+    {
+     "retenir": [
+      "On décrit l'état voulu, pas les commandes.",
+      "changed=0 à la deuxième fois : la preuve que tout est conforme."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Supervision des services critiques",
+   "blocs": [
+    {
+     "p": "Un service peut « tourner » et ne plus rendre service : Apache est actif, mais la page affiche une erreur. On surveille donc à plusieurs hauteurs."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Hauteur",
+       "Question",
+       "Test"
+      ],
+      "lignes": [
+       [
+        "Machine",
+        "Répond-elle ?",
+        "ping"
+       ],
+       [
+        "Service",
+        "Est-il lancé ?",
+        "systemctl is-active apache2"
+       ],
+       [
+        "Port",
+        "Écoute-t-il ?",
+        "nc -zv srv 80"
+       ],
+       [
+        "Fonction",
+        "Rend-il la bonne page ?",
+        "curl -fsS http://srv/ | grep \"mot attendu\""
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Seule la dernière ligne prouve que l'utilisateur est servi."
+    },
+    {
+     "h": "Dans Zabbix"
+    },
+    {
+     "etapes": [
+      "Collecte de données > Hôtes : ajoute le serveur avec le modèle « Linux by Zabbix agent ».",
+      "Hôte > Web : crée un scénario web qui ouvre la page et cherche un mot.",
+      "Vérifie le déclencheur : il doit s'allumer quand tu arrêtes Apache.",
+      "Alertes > Actions : qui est prévenu, comment, et après combien de temps."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Provoquer la panne",
+      "code": "sudo systemctl stop apache2"
+     }
+    },
+    {
+     "h": "Le redémarrage automatique, le plus simple d'abord"
+    },
+    {
+     "p": "systemd sait relancer un service qui plante, sans aucun outil de plus."
+    },
+    {
+     "code": {
+      "titre": "Pour Apache",
+      "code": "sudo systemctl edit apache2"
+     }
+    },
+    {
+     "code": {
+      "titre": "Les lignes à ajouter dans l'éditeur",
+      "code": "[Service]\nRestart=on-failure\nRestartSec=5"
+     }
+    },
+    {
+     "p": "Il ne relance que si le service tombe, pas si tu l'arrêtes toi-même."
+    },
+    {
+     "attention": "Un service relancé vingt fois par jour n'est pas réparé : il est en panne vingt fois par jour. La relance doit toujours laisser une trace et prévenir."
+    },
+    {
+     "retenir": [
+      "On teste la fonction, pas seulement le processus.",
+      "Relancer aide, comprendre répare."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Automatisation de la configuration réseau",
+   "blocs": [
+    {
+     "p": "Trente serveurs doivent utiliser le même serveur de temps. Demain, il change. Avec des variables, tu modifies une ligne, pas trente fichiers."
+    },
+    {
+     "code": {
+      "titre": "L'organisation du dossier",
+      "code": "/opt/ansible/\n├── inventaire.ini\n├── group_vars/\n│   └── linux.yml\n├── templates/\n│   └── banniere.j2\n└── reseau.yml"
+     }
+    },
+    {
+     "code": {
+      "titre": "group_vars/linux.yml : les données",
+      "code": "serveur_ntp: 192.168.10.10\nproprietaire: \"Service informatique AD-LAB\""
+     }
+    },
+    {
+     "code": {
+      "titre": "templates/banniere.j2 : le modèle",
+      "code": "Acces reserve - {{ proprietaire }}\nServeur : {{ inventory_hostname }}"
+     }
+    },
+    {
+     "code": {
+      "titre": "reseau.yml : les actions",
+      "code": "- name: Réglages réseau communs\n  hosts: linux\n  become: true\n  tasks:\n    - name: Serveur de temps\n      ansible.builtin.copy:\n        dest: /etc/chrony/conf.d/labo.conf\n        content: \"server {{ serveur_ntp }} iburst\\n\"\n        mode: \"0644\"\n      notify: Redémarrer chrony\n\n    - name: Bannière SSH\n      ansible.builtin.template:\n        src: banniere.j2\n        dest: /etc/issue.net\n        mode: \"0644\"\n\n    - name: Activer la bannière\n      ansible.builtin.copy:\n        dest: /etc/ssh/sshd_config.d/banniere.conf\n        content: \"Banner /etc/issue.net\\n\"\n        mode: \"0644\"\n      notify: Recharger ssh\n\n  handlers:\n    - name: Redémarrer chrony\n      ansible.builtin.service:\n        name: chrony\n        state: restarted\n\n    - name: Recharger ssh\n      ansible.builtin.service:\n        name: ssh\n        state: reloaded"
+     }
+    },
+    {
+     "p": "Un handler ne s'exécute que si quelque chose a changé : pas de redémarrage inutile."
+    },
+    {
+     "code": {
+      "titre": "Voir les différences avant d'agir",
+      "code": "ansible-playbook -i inventaire.ini reseau.yml --check --diff -K"
+     }
+    },
+    {
+     "h": "Et les switchs ?"
+    },
+    {
+     "p": "Des modules existent pour Cisco, Aruba et d'autres. Le principe est identique : une configuration écrite, relue, poussée partout."
+    },
+    {
+     "attention": "Une erreur part sur trente serveurs en dix secondes. Teste d'abord sur un seul : --limit srv-lnx02."
+    },
+    {
+     "retenir": [
+      "Variables = données, playbook = logique, modèle = texte.",
+      "--check --diff, puis --limit, puis tout le monde."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Automatisation de la sauvegarde réseau",
+   "blocs": [
+    {
+     "p": "Un switch tombe en panne. Le neuf arrive en une heure. Sans sauvegarde de la configuration, il faut une journée pour retrouver les VLAN. Avec elle, dix minutes."
+    },
+    {
+     "code": {
+      "titre": "/opt/scripts/sauve-pfsense.sh",
+      "code": "#!/bin/bash\nset -euo pipefail\nDEST=/sauvegardes/reseau\nmkdir -p \"$DEST\"\nFICHIER=\"$DEST/pfsense-$(date +%F).xml\"\nscp -q -o BatchMode=yes admin@192.168.10.1:/conf/config.xml \"$FICHIER\"\ngrep -q \"</pfsense>\" \"$FICHIER\" || { logger -t sauve-reseau \"ECHEC pfSense : fichier incomplet\"; exit 1; }\nchmod 600 \"$FICHIER\"\nfind \"$DEST\" -name 'pfsense-*.xml' -mtime +30 -delete\nlogger -t sauve-reseau \"OK pfSense\""
+     }
+    },
+    {
+     "p": "Avant de le lancer : dans pfSense, active SSH par clé (System > Advanced > Secure Shell), colle ta clé publique dans le compte admin (System > User Manager), et limite le port 22 à cette machine."
+    },
+    {
+     "p": "Pourquoi vérifier « </pfsense> » : c'est la dernière ligne du fichier. Si elle manque, la copie est coupée."
+    },
+    {
+     "h": "Comparer deux jours"
+    },
+    {
+     "code": {
+      "titre": "Qu'est-ce qui a changé ?",
+      "code": "diff /sauvegardes/reseau/pfsense-2027-01-14.xml /sauvegardes/reseau/pfsense-2027-01-15.xml"
+     }
+    },
+    {
+     "p": "Remplace par tes dates. C'est la meilleure façon de répondre à « qui a touché au pare-feu ? »."
+    },
+    {
+     "h": "Avec Git, encore mieux"
+    },
+    {
+     "code": {
+      "titre": "L'historique complet, gratuit",
+      "code": "cd /sauvegardes/reseau\ngit init\ncp \"$(ls -t pfsense-*.xml | head -1)\" courant.xml\ngit add courant.xml && git commit -m \"Configuration du jour\"\ngit log --oneline"
+     }
+    },
+    {
+     "h": "Sur un switch Cisco"
+    },
+    {
+     "code": {
+      "titre": "Une copie automatique à chaque enregistrement",
+      "code": "archive\n path tftp://192.168.10.30/$h-$t\n write-memory"
+     }
+    },
+    {
+     "p": "$h est le nom du switch, $t la date."
+    },
+    {
+     "attention": "Ces fichiers contiennent des mots de passe et le plan complet du réseau. Droits 600, dossier réservé, jamais dans un dépôt public."
+    },
+    {
+     "retenir": [
+      "Copie datée, vérifiée, comparable.",
+      "diff montre le changement en une seconde."
+     ]
+    }
+   ]
+  }
+ ]
+}

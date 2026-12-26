@@ -1,0 +1,188 @@
+{
+ "module": "glpi-01",
+ "sections": [
+  {
+   "titre": "Installation",
+   "blocs": [
+    {
+     "p": "GLPI est un site web que l'entreprise héberge pour gérer son parc et ses tickets. Il est libre et très utilisé en France. Pour qu'il fonctionne, il lui faut quatre briques, posées sur un serveur."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Brique",
+       "Son rôle"
+      ],
+      "lignes": [
+       [
+        "Linux (Debian)",
+        "Le système qui fait tourner le tout"
+       ],
+       [
+        "Apache",
+        "Le serveur web : il envoie les pages au navigateur"
+       ],
+       [
+        "PHP",
+        "Le langage dans lequel GLPI est écrit"
+       ],
+       [
+        "MariaDB",
+        "La base de données : elle garde les tickets et l'inventaire"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le déroulé de l'installation"
+    },
+    {
+     "etapes": [
+      "Installer Apache, MariaDB, PHP et ses extensions.",
+      "Créer une base vide « glpi » et un compte qui n'a accès qu'à cette base.",
+      "Télécharger GLPI, le décompresser et donner les fichiers à l'utilisateur du serveur web (www-data).",
+      "Ouvrir la page dans un navigateur et suivre l'assistant.",
+      "Sécuriser : supprimer le fichier install/install.php et changer le mot de passe des quatre comptes fournis (glpi, tech, normal, post-only)."
+     ]
+    },
+    {
+     "p": "Toutes les commandes sont dans le cours « Serveur web LAMP et installation de GLPI »."
+    },
+    {
+     "attention": "Les quatre comptes fournis ont un mot de passe connu de tous : le même que leur nom. Un GLPI laissé ainsi est ouvert à n'importe qui sur le réseau."
+    },
+    {
+     "retenir": [
+      "GLPI = Linux + Apache + PHP + MariaDB.",
+      "Un compte de base de données dédié, jamais le compte root.",
+      "Après l'installation : supprimer install.php et changer les quatre mots de passe."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Inventaire",
+   "blocs": [
+    {
+     "p": "Sans inventaire, on ne sait pas ce qu'on possède : ni quels postes sont trop vieux, ni quels logiciels sont installés. Le remplir à la main est impossible à tenir à jour. L'agent GLPI, un petit programme installé sur chaque poste, le fait tout seul."
+    },
+    {
+     "etapes": [
+      "L'agent lit le matériel, le système, les logiciels et le réseau du poste.",
+      "Il envoie le tout au serveur GLPI, à intervalle régulier.",
+      "GLPI crée la fiche du poste, ou met à jour celle qui existe déjà."
+     ]
+    },
+    {
+     "p": "Il faut d'abord activer l'inventaire dans GLPI : Administration > Inventaire. Sinon, le serveur refuse les envois."
+    },
+    {
+     "code": {
+      "titre": "Forcer un envoi depuis un poste Windows",
+      "code": "\"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force"
+     }
+    },
+    {
+     "h": "Ce qu'une fiche permet de faire"
+    },
+    {
+     "liste": [
+      "Voir l'âge du poste et la fin de sa garantie avant de décider d'une réparation.",
+      "Retrouver tous les tickets du même poste : trois pannes en deux mois, c'est un signal.",
+      "Savoir en une minute quels postes ont un logiciel qui vient d'être déclaré dangereux.",
+      "Relier un poste à son utilisateur, à son bureau, à un contrat et à une licence."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le carnet de santé",
+      "texte": "Chaque enfant a un carnet de santé : âge, vaccins, maladies. Le médecin le lit avant de soigner. La fiche GLPI joue ce rôle pour un ordinateur."
+     }
+    },
+    {
+     "retenir": [
+      "L'agent collecte et envoie ; GLPI crée ou met à jour la fiche.",
+      "L'inventaire doit être activé dans GLPI avant d'installer les agents.",
+      "On consulte la fiche du poste avant d'intervenir."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Assistance",
+   "blocs": [
+    {
+     "p": "Un ticket est la mémoire d'une demande. Il a une vie, avec des étapes que GLPI affiche par un statut."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Statut",
+       "Ce qui se passe",
+       "Qui agit"
+      ],
+      "lignes": [
+       [
+        "Nouveau",
+        "La demande vient d'arriver",
+        "Le centre de services la lit"
+       ],
+       [
+        "En cours (attribué)",
+        "Un technicien s'en occupe",
+        "Le technicien"
+       ],
+       [
+        "En attente",
+        "Il manque une réponse ou une pièce",
+        "L'utilisateur ou le fournisseur"
+       ],
+       [
+        "Résolu",
+        "Une solution est proposée",
+        "L'utilisateur la valide"
+       ],
+       [
+        "Clos",
+        "C'est terminé",
+        "Personne : le ticket reste consultable"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Suivi, tâche, solution"
+    },
+    {
+     "liste": [
+      "Un suivi est un message : une question à l'utilisateur, une information.",
+      "Une tâche est un travail fait ou à faire, avec sa durée.",
+      "Une solution est la réponse finale. Elle fait passer le ticket à « Résolu »."
+     ]
+    },
+    {
+     "h": "Priorité et délais"
+    },
+    {
+     "p": "Le demandeur indique l'urgence, le technicien juge l'impact, et GLPI calcule la priorité. Un SLA fixe ensuite un délai : par exemple, prise en charge en 1 heure pour une priorité haute. Quand le ticket est « En attente », le compteur s'arrête, à condition d'écrire pourquoi."
+    },
+    {
+     "h": "Les profils"
+    },
+    {
+     "p": "Le profil décide de ce que chacun voit. Self-Service crée et suit ses propres tickets. Technicien traite ceux des autres. Super-Admin règle GLPI. On donne le profil le plus bas qui permet de travailler."
+    },
+    {
+     "attention": "Un ticket fermé sans l'accord de l'utilisateur est souvent rouvert. On vérifie avec lui avant de poser la solution."
+    },
+    {
+     "retenir": [
+      "Nouveau, en cours, en attente, résolu, clos.",
+      "Suivi = message, tâche = travail, solution = fin.",
+      "Priorité = urgence + impact ; le SLA fixe le délai."
+     ]
+    }
+   ]
+  }
+ ]
+}

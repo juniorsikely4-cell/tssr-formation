@@ -1,0 +1,409 @@
+{
+ "module": "m19",
+ "sections": [
+  {
+   "titre": "Analyse d'une infrastructure à sécuriser",
+   "blocs": [
+    {
+     "p": "Auditer, c'est regarder ce qui existe vraiment, pas ce que la documentation raconte. On avance domaine par domaine, on ne modifie rien, et on garde une preuve de chaque constat."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Domaine",
+       "Question",
+       "Commande de preuve"
+      ],
+      "lignes": [
+       [
+        "Machines",
+        "Qu'y a-t-il sur le réseau ?",
+        "nmap -sn 192.168.10.0/24"
+       ],
+       [
+        "Comptes puissants",
+        "Qui est administrateur ?",
+        "Get-ADGroupMember \"Admins du domaine\" -Recursive"
+       ],
+       [
+        "Comptes oubliés",
+        "Qui ne se connecte plus ?",
+        "Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly"
+       ],
+       [
+        "Partages",
+        "Qui peut lire quoi ?",
+        "Get-SmbShare, puis Get-SmbShareAccess"
+       ],
+       [
+        "Ports",
+        "Qu'est-ce qui est ouvert ?",
+        "nmap -sV"
+       ],
+       [
+        "Mises à jour",
+        "Depuis quand ?",
+        "Get-HotFix, apt list --upgradable"
+       ],
+       [
+        "Sauvegardes",
+        "Date du dernier test ?",
+        "Le registre des tests"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Écrire un constat"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Partie",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Constat",
+        "Le compte admin2 est administrateur du domaine sans justification"
+       ],
+       [
+        "Preuve",
+        "Sortie de Get-ADGroupMember, datée"
+       ],
+       [
+        "Risque",
+        "Prise de contrôle complète si le mot de passe fuit"
+       ],
+       [
+        "Gravité",
+        "Critique"
+       ],
+       [
+        "Recommandation",
+        "Retirer du groupe, désactiver, vérifier après 15 jours"
+       ],
+       [
+        "Effort",
+        "10 minutes"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Dans quel ordre corriger ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Effort faible",
+       "Effort fort"
+      ],
+      "lignes": [
+       [
+        "Grave",
+        "Tout de suite",
+        "À planifier avec un budget"
+       ],
+       [
+        "Peu grave",
+        "Quand on passe par là",
+        "Plus tard, ou jamais"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Un audit se fait avec un accord écrit, qui dit quelles machines et quelles dates. Et on ne « corrige pas en passant » : on fausserait la preuve et on risquerait une panne."
+    },
+    {
+     "retenir": [
+      "Constat, preuve, risque, recommandation.",
+      "Grave et facile d'abord."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Préparation d'un plan de sauvegarde",
+   "blocs": [
+    {
+     "p": "Dans un projet, le plan de sauvegarde n'est pas un script : c'est un tableau que le client signe. Il dit ce qui est protégé, et ce qui ne l'est pas."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Service",
+       "Données",
+       "Fréquence",
+       "Garde",
+       "Où",
+       "RPO / RTO",
+       "Dernier test"
+      ],
+      "lignes": [
+       [
+        "Annuaire",
+        "État du système de SRV-DC01",
+        "Chaque nuit",
+        "14 jours",
+        "Disque E: et copie externe",
+        "24 h / 2 h",
+        "À faire"
+       ],
+       [
+        "GLPI",
+        "Base et fichiers",
+        "Chaque nuit",
+        "14 jours",
+        "/sauvegardes et copie externe",
+        "24 h / 4 h",
+        "À faire"
+       ],
+       [
+        "Pare-feu",
+        "config.xml",
+        "Chaque nuit",
+        "30 jours",
+        "/sauvegardes/reseau",
+        "24 h / 1 h",
+        "À faire"
+       ],
+       [
+        "Postes",
+        "Rien",
+        "—",
+        "—",
+        "—",
+        "Réinstallation",
+        "—"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Valider le plan en cinq questions"
+    },
+    {
+     "etapes": [
+      "Un pirate administrateur du domaine peut-il effacer toutes les copies ?",
+      "Si le bâtiment brûle, que reste-t-il ?",
+      "Qui est prévenu quand ça échoue, et le lit-il ?",
+      "Une autre personne que toi sait-elle restaurer ?",
+      "Où est la clé de chiffrement ?"
+     ]
+    },
+    {
+     "p": "Une seule mauvaise réponse, et le plan n'est pas prêt."
+    },
+    {
+     "h": "Faire le test et le noter"
+    },
+    {
+     "p": "Restaure GLPI sur une VM neuve, sans carte réseau reliée au reste. Note l'heure de début, l'heure où le premier ticket s'affiche, et chaque point qui t'a bloqué. Le temps obtenu va dans la colonne RTO, à la place du temps espéré."
+    },
+    {
+     "attention": "Écris aussi ce qui n'est pas sauvegardé, comme les postes. Le jour où un salarié perd son bureau, tout le monde saura que c'était prévu et annoncé."
+    },
+    {
+     "retenir": [
+      "Un tableau signé, avec la date du dernier test.",
+      "Ce qui n'est pas protégé est écrit aussi."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Déploiement d'un service de postes clients",
+   "blocs": [
+    {
+     "p": "Déployer un service de postes, c'est fournir un PC prêt à travailler, identique au précédent, en moins de trente minutes de ton temps."
+    },
+    {
+     "h": "Le standard d'abord"
+    },
+    {
+     "p": "Décide avant de déployer : version de Windows, logiciels, réglages, nom. Écris-le sur une page. Sans standard, chaque poste est une exception."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Étape",
+       "Outil du labo",
+       "Contrôle"
+      ],
+      "lignes": [
+       [
+        "1. Cloner le modèle généralisé",
+        "VMware, Sysprep",
+        "Nom et SID uniques"
+       ],
+       [
+        "2. Nommer et joindre",
+        "Add-Computer avec -OUPath",
+        "Bonne OU"
+       ],
+       [
+        "3. Régler",
+        "GPO",
+        "gpresult /r"
+       ],
+       [
+        "4. Logiciels",
+        "winget ou GPO",
+        "winget list"
+       ],
+       [
+        "5. Inventorier",
+        "Agent GLPI",
+        "Fiche présente"
+       ],
+       [
+        "6. Chiffrer",
+        "BitLocker",
+        "Clé dans l'annuaire"
+       ],
+       [
+        "7. Remettre",
+        "Avec l'utilisateur",
+        "Fiche signée"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Nommer et joindre en une fois (administrateur)",
+      "code": "Add-Computer -DomainName ad-lab.test -NewName CLI-W11-02 -OUPath \"OU=Postes,DC=ad-lab,DC=test\" -Credential ADLAB\\Administrateur -Restart"
+     }
+    },
+    {
+     "p": "Adapte l'OU à ton annuaire : elle doit exister avant."
+    },
+    {
+     "code": {
+      "titre": "Le contrôle final sur le poste",
+      "code": "hostname\ngpresult /r\nGet-MpComputerStatus | Select-Object RealTimeProtectionEnabled\nmanage-bde -status C:\nGet-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1"
+     }
+    },
+    {
+     "h": "Remettre le poste"
+    },
+    {
+     "p": "Fais essayer devant toi : connexion, dossiers, impression, mail, réunion. Reporte les réglages d'accessibilité de l'ancien poste. Montre comment créer un ticket."
+    },
+    {
+     "attention": "N'efface jamais l'ancien poste le jour même. Garde-le deux semaines : le fichier oublié se découvre toujours le lendemain."
+    },
+    {
+     "retenir": [
+      "Un standard écrit, une liste de contrôle, une signature.",
+      "L'ancien poste attend deux semaines."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Préparation d'une supervision de l'infra",
+   "blocs": [
+    {
+     "p": "La supervision se conçoit sur papier. Si tu installes l'outil d'abord, tu auras mille mesures et aucune réponse."
+    },
+    {
+     "etapes": [
+      "Liste ce qui, en s'arrêtant, gêne les utilisateurs.",
+      "Pour chacun, trouve la mesure la plus proche de ce qu'ils vivent.",
+      "Fixe un seuil d'avertissement et un seuil critique.",
+      "Nomme la personne prévenue et ce qu'elle doit faire."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Mesure",
+       "Avertir",
+       "Critique",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "SRV-DC01",
+        "Service NTDS, DNS",
+        "—",
+        "Arrêté 2 min",
+        "Redémarrer, lire le journal"
+       ],
+       [
+        "Disques",
+        "% utilisé",
+        "80",
+        "90",
+        "Nettoyer, agrandir"
+       ],
+       [
+        "GLPI",
+        "Page de connexion affichée",
+        "5 s",
+        "Pas de réponse",
+        "Apache, puis MariaDB"
+       ],
+       [
+        "Sauvegarde",
+        "Âge du dernier fichier",
+        "26 h",
+        "48 h",
+        "Relancer, ticket"
+       ],
+       [
+        "Certificat",
+        "Jours restants",
+        "30",
+        "7",
+        "Renouveler"
+       ],
+       [
+        "Lien Internet",
+        "Pertes",
+        "2 %",
+        "10 %",
+        "Appeler le fournisseur"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Remarque la sauvegarde et le certificat : ce sont les deux oublis les plus fréquents, et les plus chers."
+    },
+    {
+     "h": "Le tableau de bord"
+    },
+    {
+     "p": "En haut : tout va bien ou non, en un coup d'œil. Dessous : les problèmes ouverts, du plus grave au moins grave. Ensuite seulement, les courbes. Ne montre pas l'état seulement par une couleur : ajoute un mot ou une icône, pour ceux qui distinguent mal le rouge du vert."
+    },
+    {
+     "h": "Tester chaque alerte"
+    },
+    {
+     "p": "Arrête un service, remplis un disque de test, change l'heure limite d'un certificat. L'alerte est-elle arrivée ? à la bonne personne ? au bout de combien de temps ?"
+    },
+    {
+     "code": {
+      "titre": "Remplir un disque sans danger, puis nettoyer",
+      "code": "fallocate -l 2G /tmp/remplissage\ndf -h /\nrm /tmp/remplissage"
+     }
+    },
+    {
+     "attention": "Et si le serveur de supervision tombe ? Silence total, et tout semble aller bien. Fais-le surveiller par un autre outil, même très simple."
+    },
+    {
+     "retenir": [
+      "Du besoin vers la mesure, jamais l'inverse.",
+      "Chaque alerte a été vue au moins une fois."
+     ]
+    }
+   ]
+  }
+ ]
+}

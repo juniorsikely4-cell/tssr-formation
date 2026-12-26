@@ -1,0 +1,291 @@
+{
+ "module": "cp9-02",
+ "sections": [
+  {
+   "titre": "WSUS",
+   "blocs": [
+    {
+     "p": "Sans WSUS, 200 postes téléchargent 200 fois la même mise à jour, quand ils veulent. Avec WSUS, le serveur télécharge une fois, et tu choisis qui reçoit quoi et quand."
+    },
+    {
+     "code": {
+      "titre": "Installer (administrateur, contenu sur un disque à part)",
+      "code": "Install-WindowsFeature UpdateServices -IncludeManagementTools\nNew-Item D:\\WSUS -ItemType Directory\n& \"C:\\Program Files\\Update Services\\Tools\\wsusutil.exe\" postinstall CONTENT_DIR=D:\\WSUS"
+     }
+    },
+    {
+     "h": "Choisir peu"
+    },
+    {
+     "p": "Dans l'assistant : une langue, seulement les produits que tu as vraiment, et les classifications « Critiques » et « Sécurité ». Tout cocher remplit des centaines de gigaoctets et bloque la console."
+    },
+    {
+     "h": "Les groupes"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Groupe",
+       "Qui",
+       "Quand"
+      ],
+      "lignes": [
+       [
+        "Test",
+        "Le service informatique",
+        "Le jour même"
+       ],
+       [
+        "Pilotes",
+        "5 à 10 % des postes, tous les métiers",
+        "2 ou 3 jours après"
+       ],
+       [
+        "Production",
+        "Tous les autres",
+        "Une semaine après"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Tu approuves une mise à jour pour Test, puis Pilotes, puis Production. En cas de souci, seuls quelques postes sont touchés."
+    },
+    {
+     "h": "L'entretien"
+    },
+    {
+     "p": "Une fois par mois : refuser les mises à jour remplacées et lancer l'assistant de nettoyage. Un WSUS jamais nettoyé devient lent, puis inutilisable."
+    },
+    {
+     "attention": "Microsoft a déclaré WSUS « déprécié » : il marche encore et reste pris en charge dans Windows Server 2025, mais n'évolue plus. Apprends-le pour les parcs existants, et connais son successeur dans le cloud : Intune."
+    },
+    {
+     "retenir": [
+      "Télécharger une fois, approuver par groupe.",
+      "Peu de produits, un nettoyage chaque mois."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La GPO",
+   "blocs": [
+    {
+     "p": "Le serveur est prêt. Les postes, eux, vont encore chez Microsoft. Une GPO leur dit où aller."
+    },
+    {
+     "etapes": [
+      "Dans gpmc.msc, crée la GPO « C_WSUS » liée à l'OU des postes.",
+      "Va dans Configuration ordinateur > Modèles d'administration > Composants Windows > Windows Update.",
+      "« Spécifier l'emplacement intranet du service de mise à jour Microsoft » : http://srv-fic01.ad-lab.test:8530 dans les deux premières cases.",
+      "« Configuration du service Mises à jour automatiques » : option 4, télécharger et planifier l'installation.",
+      "« Autoriser le ciblage côté client » : le nom exact du groupe WSUS, par exemple Pilotes."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Sur un poste",
+      "code": "gpupdate /force\nreg query HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\nTest-NetConnection srv-fic01.ad-lab.test -Port 8530\nUsoClient StartScan"
+     }
+    },
+    {
+     "p": "Le poste apparaît dans la console après quelques minutes, parfois une heure."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Le poste n'apparaît pas",
+       "Vérifie"
+      ],
+      "lignes": [
+       [
+        "La clé de registre est absente",
+        "La GPO : bonne OU ? moitié ordinateur ?"
+       ],
+       [
+        "La clé est là, le port est fermé",
+        "Pare-feu, service WSUS"
+       ],
+       [
+        "Il est dans « Ordinateurs non attribués »",
+        "Ciblage activé dans WSUS > Options > Ordinateurs, et nom du groupe exact"
+       ],
+       [
+        "Deux postes clonés n'en font qu'un",
+        "Identifiant en double : clone fait sans Sysprep"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "N'oublie pas le port 8530. Sans lui, le poste essaie le port 80 et ne trouve rien. C'est l'erreur numéro un."
+    },
+    {
+     "retenir": [
+      "La GPO donne l'adresse, l'horaire et le groupe.",
+      "On vérifie dans le registre du poste."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Linux",
+   "blocs": [
+    {
+     "p": "Vingt serveurs Debian téléchargent les mêmes paquets. Un relais local fait gagner du temps et du débit, et permet à des serveurs sans Internet de rester à jour."
+    },
+    {
+     "code": {
+      "titre": "Sur le relais (192.168.10.30)",
+      "code": "sudo apt install apt-cacher-ng\nsystemctl status apt-cacher-ng --no-pager\nsudo ss -tlnp | grep 3142"
+     }
+    },
+    {
+     "code": {
+      "titre": "Sur chaque client",
+      "code": "echo 'Acquire::http::Proxy \"http://192.168.10.30:3142\";' | sudo tee /etc/apt/apt.conf.d/00relais\nsudo apt update"
+     }
+    },
+    {
+     "p": "Le premier serveur fait venir le paquet d'Internet, les suivants le prennent sur le relais."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Solution",
+       "Pour qui"
+      ],
+      "lignes": [
+       [
+        "apt-cacher-ng",
+        "Simple, garde ce qui est demandé"
+       ],
+       [
+        "Miroir complet",
+        "Réseau coupé d'Internet, beaucoup de place"
+       ],
+       [
+        "Dépôt géré (aptly, Foreman)",
+        "Choisir et figer les versions"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les correctifs de sécurité tout seuls"
+    },
+    {
+     "code": {
+      "titre": "Mises à jour de sécurité automatiques",
+      "code": "sudo apt install unattended-upgrades\nsudo dpkg-reconfigure -plow unattended-upgrades\nsudo unattended-upgrade --dry-run --debug"
+     }
+    },
+    {
+     "h": "Faut-il redémarrer ?"
+    },
+    {
+     "p": "Un nouveau noyau n'est utilisé qu'après un redémarrage. L'outil needrestart te dit quels services ou quel noyau attendent encore."
+    },
+    {
+     "code": {
+      "titre": "Vérifier",
+      "code": "sudo apt install needrestart\nsudo needrestart -b"
+     }
+    },
+    {
+     "retenir": [
+      "Un relais : un seul téléchargement pour tous.",
+      "Noyau mis à jour = redémarrage à prévoir."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Suivre la conformité",
+   "blocs": [
+    {
+     "p": "« Les postes sont-ils à jour ? » La bonne réponse est un chiffre, pas « normalement oui »."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Indicateur",
+       "Exemple",
+       "Objectif"
+      ],
+      "lignes": [
+       [
+        "Postes à jour",
+        "188 sur 200, soit 94 %",
+        "95 % en 7 jours"
+       ],
+       [
+        "Postes jamais vus depuis 30 jours",
+        "6",
+        "0"
+       ],
+       [
+        "Correctif critique manquant",
+        "3",
+        "0 en 48 h"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le tour de contrôle hebdomadaire"
+    },
+    {
+     "etapes": [
+      "WSUS > Rapports > État des ordinateurs : trie par mises à jour en échec.",
+      "Compare avec l'inventaire GLPI : un poste dans GLPI et pas dans WSUS est un poste oublié.",
+      "Ouvre un ticket par poste en retard, avec la raison.",
+      "Envoie le chiffre au responsable, semaine après semaine : c'est la tendance qui compte."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Pourquoi ce poste est en retard",
+       "Solution"
+      ],
+      "lignes": [
+       [
+        "Toujours éteint le soir",
+        "Installation au démarrage, ou l'après-midi"
+       ],
+       [
+        "Disque plein",
+        "Nettoyer, puis relancer"
+       ],
+       [
+        "En échec depuis des semaines",
+        "DISM /RestoreHealth, sfc, puis réinstallation si besoin"
+       ],
+       [
+        "Windows trop ancien",
+        "Mise à niveau ou remplacement"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Ne pas oublier le reste"
+    },
+    {
+     "p": "Windows n'est qu'une partie. Navigateurs, lecteur PDF, VPN, switchs, bornes Wi-Fi, NAS, imprimantes : tout ce qui a un logiciel a des failles. Les avis du CERT-FR, gratuits, disent quoi corriger en premier."
+    },
+    {
+     "attention": "Un correctif « installé » n'est actif qu'après le redémarrage. Compte les postes redémarrés, pas seulement les postes qui ont téléchargé."
+    },
+    {
+     "retenir": [
+      "Un chiffre chaque semaine, un ticket par retard.",
+      "On croise WSUS et GLPI pour trouver les oubliés."
+     ]
+    }
+   ]
+  }
+ ]
+}

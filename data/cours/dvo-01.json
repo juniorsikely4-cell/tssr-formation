@@ -1,0 +1,222 @@
+{
+ "module": "dvo-01",
+ "sections": [
+  {
+   "titre": "Culture DevOps",
+   "blocs": [
+    {
+     "p": "Autrefois, les développeurs écrivaient un programme et le « jetaient par-dessus le mur » aux administrateurs, qui devaient le faire marcher. Chacun accusait l'autre. DevOps veut dire : travailler ensemble, du début à la fin."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Avant",
+       "Avec DevOps"
+      ],
+      "lignes": [
+       [
+        "Une grosse mise à jour par an",
+        "De petites, souvent"
+       ],
+       [
+        "Installation à la main",
+        "Installation automatique"
+       ],
+       [
+        "« Chez moi, ça marche »",
+        "Le même environnement partout"
+       ],
+       [
+        "On découvre les pannes par les clients",
+        "On mesure et on est alerté"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi de petits changements ?"
+    },
+    {
+     "p": "Si tu changes cent choses et que ça casse, il faut chercher parmi cent. Si tu en changes une, tu sais tout de suite."
+    },
+    {
+     "h": "Git, l'outil de base"
+    },
+    {
+     "p": "Git garde toutes les versions d'un fichier : qui a changé quoi, quand et pourquoi. On peut revenir en arrière et travailler à plusieurs sans s'écraser."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "Dépôt",
+        "Le dossier suivi par Git"
+       ],
+       [
+        "Commit",
+        "Une photo du dossier, avec un message"
+       ],
+       [
+        "Branche",
+        "Une copie de travail pour essayer"
+       ],
+       [
+        "Push / pull",
+        "Envoyer vers / récupérer depuis le serveur"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Un technicien s'en sert pour ses scripts, ses configurations et sa documentation."
+    },
+    {
+     "retenir": [
+      "Petits changements, automatisés, mesurés, faits ensemble.",
+      "Git : l'histoire complète de tes fichiers."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Conteneurs",
+   "blocs": [
+    {
+     "p": "« Chez moi, ça marche. » Le conteneur répond à ce problème : il emballe l'application avec tout ce dont elle a besoin. Elle tourne alors de la même façon partout."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Image"
+      ],
+      "lignes": [
+       [
+        "Image Docker",
+        "Le moule, ou la recette"
+       ],
+       [
+        "Conteneur",
+        "Le gâteau sorti du moule"
+       ],
+       [
+        "Dockerfile",
+        "La recette écrite"
+       ],
+       [
+        "Registre (Docker Hub)",
+        "La bibliothèque de moules"
+       ],
+       [
+        "Volume",
+        "La boîte où on garde ce qui doit survivre"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "À partir d'une seule image, on lance dix conteneurs identiques. On ne répare pas un conteneur : on le jette et on en relance un."
+    },
+    {
+     "h": "Et Kubernetes ?"
+    },
+    {
+     "p": "Docker gère les conteneurs d'une machine. Quand il y en a des centaines sur vingt serveurs, il faut un chef d'orchestre. Kubernetes choisit où les placer, relance ceux qui tombent et en ajoute quand la charge monte. Un technicien doit savoir à quoi il sert ; l'administrer est un métier à part."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Besoin",
+       "Choix raisonnable"
+      ],
+      "lignes": [
+       [
+        "Une application, un serveur",
+        "Docker Compose"
+       ],
+       [
+        "Des dizaines d'applications, plusieurs serveurs",
+        "Kubernetes"
+       ],
+       [
+        "Un serveur Windows classique",
+        "Une VM"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La pratique, pas à pas, est dans le cours « Conteneurs : comprendre Docker »."
+    },
+    {
+     "retenir": [
+      "Image = moule, conteneur = gâteau.",
+      "Un conteneur se remplace, il ne se répare pas."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Infrastructure as Code et CI/CD",
+   "blocs": [
+    {
+     "p": "Installer un serveur à la main prend une journée, et personne ne se souvient de tout. L'Infrastructure as Code consiste à écrire l'installation dans un fichier. Le serveur se reconstruit en relançant le fichier."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Son travail",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Terraform",
+        "Créer les machines et les réseaux",
+        "« Je veux 3 VM et un réseau »"
+       ],
+       [
+        "Ansible",
+        "Régler l'intérieur des machines",
+        "« Sur ces 3 VM, installe Apache »"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Un petit fichier Ansible (playbook)",
+      "code": "- name: Serveurs web\n  hosts: web\n  become: true\n  tasks:\n    - name: Apache est installé\n      ansible.builtin.apt:\n        name: apache2\n        state: present"
+     }
+    },
+    {
+     "p": "On décrit l'état voulu (« Apache est installé »), pas la commande. Relancé dix fois, il ne change rien si tout est déjà bon : c'est l'idempotence."
+    },
+    {
+     "h": "La chaîne CI/CD"
+    },
+    {
+     "etapes": [
+      "Tu modifies un fichier et tu l'envoies dans Git.",
+      "Un robot lance les tests : syntaxe, sécurité.",
+      "Si tout est vert, il installe en test, puis en production.",
+      "Si c'est rouge, rien ne bouge et tu es prévenu."
+     ]
+    },
+    {
+     "attention": "Ne mets jamais un mot de passe dans un dépôt Git, même privé. L'historique le garde pour toujours. S'il y est passé, considère-le comme volé et change-le."
+    },
+    {
+     "retenir": [
+      "Terraform crée, Ansible règle.",
+      "CI teste, CD installe."
+     ]
+    }
+   ]
+  }
+ ]
+}

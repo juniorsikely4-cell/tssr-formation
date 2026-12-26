@@ -1,0 +1,243 @@
+{
+ "module": "vir-01",
+ "sections": [
+  {
+   "titre": "Principe",
+   "blocs": [
+    {
+     "p": "Un serveur physique passe souvent son temps à attendre. La virtualisation permet d'en faire tourner dix sur une seule machine. Chaque machine virtuelle (VM) croit avoir son propre ordinateur."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "Hôte",
+        "La machine physique"
+       ],
+       [
+        "Hyperviseur",
+        "Le logiciel qui partage l'hôte"
+       ],
+       [
+        "Invité (VM)",
+        "L'ordinateur simulé"
+       ],
+       [
+        "vCPU, RAM, disque virtuel",
+        "La part donnée à chaque VM"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Type 1 et type 2"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Type 1",
+       "Type 2"
+      ],
+      "lignes": [
+       [
+        "S'installe",
+        "Directement sur le matériel",
+        "Sur Windows, Linux ou macOS"
+       ],
+       [
+        "Exemples",
+        "Proxmox VE, VMware ESXi, Hyper-V",
+        "VMware Workstation, VirtualBox"
+       ],
+       [
+        "Pour",
+        "Les serveurs d'entreprise",
+        "Apprendre et tester"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Hyper-V trompe souvent : même activé depuis Windows, il se place sous Windows. C'est donc un type 1."
+    },
+    {
+     "h": "Ce qu'on y gagne"
+    },
+    {
+     "liste": [
+      "Moins de machines, donc moins d'électricité et de climatisation.",
+      "Un serveur créé en cinq minutes au lieu de trois semaines.",
+      "Une VM est un ensemble de fichiers : on la copie, on la déplace, on la sauvegarde."
+     ]
+    },
+    {
+     "attention": "Le revers : si l'hôte tombe, toutes ses VM tombent avec lui. C'est pourquoi une entreprise a au moins deux hôtes."
+    },
+    {
+     "p": "La virtualisation doit être activée dans l'UEFI (Intel VT-x ou AMD-V). C'est la première chose à vérifier quand une VM refuse de démarrer."
+    },
+    {
+     "retenir": [
+      "Hôte, hyperviseur, invité.",
+      "Type 1 : sur le matériel. Type 2 : sur un système existant."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Réseau virtuel",
+   "blocs": [
+    {
+     "p": "Une VM a une carte réseau virtuelle. À toi de choisir dans quel « switch virtuel » tu la branches. Ce choix décide de ce qu'elle voit."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mode",
+       "La VM voit",
+       "On la voit de l'extérieur ?",
+       "Usage"
+      ],
+      "lignes": [
+       [
+        "Pont (bridged)",
+        "Le vrai réseau, comme un PC de plus",
+        "Oui",
+        "Un service à montrer aux autres"
+       ],
+       [
+        "NAT",
+        "Internet, à travers l'hôte",
+        "Non",
+        "Télécharger, sans être visible"
+       ],
+       [
+        "Hôte seul",
+        "L'hôte et les VM du même réseau",
+        "Non",
+        "Tester depuis son PC"
+       ],
+       [
+        "Segment LAN",
+        "Seulement les VM du même segment",
+        "Non",
+        "Un labo isolé, avec son propre pare-feu"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi le segment LAN dans les labos de ce site"
+    },
+    {
+     "p": "Tu vas installer un serveur DHCP. Sur ton vrai réseau, il distribuerait des adresses à ta famille ou à tes collègues et couperait leur Internet. Dans un segment isolé, il ne gêne personne. Une VM pare-feu (pfSense) relie ce segment à Internet, comme dans une vraie entreprise."
+    },
+    {
+     "code": {
+      "titre": "Le montage type",
+      "code": "Internet - NAT de VMware - [FW-01] - segment LAB-LAN - serveurs et postes"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Panne",
+       "Cause fréquente"
+      ],
+      "lignes": [
+       [
+        "Deux VM ne se voient pas",
+        "Elles ne sont pas dans le même segment (nom différent)"
+       ],
+       [
+        "Pas d'Internet",
+        "Le pare-feu est éteint, ou sa carte n'est pas en NAT"
+       ],
+       [
+        "Adresse inattendue",
+        "Deux DHCP sur le même réseau"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Vérifie le nom du segment lettre par lettre : LAB-LAN et LAB_LAN sont deux réseaux différents."
+    },
+    {
+     "retenir": [
+      "Pont : visible. NAT : sort sans être vu. Segment LAN : isolé.",
+      "Un DHCP de labo ne va jamais sur le vrai réseau."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Snapshots et cluster",
+   "blocs": [
+    {
+     "p": "Un snapshot est une photo de la VM à un instant. Tu fais ta manipulation ; si elle tourne mal, tu reviens à la photo."
+    },
+    {
+     "etapes": [
+      "Prends le snapshot, avec un nom clair : « avant-installation-GLPI ».",
+      "Travaille et teste.",
+      "Tout marche ? Supprime le snapshot après quelques jours.",
+      "Ça casse ? Reviens au snapshot. Tout ce qui a été fait depuis est perdu."
+     ]
+    },
+    {
+     "h": "Pourquoi ce n'est pas une sauvegarde"
+    },
+    {
+     "p": "Le snapshot est rangé à côté de la VM et dépend de son disque. Si ce disque meurt, les deux disparaissent. Et plus on le garde, plus il grossit et ralentit la VM."
+    },
+    {
+     "h": "Le cluster : plusieurs hôtes qui s'entraident"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Fonction",
+       "Ce qu'elle fait",
+       "Coupure ?"
+      ],
+      "lignes": [
+       [
+        "Migration à chaud",
+        "Déplace une VM allumée vers un autre hôte",
+        "Non"
+       ],
+       [
+        "Haute disponibilité",
+        "Redémarre les VM d'un hôte mort sur un autre",
+        "Oui, quelques minutes"
+       ],
+       [
+        "Stockage partagé",
+        "Les disques des VM sont visibles de tous les hôtes",
+        "—"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La migration à chaud sert pour un entretien prévu. La haute disponibilité sert pour une panne : la VM redémarre, comme après une coupure de courant."
+    },
+    {
+     "attention": "Prévois assez de mémoire libre : si un hôte tombe, les autres doivent pouvoir accueillir ses VM. C'est la règle N+1."
+    },
+    {
+     "retenir": [
+      "Snapshot : court, nommé, supprimé après.",
+      "Migration = sans coupure. Haute disponibilité = redémarrage automatique."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,312 @@
+{
+ "module": "cp9-03",
+ "sections": [
+  {
+   "titre": "Sessions partagées",
+   "blocs": [
+    {
+     "p": "Un logiciel de gestion ancien, vingt personnes sur trois sites : l'installer partout serait pénible. Avec RDS, il est installé une seule fois, sur un serveur. Chacun ouvre une session à distance dessus."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Composant RDS",
+       "Rôle"
+      ],
+      "lignes": [
+       [
+        "Hôte de session",
+        "Le serveur où les gens travaillent"
+       ],
+       [
+        "Broker",
+        "Répartit les personnes et les ramène à leur session"
+       ],
+       [
+        "Passerelle",
+        "Permet d'entrer depuis Internet, en HTTPS"
+       ],
+       [
+        "Accès web",
+        "La page qui liste les applications"
+       ],
+       [
+        "Serveur de licences",
+        "Compte les licences d'accès (CAL RDS)"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Bureau ou application ?"
+    },
+    {
+     "p": "On peut offrir un bureau complet, ou seulement une application (RemoteApp). Dans ce cas, la fenêtre s'ouvre sur le poste comme si elle y était installée."
+    },
+    {
+     "h": "Avantages et limites"
+    },
+    {
+     "liste": [
+      "Pour : une seule installation, données sur le serveur, vieux PC utilisables.",
+      "Contre : un logiciel qui plante gêne tout le monde, la vidéo et la 3D passent mal, et sans réseau, plus de travail."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le restaurant",
+      "texte": "Au lieu d'une cuisine dans chaque appartement, une grande cuisine sert tout l'immeuble. C'est économique, tant qu'elle ne ferme pas."
+     }
+    },
+    {
+     "attention": "Ne publie jamais le port 3389 sur Internet. On entre par la passerelle RDS avec MFA, ou par un VPN."
+    },
+    {
+     "retenir": [
+      "Un serveur, plusieurs utilisateurs.",
+      "RemoteApp : juste la fenêtre de l'application."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Bureaux virtuels",
+   "blocs": [
+    {
+     "p": "En RDS, tout le monde partage le même Windows. En VDI, chacun a sa propre machine virtuelle. C'est plus confortable, et plus cher."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "RDS",
+       "VDI"
+      ],
+      "lignes": [
+       [
+        "Chacun a",
+        "Une session",
+        "Une VM Windows entière"
+       ],
+       [
+        "Isolation",
+        "Moyenne",
+        "Forte"
+       ],
+       [
+        "Installer ses logiciels",
+        "Non",
+        "Possible"
+       ],
+       [
+        "Ressources par personne",
+        "Faibles",
+        "Fortes"
+       ],
+       [
+        "Pour",
+        "Bureautique, saisie",
+        "Développeurs, graphistes, données sensibles"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Persistant ou non ?"
+    },
+    {
+     "p": "Persistant : ma VM garde mes réglages, comme un vrai PC. Non persistant : elle est effacée à la fermeture et repart neuve. Un virus disparaît donc le soir même. Le profil de la personne est alors gardé à part, pour qu'elle retrouve ses favoris et ses documents."
+    },
+    {
+     "h": "Combien de serveurs ? Un calcul simple"
+    },
+    {
+     "p": "50 bureaux de 8 Go de mémoire : 400 Go. Avec des serveurs de 256 Go, il en faut 2, et un troisième pour en couvrir un en panne. Attention aussi au disque : à 9 h, cinquante Windows démarrent en même temps. On appelle cela la tempête de démarrage, et il faut un stockage rapide."
+    },
+    {
+     "h": "Dans le cloud"
+    },
+    {
+     "p": "Azure Virtual Desktop et Windows 365 offrent la même idée sans serveur chez soi, payée à l'usage ou au mois."
+    },
+    {
+     "attention": "Une VM Windows de bureau demande une licence adaptée. Vérifie ce point avant de chiffrer un projet : c'est souvent lui qui change le budget."
+    },
+    {
+     "retenir": [
+      "VDI : une VM par personne.",
+      "Non persistant : une machine neuve chaque jour."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Clients légers",
+   "blocs": [
+    {
+     "p": "Si le bureau est sur un serveur, le poste n'a plus besoin d'être puissant. Il affiche, envoie le clavier et la souris, et c'est tout."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "PC classique",
+       "Client léger"
+      ],
+      "lignes": [
+       [
+        "Données sur l'appareil",
+        "Oui",
+        "Non"
+       ],
+       [
+        "Panne",
+        "Réparer, réinstaller",
+        "Échanger en 5 minutes"
+       ],
+       [
+        "Vol",
+        "Risque de fuite",
+        "Rien à lire"
+       ],
+       [
+        "Consommation",
+        "Plus forte",
+        "Faible"
+       ],
+       [
+        "Sans réseau",
+        "On travaille encore",
+        "Écran inutile"
+       ],
+       [
+        "Durée de vie",
+        "4 à 5 ans",
+        "Souvent plus longue"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Donner une seconde vie"
+    },
+    {
+     "p": "Un vieux PC trop lent pour Windows 11 peut servir de client léger, avec un petit système Linux qui ouvre seulement la session distante. C'est économique, et c'est autant de matériel qui ne part pas à la benne."
+    },
+    {
+     "h": "Pour qui ?"
+    },
+    {
+     "liste": [
+      "Oui : accueil, caisse, salle de cours, centre d'appels, atelier.",
+      "Non : commerciaux en déplacement, montage vidéo, site avec une mauvaise connexion."
+     ]
+    },
+    {
+     "h": "Dépanner"
+    },
+    {
+     "etapes": [
+      "Le client s'allume-t-il ? A-t-il une adresse ?",
+      "Joint-il le serveur ? Ping, puis port 443 ou 3389.",
+      "Une seule personne ou toutes ? Toutes : le serveur, le broker ou les licences."
+     ]
+    },
+    {
+     "attention": "Les clients légers ont aussi un système interne à mettre à jour, et un mot de passe d'administration à changer. On les oublie très souvent."
+    },
+    {
+     "retenir": [
+      "Il affiche, le serveur travaille.",
+      "Sans réseau, plus rien : on double les liens importants."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "BYOD",
+   "blocs": [
+    {
+     "p": "BYOD veut dire « apportez votre propre appareil ». Le salarié lit ses mails professionnels sur son téléphone. C'est pratique, mais l'entreprise ne maîtrise pas cet appareil."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Risque",
+       "Exemple",
+       "Réponse"
+      ],
+      "lignes": [
+       [
+        "Perte ou vol",
+        "Téléphone oublié dans un taxi",
+        "Code obligatoire, effacement à distance"
+       ],
+       [
+        "Mélange",
+        "Document envoyé sur une messagerie privée",
+        "Séparer pro et perso"
+       ],
+       [
+        "Appareil ancien",
+        "Android sans correctif",
+        "Refuser les versions trop vieilles"
+       ],
+       [
+        "Départ",
+        "Les mails restent sur le téléphone",
+        "Retirer seulement la partie pro"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Gérer sans espionner"
+    },
+    {
+     "p": "Un outil de gestion mobile (MDM, comme Intune) peut gérer tout l'appareil ou seulement les applications professionnelles. Sur un téléphone personnel, on choisit la deuxième solution : l'entreprise efface ses données, pas les photos de famille. Il faut l'expliquer clairement, sinon les gens refusent, et ils ont raison de poser la question."
+    },
+    {
+     "h": "Les autres modèles"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Sigle",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "BYOD",
+        "Appareil du salarié"
+       ],
+       [
+        "COPE",
+        "Appareil de l'entreprise, usage personnel toléré"
+       ],
+       [
+        "COBO",
+        "Appareil de l'entreprise, usage professionnel seulement"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Ce que dit la charte"
+    },
+    {
+     "p": "Quels appareils, quelles applications, qui paie, que se passe-t-il en cas de vol, que peut voir l'entreprise. On la fait signer avant le premier accès, et on respecte le droit à la déconnexion."
+    },
+    {
+     "attention": "Avant tout effacement à distance, vérifie deux fois lequel tu lances : « supprimer les données de l'entreprise » ou « réinitialiser l'appareil »."
+    },
+    {
+     "retenir": [
+      "Séparer pro et perso.",
+      "On efface la partie pro, jamais le téléphone d'un salarié."
+     ]
+    }
+   ]
+  }
+ ]
+}

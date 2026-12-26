@@ -1,0 +1,217 @@
+{
+ "module": "cp2-05",
+ "sections": [
+  {
+   "titre": "Joindre un poste",
+   "blocs": [
+    {
+     "p": "Joindre un poste au domaine, c'est créer un lien de confiance entre lui et l'annuaire. Quatre conditions doivent être réunies."
+    },
+    {
+     "etapes": [
+      "Windows 11 Pro, Entreprise ou Éducation. L'édition Famille ne peut pas.",
+      "Le DNS du poste est l'adresse du contrôleur de domaine.",
+      "L'heure est juste.",
+      "Tu as un compte qui a le droit de joindre des machines."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Vérifier, puis joindre (administrateur)",
+      "code": "Resolve-DnsName ad-lab.test\nRename-Computer -NewName CLI-W11-02\nAdd-Computer -DomainName ad-lab.test -OUPath \"OU=Postes,OU=AD-LAB,DC=ad-lab,DC=test\" -Credential ADLAB\\Administrateur -Options JoinWithNewName -Restart"
+     }
+    },
+    {
+     "p": "Pourquoi indiquer l'OU : sans elle, le poste tombe dans le conteneur Computers, où tes GPO ne s'appliquent pas."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message",
+       "Cause"
+      ],
+      "lignes": [
+       [
+        "« Impossible de contacter un contrôleur de domaine »",
+        "Le DNS du poste est faux"
+       ],
+       [
+        "« Accès refusé »",
+        "Compte sans droit, ou machine du même nom déjà présente"
+       ],
+       [
+        "« Un compte portant le même nom existe »",
+        "Ancien compte d'ordinateur à réinitialiser"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Se connecter ensuite"
+    },
+    {
+     "p": "À l'écran de connexion, « ADLAB\\karim.benali » vise le domaine et « .\\laboadmin » vise le compte local du PC. Le point veut dire « cette machine »."
+    },
+    {
+     "retenir": [
+      "DNS du domaine d'abord : c'est la première cause d'échec.",
+      "On range le poste dans la bonne OU dès la jonction."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Compte verrouillé, mot de passe expiré",
+   "blocs": [
+    {
+     "p": "C'est l'appel numéro un du support. Ne te contente pas de débloquer : si la cause reste, le compte se verrouille de nouveau dans l'heure."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Situation",
+       "Ce que voit l'utilisateur",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "Mot de passe oublié",
+        "« Mot de passe incorrect »",
+        "Vérifier l'identité, réinitialiser"
+       ],
+       [
+        "Mot de passe expiré",
+        "On lui demande d'en changer",
+        "Le guider"
+       ],
+       [
+        "Compte verrouillé",
+        "« Compte verrouillé »",
+        "Déverrouiller et chercher la cause"
+       ],
+       [
+        "Compte désactivé",
+        "« Compte désactivé »",
+        "Ne pas réactiver sans accord écrit"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Diagnostiquer et agir",
+      "code": "Get-ADUser karim.benali -Properties LockedOut, PasswordExpired, Enabled, LastBadPasswordAttempt\nUnlock-ADAccount karim.benali\nSet-ADAccountPassword karim.benali -Reset -NewPassword (Read-Host \"Provisoire\" -AsSecureString)\nSet-ADUser karim.benali -ChangePasswordAtLogon $true"
+     }
+    },
+    {
+     "h": "Trouver qui verrouille le compte"
+    },
+    {
+     "p": "Sur le contrôleur de domaine, l'événement 4740 donne le nom de la machine d'où viennent les mauvais essais."
+    },
+    {
+     "code": {
+      "titre": "Sur le DC",
+      "code": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 5 | Format-List TimeCreated, Message"
+     }
+    },
+    {
+     "p": "Les coupables habituels : un téléphone avec l'ancien mot de passe, un lecteur réseau enregistré, une session oubliée sur un autre PC, une tâche planifiée."
+    },
+    {
+     "attention": "Des verrouillages sur plusieurs comptes en même temps ne sont pas une panne : quelqu'un essaie des mots de passe. Préviens la sécurité."
+    },
+    {
+     "retenir": [
+      "On vérifie l'identité avant de réinitialiser.",
+      "4740 sur le DC donne la machine coupable."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Relation d'approbation rompue",
+   "blocs": [
+    {
+     "p": "Un ordinateur du domaine a, lui aussi, un mot de passe, changé automatiquement environ tous les 30 jours. Si le poste et l'annuaire ne sont plus d'accord, tu lis : « La relation d'approbation entre cette station de travail et le domaine principal a échoué. »"
+    },
+    {
+     "h": "Pourquoi ça arrive"
+    },
+    {
+     "liste": [
+      "La VM a été ramenée à un ancien snapshot.",
+      "Deux machines portent le même nom.",
+      "Le compte de l'ordinateur a été supprimé ou réinitialisé dans l'annuaire."
+     ]
+    },
+    {
+     "h": "Réparer"
+    },
+    {
+     "etapes": [
+      "Connecte-toi avec le compte local : .\\laboadmin",
+      "Vérifie le DNS et l'heure.",
+      "Répare le lien."
+     ]
+    },
+    {
+     "code": {
+      "titre": "PowerShell en administrateur, sur le poste",
+      "code": "Test-ComputerSecureChannel\nTest-ComputerSecureChannel -Repair -Credential ADLAB\\Administrateur\nRestart-Computer"
+     }
+    },
+    {
+     "p": "Si la réparation échoue, sors le poste du domaine puis rejoins-le. L'utilisateur retrouve son profil, car son compte n'a pas changé."
+    },
+    {
+     "attention": "Prévois toujours un compte administrateur local connu, avec un mot de passe géré par LAPS. Sans lui, un poste dont le lien est rompu te ferme la porte."
+    },
+    {
+     "retenir": [
+      "Un poste a aussi un mot de passe dans l'annuaire.",
+      "Compte local, puis Test-ComputerSecureChannel -Repair."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "GPO non appliquée",
+   "blocs": [
+    {
+     "p": "Le poste est bien dans le domaine, mais un réglage n'arrive pas. Suis toujours la même liste, dans l'ordre."
+    },
+    {
+     "etapes": [
+      "gpupdate /force, puis ferme et rouvre la session.",
+      "gpresult /r : la GPO est-elle dans « appliquées » ou dans « refusées » ?",
+      "Le poste ou l'utilisateur est-il dans l'OU où la GPO est liée ?",
+      "Le filtrage de sécurité contient-il son groupe ?",
+      "Le partage SYSVOL s'ouvre-t-il ?"
+     ]
+    },
+    {
+     "code": {
+      "titre": "Les vérifications",
+      "code": "gpresult /r\nTest-Path \\\\ad-lab.test\\SYSVOL\nGet-ADComputer CLI-W11-02 | Select-Object DistinguishedName\nGet-WinEvent -LogName \"Microsoft-Windows-GroupPolicy/Operational\" -MaxEvents 20"
+     }
+    },
+    {
+     "p": "La commande Get-ADComputer se lance depuis un serveur ou un poste qui a les outils RSAT."
+    },
+    {
+     "exemple": {
+      "titre": "Le poste rangé au mauvais endroit",
+      "texte": "Karim n'a pas le bon pare-feu. gpresult ne montre aucune GPO de sécurité. Get-ADComputer affiche « CN=Computers » : le poste n'a jamais été déplacé dans l'OU Postes. On le déplace, on redémarre, tout arrive."
+     }
+    },
+    {
+     "retenir": [
+      "Appliquée, refusée ou absente : gpresult tranche.",
+      "GPO absente : regarde d'abord où est rangé l'objet."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "module": "cp5-02",
+ "sections": [
+  {
+   "titre": "Conteneur ou VM ?",
+   "blocs": [
+    {
+     "p": "Une machine virtuelle et un conteneur isolent tous les deux une application. La différence est dans ce qu'ils emportent avec eux."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Machine virtuelle",
+       "Conteneur"
+      ],
+      "lignes": [
+       [
+        "Contient",
+        "Un système complet, avec son noyau",
+        "L'application et ses bibliothèques"
+       ],
+       [
+        "Taille",
+        "Des gigaoctets",
+        "Des mégaoctets"
+       ],
+       [
+        "Démarrage",
+        "Une minute",
+        "Une seconde"
+       ],
+       [
+        "Isolation",
+        "Forte",
+        "Plus légère, le noyau est partagé"
+       ],
+       [
+        "Peut faire tourner",
+        "Windows ou Linux",
+        "Le même type de système que l'hôte"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Maison ou appartement",
+      "texte": "Une VM est une maison : ses propres fondations, sa chaudière, ses murs. Un conteneur est un appartement : la porte est à toi, mais les fondations sont communes. C'est moins cher et plus rapide à occuper, mais un problème de fondations touche tout le monde."
+     }
+    },
+    {
+     "h": "Lequel choisir ?"
+    },
+    {
+     "liste": [
+      "Une application web Linux, un outil de supervision : conteneur.",
+      "Un contrôleur de domaine, un logiciel Windows ancien : VM.",
+      "Très souvent, les deux : des conteneurs dans une VM. C'est ce que tu fais dans l'atelier Infrastructure avec Nextcloud."
+     ]
+    },
+    {
+     "retenir": [
+      "VM : un système entier. Conteneur : une application.",
+      "Le conteneur partage le noyau de l'hôte."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Premières commandes",
+   "blocs": [
+    {
+     "p": "Installe Docker sur ta VM Debian, puis lance ton premier serveur web en une ligne."
+    },
+    {
+     "code": {
+      "titre": "Installer",
+      "code": "sudo apt update\nsudo apt install docker.io docker-cli docker-compose\nsudo docker run hello-world"
+     }
+    },
+    {
+     "code": {
+      "titre": "Un serveur web en une ligne",
+      "code": "sudo docker run -d --name web -p 8080:80 nginx\nsudo docker ps\ncurl -I http://localhost:8080"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Morceau",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "run",
+        "Crée et démarre un conteneur"
+       ],
+       [
+        "-d",
+        "Le laisse tourner en arrière-plan"
+       ],
+       [
+        "--name web",
+        "Lui donne un nom"
+       ],
+       [
+        "-p 8080:80",
+        "Le port 8080 du serveur mène au port 80 du conteneur"
+       ],
+       [
+        "nginx",
+        "L'image à utiliser"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "La vie d'un conteneur",
+      "code": "sudo docker logs web\nsudo docker exec -it web sh\nsudo docker stop web\nsudo docker start web\nsudo docker rm -f web\nsudo docker images"
+     }
+    },
+    {
+     "p": "exec -it ouvre un terminal dans le conteneur ; tape exit pour en sortir."
+    },
+    {
+     "attention": "« port is already allocated » : un autre programme utilise déjà ce port. Change le premier nombre, par exemple -p 8081:80."
+    },
+    {
+     "attention": "Mettre un utilisateur dans le groupe docker revient à lui donner les droits root. Garde sudo."
+    },
+    {
+     "retenir": [
+      "-p hôte:conteneur, toujours dans cet ordre.",
+      "logs d'abord quand un conteneur s'arrête tout seul."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Données et configuration",
+   "blocs": [
+    {
+     "p": "Supprime un conteneur, et tout ce qu'il avait écrit disparaît. Pour garder les données, on utilise un volume : un dossier géré par Docker, en dehors du conteneur."
+    },
+    {
+     "code": {
+      "titre": "La preuve en quatre commandes",
+      "code": "sudo docker volume create donnees\nsudo docker run --rm -v donnees:/data debian:13 sh -c 'echo \"je survis\" > /data/note.txt'\nsudo docker run --rm -v donnees:/data debian:13 cat /data/note.txt\nsudo docker volume ls"
+     }
+    },
+    {
+     "p": "Le premier conteneur est détruit, mais le second relit la note."
+    },
+    {
+     "h": "Docker Compose : plusieurs conteneurs ensemble"
+    },
+    {
+     "p": "Une application a souvent une base de données à côté. Au lieu de longues commandes, on écrit un fichier docker-compose.yml."
+    },
+    {
+     "code": {
+      "titre": "docker-compose.yml",
+      "code": "services:\n  web:\n    image: nginx\n    ports:\n      - \"8080:80\"\n    volumes:\n      - ./site:/usr/share/nginx/html:ro\n    restart: unless-stopped"
+     }
+    },
+    {
+     "code": {
+      "titre": "L'utiliser",
+      "code": "mkdir -p site && echo \"<h1>Bonjour</h1>\" > site/index.html\nsudo docker compose up -d\nsudo docker compose ps\nsudo docker compose down"
+     }
+    },
+    {
+     "p": "down supprime les conteneurs, mais garde les volumes. down -v supprime aussi les volumes, donc les données."
+    },
+    {
+     "attention": "Le YAML n'accepte pas les tabulations. Utilise deux espaces par niveau."
+    },
+    {
+     "retenir": [
+      "Données à garder = volume.",
+      "Compose : l'application entière dans un fichier."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurité",
+   "blocs": [
+    {
+     "p": "Un conteneur mal choisi ou mal réglé ouvre ton serveur. Quatre habitudes évitent l'essentiel."
+    },
+    {
+     "etapes": [
+      "Choisis des images officielles, et indique une version : mariadb:11.4 plutôt que latest. Tu sais ainsi ce qui tourne.",
+      "Mets à jour : un conteneur ne se met pas à jour tout seul.",
+      "Ne publie que les ports utiles. Une base de données n'a pas besoin de « ports » : les autres conteneurs du même fichier la joignent déjà par son nom.",
+      "Garde les mots de passe dans un fichier .env, avec des droits 600, jamais dans l'image ni dans Git."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Mettre à jour une application Compose",
+      "code": "sudo docker compose pull\nsudo docker compose up -d\nsudo docker image prune"
+     }
+    },
+    {
+     "p": "Sauvegarde les volumes avant : une nouvelle version peut modifier la base de données."
+    },
+    {
+     "h": "Le piège du pare-feu"
+    },
+    {
+     "p": "Docker écrit ses propres règles. Un port publié avec -p est souvent ouvert même si ufw dit le contraire. Pour un service réservé au serveur lui-même, écris -p 127.0.0.1:8080:80."
+    },
+    {
+     "attention": "N'utilise pas --privileged et ne partage pas /var/run/docker.sock avec un conteneur parce qu'un tutoriel le demande : cela donne le contrôle de tout le serveur."
+    },
+    {
+     "retenir": [
+      "Image officielle, version fixée, mise à jour prévue.",
+      "Un port publié passe souvent devant ufw."
+     ]
+    }
+   ]
+  }
+ ]
+}

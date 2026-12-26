@@ -1,0 +1,295 @@
+{
+ "module": "m11",
+ "sections": [
+  {
+   "titre": "Le rôle des services réseau",
+   "blocs": [
+    {
+     "p": "Des câbles et des switchs ne suffisent pas. Pour qu'un réseau soit utilisable, des services discrets travaillent en permanence. Leur panne se voit tout de suite."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Service",
+       "Sans lui",
+       "Le premier signe"
+      ],
+      "lignes": [
+       [
+        "DHCP",
+        "Les nouveaux postes n'ont pas d'adresse",
+        "169.254.x.x"
+       ],
+       [
+        "DNS",
+        "Les noms ne se traduisent plus",
+        "« Internet est en panne »"
+       ],
+       [
+        "NTP",
+        "Les heures se décalent",
+        "Connexions au domaine refusées"
+       ],
+       [
+        "Annuaire",
+        "Personne n'ouvre de session",
+        "« Aucun serveur d'ouverture de session »"
+       ],
+       [
+        "Proxy",
+        "Pas de navigation",
+        "Erreur de proxy dans le navigateur"
+       ],
+       [
+        "VPN",
+        "Les télétravailleurs sont coupés",
+        "Tickets de ceux qui sont chez eux"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Où placer ces services quand il y a deux sites ?"
+    },
+    {
+     "p": "Dans ce module, Paris et Lyon sont reliés. Le DNS est à Paris, le DHCP de Lyon est à Lyon. Pourquoi : si le lien entre les sites tombe, les postes de Lyon gardent une adresse et leur réseau local. Un service vital doit rester proche de ceux qui l'utilisent, ou être doublé."
+    },
+    {
+     "h": "Lire un masque générique"
+    },
+    {
+     "p": "OSPF et les ACL utilisent un masque inversé. Pour 255.255.255.0, il devient 0.0.0.255. Pour 255.255.255.252, il devient 0.0.0.3. Calcul : 255 moins chaque nombre."
+    },
+    {
+     "exemple": {
+      "titre": "L'eau et l'électricité",
+      "texte": "On n'y pense jamais. Mais dès qu'elles manquent, tout l'immeuble appelle en même temps."
+     }
+    },
+    {
+     "retenir": [
+      "DHCP, DNS, NTP, annuaire : les quatre vitaux.",
+      "Un service vital est proche ou doublé."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Configuration d'une interconnexion réseau",
+   "blocs": [
+    {
+     "p": "Interconnecter, c'est permettre à des réseaux différents de se parler. Tu as trois étages à construire, dans l'ordre : les adresses, les routes, la sortie vers Internet."
+    },
+    {
+     "code": {
+      "titre": "1. Les interfaces de R-PARIS",
+      "code": "interface g0/0\n ip address 192.168.10.1 255.255.255.0\n no shutdown\ninterface g0/1\n ip address 10.0.0.1 255.255.255.252\n no shutdown\ninterface g0/2\n ip address 203.0.113.2 255.255.255.252\n no shutdown"
+     }
+    },
+    {
+     "code": {
+      "titre": "2. Les routes, avec OSPF",
+      "code": "router ospf 1\n network 192.168.10.0 0.0.0.255 area 0\n network 10.0.0.0 0.0.0.3 area 0\n default-information originate\nip route 0.0.0.0 0.0.0.0 203.0.113.1"
+     }
+    },
+    {
+     "code": {
+      "titre": "3. La sortie vers Internet, avec le NAT",
+      "code": "access-list 1 permit 192.168.0.0 0.0.255.255\nip nat inside source list 1 interface g0/2 overload\ninterface g0/0\n ip nat inside\ninterface g0/1\n ip nat inside\ninterface g0/2\n ip nat outside"
+     }
+    },
+    {
+     "p": "overload veut dire PAT : beaucoup de postes, une seule adresse publique. g0/1 est aussi « inside », sinon Lyon n'aurait pas Internet."
+    },
+    {
+     "code": {
+      "titre": "Vérifier chaque étage",
+      "code": "show ip interface brief\nshow ip ospf neighbor\nshow ip route\nshow ip nat translations"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Étage en cause"
+      ],
+      "lignes": [
+       [
+        "Pas de voisin OSPF",
+        "Adresses du lien, zone, masque générique"
+       ],
+       [
+        "Voisin présent, réseau absent",
+        "Ligne network oubliée en face"
+       ],
+       [
+        "Les sites se joignent, pas Internet",
+        "Route par défaut ou NAT"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "Adresses, puis routes, puis NAT.",
+      "On vérifie chaque étage avant le suivant."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurisation des accès réseau",
+   "blocs": [
+    {
+     "p": "Un routeur mal protégé donne les clés de toute l'entreprise. On protège deux choses : le routeur lui-même, et ce qui le traverse."
+    },
+    {
+     "h": "Protéger le routeur"
+    },
+    {
+     "code": {
+      "titre": "SSH seulement, et seulement depuis Paris",
+      "code": "hostname R-PARIS\nip domain-name ad-lab.test\ncrypto key generate rsa modulus 2048\nip ssh version 2\nusername admin privilege 15 secret MOT-DE-PASSE-LONG\naccess-list 10 permit 192.168.10.0 0.0.0.255\nline vty 0 4\n access-class 10 in\n transport input ssh\n login local"
+     }
+    },
+    {
+     "p": "access-class filtre les connexions vers le routeur. access-group filtre le trafic qui le traverse. Ne les confonds pas."
+    },
+    {
+     "h": "Protéger le reste"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mesure",
+       "Contre"
+      ],
+      "lignes": [
+       [
+        "Refus par défaut sur le pare-feu",
+        "Ce qu'on n'a pas prévu"
+       ],
+       [
+        "DMZ",
+        "Un serveur public compromis"
+       ],
+       [
+        "802.1X",
+        "L'inconnu qui se branche sur une prise"
+       ],
+       [
+        "VPN avec MFA",
+        "Le mot de passe volé d'un télétravailleur"
+       ],
+       [
+        "Chiffrement entre sites",
+        "L'écoute du lien"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Tester comme un attaquant raisonnable"
+    },
+    {
+     "p": "Depuis Lyon, essaie SSH vers R-PARIS : il doit être refusé. Depuis Paris, il doit marcher. Une protection qu'on n'a pas vue refuser n'est pas prouvée."
+    },
+    {
+     "attention": "Avant d'appliquer une ACL sur les lignes vty, garde une session console ouverte. Si tu oublies ton propre réseau dans la liste, tu te coupes l'accès."
+    },
+    {
+     "retenir": [
+      "access-class : vers le routeur. access-group : à travers le routeur.",
+      "On prouve un refus en l'essayant."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Surveillance réseau et QoS",
+   "blocs": [
+    {
+     "p": "Un lien entre deux sites se remplit petit à petit. Sans mesure, on l'apprend quand la visio saccade."
+    },
+    {
+     "h": "Surveiller avec SNMP et Syslog"
+    },
+    {
+     "p": "SNMP répond à des questions : « combien d'octets sur ce port ? » L'outil de supervision les pose toutes les minutes et dessine une courbe. Syslog, lui, raconte : « à 14 h 02, l'interface est tombée »."
+    },
+    {
+     "code": {
+      "titre": "Envoyer les messages vers le serveur de Paris",
+      "code": "service timestamps log datetime msec\nlogging host 192.168.10.53\nlogging trap informational"
+     }
+    },
+    {
+     "p": "Pour SNMP, utilise la version 3, avec mot de passe et chiffrement. Les versions 1 et 2c envoient leur mot de passe, la « communauté », en clair."
+    },
+    {
+     "h": "La QoS : qui passe en premier ?"
+    },
+    {
+     "p": "Quand la route est vide, tout le monde roule vite : la QoS ne sert à rien. Quand c'est bouché, elle ouvre une voie réservée."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Priorité",
+       "Trafic",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "1",
+        "Téléphonie IP",
+        "Un retard de 200 ms gêne la conversation"
+       ],
+       [
+        "2",
+        "Visio",
+        "Sensible au retard et aux pertes"
+       ],
+       [
+        "3",
+        "Applications métiers",
+        "L'utilisateur attend"
+       ],
+       [
+        "4",
+        "Mails, web",
+        "Quelques secondes ne gênent pas"
+       ],
+       [
+        "5",
+        "Sauvegardes, mises à jour",
+        "La nuit, ou avec ce qui reste"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La téléphonie IP en bref"
+    },
+    {
+     "p": "Un téléphone IP est un petit ordinateur : une adresse, souvent un VLAN « Voix » à part, et le courant par le câble (PoE). SIP établit l'appel, RTP transporte la voix. On n'entend que dans un sens ? C'est presque toujours RTP bloqué par un pare-feu ou un NAT."
+    },
+    {
+     "h": "Trois chiffres pour la voix"
+    },
+    {
+     "p": "Latence sous 150 ms, gigue sous 30 ms, pertes sous 1 %. La gigue est l'irrégularité : les mots arrivent en accordéon."
+    },
+    {
+     "attention": "La QoS ne crée pas de débit. Si le lien est plein toute la journée, il faut déplacer des flux la nuit ou augmenter la ligne."
+    },
+    {
+     "retenir": [
+      "SNMP mesure, Syslog raconte, QoS classe.",
+      "Voix : 150 ms, 30 ms, 1 %."
+     ]
+    }
+   ]
+  }
+ ]
+}

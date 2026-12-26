@@ -1,0 +1,242 @@
+{
+ "module": "res-02",
+ "sections": [
+  {
+   "titre": "Adresse, masque, passerelle",
+   "blocs": [
+    {
+     "p": "Trois informations suffisent pour qu'une machine communique : son adresse, son masque et sa passerelle."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Information",
+       "Exemple",
+       "Elle répond à"
+      ],
+      "lignes": [
+       [
+        "Adresse IP",
+        "192.168.10.25",
+        "« Qui suis-je ? »"
+       ],
+       [
+        "Masque",
+        "255.255.255.0 ou /24",
+        "« Qui sont mes voisins directs ? »"
+       ],
+       [
+        "Passerelle",
+        "192.168.10.1",
+        "« Par où sortir ? »"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Avec un masque /24, les trois premiers nombres désignent le réseau et le dernier désigne la machine. 192.168.10.25 et 192.168.10.80 sont voisines : elles se parlent directement. 192.168.20.5 est ailleurs : il faut passer par la passerelle."
+    },
+    {
+     "exemple": {
+      "titre": "La rue et le numéro",
+      "texte": "192.168.10 est la rue, 25 est le numéro. Pour parler à un voisin de la même rue, tu traverses. Pour une autre rue, tu passes par le carrefour : la passerelle."
+     }
+    },
+    {
+     "h": "Trois erreurs, trois symptômes"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Erreur",
+       "Ce qui se passe"
+      ],
+      "lignes": [
+       [
+        "Passerelle absente",
+        "Les voisins répondent, Internet non"
+       ],
+       [
+        "Masque faux",
+        "Certaines machines répondent, d'autres non"
+       ],
+       [
+        "Deux machines avec la même adresse",
+        "Coupures au hasard, message de conflit"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les adresses privées"
+    },
+    {
+     "p": "10.x.x.x, 172.16.x.x à 172.31.x.x et 192.168.x.x sont réservées à l'intérieur des entreprises et des maisons. Elles ne circulent pas sur Internet : le routeur les remplace par son adresse publique (NAT)."
+    },
+    {
+     "retenir": [
+      "Adresse, masque, passerelle.",
+      "Même réseau : direct. Autre réseau : par la passerelle."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sous-réseaux (CIDR)",
+   "blocs": [
+    {
+     "p": "Mettre 250 machines dans le même réseau pose deux problèmes : tout le monde voit tout le monde, et les messages de diffusion encombrent. On découpe donc en sous-réseaux, un par usage."
+    },
+    {
+     "h": "Le masque en pratique"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Préfixe",
+       "Dernier nombre du masque",
+       "Adresses",
+       "Machines"
+      ],
+      "lignes": [
+       [
+        "/24",
+        "0",
+        "256",
+        "254"
+       ],
+       [
+        "/25",
+        "128",
+        "128",
+        "126"
+       ],
+       [
+        "/26",
+        "192",
+        "64",
+        "62"
+       ],
+       [
+        "/27",
+        "224",
+        "32",
+        "30"
+       ],
+       [
+        "/28",
+        "240",
+        "16",
+        "14"
+       ],
+       [
+        "/30",
+        "252",
+        "4",
+        "2"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "On retire toujours deux adresses : la première nomme le réseau, la dernière sert à parler à tous (diffusion)."
+    },
+    {
+     "h": "Trouver le réseau d'une adresse"
+    },
+    {
+     "p": "Question : dans quel réseau est 192.168.10.150/26 ?"
+    },
+    {
+     "etapes": [
+      "Le masque finit par 192. Le pas vaut 256 – 192 = 64.",
+      "Les réseaux commencent à 0, 64, 128, 192.",
+      "150 est entre 128 et 191 : le réseau est 192.168.10.128.",
+      "La diffusion est juste avant le suivant : 192.168.10.191.",
+      "Les machines vont de .129 à .190."
+     ]
+    },
+    {
+     "p": "À toi : 192.168.10.100/27 ? Le pas est 32, donc le réseau est .96, la diffusion .127, les machines de .97 à .126."
+    },
+    {
+     "retenir": [
+      "Pas = 256 – dernier nombre du masque.",
+      "Machines = adresses – 2."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "DHCP et APIPA",
+   "blocs": [
+    {
+     "p": "Régler l'adresse de 200 postes à la main serait long et plein d'erreurs. Le DHCP le fait à ta place, en quatre messages. On retient DORA."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message",
+       "Qui parle",
+       "Ce qu'il dit"
+      ],
+      "lignes": [
+       [
+        "Discover",
+        "Le poste, à tout le monde",
+        "« Y a-t-il un serveur DHCP ? »"
+       ],
+       [
+        "Offer",
+        "Le serveur",
+        "« Je te propose .105 »"
+       ],
+       [
+        "Request",
+        "Le poste",
+        "« Je prends .105 »"
+       ],
+       [
+        "Acknowledge",
+        "Le serveur",
+        "« C'est noté, pour 8 jours »"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Le bail est la durée du prêt. À la moitié, le poste demande à le prolonger. C'est pourquoi une panne du serveur DHCP ne se voit pas tout de suite : les postes déjà servis continuent, seuls les nouveaux sont bloqués."
+    },
+    {
+     "h": "169.254 : le signal d'alarme"
+    },
+    {
+     "p": "Sans réponse, Windows s'invente une adresse en 169.254.x.x (APIPA). Le poste ne peut alors ni sortir, ni joindre les serveurs."
+    },
+    {
+     "etapes": [
+      "Le câble et le voyant sont-ils bons ?",
+      "Le poste est-il dans le bon VLAN ?",
+      "Le serveur DHCP tourne-t-il ? Reste-t-il des adresses ?",
+      "Le serveur est-il dans un autre réseau ? Il faut alors un relais DHCP, car une diffusion ne traverse pas un routeur."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Sur le poste",
+      "code": "ipconfig /release\nipconfig /renew\nipconfig /all"
+     }
+    },
+    {
+     "attention": "Un petit routeur personnel branché par un salarié distribue ses propres adresses. Si des postes ont une passerelle inconnue, cherche ce faux DHCP."
+    },
+    {
+     "retenir": [
+      "DORA : Discover, Offer, Request, Acknowledge.",
+      "169.254 = personne n'a répondu."
+     ]
+    }
+   ]
+  }
+ ]
+}

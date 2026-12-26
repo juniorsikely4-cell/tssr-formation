@@ -1,0 +1,209 @@
+{
+ "module": "cld-01",
+ "sections": [
+  {
+   "titre": "IaaS, PaaS, SaaS",
+   "blocs": [
+    {
+     "p": "Le cloud, c'est l'ordinateur de quelqu'un d'autre, qu'on loue. La question importante est : qu'est-ce qui reste à ta charge ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Tu gères",
+       "Le fournisseur gère",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Sur site",
+        "Tout",
+        "Rien",
+        "Ton serveur dans ta salle"
+       ],
+       [
+        "IaaS",
+        "Système, logiciels, données",
+        "Matériel, réseau, électricité",
+        "Une VM louée"
+       ],
+       [
+        "PaaS",
+        "Ton application, tes données",
+        "Tout le reste",
+        "Une base de données prête"
+       ],
+       [
+        "SaaS",
+        "Tes comptes, tes données",
+        "Tout le reste",
+        "Microsoft 365"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Manger une pizza",
+      "texte": "Sur site : tu fais tout chez toi. IaaS : tu loues une cuisine équipée. PaaS : on te fournit la pâte et le four. SaaS : tu vas au restaurant. Dans tous les cas, c'est toi qui choisis ce que tu manges et qui paies."
+     }
+    },
+    {
+     "h": "Public, privé, hybride"
+    },
+    {
+     "p": "Public : partagé entre clients, chez un grand fournisseur. Privé : réservé à une entreprise. Hybride : une partie chez soi, une partie dans le cloud, reliées entre elles. C'est le cas de la plupart des entreprises : Active Directory dans la salle serveur et messagerie dans Microsoft 365."
+    },
+    {
+     "h": "Les coûts"
+    },
+    {
+     "p": "On paie à l'usage. Une VM oubliée tourne et coûte tous les jours. Arrêter ce qui ne sert pas fait du bien au budget et à la planète."
+    },
+    {
+     "retenir": [
+      "IaaS : une machine. PaaS : une plateforme. SaaS : un logiciel.",
+      "Hybride : le cas le plus courant."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Responsabilité partagée",
+   "blocs": [
+    {
+     "p": "« C'est dans le cloud, donc c'est sauvegardé et sécurisé. » C'est faux, et c'est la cause de beaucoup de catastrophes. Le fournisseur protège son bâtiment. Toi, tu protèges tes comptes et tes données."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Sujet",
+       "Qui est responsable ?"
+      ],
+      "lignes": [
+       [
+        "Incendie, panne d'un disque",
+        "Le fournisseur"
+       ],
+       [
+        "Mises à jour du système (SaaS)",
+        "Le fournisseur"
+       ],
+       [
+        "Mot de passe faible",
+        "Toi"
+       ],
+       [
+        "Fichier partagé avec le monde entier",
+        "Toi"
+       ],
+       [
+        "Compte d'un ancien salarié encore actif",
+        "Toi"
+       ],
+       [
+        "Fichier effacé il y a six mois",
+        "Toi, avec ta propre sauvegarde"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les cinq réglages à vérifier dans Microsoft 365"
+    },
+    {
+     "etapes": [
+      "La MFA est active pour tous, en commençant par les administrateurs.",
+      "Il y a peu d'administrateurs, avec des comptes séparés du quotidien.",
+      "Les partages externes sont limités et ont une date de fin.",
+      "Les anciens modes de connexion, sans MFA, sont bloqués.",
+      "Les données importantes ont une sauvegarde indépendante."
+     ]
+    },
+    {
+     "attention": "Garde un compte d'urgence, avec un mot de passe très long rangé au coffre. Si la MFA tombe en panne, c'est lui qui te laisse entrer. Surveille son usage : il ne doit jamais servir en temps normal."
+    },
+    {
+     "retenir": [
+      "Le fournisseur protège le cloud, tu protèges ce que tu y mets.",
+      "Corbeille n'est pas sauvegarde."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Identité hybride",
+   "blocs": [
+    {
+     "p": "Une entreprise a déjà ses comptes dans Active Directory. Elle prend Microsoft 365. Personne ne veut deux mots de passe. L'identité hybride relie les deux mondes."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Active Directory",
+       "Microsoft Entra ID"
+      ],
+      "lignes": [
+       [
+        "Où",
+        "Sur tes serveurs",
+        "Dans le cloud"
+       ],
+       [
+        "Protocoles",
+        "Kerberos, LDAP",
+        "OpenID Connect, SAML"
+       ],
+       [
+        "Réglages des postes",
+        "GPO",
+        "Intune"
+       ],
+       [
+        "Organisation",
+        "OU",
+        "Groupes (pas d'OU)"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Entra Connect copie les comptes d'Active Directory vers Entra ID, environ toutes les 30 minutes. Le compte se gère toujours à la source : tu crées et tu désactives dans Active Directory, et le cloud suit."
+    },
+    {
+     "h": "L'accès conditionnel"
+    },
+    {
+     "p": "C'est un videur intelligent. Avant de laisser entrer, il regarde : qui, depuis quel appareil, de quel pays, vers quelle application. Il peut demander la MFA, exiger un poste conforme ou refuser. Exemple : « Compta depuis un poste de l'entreprise : oui. Depuis un PC inconnu à l'étranger : non. »"
+    },
+    {
+     "h": "Un compte ne se synchronise pas ?"
+    },
+    {
+     "etapes": [
+      "Est-il dans une OU sélectionnée dans Entra Connect ?",
+      "Son UPN utilise-t-il un domaine reconnu, et pas ad-lab.test ?",
+      "Le service de synchronisation affiche-t-il une erreur ?"
+     ]
+    },
+    {
+     "code": {
+      "titre": "Sur le serveur Entra Connect",
+      "code": "Get-ADSyncScheduler\nStart-ADSyncSyncCycle -PolicyType Delta"
+     }
+    },
+    {
+     "attention": "Au départ d'un salarié, désactiver le compte dans l'annuaire ne ferme pas tout de suite ses sessions cloud. Révoque-les aussi dans Entra ID."
+    },
+    {
+     "retenir": [
+      "Un compte, une source : Active Directory.",
+      "Accès conditionnel : qui, d'où, avec quoi, vers quoi."
+     ]
+    }
+   ]
+  }
+ ]
+}

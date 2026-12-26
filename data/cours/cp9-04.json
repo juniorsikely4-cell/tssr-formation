@@ -1,0 +1,298 @@
+{
+ "module": "cp9-04",
+ "sections": [
+  {
+   "titre": "Modèles de licences",
+   "blocs": [
+    {
+     "p": "Acheter un logiciel, c'est presque toujours acheter un droit de l'utiliser, avec des conditions. Le technicien doit reconnaître le modèle pour ne pas mettre l'entreprise en faute."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Modèle",
+       "On compte",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Par utilisateur",
+        "Les personnes",
+        "Microsoft 365"
+       ],
+       [
+        "Par appareil",
+        "Les PC",
+        "Certains antivirus"
+       ],
+       [
+        "Simultanée",
+        "Les personnes connectées en même temps",
+        "Logiciels de dessin"
+       ],
+       [
+        "Par cœur",
+        "Les cœurs du processeur",
+        "Windows Server, SQL Server"
+       ],
+       [
+        "CAL",
+        "Le droit d'accéder au serveur",
+        "Windows Server"
+       ],
+       [
+        "OEM",
+        "Liée au PC acheté",
+        "Windows préinstallé"
+       ],
+       [
+        "Libre",
+        "Selon la licence",
+        "Linux, GLPI, LibreOffice"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le piège des CAL"
+    },
+    {
+     "p": "Tu achètes Windows Server. Tu dois aussi une licence d'accès (CAL) pour chaque personne ou chaque appareil qui utilise le serveur. Et si les gens ouvrent des bureaux à distance, une CAL RDS en plus."
+    },
+    {
+     "p": "CAL par utilisateur ou par appareil ? Un commercial avec trois appareils : par utilisateur. Une caisse utilisée par trois équipes : par appareil."
+    },
+    {
+     "h": "Libre ne veut pas dire sans règles"
+    },
+    {
+     "p": "Un logiciel libre peut être utilisé et modifié. Certaines licences, comme la GPL, demandent de partager les modifications si on distribue le logiciel. « Gratuit » est encore autre chose : beaucoup d'outils sont gratuits à la maison et payants en entreprise."
+    },
+    {
+     "attention": "Lis la condition d'usage avant d'installer un outil « gratuit » sur un poste professionnel."
+    },
+    {
+     "retenir": [
+      "Personne, appareil, cœur : on regarde ce qui est compté.",
+      "Windows Server = licence serveur + CAL."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Rapprocher",
+   "blocs": [
+    {
+     "p": "Deux listes existent : ce qu'on a acheté et ce qui est installé. La conformité, c'est qu'elles soient d'accord."
+    },
+    {
+     "etapes": [
+      "Liste les achats : factures, contrats, portails des éditeurs.",
+      "Liste les installations : l'inventaire GLPI.",
+      "Mets les deux côte à côte.",
+      "Explique chaque écart et décide."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Logiciel",
+       "Acheté",
+       "Installé",
+       "Écart",
+       "Décision"
+      ],
+      "lignes": [
+       [
+        "Dessin Pro",
+        "10",
+        "14",
+        "– 4",
+        "Retirer 4 ou acheter"
+       ],
+       [
+        "Suite bureautique",
+        "120",
+        "97",
+        "+ 23",
+        "Réduire au renouvellement"
+       ],
+       [
+        "Éditeur PDF",
+        "5",
+        "5",
+        "0",
+        "Rien"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Que contient ce poste ?",
+      "code": "Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*, HKLM:\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Where-Object DisplayName | Select-Object DisplayName, DisplayVersion, Publisher | Sort-Object DisplayName"
+     }
+    },
+    {
+     "h": "Installé ne veut pas dire utilisé"
+    },
+    {
+     "p": "Demande aux gens avant de racheter. Des licences dorment souvent sur des postes où personne n'ouvre plus le logiciel."
+    },
+    {
+     "h": "L'audit d'un éditeur"
+    },
+    {
+     "p": "Un éditeur peut vérifier. Trop d'installations : l'entreprise paie la différence, souvent sans remise. Un dossier prêt, avec preuves d'achat et inventaire à jour, change tout."
+    },
+    {
+     "attention": "Si tu découvres un logiciel piraté, ne le cache pas et ne le supprime pas en silence. Préviens ton responsable : c'est un risque juridique, et souvent un virus."
+    },
+    {
+     "retenir": [
+      "Achats contre installations.",
+      "Trop peu : risque. Trop : argent perdu."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Dans GLPI",
+   "blocs": [
+    {
+     "p": "Un tableur de licences est faux au bout d'un mois. Dans GLPI, il vit avec le parc."
+    },
+    {
+     "etapes": [
+      "Parc > Logiciels : ouvre le logiciel. L'agent a déjà compté les installations.",
+      "Onglet Licences > Ajouter : nom, nombre, numéro de série, type.",
+      "Remplis la date d'expiration et lie le contrat et la facture.",
+      "Affecte la licence aux ordinateurs ou aux personnes.",
+      "Active les alertes : Configuration > Notifications, puis l'alerte sur les licences expirées."
+     ]
+    },
+    {
+     "h": "Regrouper les noms"
+    },
+    {
+     "p": "Le même logiciel remonte parfois sous dix noms : « Firefox 128 », « Mozilla Firefox (x64 fr) ». Les règles de dictionnaire (Administration > Dictionnaires > Logiciels) les réunissent. Sans elles, le compte est faux."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Champ",
+       "Pourquoi le remplir"
+      ],
+      "lignes": [
+       [
+        "Expiration",
+        "Être prévenu à temps"
+       ],
+       [
+        "Contrat",
+        "Savoir qui appeler"
+       ],
+       [
+        "Affectation",
+        "Savoir à qui la reprendre"
+       ],
+       [
+        "Commentaire",
+        "Conditions particulières"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Un numéro de licence a de la valeur. Limite, avec les profils GLPI, qui peut le lire."
+    },
+    {
+     "exemple": {
+      "titre": "Le renouvellement oublié",
+      "texte": "Le logiciel de paie s'arrête le 25 du mois. Avec une alerte à 60 jours, on aurait renouvelé en cinq minutes."
+     }
+    },
+    {
+     "retenir": [
+      "L'agent compte, tu saisis les achats, GLPI compare.",
+      "Dictionnaire pour les noms, alerte pour les dates."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Bonnes pratiques",
+   "blocs": [
+    {
+     "p": "La conformité se joue au quotidien, dans de petites habitudes."
+    },
+    {
+     "h": "Le parcours d'une demande de logiciel"
+    },
+    {
+     "etapes": [
+      "L'utilisateur fait une demande dans GLPI, avec la raison.",
+      "Est-il dans le catalogue autorisé ? Oui : on vérifie qu'il reste une licence.",
+      "Non : on propose un équivalent déjà présent, ou on demande une validation (sécurité, budget, données personnelles).",
+      "On installe avec l'outil de l'entreprise, pas depuis un site au hasard.",
+      "On affecte la licence et on ferme le ticket."
+     ]
+    },
+    {
+     "h": "Qui peut installer ?"
+    },
+    {
+     "p": "Si les utilisateurs sont administrateurs de leur PC, aucun catalogue ne tient. Compte standard, et éventuellement un portail où ils choisissent des logiciels déjà validés."
+    },
+    {
+     "h": "Aux moments clés"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Moment",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "Arrivée",
+        "Donner seulement les licences du métier"
+       ],
+       [
+        "Changement de poste",
+        "Reprendre les anciennes"
+       ],
+       [
+        "Départ",
+        "Désinstaller, libérer, réaffecter"
+       ],
+       [
+        "Fin de vie d'un PC",
+        "Récupérer ce qui est transférable"
+       ],
+       [
+        "60 jours avant une échéance",
+        "Compter, négocier, décider"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Et les services en ligne ?"
+    },
+    {
+     "p": "N'importe qui peut ouvrir un compte avec une carte bancaire. L'entreprise se retrouve avec vingt outils inconnus : c'est l'informatique fantôme. On ne punit pas : on demande quel besoin n'était pas couvert."
+    },
+    {
+     "attention": "Un compte en ligne créé avec l'adresse d'un salarié parti peut contenir des données de l'entreprise. Ajoute cette question à la fiche de départ."
+    },
+    {
+     "retenir": [
+      "Catalogue, demande, licence, installation.",
+      "À chaque départ, on reprend les licences."
+     ]
+    }
+   ]
+  }
+ ]
+}

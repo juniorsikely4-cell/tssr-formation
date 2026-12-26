@@ -1,0 +1,225 @@
+{
+ "module": "sec-01",
+ "sections": [
+  {
+   "titre": "Les objectifs",
+   "blocs": [
+    {
+     "p": "La sécurité protège quatre choses, qu'on retient avec le mot DICT. Pour chaque machine, demande-toi laquelle compte le plus."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Lettre",
+       "Mot",
+       "Question",
+       "Exemple de perte"
+      ],
+      "lignes": [
+       [
+        "D",
+        "Disponibilité",
+        "Est-ce que ça marche quand j'en ai besoin ?",
+        "Site de vente en panne"
+       ],
+       [
+        "I",
+        "Intégrité",
+        "Est-ce que c'est resté exact ?",
+        "Un RIB modifié dans une facture"
+       ],
+       [
+        "C",
+        "Confidentialité",
+        "Qui peut lire ?",
+        "Fiches de paie visibles par tous"
+       ],
+       [
+        "T",
+        "Traçabilité",
+        "Qui a fait quoi, et quand ?",
+        "Un fichier effacé, personne ne sait par qui"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Chaque mesure sert un objectif"
+    },
+    {
+     "liste": [
+      "Un onduleur, un second serveur : disponibilité.",
+      "Des droits d'écriture limités, une signature : intégrité.",
+      "Le chiffrement, les mots de passe : confidentialité.",
+      "Des comptes nominatifs, des journaux : traçabilité."
+     ]
+    },
+    {
+     "p": "Une sauvegarde sert deux fois : elle rend les données (D) et permet de retrouver une version juste (I)."
+    },
+    {
+     "h": "Risque = probabilité × gravité"
+    },
+    {
+     "p": "On ne peut pas tout protéger de la même façon. Une panne probable et grave passe avant une panne rare et sans conséquence. C'est ce calcul qui décide où mettre l'argent et le temps."
+    },
+    {
+     "exemple": {
+      "titre": "La pharmacie",
+      "texte": "Elle doit être ouverte (D), les étiquettes doivent être justes (I), les ordonnances sont secrètes (C), et chaque délivrance est notée (T)."
+     }
+    },
+    {
+     "retenir": [
+      "DICT : disponibilité, intégrité, confidentialité, traçabilité.",
+      "On protège d'abord ce qui est probable et grave."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Menaces courantes",
+   "blocs": [
+    {
+     "p": "Un pirate choisit rarement le chemin compliqué. Il essaie la porte la plus simple : une personne pressée ou une machine oubliée."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Menace",
+       "Comment ça commence",
+       "Première défense"
+      ],
+      "lignes": [
+       [
+        "Hameçonnage",
+        "Un faux message",
+        "MFA, signalement"
+       ],
+       [
+        "Rançongiciel",
+        "Pièce jointe, accès distant mal protégé",
+        "Sauvegarde hors ligne, mises à jour"
+       ],
+       [
+        "Vol d'identifiants",
+        "Mot de passe réutilisé, fuite d'un site",
+        "MFA, gestionnaire de mots de passe"
+       ],
+       [
+        "Faille non corrigée",
+        "Un logiciel pas à jour",
+        "Correctifs rapides"
+       ],
+       [
+        "Erreur interne",
+        "Mauvais destinataire, mauvais droit",
+        "Moindre privilège"
+       ],
+       [
+        "Vol de matériel",
+        "PC portable dans un train",
+        "BitLocker"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le film d'une attaque par rançongiciel"
+    },
+    {
+     "etapes": [
+      "Un salarié donne son mot de passe sur un faux site.",
+      "Le pirate entre par l'accès distant, sans MFA.",
+      "Il explore le réseau pendant des jours, cherche un compte administrateur.",
+      "Il copie les données, pour faire du chantage.",
+      "Il efface les sauvegardes qu'il peut atteindre.",
+      "Un vendredi soir, il chiffre tout."
+     ]
+    },
+    {
+     "p": "À chaque étape, une mesure simple aurait pu l'arrêter : MFA, segmentation, comptes séparés, sauvegarde hors ligne, supervision. C'est la défense en profondeur : plusieurs murs, pas un seul."
+    },
+    {
+     "attention": "Payer la rançon ne garantit rien et finance la suite. En France, on porte plainte et on se fait aider par le site cybermalveillance.gouv.fr."
+    },
+    {
+     "retenir": [
+      "Le compte volé et le correctif oublié sont les deux grandes portes.",
+      "Plusieurs murs valent mieux qu'un."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Hygiène informatique",
+   "blocs": [
+    {
+     "p": "La plupart des attaques sont arrêtées par quelques habitudes, comme se laver les mains évite beaucoup de maladies. On parle d'hygiène informatique."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Habitude",
+       "Concrètement"
+      ],
+      "lignes": [
+       [
+        "Bons mots de passe",
+        "Longs, différents partout, dans un gestionnaire"
+       ],
+       [
+        "MFA",
+        "Partout, d'abord pour les administrateurs et les accès à distance"
+       ],
+       [
+        "Moindre privilège",
+        "Compte standard au quotidien, droits au juste besoin"
+       ],
+       [
+        "Mises à jour",
+        "Un calendrier, pas « quand on aura le temps »"
+       ],
+       [
+        "Sauvegarde",
+        "Une copie hors ligne, testée"
+       ],
+       [
+        "Inventaire",
+        "On ne protège pas ce qu'on ne connaît pas"
+       ],
+       [
+        "Départs",
+        "Compte désactivé le jour même"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un bon mot de passe"
+    },
+    {
+     "p": "Quatre ou cinq mots sans lien, faciles à retenir et longs, valent mieux que « P@ssw0rd1 ». Les pirates connaissent les remplacements de lettres par des chiffres. Changer de mot de passe tous les mois pousse les gens à écrire « Été2026! » puis « Automne2026! » : on change surtout en cas de doute."
+    },
+    {
+     "h": "Les trois familles de facteurs"
+    },
+    {
+     "p": "Ce que je sais (mot de passe), ce que j'ai (téléphone, clé), ce que je suis (empreinte). La MFA en demande deux de familles différentes. Un code dans une application est plus sûr qu'un SMS, et une clé physique (FIDO2) résiste même au faux site."
+    },
+    {
+     "h": "Où apprendre"
+    },
+    {
+     "p": "Le guide d'hygiène de l'ANSSI, gratuit, donne 42 mesures classées. C'est la référence en France."
+    },
+    {
+     "retenir": [
+      "Peu de règles, appliquées partout.",
+      "MFA = deux familles différentes."
+     ]
+    }
+   ]
+  }
+ ]
+}

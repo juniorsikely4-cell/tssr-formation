@@ -1,0 +1,218 @@
+{
+ "module": "cp2-03",
+ "sections": [
+  {
+   "titre": "Créer le dossier et le partage",
+   "blocs": [
+    {
+     "p": "Un partage rend un dossier du serveur accessible par le réseau, avec un chemin du type \\\\SRV-FIC01\\Compta. On le crée sur un disque de données (D:), pas sur le disque du système : si les utilisateurs remplissent C:, Windows s'arrête."
+    },
+    {
+     "code": {
+      "titre": "Créer et vérifier (administrateur)",
+      "code": "New-Item D:\\Partages\\Compta -ItemType Directory\nNew-SmbShare -Name Compta -Path D:\\Partages\\Compta -FullAccess \"Utilisateurs authentifiés\" -FolderEnumerationMode AccessBased\nGet-SmbShare Compta\nGet-SmbShareAccess Compta"
+     }
+    },
+    {
+     "p": "Pourquoi AccessBased : chaque personne ne voit que les dossiers auxquels elle a droit. Moins de curiosité, moins de tickets."
+    },
+    {
+     "h": "Le partage caché"
+    },
+    {
+     "p": "Un nom de partage qui finit par $ (Admin$, Compta$) n'apparaît pas quand on parcourt le réseau. C'est pratique, mais ce n'est pas une protection : qui connaît le nom peut essayer."
+    },
+    {
+     "attention": "Sur un Windows installé en anglais, le groupe s'appelle « Authenticated Users ». Si la commande répond que le nom est introuvable, c'est la langue du serveur."
+    },
+    {
+     "retenir": [
+      "Données sur un disque séparé du système.",
+      "Partage large, réglage fin en NTFS."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Régler les droits NTFS",
+   "blocs": [
+    {
+     "p": "Un nouveau dossier hérite des droits du dossier parent. C'est pratique, mais les droits hérités contiennent souvent « Utilisateurs », c'est-à-dire tout le monde. Pour un dossier de service, on coupe l'héritage et on ne garde que les bons groupes."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau NTFS",
+       "Ce qu'il permet"
+      ],
+      "lignes": [
+       [
+        "Lecture",
+        "Ouvrir et copier"
+       ],
+       [
+        "Lecture et exécution",
+        "Ouvrir et lancer un programme"
+       ],
+       [
+        "Modification",
+        "Lire, écrire, supprimer"
+       ],
+       [
+        "Contrôle total",
+        "Tout, y compris changer les droits"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Un utilisateur n'a presque jamais besoin de Contrôle total : Modification suffit."
+    },
+    {
+     "code": {
+      "titre": "Poser les droits d'un seul coup",
+      "code": "icacls D:\\Partages\\Compta /inheritance:r /grant \"ADLAB\\DL_Compta_RW:(OI)(CI)M\" \"ADLAB\\DL_Compta_R:(OI)(CI)RX\" \"*S-1-5-32-544:(OI)(CI)F\" \"*S-1-5-18:(OI)(CI)F\"\nicacls D:\\Partages\\Compta"
+     }
+    },
+    {
+     "h": "Lire cette commande"
+    },
+    {
+     "liste": [
+      "/inheritance:r coupe l'héritage et retire les droits hérités.",
+      "M = modification, RX = lecture et exécution, F = contrôle total.",
+      "(OI)(CI) : le droit descend sur les fichiers et les sous-dossiers.",
+      "*S-1-5-32-544 est le groupe Administrateurs et *S-1-5-18 est le système, quelle que soit la langue de Windows."
+     ]
+    },
+    {
+     "attention": "Garde toujours les administrateurs et le système dans la liste. Sinon, plus personne ne peut corriger une erreur, et les sauvegardes échouent."
+    },
+    {
+     "retenir": [
+      "Couper l'héritage, puis donner seulement aux groupes DL.",
+      "Modification suffit aux utilisateurs."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Vérifier",
+   "blocs": [
+    {
+     "p": "On ne dit jamais « ça doit marcher ». On teste avec un compte qui doit entrer et avec un compte qui doit être refusé. Le deuxième test est le plus important."
+    },
+    {
+     "etapes": [
+      "Clic droit sur le dossier > Propriétés > Sécurité > Avancé > Accès effectif.",
+      "Choisis un utilisateur, puis « Afficher l'accès effectif ».",
+      "Ouvre une session avec ce compte et essaie de créer, modifier et supprimer un fichier.",
+      "Recommence avec quelqu'un d'un autre service : il doit être refusé."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Cause habituelle"
+      ],
+      "lignes": [
+       [
+        "« Accès refusé » alors qu'il est dans le bon groupe",
+        "Il n'a pas rouvert sa session"
+       ],
+       [
+        "Il lit mais n'écrit pas",
+        "Le droit de partage est resté en Lecture"
+       ],
+       [
+        "Il voit tout",
+        "Il est dans un groupe trop large, comme Administrateurs"
+       ],
+       [
+        "Le chemin réseau est introuvable",
+        "Nom, DNS ou port 445 bloqué"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Vérifier depuis le poste",
+      "code": "whoami /groups | findstr Compta\nTest-NetConnection SRV-FIC01 -Port 445\nTest-Path \\\\SRV-FIC01\\Compta"
+     }
+    },
+    {
+     "p": "Pourquoi rouvrir la session : la liste des groupes est lue une seule fois, à la connexion. Un ajout fait à 10 h ne sera vu qu'à la prochaine ouverture."
+    },
+    {
+     "retenir": [
+      "Deux tests : celui qui doit entrer, celui qui doit être refusé.",
+      "Après un changement de groupe, on ferme et rouvre la session."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Aller plus loin",
+   "blocs": [
+    {
+     "p": "Un partage qui marche peut devenir un partage qui rend service. Trois outils y aident."
+    },
+    {
+     "h": "Les clichés instantanés"
+    },
+    {
+     "p": "Windows garde des photos du disque à heures fixes. L'utilisateur fait clic droit sur un fichier > Restaurer les versions précédentes, et récupère lui-même le fichier de ce matin. Active-les avec un clic droit sur D: > Configurer les clichés instantanés."
+    },
+    {
+     "attention": "Les clichés sont sur le même disque que les données. Ils ne protègent ni d'une panne, ni d'un rançongiciel, qui les efface souvent en premier. La vraie sauvegarde reste nécessaire."
+    },
+    {
+     "h": "Les quotas et les filtres"
+    },
+    {
+     "p": "FSRM limite la taille d'un dossier et peut refuser les vidéos. Avant de bloquer, regarde qui occupe l'espace : le rapport « Fichiers volumineux » donne la réponse."
+    },
+    {
+     "h": "DFS"
+    },
+    {
+     "p": "Le chemin \\\\ad-lab.test\\Partages\\Compta ne contient pas le nom du serveur. Le jour où tu remplaces SRV-FIC01, tu changes la cible dans DFS, et aucun poste n'est à modifier."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Besoin",
+       "Outil"
+      ],
+      "lignes": [
+       [
+        "« J'ai écrasé mon fichier »",
+        "Clichés instantanés"
+       ],
+       [
+        "« Le disque est plein »",
+        "FSRM"
+       ],
+       [
+        "« On change de serveur »",
+        "DFS"
+       ],
+       [
+        "« Le serveur a brûlé »",
+        "La sauvegarde"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "Clichés : confort. Sauvegarde : sécurité.",
+      "DFS cache le nom du serveur, donc simplifie son remplacement."
+     ]
+    }
+   ]
+  }
+ ]
+}

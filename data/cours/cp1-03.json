@@ -1,0 +1,234 @@
+{
+ "module": "cp1-03",
+ "sections": [
+  {
+   "titre": "Prendre la main",
+   "blocs": [
+    {
+     "p": "Prendre la main à distance, c'est entrer chez quelqu'un. On frappe, on dit pourquoi on vient, et on referme la porte en partant."
+    },
+    {
+     "etapes": [
+      "Demande l'accord et préviens : « Je vais voir votre écran. Fermez ce qui est privé. »",
+      "Donne le code ou demande-le, selon l'outil de l'entreprise.",
+      "Explique à voix haute ce que tu fais, sans jargon.",
+      "Demande l'accord avant toute action importante : redémarrage, suppression, installation.",
+      "Ferme la session et dis-le : « Je ne vois plus votre écran. »"
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Usage"
+      ],
+      "lignes": [
+       [
+        "Assistance rapide (Windows)",
+        "Aider ponctuellement, l'utilisateur voit tout"
+       ],
+       [
+        "Télémaintenance de l'entreprise",
+        "Support quotidien, avec trace des connexions"
+       ],
+       [
+        "Bureau à distance (RDP)",
+        "Administrer un serveur ou un poste, l'écran local se verrouille"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Accessibilité : aider chacun à utiliser son poste"
+    },
+    {
+     "p": "Windows contient des outils pour les personnes en situation de handicap : le Narrateur lit l'écran, la Loupe agrandit, les sous-titres en direct écrivent ce qui est dit, la saisie vocale remplace le clavier, les touches rémanentes évitent d'appuyer sur plusieurs touches. Tout est dans Paramètres > Accessibilité, ou avec Windows + U. Avant une mise à jour ou un changement de poste, note ces réglages : pour la personne, ils sont indispensables."
+    },
+    {
+     "attention": "Une arnaque courante : un faux « technicien Microsoft » appelle et fait installer un outil de prise en main. Apprends aux utilisateurs la règle : le support n'appelle jamais pour demander un mot de passe, et on raccroche pour rappeler le numéro interne."
+    },
+    {
+     "retenir": [
+      "Accord, explication, fermeture annoncée.",
+      "Seulement les outils validés par l'entreprise.",
+      "Paramètres > Accessibilité : des réglages à connaître et à préserver."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Messagerie et agenda",
+   "blocs": [
+    {
+     "p": "Quand « le mail ne marche pas », la première question est : le problème est-il sur le poste ou sur le serveur ? Un seul test répond."
+    },
+    {
+     "etapes": [
+      "Ouvre la messagerie dans un navigateur (webmail).",
+      "Ça marche dans le navigateur ? Le compte et le serveur sont bons : cherche sur le poste.",
+      "Ça échoue aussi ? Cherche du côté du compte, du mot de passe, de la licence ou du service."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Cause probable",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "Outlook demande sans arrêt le mot de passe",
+        "Mot de passe changé, ancien mot de passe enregistré",
+        "Gestionnaire d'identification, supprimer l'ancien"
+       ],
+       [
+        "Plus aucun mail n'arrive",
+        "Boîte pleine, ou règle qui déplace les messages",
+        "Taille de la boîte, règles"
+       ],
+       [
+        "Outlook ne s'ouvre plus",
+        "Complément défectueux, profil abîmé",
+        "outlook /safe, puis nouveau profil"
+       ],
+       [
+        "Le téléphone ne reçoit plus rien",
+        "Mot de passe changé sur le PC seulement",
+        "Mettre à jour le compte du téléphone"
+       ],
+       [
+        "Mail refusé en retour",
+        "Adresse fausse ou message trop gros",
+        "Lire le motif dans le message d'erreur"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Agenda et délégation"
+    },
+    {
+     "p": "Un assistant qui gère l'agenda de sa responsable n'a pas besoin de son mot de passe : on lui donne une délégation, c'est-à-dire un droit sur l'agenda, avec son propre compte. Une boîte partagée (contact@) fonctionne de la même façon."
+    },
+    {
+     "attention": "Une règle de transfert vers une adresse inconnue est un signe de piratage. Ne la supprime pas seulement : note-la, préviens le responsable sécurité et change le mot de passe."
+    },
+    {
+     "retenir": [
+      "Le webmail dit si le problème vient du poste ou du compte.",
+      "Délégation ou boîte partagée, jamais de mot de passe prêté.",
+      "Transfert automatique inconnu = alerte de sécurité."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Teams, OneDrive, SharePoint",
+   "blocs": [
+    {
+     "p": "Ces trois outils sont liés. Quand on a compris où sont les fichiers, la moitié des tickets disparaît."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Ce que c'est",
+       "Où est le fichier"
+      ],
+      "lignes": [
+       [
+        "OneDrive",
+        "L'espace personnel de chacun",
+        "Chez une personne"
+       ],
+       [
+        "SharePoint",
+        "L'espace d'une équipe ou d'un service",
+        "Dans un site commun"
+       ],
+       [
+        "Teams",
+        "La discussion et les réunions",
+        "Les fichiers d'un canal sont en fait dans SharePoint"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les pannes courantes"
+    },
+    {
+     "liste": [
+      "Pas de son en réunion : le bon micro n'est pas choisi. Paramètres de Teams > Appareils > Passer un appel de test.",
+      "Caméra noire : un autre logiciel l'utilise, un cache est fermé, ou Windows bloque l'accès (Paramètres > Confidentialité et sécurité > Caméra).",
+      "Croix rouge sur OneDrive : plus d'espace, nom de fichier interdit ou chemin trop long. L'icône dans la barre des tâches donne la raison.",
+      "« Accès refusé » : la personne n'est pas dans l'équipe ou le lien a été limité à d'autres.",
+      "« Ma version a été écrasée » : clic droit > Historique des versions. On retrouve l'ancienne."
+     ]
+    },
+    {
+     "h": "Partager proprement"
+    },
+    {
+     "p": "Partage avec des personnes précises plutôt qu'avec « tous ceux qui ont le lien ». Choisis « peut afficher » si la personne n'a pas à modifier. Fixe une date de fin pour un partage externe."
+    },
+    {
+     "exemple": {
+      "titre": "Le tiroir et l'armoire",
+      "texte": "OneDrive est ton tiroir : quand tu quittes l'entreprise, il part avec ton compte. SharePoint est l'armoire du service : elle reste. Un document utile à l'équipe se range donc dans l'armoire."
+     }
+    },
+    {
+     "retenir": [
+      "OneDrive : personnel. SharePoint : équipe. Teams s'appuie sur SharePoint.",
+      "Fichier écrasé : historique des versions.",
+      "On partage avec des personnes nommées, avec le droit le plus faible utile."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Faire monter en compétence",
+   "blocs": [
+    {
+     "p": "Un utilisateur qui sait faire seul gagne du temps, et toi aussi. Aider quelqu'un à progresser demande une méthode, pas un don."
+    },
+    {
+     "etapes": [
+      "Montre une fois, lentement, en disant ce que tu fais.",
+      "Laisse-le refaire, avec sa souris et ses mains.",
+      "Laisse-lui une trace courte : cinq étapes, une capture par étape.",
+      "Demande-lui de t'expliquer le geste. S'il y arrive, c'est acquis."
+     ]
+    },
+    {
+     "h": "Écrire une fiche qui sert vraiment"
+    },
+    {
+     "liste": [
+      "Un titre qui reprend ses mots : « Retrouver un fichier supprimé », pas « Procédure de restauration ».",
+      "Une action par ligne, avec le nom exact du bouton.",
+      "Une phrase sur le résultat attendu.",
+      "Un texte lisible par tous : caractères assez grands, pas d'information donnée seulement par une couleur, une description pour les images."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le même ticket, deux réponses",
+      "texte": "« C'est fait. » : le ticket revient le mois prochain. « C'est fait, et voici où cliquer la prochaine fois » : il ne revient pas."
+     }
+    },
+    {
+     "attention": "Prendre la souris pour aller plus vite est tentant. L'utilisateur n'apprend rien et se sent maladroit. Garde les mains dans le dos."
+    },
+    {
+     "retenir": [
+      "Montrer, faire refaire, laisser une trace, vérifier.",
+      "Une fiche courte, avec les mots de l'utilisateur, lisible par tous."
+     ]
+    }
+   ]
+  }
+ ]
+}

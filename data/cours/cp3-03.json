@@ -1,0 +1,216 @@
+{
+ "module": "cp3-03",
+ "sections": [
+  {
+   "titre": "Samba pour les postes Windows",
+   "blocs": [
+    {
+     "p": "Samba parle la langue des partages Windows (SMB). Un serveur Linux peut ainsi offrir un dossier que les postes Windows ouvrent comme n'importe quel lecteur réseau."
+    },
+    {
+     "code": {
+      "titre": "Installer et préparer",
+      "code": "sudo apt install samba\nsudo groupadd compta\nsudo adduser awa\nsudo usermod -aG compta awa\nsudo mkdir -p /srv/compta\nsudo chown root:compta /srv/compta\nsudo chmod 2770 /srv/compta\nsudo smbpasswd -a awa"
+     }
+    },
+    {
+     "p": "Samba a sa propre liste de mots de passe : smbpasswd -a est obligatoire, même si le compte Linux existe déjà."
+    },
+    {
+     "code": {
+      "titre": "Déclarer le partage",
+      "code": "sudo tee -a /etc/samba/smb.conf > /dev/null <<'FIN'\n\n[compta]\n   path = /srv/compta\n   valid users = @compta\n   read only = no\n   create mask = 0660\n   directory mask = 2770\nFIN\ntestparm -s\nsudo systemctl restart smbd"
+     }
+    },
+    {
+     "p": "testparm relit le fichier et signale les fautes. @compta veut dire « tous les membres du groupe compta »."
+    },
+    {
+     "p": "Depuis Windows, tape \\\\192.168.10.30\\compta dans l'Explorateur, puis le compte awa."
+    },
+    {
+     "attention": "Windows garde en mémoire un mauvais mot de passe. Après une erreur, tape net use * /delete avant de réessayer."
+    },
+    {
+     "retenir": [
+      "Droits Linux d'abord, partage Samba ensuite : les deux comptent.",
+      "smbpasswd -a pour chaque personne, testparm avant de redémarrer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "NFS entre serveurs",
+   "blocs": [
+    {
+     "p": "NFS est le partage naturel entre machines Linux. On s'en sert surtout entre serveurs : pour stocker des sauvegardes ou les disques des machines virtuelles."
+    },
+    {
+     "code": {
+      "titre": "Sur le serveur qui partage",
+      "code": "sudo apt install nfs-kernel-server\nsudo mkdir -p /srv/backup\necho \"/srv/backup 192.168.10.50(rw,sync,no_subtree_check)\" | sudo tee -a /etc/exports\nsudo exportfs -ra\nsudo exportfs -v"
+     }
+    },
+    {
+     "code": {
+      "titre": "Sur la machine qui l'utilise",
+      "code": "sudo apt install nfs-common\nsudo mkdir -p /mnt/backup\nsudo mount -t nfs 192.168.10.30:/srv/backup /mnt/backup\ndf -h /mnt/backup"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Option",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "rw / ro",
+        "Lecture et écriture, ou lecture seule"
+       ],
+       [
+        "sync",
+        "Confirme quand c'est vraiment écrit"
+       ],
+       [
+        "root_squash (par défaut)",
+        "Le root du client devient un simple « nobody »"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Dans /etc/exports, ne mets pas d'espace entre l'adresse et la parenthèse. « 192.168.10.50 (rw) » avec un espace ouvre le partage à tout le monde."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Samba (SMB)",
+       "NFS"
+      ],
+      "lignes": [
+       [
+        "Pour qui",
+        "Postes Windows",
+        "Serveurs Linux"
+       ],
+       [
+        "Qui est vérifié",
+        "L'utilisateur, par mot de passe",
+        "L'adresse de la machine"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "NFS fait confiance à une adresse : on la choisit précisément.",
+      "exportfs -v montre ce qui est vraiment partagé."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Suivre les services",
+   "blocs": [
+    {
+     "p": "Le partage ne répond pas ? Suis le chemin : le service tourne-t-il, écoute-t-il, le pare-feu laisse-t-il passer, le compte est-il bon ?"
+    },
+    {
+     "code": {
+      "titre": "Quatre questions, quatre commandes",
+      "code": "systemctl status smbd nfs-server --no-pager\nsudo ss -tlnp | grep -E ':445|:2049'\nsudo ufw status\njournalctl -u smbd -n 30"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce que tu vois",
+       "Cause"
+      ],
+      "lignes": [
+       [
+        "Service « failed »",
+        "Faute dans le fichier : testparm"
+       ],
+       [
+        "Service actif, rien sur 445",
+        "Il écoute sur une autre carte"
+       ],
+       [
+        "Écoute, mais le poste ne joint pas",
+        "Pare-feu"
+       ],
+       [
+        "Le poste joint, « Accès refusé »",
+        "Compte absent de Samba, ou droits Linux"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Tester depuis Linux, sans Windows"
+    },
+    {
+     "code": {
+      "titre": "Un client en ligne de commande",
+      "code": "sudo apt install smbclient\nsmbclient -L localhost -U awa\nsmbclient //localhost/compta -U awa -c 'ls'"
+     }
+    },
+    {
+     "p": "Si cela marche en local mais pas depuis le poste, le partage est bon : cherche du côté du réseau."
+    },
+    {
+     "retenir": [
+      "Service, port, pare-feu, compte : dans cet ordre.",
+      "Un test local sépare le problème du partage de celui du réseau."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurité",
+   "blocs": [
+    {
+     "p": "Un partage est une porte vers des données. Voici les réglages à ne jamais oublier."
+    },
+    {
+     "liste": [
+      "N'ouvre les ports qu'au réseau qui en a besoin.",
+      "Interdis l'ancien protocole SMB1, utilisé par de célèbres rançongiciels. Le Samba actuel le refuse déjà par défaut : ne le réactive jamais pour un vieux copieur.",
+      "Ne crée pas de partage ouvert à tous (guest ok = yes) avec de vraies données.",
+      "Garde les partages NFS sur un réseau de serveurs, jamais sur celui des postes."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Limiter au réseau interne",
+      "code": "sudo ufw allow from 192.168.10.0/24 to any port 445 proto tcp\nsudo ufw allow from 192.168.10.50 to any port 2049 proto tcp\nsudo ufw status numbered"
+     }
+    },
+    {
+     "code": {
+      "titre": "Voir qui est connecté en ce moment",
+      "code": "sudo smbstatus"
+     }
+    },
+    {
+     "attention": "Un partage en écriture est la première cible d'un rançongiciel : il chiffre tout ce que l'utilisateur peut modifier. Donne l'écriture seulement à ceux qui écrivent, et sauvegarde sur une autre machine."
+    },
+    {
+     "exemple": {
+      "titre": "La fenêtre ouverte",
+      "texte": "On ferme la porte à clé, puis on laisse une fenêtre ouverte pour le chat. Un partage « temporaire » oublié, c'est cette fenêtre."
+     }
+    },
+    {
+     "retenir": [
+      "Port ouvert au bon réseau seulement.",
+      "Pas de SMB1, pas d'accès invité, écriture au strict nécessaire."
+     ]
+    }
+   ]
+  }
+ ]
+}

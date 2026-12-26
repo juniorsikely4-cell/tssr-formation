@@ -1,0 +1,245 @@
+{
+ "module": "sav-01",
+ "sections": [
+  {
+   "titre": "Types de sauvegarde",
+   "blocs": [
+    {
+     "p": "Sauvegarder, c'est faire une copie pour pouvoir revenir en arrière. Copier tout, tous les soirs, prend trop de temps et de place. Trois méthodes existent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Type",
+       "Elle copie",
+       "Sauvegarde",
+       "Restauration"
+      ],
+      "lignes": [
+       [
+        "Complète",
+        "Tout",
+        "Longue",
+        "Simple : un seul jeu"
+       ],
+       [
+        "Différentielle",
+        "Ce qui a changé depuis la dernière complète",
+        "Moyenne, grossit chaque jour",
+        "Deux jeux"
+       ],
+       [
+        "Incrémentielle",
+        "Ce qui a changé depuis la dernière sauvegarde",
+        "Courte",
+        "Tous les jeux, dans l'ordre"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un exemple à refaire au tableau"
+    },
+    {
+     "p": "Complète le dimanche. Panne le jeudi matin. De quoi as-tu besoin ?"
+    },
+    {
+     "liste": [
+      "Différentielle : dimanche + mercredi.",
+      "Incrémentielle : dimanche + lundi + mardi + mercredi. S'il en manque une, on s'arrête là."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le journal intime",
+      "texte": "Complète : je recopie tout le cahier. Différentielle : je recopie toutes les pages écrites depuis dimanche. Incrémentielle : je recopie seulement la page d'aujourd'hui."
+     }
+    },
+    {
+     "h": "Ce qu'il ne faut pas confondre"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce n'est pas une sauvegarde",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "RAID",
+        "Il copie aussi l'effacement"
+       ],
+       [
+        "Snapshot",
+        "Il est sur le même disque"
+       ],
+       [
+        "Synchronisation (OneDrive)",
+        "Un fichier chiffré remplace le bon partout"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Une vraie sauvegarde est séparée, garde plusieurs dates, et a été testée."
+    },
+    {
+     "retenir": [
+      "Complète, différentielle, incrémentielle.",
+      "L'incrémentielle est rapide à faire, plus longue à restaurer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Règle 3-2-1",
+   "blocs": [
+    {
+     "p": "Une seule copie peut brûler avec l'original. La règle 3-2-1 répond à toutes les catastrophes courantes."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Chiffre",
+       "Règle",
+       "Ce qu'elle évite"
+      ],
+      "lignes": [
+       [
+        "3",
+        "Trois copies : l'original et deux sauvegardes",
+        "Une copie abîmée"
+       ],
+       [
+        "2",
+        "Deux supports différents",
+        "Un défaut du même matériel"
+       ],
+       [
+        "1",
+        "Une copie ailleurs",
+        "Incendie, vol, inondation"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La version moderne : 3-2-1-1-0"
+    },
+    {
+     "p": "Les rançongiciels cherchent et effacent les sauvegardes. On ajoute donc 1 copie hors ligne ou immuable, et 0 erreur lors des tests."
+    },
+    {
+     "p": "Hors ligne : débranchée, comme une bande ou un disque retiré. Immuable : impossible à modifier avant une date, même avec le mot de passe de l'administrateur."
+    },
+    {
+     "h": "Un exemple pour une petite entreprise"
+    },
+    {
+     "etapes": [
+      "L'original sur le serveur.",
+      "Chaque nuit, une copie sur un NAS.",
+      "Chaque nuit, une copie chiffrée dans le cloud, protégée contre l'effacement pendant 30 jours.",
+      "Chaque vendredi, un disque externe débranché et emporté."
+     ]
+    },
+    {
+     "attention": "Le serveur de sauvegarde ne doit pas utiliser les comptes du domaine. Si le pirate prend le domaine, il prendrait aussi les sauvegardes."
+    },
+    {
+     "retenir": [
+      "3 copies, 2 supports, 1 ailleurs, 1 hors ligne, 0 erreur.",
+      "Un disque toujours branché n'est pas une copie hors ligne."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "RPO, RTO, PRA",
+   "blocs": [
+    {
+     "p": "Deux questions décident de toute la stratégie. On les pose aux responsables des métiers, pas aux informaticiens."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Sigle",
+       "Question",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "RPO",
+        "Combien de travail peut-on perdre ?",
+        "4 h : on sauvegarde toutes les 4 heures"
+       ],
+       [
+        "RTO",
+        "Combien de temps peut-on attendre ?",
+        "2 h : il faut pouvoir restaurer en 2 heures"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Sur une ligne de temps, la panne est au milieu. Le RPO regarde en arrière, le RTO regarde en avant."
+    },
+    {
+     "exemple": {
+      "titre": "L'examen écrit",
+      "texte": "L'ordinateur plante. RPO : combien de pages dois-tu réécrire ? RTO : au bout de combien de temps peux-tu recommencer à écrire ?"
+     }
+    },
+    {
+     "h": "PRA et PCA"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "PRA",
+       "PCA"
+      ],
+      "lignes": [
+       [
+        "Signifie",
+        "Reprise d'activité",
+        "Continuité d'activité"
+       ],
+       [
+        "Idée",
+        "On s'arrête, puis on repart",
+        "On ne s'arrête pas"
+       ],
+       [
+        "Moyens",
+        "Sauvegardes, procédures",
+        "Matériel doublé, second site"
+       ],
+       [
+        "Coût",
+        "Raisonnable",
+        "Élevé"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Un petit RPO et un petit RTO coûtent cher. On les réserve à ce qui fait vivre l'entreprise."
+    },
+    {
+     "h": "Le test"
+    },
+    {
+     "p": "Une sauvegarde affiche « réussie » tous les jours. Cela prouve qu'un fichier a été écrit, pas qu'il est lisible. Seule une restauration le prouve. On la fait à date fixe et on chronomètre : c'est le vrai RTO."
+    },
+    {
+     "retenir": [
+      "RPO : ce que je perds. RTO : ce que j'attends.",
+      "Jamais testée = pas de sauvegarde."
+     ]
+    }
+   ]
+  }
+ ]
+}

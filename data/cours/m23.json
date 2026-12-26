@@ -1,0 +1,152 @@
+{
+ "module": "m23",
+ "sections": [
+  {
+   "titre": "Solution de virtualisation avec sauvegarde et déploiement de postes",
+   "blocs": [
+    {
+     "p": "Cette dernière brique réunit tout : un hyperviseur porte les serveurs, une sauvegarde les protège, et les postes se déploient à partir d'un modèle."
+    },
+    {
+     "h": "1. L'architecture"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Machine",
+       "Rôle",
+       "Pourquoi là"
+      ],
+      "lignes": [
+       [
+        "PVE-01",
+        "Hyperviseur Proxmox",
+        "Il porte les VM"
+       ],
+       [
+        "SRV-LNX01",
+        "Stockage NFS des sauvegardes",
+        "Séparé de l'hôte : si PVE-01 meurt, elles restent"
+       ],
+       [
+        "CLI-W11-01",
+        "Poste d'administration",
+        "Ouvre l'interface web"
+       ],
+       [
+        "FW-01",
+        "Pare-feu",
+        "Relie et protège"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "2. Préparer le stockage des sauvegardes"
+    },
+    {
+     "code": {
+      "titre": "Sur SRV-LNX01, avec le deuxième disque monté sur /srv/backup",
+      "code": "sudo apt install nfs-kernel-server\necho \"/srv/backup 192.168.10.50(rw,sync,no_subtree_check,no_root_squash)\" | sudo tee -a /etc/exports\nsudo exportfs -ra\nsudo exportfs -v"
+     }
+    },
+    {
+     "p": "no_root_squash laisse le root de Proxmox écrire. C'est nécessaire ici, mais risqué : on ne l'accorde qu'à cette seule adresse, sur un réseau de confiance."
+    },
+    {
+     "code": {
+      "titre": "Sur PVE-01",
+      "code": "pvesm scan nfs 192.168.10.30\npvesm add nfs backup-nfs --server 192.168.10.30 --export /srv/backup --content backup --prune-backups keep-daily=7,keep-weekly=4\npvesm status"
+     }
+    },
+    {
+     "h": "3. Sauvegarder, à la main puis automatiquement"
+    },
+    {
+     "code": {
+      "titre": "Une première sauvegarde",
+      "code": "vzdump 101 --storage backup-nfs --mode snapshot --compress zstd\nls -lh /mnt/pve/backup-nfs/dump/"
+     }
+    },
+    {
+     "p": "Ensuite, Datacenter > Backup > Add : toutes les VM, 1 h du matin, stockage backup-nfs, message en cas d'échec."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mode",
+       "La VM",
+       "Cohérence"
+      ],
+      "lignes": [
+       [
+        "snapshot",
+        "Continue",
+        "Bonne, avec l'agent invité installé"
+       ],
+       [
+        "suspend",
+        "Courte pause",
+        "Meilleure"
+       ],
+       [
+        "stop",
+        "S'arrête",
+        "La plus sûre"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "4. Restaurer sans déranger l'original"
+    },
+    {
+     "code": {
+      "titre": "Sous un autre numéro, réseau coupé",
+      "code": "ls /mnt/pve/backup-nfs/dump/\nqmrestore /mnt/pve/backup-nfs/dump/NOM-DU-FICHIER.vma.zst 901 --storage local-lvm --unique 1\nqm config 901 | grep net0\nqm set 901 --net0 virtio,bridge=vmbr0,link_down=1\nqm start 901"
+     }
+    },
+    {
+     "p": "Remplace NOM-DU-FICHIER par le nom exact. --unique donne une nouvelle adresse MAC. link_down débranche le câble virtuel : la copie ne gêne pas la vraie. Ouvre la console, vérifie, note le temps, puis supprime : qm stop 901, qm destroy 901."
+    },
+    {
+     "attention": "qm destroy efface la VM et ses disques sans corbeille. Relis le numéro deux fois."
+    },
+    {
+     "h": "5. Déployer les postes"
+    },
+    {
+     "etapes": [
+      "Pars de l'image généralisée avec Sysprep (module 7).",
+      "Distribue-la : clone du modèle dans le labo, démarrage PXE avec FOG dans une salle réelle.",
+      "Nomme le poste, rejoins le domaine dans la bonne OU.",
+      "Laisse les GPO et winget finir le travail.",
+      "Contrôle : inventaire, antivirus, chiffrement, mises à jour."
+     ]
+    },
+    {
+     "h": "6. Le jour où PVE-01 meurt"
+    },
+    {
+     "etapes": [
+      "Réinstalle Proxmox sur un disque neuf, avec la même adresse.",
+      "Rattache backup-nfs avec la commande pvesm add : les sauvegardes réapparaissent.",
+      "Restaure dans l'ordre : contrôleur de domaine, puis fichiers, puis applications.",
+      "Teste chaque service avant de passer au suivant.",
+      "Compare la durée au RTO prévu."
+     ]
+    },
+    {
+     "p": "Fais-le vraiment dans ton labo, une fois. C'est l'exercice qui rassemble tout ce que tu as appris : réseau, Linux, Windows, sauvegarde et méthode."
+    },
+    {
+     "retenir": [
+      "Les sauvegardes vivent hors de l'hôte.",
+      "On restaure sous un autre numéro, réseau coupé.",
+      "Une plateforme est prête quand on l'a déjà reconstruite une fois."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,320 @@
+{
+ "module": "m12",
+ "sections": [
+  {
+   "titre": "Stratégie de sauvegarde adaptée",
+   "blocs": [
+    {
+     "p": "Toutes les données n'ont pas la même valeur. Sauvegarder tout de la même façon coûte cher pour ce qui est inutile et protège mal ce qui est vital. On classe donc d'abord."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau",
+       "Exemples",
+       "RPO",
+       "RTO",
+       "Sauvegarde"
+      ],
+      "lignes": [
+       [
+        "Vital",
+        "Annuaire, gestion commerciale",
+        "4 h",
+        "2 h",
+        "Plusieurs fois par jour, copie hors ligne"
+       ],
+       [
+        "Important",
+        "GLPI, fichiers partagés",
+        "24 h",
+        "8 h",
+        "Chaque nuit"
+       ],
+       [
+        "Utile",
+        "Wiki, archives",
+        "1 semaine",
+        "3 jours",
+        "Chaque semaine"
+       ],
+       [
+        "Reconstructible",
+        "Poste, serveur de test",
+        "—",
+        "—",
+        "Rien : on le réinstalle"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Remplir le tableau avec les bonnes personnes"
+    },
+    {
+     "p": "Pose la question en termes simples : « Lundi matin, le logiciel est vide. Que faites-vous ? » La réponse te donne le niveau sans parler de RPO."
+    },
+    {
+     "h": "La règle 3-2-1-1-0 appliquée au labo"
+    },
+    {
+     "etapes": [
+      "Les données sur les serveurs.",
+      "Chaque nuit, une copie sur le deuxième disque.",
+      "Une copie chiffrée vers une autre machine.",
+      "Une copie débranchée, ou protégée contre l'effacement.",
+      "Zéro erreur au dernier test."
+     ]
+    },
+    {
+     "h": "Chiffrer une copie qui sort"
+    },
+    {
+     "code": {
+      "titre": "Chiffrer, puis vérifier qu'on sait déchiffrer",
+      "code": "gpg --symmetric --cipher-algo AES256 glpi.sql.gz\ngpg --decrypt glpi.sql.gz.gpg > verif.sql.gz\ncmp glpi.sql.gz verif.sql.gz && echo \"identiques\""
+     }
+    },
+    {
+     "attention": "Note la phrase de passe dans deux endroits, hors du serveur. Une sauvegarde chiffrée sans sa clé est une sauvegarde perdue."
+    },
+    {
+     "retenir": [
+      "On classe avant de sauvegarder.",
+      "Vital : souvent, et une copie hors ligne."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La restauration de données",
+   "blocs": [
+    {
+     "p": "Restaurer n'est pas un seul geste. Selon ce qui est perdu, la méthode, l'outil et le temps changent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Perdu",
+       "Outil",
+       "Temps habituel"
+      ],
+      "lignes": [
+       [
+        "Un fichier",
+        "Version précédente, sauvegarde",
+        "Minutes"
+       ],
+       [
+        "Un compte, une OU",
+        "Corbeille Active Directory",
+        "Minutes"
+       ],
+       [
+        "Une base",
+        "mariadb, sauvegarde SQL",
+        "Une heure"
+       ],
+       [
+        "Une VM",
+        "Outil de l'hyperviseur, Veeam",
+        "Une à quatre heures"
+       ],
+       [
+        "Tout un site",
+        "Le PRA",
+        "Un jour ou plus"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Restaurer un objet de l'annuaire"
+    },
+    {
+     "code": {
+      "titre": "À faire AVANT l'accident : activer la corbeille",
+      "code": "Enable-ADOptionalFeature \"Recycle Bin Feature\" -Scope ForestOrConfigurationSet -Target ad-lab.test"
+     }
+    },
+    {
+     "code": {
+      "titre": "Supprimer une OU de test, puis la retrouver",
+      "code": "Set-ADOrganizationalUnit \"OU=Test,DC=ad-lab,DC=test\" -ProtectedFromAccidentalDeletion $false\nRemove-ADOrganizationalUnit \"OU=Test,DC=ad-lab,DC=test\" -Recursive\nGet-ADObject -Filter 'isDeleted -eq $true -and Name -ne \"Deleted Objects\"' -IncludeDeletedObjects | Select-Object Name, ObjectClass"
+     }
+    },
+    {
+     "p": "Restaure d'abord l'OU, puis ce qu'elle contenait : un objet ne peut pas revenir dans une OU qui n'existe pas. La console « Centre d'administration Active Directory » (dsac.msc) le fait aussi à la souris, dans « Deleted Objects »."
+    },
+    {
+     "code": {
+      "titre": "L'OU d'abord, les comptes ensuite",
+      "code": "Get-ADObject -Filter 'isDeleted -eq $true -and ObjectClass -eq \"organizationalUnit\"' -IncludeDeletedObjects | Restore-ADObject\nGet-ADObject -Filter 'isDeleted -eq $true -and ObjectClass -eq \"user\"' -IncludeDeletedObjects | Restore-ADObject"
+     }
+    },
+    {
+     "attention": "Avant toute restauration, demande : pourquoi les données ont-elles disparu ? Si c'est un rançongiciel encore actif, tu restaures dans un incendie. On nettoie d'abord."
+    },
+    {
+     "retenir": [
+      "On restaure à côté, on vérifie, puis on remet en place.",
+      "La corbeille AD s'active avant l'accident."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Automatisation des sauvegardes critiques",
+   "blocs": [
+    {
+     "p": "Une sauvegarde qui dépend de quelqu'un sera oubliée un jour de congé. On l'automatise, et surtout on lui apprend à dire quand elle échoue."
+    },
+    {
+     "code": {
+      "titre": "/opt/scripts/sauvegarde-glpi.sh",
+      "code": "#!/bin/bash\nset -euo pipefail\nDEST=\"/sauvegardes\"\nJOUR=\"$(date +%F)\"\nBASE=\"$DEST/glpi-$JOUR.sql.gz\"\nFICHIERS=\"$DEST/glpi-fichiers-$JOUR.tar.gz\"\n\nerreur() { logger -t sauvegarde-glpi \"ECHEC ligne $1\"; }\ntrap 'erreur $LINENO' ERR\n\nmountpoint -q \"$DEST\"\nmariadb-dump --single-transaction glpi | gzip > \"$BASE\"\ntar czf \"$FICHIERS\" -C /var/www glpi\n\ngunzip -t \"$BASE\"\nTAILLE=$(stat -c %s \"$BASE\")\n[ \"$TAILLE\" -gt 10000 ]\n\nfind \"$DEST\" -maxdepth 1 -name 'glpi-*.gz' -mtime +7 -delete\nlogger -t sauvegarde-glpi \"OK $TAILLE octets\""
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Partie",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "trap … ERR",
+        "Dès qu'une commande échoue, un message part avec le numéro de ligne"
+       ],
+       [
+        "mountpoint",
+        "Refuse d'écrire si le disque n'est pas branché"
+       ],
+       [
+        "gunzip -t",
+        "Vérifie que l'archive est lisible"
+       ],
+       [
+        "TAILLE -gt 10000",
+        "Un fichier presque vide est un échec"
+       ],
+       [
+        "find à la fin",
+        "On n'efface les anciennes que si la nouvelle est bonne"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Installer, essayer, planifier",
+      "code": "sudo chmod +x /opt/scripts/sauvegarde-glpi.sh\nsudo /opt/scripts/sauvegarde-glpi.sh\njournalctl -t sauvegarde-glpi -n 5\necho '0 2 * * * root /opt/scripts/sauvegarde-glpi.sh' | sudo tee /etc/cron.d/sauvegarde-glpi"
+     }
+    },
+    {
+     "h": "Provoque un échec"
+    },
+    {
+     "p": "Démonte le disque (sudo umount /sauvegardes), relance le script, et lis le journal : tu dois voir ECHEC. Une alarme jamais entendue n'est pas une alarme."
+    },
+    {
+     "h": "Sous Windows"
+    },
+    {
+     "code": {
+      "titre": "L'état du système du contrôleur de domaine",
+      "code": "wbadmin start systemstatebackup -backupTarget:E: -quiet\nwbadmin get versions"
+     }
+    },
+    {
+     "retenir": [
+      "Le script vérifie son propre résultat.",
+      "On efface l'ancien après avoir réussi le nouveau."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Continuité d'activité & PRA",
+   "blocs": [
+    {
+     "p": "Le bâtiment a brûlé. Le PRA dit comment repartir. Le PCA dit comment l'entreprise travaille pendant ce temps."
+    },
+    {
+     "h": "Écrire le PRA de ton labo"
+    },
+    {
+     "etapes": [
+      "Déclenchement : qui décide, et selon quel critère.",
+      "Contacts, avec des numéros de téléphone.",
+      "Emplacement des sauvegardes et de l'enveloppe de secours.",
+      "Ordre de redémarrage, avec le temps mesuré.",
+      "Tests à faire avant de rouvrir aux utilisateurs."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ordre",
+       "Quoi",
+       "Vérification"
+      ],
+      "lignes": [
+       [
+        "1",
+        "FW-01",
+        "Ping vers Internet"
+       ],
+       [
+        "2",
+        "SRV-DC01",
+        "dcdiag /q, nslookup ad-lab.test"
+       ],
+       [
+        "3",
+        "SRV-LNX01 : base, puis GLPI",
+        "Un utilisateur ouvre un ticket"
+       ],
+       [
+        "4",
+        "Postes",
+        "Ouverture de session"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le test qui compte"
+    },
+    {
+     "p": "Crée une VM Debian neuve et reconstruis GLPI en n'utilisant que ta sauvegarde et ta procédure. Chronomètre. S'il te manque une information, tu viens de trouver un trou dans ton PRA : c'est une bonne nouvelle, tu l'as trouvé aujourd'hui."
+    },
+    {
+     "h": "Pendant la crise"
+    },
+    {
+     "liste": [
+      "Une seule personne parle aux utilisateurs.",
+      "Un message à heure fixe, même s'il n'y a rien de neuf : « Prochain point à 11 h ».",
+      "On note chaque action avec l'heure."
+     ]
+    },
+    {
+     "h": "Après"
+    },
+    {
+     "p": "Retour d'expérience à froid : ce qui a marché, ce qui a manqué, trois actions avec un nom et une date. On cherche des causes, pas des coupables."
+    },
+    {
+     "attention": "Le PRA enregistré seulement sur le serveur de fichiers disparaît avec lui. Imprime-le."
+    },
+    {
+     "retenir": [
+      "PRA : repartir, dans l'ordre. PCA : travailler quand même.",
+      "Le temps mesuré remplace le temps espéré."
+     ]
+    }
+   ]
+  }
+ ]
+}

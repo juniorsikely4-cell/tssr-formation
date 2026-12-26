@@ -1,0 +1,294 @@
+{
+ "module": "m10",
+ "sections": [
+  {
+   "titre": "Utilisation des structures avancées en Bash",
+   "blocs": [
+    {
+     "p": "Tu sais écrire une suite de commandes. Voici ce qui transforme un script fragile en outil sérieux : des fonctions, des boucles sur un fichier, des choix, des erreurs prévues."
+    },
+    {
+     "code": {
+      "titre": "/opt/scripts/comptes.sh : crée des comptes depuis un fichier login;nom",
+      "code": "#!/bin/bash\nset -euo pipefail\n\nFICHIER=\"${1:?Usage: comptes.sh fichier.csv [--simulation]}\"\nMODE=\"${2:-reel}\"\nJOURNAL=\"/var/log/comptes.log\"\n\nlog() { echo \"$(date '+%F %T') $*\" | tee -a \"$JOURNAL\"; }\n\nwhile IFS=';' read -r login nom || [ -n \"$login\" ]; do\n  login=\"${login%$'\\r'}\"\n  nom=\"${nom%$'\\r'}\"\n  [ -z \"$login\" ] && continue\n  if id \"$login\" >/dev/null 2>&1; then\n    log \"IGNORE  $login existe deja\"\n  elif [ \"$MODE\" = \"--simulation\" ]; then\n    log \"SIMULE  $login ($nom)\"\n  else\n    useradd -m -s /bin/bash -c \"$nom\" \"$login\"\n    echo \"$login:$(openssl rand -base64 12)\" | chpasswd\n    chage -d 0 \"$login\"\n    log \"CREE    $login ($nom)\"\n  fi\ndone < \"$FICHIER\""
+     }
+    },
+    {
+     "code": {
+      "titre": "L'essayer",
+      "code": "printf 'awa;Awa Diallo\\nkarim;Karim Benali\\n' > comptes.csv\nsudo bash /opt/scripts/comptes.sh comptes.csv --simulation\nsudo bash /opt/scripts/comptes.sh comptes.csv\nsudo bash /opt/scripts/comptes.sh comptes.csv"
+     }
+    },
+    {
+     "p": "La troisième fois, tout est ignoré : le script peut être relancé sans danger. C'est l'idempotence."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "${1:?message}",
+        "S'arrête avec un message si le premier argument manque"
+       ],
+       [
+        "IFS=';' read",
+        "Découpe la ligne au point-virgule"
+       ],
+       [
+        "${login%$'\\r'}",
+        "Retire la fin de ligne Windows"
+       ],
+       [
+        "tee -a",
+        "Affiche et écrit en même temps"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Le mot de passe créé est aléatoire et n'est pas affiché : donne ensuite un mot de passe provisoire à chaque personne avec sudo passwd login."
+    },
+    {
+     "retenir": [
+      "Fonction, boucle, condition, journal, simulation.",
+      "Un bon script se relance sans rien casser."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Introduction à PowerShell",
+   "blocs": [
+    {
+     "p": "Bash manipule du texte. PowerShell manipule des objets. Cette différence change ta façon de travailler."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Tâche",
+       "Bash",
+       "PowerShell"
+      ],
+      "lignes": [
+       [
+        "Lister les services arrêtés",
+        "systemctl … puis découper le texte",
+        "Get-Service | Where-Object Status -eq 'Stopped'"
+       ],
+       [
+        "Prendre une colonne",
+        "awk '{print $2}'",
+        "Select-Object Name"
+       ],
+       [
+        "Compter",
+        "wc -l",
+        "Measure-Object"
+       ],
+       [
+        "Répéter",
+        "for i in …; do … done",
+        "foreach ($i in …) { … }"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Commencer sans mémoriser"
+    },
+    {
+     "code": {
+      "titre": "Trois réflexes",
+      "code": "Get-Command *disk*\nGet-Help Get-Disk -Examples\nGet-Disk | Get-Member"
+     }
+    },
+    {
+     "h": "Un premier vrai besoin"
+    },
+    {
+     "p": "« Quels services automatiques sont arrêtés sur ce serveur ? »"
+    },
+    {
+     "code": {
+      "titre": "Construis la réponse étape par étape",
+      "code": "Get-Service\nGet-Service | Where-Object StartType -eq 'Automatic'\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Export-Csv C:\\Scripts\\services.csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'"
+     }
+    },
+    {
+     "h": "Les comparaisons"
+    },
+    {
+     "p": "-eq égal, -ne différent, -gt plus grand, -lt plus petit, -like ressemble (avec *), -and et, -or ou. PowerShell n'utilise pas > pour comparer : > écrit dans un fichier."
+    },
+    {
+     "attention": "« L'exécution de scripts est désactivée » : lance une fois Set-ExecutionPolicy RemoteSigned -Scope CurrentUser."
+    },
+    {
+     "p": "Pour aller plus loin, le cours « PowerShell pas à pas » construit un script complet avec paramètres et gestion des erreurs."
+    },
+    {
+     "retenir": [
+      "PowerShell passe des objets, pas du texte.",
+      "On construit le pipeline morceau par morceau."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Gestion de fichiers et logs avec scripts",
+   "blocs": [
+    {
+     "p": "Les journaux grossissent jusqu'à remplir le disque, et un disque plein arrête le serveur. Le ménage est donc la première tâche à automatiser, et la plus dangereuse : un script qui supprime ne pardonne pas."
+    },
+    {
+     "h": "Toujours en deux temps : regarder, puis agir"
+    },
+    {
+     "code": {
+      "titre": "Windows : simulation, puis réel",
+      "code": "$limite = (Get-Date).AddDays(-30)\nGet-ChildItem C:\\Logs -Recurse -File -Filter *.log | Where-Object LastWriteTime -lt $limite | Remove-Item -WhatIf\nGet-ChildItem C:\\Logs -Recurse -File -Filter *.log | Where-Object LastWriteTime -lt $limite | Remove-Item"
+     }
+    },
+    {
+     "code": {
+      "titre": "Linux : liste, puis suppression",
+      "code": "find /var/log/monapp -type f -name '*.log' -mtime +30 -print\nfind /var/log/monapp -type f -name '*.log' -mtime +30 -delete"
+     }
+    },
+    {
+     "attention": "Avec find, l'ordre compte : -delete placé au début supprime tout, avant même de lire les conditions."
+    },
+    {
+     "h": "Avant de supprimer, faut-il archiver ?"
+    },
+    {
+     "code": {
+      "titre": "Garder une copie compressée",
+      "code": "tar czf /sauvegardes/logs-$(date +%F).tar.gz /var/log/monapp"
+     }
+    },
+    {
+     "h": "Laisser faire logrotate"
+    },
+    {
+     "p": "Pour les journaux Linux, un outil fait déjà ce travail chaque jour : logrotate. On lui décrit la règle dans /etc/logrotate.d."
+    },
+    {
+     "code": {
+      "titre": "/etc/logrotate.d/monapp",
+      "code": "/var/log/monapp/*.log {\n    weekly\n    rotate 8\n    compress\n    missingok\n    notifempty\n}"
+     }
+    },
+    {
+     "code": {
+      "titre": "Vérifier sans rien changer",
+      "code": "sudo logrotate -d /etc/logrotate.d/monapp"
+     }
+    },
+    {
+     "p": "« Une fois par semaine, on garde huit semaines, compressées. »"
+    },
+    {
+     "retenir": [
+      "Simuler, lire la liste, puis supprimer.",
+      "logrotate plutôt qu'un script maison pour les journaux."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Déploiement automatisé d'OS",
+   "blocs": [
+    {
+     "p": "Installer Windows à la main, c'est répondre vingt fois aux mêmes questions. Trois techniques les suppriment, et elles se combinent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Technique",
+       "Elle remplace"
+      ],
+      "lignes": [
+       [
+        "Image généralisée (Sysprep)",
+        "L'installation des logiciels communs"
+       ],
+       [
+        "Démarrage réseau (PXE)",
+        "La clé USB"
+       ],
+       [
+        "Fichier de réponse (autounattend.xml)",
+        "Les questions de l'installeur"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Faire deux postes à partir d'un modèle"
+    },
+    {
+     "etapes": [
+      "Sur MASTER-W11 (jamais dans le domaine), installe les logiciels communs et les mises à jour.",
+      "Prends un snapshot « avant-sysprep ». Une généralisation ratée arrive souvent.",
+      "Lance Sysprep : la VM s'éteint.",
+      "Sans la rallumer, crée deux clones dans VMware.",
+      "Démarre-les : chacun affiche l'accueil de Windows et prend son propre nom."
+     ]
+    },
+    {
+     "code": {
+      "titre": "L'étape 3, puis le contrôle sur chaque clone",
+      "code": "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown\nhostname\nwhoami /user"
+     }
+    },
+    {
+     "p": "Le SID affiché doit être différent sur les deux clones."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Sysprep échoue",
+       "Solution"
+      ],
+      "lignes": [
+       [
+        "Une application du Store bloque",
+        "Lis C:\\Windows\\System32\\Sysprep\\Panther\\setupact.log, retire l'application nommée avec Remove-AppxPackage -AllUsers"
+       ],
+       [
+        "BitLocker est actif",
+        "Désactive-le sur le modèle, attends la fin"
+       ],
+       [
+        "Le poste est dans un domaine",
+        "Reviens au snapshot : un modèle n'y entre jamais"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le fichier de réponse"
+    },
+    {
+     "p": "Il se nomme autounattend.xml et se place à la racine du support d'installation. L'outil officiel est Windows System Image Manager. Il contient la langue, le découpage du disque et le compte local."
+    },
+    {
+     "attention": "Un fichier de réponse contient souvent un mot de passe, facile à lire. Ne le laisse ni sur une clé, ni sur un partage ouvert."
+    },
+    {
+     "p": "MDT, longtemps l'outil gratuit de référence, est retiré par Microsoft. On regarde aujourd'hui vers Autopilot, Configuration Manager ou FOG."
+    },
+    {
+     "retenir": [
+      "Modèle, Sysprep, clones uniques.",
+      "Snapshot avant Sysprep, toujours."
+     ]
+    }
+   ]
+  }
+ ]
+}

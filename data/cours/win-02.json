@@ -1,0 +1,207 @@
+{
+ "module": "win-02",
+ "sections": [
+  {
+   "titre": "Méthode",
+   "blocs": [
+    {
+     "p": "Dépanner, ce n'est pas essayer des solutions au hasard. C'est réduire peu à peu l'endroit où se cache la cause. La méthode est toujours la même, que la panne soit simple ou compliquée."
+    },
+    {
+     "etapes": [
+      "Écouter : que se passe-t-il, depuis quand, quel message exact, qu'est-ce qui a changé ?",
+      "Reproduire : vois le problème de tes yeux. Une panne qu'on ne voit pas ne se répare pas.",
+      "Isoler : même souci avec un autre compte ? sur un autre poste ? sans le réseau ?",
+      "Supposer une cause, la plus simple d'abord, et la tester. Une seule modification à la fois.",
+      "Corriger, vérifier avec l'utilisateur, puis écrire la solution dans le ticket."
+     ]
+    },
+    {
+     "h": "Le tableau qui isole"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Test",
+       "Si ça marche",
+       "Conclusion"
+      ],
+      "lignes": [
+       [
+        "Autre compte, même PC",
+        "Oui",
+        "Le problème vient du profil de l'utilisateur"
+       ],
+       [
+        "Même compte, autre PC",
+        "Oui",
+        "Le problème vient du premier PC"
+       ],
+       [
+        "Autre logiciel, même PC",
+        "Oui",
+        "Le problème vient de l'application"
+       ],
+       [
+        "Câble au lieu du Wi-Fi",
+        "Oui",
+        "Le problème vient du Wi-Fi"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Une lampe qui ne s'allume pas",
+      "texte": "On ne refait pas l'électricité de la maison. On change l'ampoule, puis on teste la lampe sur une autre prise. Deux essais, et on sait si c'est l'ampoule, la lampe ou la prise."
+     }
+    },
+    {
+     "attention": "Si tu changes trois choses en même temps et que ça remarche, tu ne sauras jamais laquelle était la bonne. La panne reviendra et tu recommenceras à zéro."
+    },
+    {
+     "retenir": [
+      "Écouter, reproduire, isoler, tester, corriger, documenter.",
+      "Une seule modification à la fois, et on commence par le plus simple."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Outils intégrés",
+   "blocs": [
+    {
+     "p": "Windows contient déjà les outils pour résoudre la plupart des pannes. L'important est de choisir le bon outil selon ce que tu vois."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Premier outil",
+       "Ce que tu cherches"
+      ],
+      "lignes": [
+       [
+        "PC lent",
+        "Gestionnaire des tâches (Ctrl + Maj + Échap)",
+        "Un programme qui prend tout le processeur, la mémoire ou le disque"
+       ],
+       [
+        "Écran bleu, redémarrage seul",
+        "Observateur d'événements",
+        "L'heure du plantage et la source (événement 41)"
+       ],
+       [
+        "Fenêtres et menus bizarres",
+        "DISM puis sfc",
+        "Des fichiers système abîmés"
+       ],
+       [
+        "Windows ne démarre plus",
+        "WinRE",
+        "Réparation du démarrage, restauration, invite de commandes"
+       ],
+       [
+        "Panne après une installation",
+        "Mode sans échec",
+        "Si tout va bien, un pilote ou un logiciel est en cause"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Réparer les fichiers de Windows (terminal administrateur)",
+      "code": "DISM /Online /Cleanup-Image /RestoreHealth\nsfc /scannow"
+     }
+    },
+    {
+     "p": "Pourquoi dans cet ordre : sfc répare les fichiers de Windows en les copiant depuis une réserve. DISM répare d'abord cette réserve. Si la réserve est abîmée, sfc recopie des fichiers abîmés."
+    },
+    {
+     "h": "Entrer dans WinRE"
+    },
+    {
+     "p": "WinRE est un petit Windows de secours. On y entre avec Maj + Redémarrer, ou automatiquement après plusieurs démarrages ratés. Va dans Dépannage > Options avancées : tu y trouves la réparation du démarrage, la restauration du système, la désinstallation des mises à jour et les paramètres pour démarrer en mode sans échec."
+    },
+    {
+     "attention": "Avant une opération lourde (réinitialisation, réparation de disque), mets les documents de l'utilisateur à l'abri. Le dépannage ne doit jamais coûter ses données à quelqu'un."
+    },
+    {
+     "retenir": [
+      "Lenteur : Gestionnaire des tâches. Plantage : Observateur d'événements. Démarrage : WinRE.",
+      "DISM d'abord, sfc ensuite."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Réseau côté poste",
+   "blocs": [
+    {
+     "p": "« Internet ne marche pas » peut avoir dix causes. Quatre commandes suffisent pour savoir où chercher, à condition de les lancer dans l'ordre : on part du poste et on s'éloigne."
+    },
+    {
+     "code": {
+      "titre": "Du plus proche au plus loin",
+      "code": "ipconfig /all\nping 192.168.10.1\nping 9.9.9.9\nnslookup www.service-public.fr\nTest-NetConnection www.service-public.fr -Port 443"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce que tu vois",
+       "Ce que ça veut dire",
+       "Où aller"
+      ],
+      "lignes": [
+       [
+        "Aucune adresse, « Média déconnecté »",
+        "Câble ou Wi-Fi débranché",
+        "La prise, le câble, le voyant"
+       ],
+       [
+        "Adresse en 169.254",
+        "Le serveur DHCP n'a pas répondu",
+        "Câble, VLAN, serveur DHCP"
+       ],
+       [
+        "La passerelle ne répond pas",
+        "Le problème est dans le réseau local",
+        "Masque, passerelle, switch"
+       ],
+       [
+        "9.9.9.9 répond, mais pas les noms",
+        "Le DNS est en panne ou mal réglé",
+        "Ligne « Serveurs DNS » de ipconfig /all"
+       ],
+       [
+        "Tout répond, mais pas un seul site",
+        "Le site ou un filtrage",
+        "Proxy, pare-feu, autre navigateur"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Deux remises à zéro utiles"
+    },
+    {
+     "code": {
+      "titre": "Demander une nouvelle adresse et vider la mémoire DNS",
+      "code": "ipconfig /release\nipconfig /renew\nipconfig /flushdns"
+     }
+    },
+    {
+     "attention": "Certaines machines sont réglées pour ne pas répondre au ping. Un ping sans réponse n'est pas une preuve à lui seul : confirme avec Test-NetConnection sur le port du service."
+    },
+    {
+     "retenir": [
+      "On teste dans l'ordre : ma carte, ma passerelle, Internet, le nom, le service.",
+      "169.254 = pas de réponse du DHCP. Ping par adresse OK mais pas par nom = DNS."
+     ]
+    }
+   ]
+  }
+ ]
+}

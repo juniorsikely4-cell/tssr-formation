@@ -1,0 +1,184 @@
+{
+ "module": "m21",
+ "sections": [
+  {
+   "titre": "Conception d'une architecture réseau locale avec serveur AD, DNS, DHCP",
+   "blocs": [
+    {
+     "p": "Une entreprise de 40 personnes te demande tout son réseau. Voici comment passer d'une feuille blanche à une architecture qui fonctionne, sans rien oublier."
+    },
+    {
+     "h": "1. Comprendre le besoin"
+    },
+    {
+     "p": "Combien de personnes, dans quels services, avec quels logiciels ? Des visiteurs ? Du télétravail ? Une croissance prévue ? Quel arrêt est supportable ? Note les réponses : elles justifieront chacun de tes choix devant le client, ou devant un jury."
+    },
+    {
+     "h": "2. Le plan réseau"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "VLAN",
+       "Usage",
+       "Réseau",
+       "Passerelle",
+       "DHCP"
+      ],
+      "lignes": [
+       [
+        "10",
+        "Postes",
+        "192.168.10.0/24",
+        ".1",
+        ".100 à .199"
+       ],
+       [
+        "20",
+        "Serveurs",
+        "192.168.20.0/24",
+        ".1",
+        "Non"
+       ],
+       [
+        "30",
+        "Invités",
+        "192.168.30.0/24",
+        ".1",
+        ".50 à .250"
+       ],
+       [
+        "99",
+        "Administration",
+        "192.168.99.0/24",
+        ".1",
+        "Non"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Dans ton labo VMware, tu regroupes les serveurs et le poste sur un seul segment pour rester simple. Les VLAN se pratiquent dans la maquette Packet Tracer."
+    },
+    {
+     "h": "3. L'ordre de construction"
+    },
+    {
+     "etapes": [
+      "Pare-feu et réseau : les adresses se joignent.",
+      "SRV-DC01 : forêt, DNS.",
+      "SRV-DC02 : second contrôleur, réplication vérifiée.",
+      "DHCP en basculement, avec un relais par VLAN.",
+      "OU, groupes, comptes.",
+      "GPO de base.",
+      "Un poste pilote, puis les autres."
+     ]
+    },
+    {
+     "code": {
+      "titre": "SRV-DC02 : rejoindre un domaine existant",
+      "code": "Install-WindowsFeature AD-Domain-Services, DNS, DHCP -IncludeManagementTools\nInstall-ADDSDomainController -DomainName ad-lab.test -InstallDns -Credential (Get-Credential \"ADLAB\\Administrateur\")"
+     }
+    },
+    {
+     "p": "Avant cette commande, le DNS de SRV-DC02 doit être 192.168.10.10. Ensuite, chaque contrôleur interroge l'autre en premier, puis lui-même."
+    },
+    {
+     "h": "4. Les cinq rôles uniques (FSMO)"
+    },
+    {
+     "p": "Presque tout est copié entre les deux contrôleurs, sauf cinq rôles tenus par un seul."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Rôle",
+       "Il s'occupe de"
+      ],
+      "lignes": [
+       [
+        "Maître de schéma",
+        "La structure de l'annuaire"
+       ],
+       [
+        "Maître d'attribution de noms",
+        "L'ajout de domaines"
+       ],
+       [
+        "Émulateur PDC",
+        "L'heure et les changements de mot de passe"
+       ],
+       [
+        "Maître RID",
+        "Les numéros des nouveaux objets"
+       ],
+       [
+        "Maître d'infrastructure",
+        "Les liens entre domaines"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Les voir, les déplacer",
+      "code": "netdom query fsmo\nMove-ADDirectoryServerOperationMasterRole -Identity SRV-DC02 -OperationMasterRole PDCEmulator"
+     }
+    },
+    {
+     "p": "Un arrêt court ne gêne presque personne. Avant de retirer un contrôleur pour toujours, on déplace d'abord ses rôles."
+    },
+    {
+     "h": "5. Prouver que ça marche"
+    },
+    {
+     "code": {
+      "titre": "Le bilan de santé",
+      "code": "dcdiag /q\nrepadmin /replsummary\nGet-DhcpServerv4Failover\nGet-ADDomainController -Filter * | Select-Object Name, IPv4Address, IsGlobalCatalog"
+     }
+    },
+    {
+     "p": "Puis l'épreuve de vérité : éteins SRV-DC01. Un poste doit obtenir une adresse, résoudre un nom et ouvrir une session. Rallume-le, attends la réplication, et recommence en éteignant SRV-DC02."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ça échoue quand DC01 est éteint",
+       "Cause"
+      ],
+      "lignes": [
+       [
+        "Aucun nom ne se résout",
+        "Les postes ne connaissent qu'un DNS (option 006)"
+       ],
+       [
+        "Pas d'adresse",
+        "Basculement ou relais vers un seul serveur"
+       ],
+       [
+        "Pas de session",
+        "DC02 non annoncé dans le DNS : dcdiag /test:dns"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Ne fais pas de DC02 un clone de DC01, et ne ramène jamais un contrôleur seul à un vieux snapshot : l'annuaire se désynchronise. Installe-le depuis l'image de Windows Server."
+    },
+    {
+     "h": "6. Livrer"
+    },
+    {
+     "p": "Un schéma, le plan d'adressage, les choix expliqués, les procédures (arrivée, départ, panne d'un contrôleur) et les preuves des tests. Un collègue doit pouvoir reprendre sans t'appeler."
+    },
+    {
+     "retenir": [
+      "Besoin, plan, construction dans l'ordre, preuve, documentation.",
+      "La redondance se démontre en éteignant un serveur.",
+      "Les deux DNS dans le DHCP : l'oubli numéro un."
+     ]
+    }
+   ]
+  }
+ ]
+}

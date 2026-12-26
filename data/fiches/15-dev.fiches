@@ -91,7 +91,7 @@ syn: regex; regexp; motif de recherche
 simple: Motif de texte qui permet de rechercher ou de vérifier des chaînes complexes (adresses IP, e-mails…).
 tech: Symboles : . (tout caractère), * + ? (répétitions), [ ] (classes), ^ $ (début/fin), \d (chiffre). Utilisées par grep, sed, PowerShell (-match), Python (re).
 cas: Pour extraire toutes les adresses IP d'un journal, on utilise une expression régulière avec grep -oE.
-cmd: linux | grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}" /var/log/auth.log | sort | uniq -c | sort -nr | head | Extrait et compte les adresses IP présentes dans le journal | Vérifie quelles IP apparaissent le plus (tentatives répétées)
+cmd: linux | journalctl -u ssh | grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}" | sort | uniq -c | sort -nr | head | Extrait et compte les adresses IP présentes dans le journal | Vérifie quelles IP apparaissent le plus (tentatives répétées)
 voir: grep
 cours: dev-01
 

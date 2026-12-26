@@ -1,0 +1,255 @@
+{
+ "module": "cp7-03",
+ "sections": [
+  {
+   "titre": "Proxy",
+   "blocs": [
+    {
+     "p": "Sans proxy, chaque poste va directement sur Internet. Avec un proxy, il demande à un intermédiaire d'y aller pour lui. L'intermédiaire peut alors dire non, et garder une trace."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Fonction",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Filtrer",
+        "Bloquer les sites d'arnaque et de logiciels malveillants"
+       ],
+       [
+        "Journaliser",
+        "Savoir quel poste a contacté un site dangereux"
+       ],
+       [
+        "Garder en mémoire (cache)",
+        "Ne télécharger qu'une fois un gros fichier"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Comment le poste sait-il qu'il y a un proxy ?"
+    },
+    {
+     "liste": [
+      "Par GPO, avec l'adresse du proxy.",
+      "Par un fichier PAC, qui dit quel site passe par le proxy et lequel y échappe.",
+      "Sans rien régler, avec un proxy transparent : le pare-feu détourne le trafic."
+     ]
+    },
+    {
+     "h": "Et le HTTPS ?"
+    },
+    {
+     "p": "Presque tout le web est chiffré. Le proxy voit le nom du site, pas la page. Pour lire dedans, il doit déchiffrer, ce qui demande d'installer un certificat sur tous les postes et pose des questions de vie privée. On exclut toujours les banques et la santé."
+    },
+    {
+     "p": "Beaucoup d'entreprises commencent par plus simple : un DNS qui refuse les noms dangereux."
+    },
+    {
+     "attention": "Les journaux de navigation sont des données personnelles. L'entreprise informe les salariés, limite la durée de conservation et restreint qui peut les lire."
+    },
+    {
+     "retenir": [
+      "Proxy = intermédiaire qui filtre et note.",
+      "Le HTTPS se filtre par le nom du site, sans tout déchiffrer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Listes d'accès",
+   "blocs": [
+    {
+     "p": "Une ACL (liste de contrôle d'accès) est un petit pare-feu écrit dans un routeur ou un switch. Elle regarde l'adresse, le protocole et le port, puis elle laisse passer ou non."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Standard",
+       "Étendue"
+      ],
+      "lignes": [
+       [
+        "Regarde",
+        "La source seulement",
+        "Source, destination, protocole, port"
+       ],
+       [
+        "Numéros Cisco",
+        "1 à 99",
+        "100 à 199"
+       ],
+       [
+        "Se place",
+        "Près de la destination",
+        "Près de la source"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Interdire aux invités d'atteindre le réseau interne",
+      "code": "ip access-list extended INVITES\n permit udp any any eq bootps\n deny ip 192.168.30.0 0.0.0.255 10.0.0.0 0.255.255.255\n deny ip 192.168.30.0 0.0.0.255 172.16.0.0 0.15.255.255\n deny ip 192.168.30.0 0.0.0.255 192.168.0.0 0.0.255.255\n permit ip 192.168.30.0 0.0.0.255 any\ninterface vlan 30\n ip access-group INVITES in"
+     }
+    },
+    {
+     "p": "La première ligne laisse passer le DHCP, sinon les invités n'auraient pas d'adresse. Ils doivent aussi utiliser un DNS externe, ou il faut ajouter une ligne pour le DNS interne."
+    },
+    {
+     "h": "Le masque inversé"
+    },
+    {
+     "p": "Une ACL utilise un masque « à l'envers ». Pour /24, le masque est 255.255.255.0 et l'inverse 0.0.0.255. Le calcul : 255 moins chaque nombre."
+    },
+    {
+     "attention": "À la fin de chaque ACL, il y a un refus invisible. Si tu n'écris que des « deny », tout est bloqué. Il faut au moins un « permit »."
+    },
+    {
+     "code": {
+      "titre": "Vérifier",
+      "code": "show access-lists\nshow ip interface vlan 30"
+     }
+    },
+    {
+     "p": "show access-lists compte combien de fois chaque ligne a servi : c'est ta preuve."
+    },
+    {
+     "retenir": [
+      "Lue de haut en bas, avec un refus caché à la fin.",
+      "Étendue : près de la source."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "IDS et IPS",
+   "blocs": [
+    {
+     "p": "Le pare-feu regarde les adresses et les ports. Il laisse passer une attaque cachée dans une demande autorisée. L'IDS, lui, regarde le contenu et reconnaît des comportements suspects."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "IDS",
+       "IPS"
+      ],
+      "lignes": [
+       [
+        "Signifie",
+        "Détection",
+        "Prévention"
+       ],
+       [
+        "Il",
+        "Regarde et alerte",
+        "Regarde et bloque"
+       ],
+       [
+        "S'il se trompe",
+        "Une alerte pour rien",
+        "Un vrai client bloqué"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "La caméra et le vigile",
+      "texte": "L'IDS est la caméra : elle prévient. L'IPS est le vigile à la porte : il arrête. Un vigile trop nerveux empêche les clients d'entrer."
+     }
+    },
+    {
+     "h": "Mettre en place Suricata sur pfSense"
+    },
+    {
+     "etapes": [
+      "System > Package Manager : installe suricata.",
+      "Services > Suricata > Global Settings : active les règles ET Open, gratuites, puis mets-les à jour.",
+      "Ajoute l'interface à surveiller, sans activer le blocage.",
+      "Laisse tourner deux semaines et lis les alertes.",
+      "Désactive les règles qui se trompent, puis seulement active le blocage."
+     ]
+    },
+    {
+     "h": "Comment reconnaît-il une attaque ?"
+    },
+    {
+     "p": "Par signature : il compare avec une liste d'attaques connues, comme un antivirus. Par anomalie : il apprend l'habitude et signale l'inhabituel."
+    },
+    {
+     "attention": "Un IDS non mis à jour ne connaît pas les attaques récentes. Vérifie chaque semaine la date des règles."
+    },
+    {
+     "retenir": [
+      "IDS alerte, IPS bloque.",
+      "On détecte d'abord, on bloque ensuite."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Exploiter les alertes",
+   "blocs": [
+    {
+     "p": "Trois cents alertes par nuit et personne pour les lire : c'est comme si on n'avait rien. Le vrai travail commence après l'alerte."
+    },
+    {
+     "etapes": [
+      "Trier : est-ce vrai, ou est-ce une erreur ? Regarde la source, la cible, l'heure.",
+      "Croiser : cette machine existe-t-elle ? Est-elle vraiment vulnérable à cette attaque ?",
+      "Classer : information, à surveiller, ou incident.",
+      "Agir : ouvrir un ticket, isoler si besoin, prévenir la sécurité.",
+      "Régler : si l'alerte est fausse, ajuste la règle pour ne plus la voir."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Alerte",
+       "Réflexion",
+       "Décision"
+      ],
+      "lignes": [
+       [
+        "Scan de ports depuis Internet",
+        "Arrive tous les jours, tout est bloqué",
+        "Information"
+       ],
+       [
+        "Attaque Apache sur un serveur Windows IIS",
+        "La cible n'est pas concernée",
+        "Faux positif"
+       ],
+       [
+        "Un poste contacte un serveur pirate connu",
+        "Ça vient de l'intérieur",
+        "Incident : on isole le poste"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le SIEM"
+    },
+    {
+     "p": "Il rassemble les journaux du pare-feu, des serveurs, des postes et du cloud, et fait le lien. « Vingt échecs de connexion, puis une réussite, puis un gros téléchargement » : trois lignes banales séparément, une attaque quand on les met ensemble. Wazuh est un exemple gratuit."
+    },
+    {
+     "attention": "Une alerte qui vient de l'intérieur est presque toujours plus grave qu'une alerte qui vient d'Internet."
+    },
+    {
+     "retenir": [
+      "Trier, croiser, classer, agir, régler.",
+      "Le SIEM relie ce que chaque machine voit séparément."
+     ]
+    }
+   ]
+  }
+ ]
+}

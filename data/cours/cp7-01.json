@@ -1,0 +1,289 @@
+{
+ "module": "cp7-01",
+ "sections": [
+  {
+   "titre": "Interfaces",
+   "blocs": [
+    {
+     "p": "pfSense est un pare-feu libre, installé sur un PC ou une VM. Chaque carte réseau est une porte, et chaque porte mène à une zone."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Interface",
+       "Zone",
+       "Confiance"
+      ],
+      "lignes": [
+       [
+        "WAN",
+        "Internet",
+        "Aucune"
+       ],
+       [
+        "LAN",
+        "Réseau interne",
+        "Bonne"
+       ],
+       [
+        "OPT1 (renommée DMZ)",
+        "Serveurs visibles d'Internet",
+        "Faible"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "À quoi sert une DMZ ?"
+    },
+    {
+     "p": "Un serveur web public sera attaqué un jour. S'il est dans le LAN et qu'il tombe, le pirate est chez toi. Dans la DMZ, il est enfermé : il ne peut pas aller vers le LAN."
+    },
+    {
+     "exemple": {
+      "titre": "Le hall de la banque",
+      "texte": "Tout le monde peut entrer dans le hall. Une porte blindée le sépare des coffres. Le hall, c'est la DMZ."
+     }
+    },
+    {
+     "h": "La règle qui surprend au début"
+    },
+    {
+     "p": "Sur pfSense, une règle se place sur l'interface où le trafic entre dans le pare-feu. Un poste du LAN qui va vers Internet entre par le LAN : la règle est donc sur le LAN, pas sur le WAN."
+    },
+    {
+     "etapes": [
+      "Dessine une flèche de la source vers la destination.",
+      "Repère la première interface que la flèche touche.",
+      "Écris la règle sur cette interface."
+     ]
+    },
+    {
+     "attention": "Une nouvelle interface (OPT1) n'a aucune règle : tout y est bloqué. Le LAN, lui, a une règle « tout autoriser » dès l'installation. C'est pour cela que « le LAN marche et pas la DMZ »."
+    },
+    {
+     "retenir": [
+      "WAN, LAN, DMZ : trois zones, trois niveaux de confiance.",
+      "La règle va sur l'interface d'entrée."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Règles",
+   "blocs": [
+    {
+     "p": "Avant de cliquer, écris ce que tu veux dans un tableau. C'est la matrice des flux. Ensuite seulement, tu crées les règles."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ordre",
+       "Action",
+       "Source",
+       "Destination",
+       "Port",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "1",
+        "Autoriser",
+        "LAN",
+        "SRV-FIC01",
+        "445",
+        "Fichiers partagés"
+       ],
+       [
+        "2",
+        "Autoriser",
+        "LAN",
+        "Serveur web DMZ",
+        "443",
+        "Intranet"
+       ],
+       [
+        "3",
+        "Bloquer",
+        "LAN",
+        "Réseaux privés",
+        "Tous",
+        "Rien d'autre en interne"
+       ],
+       [
+        "4",
+        "Autoriser",
+        "LAN",
+        "Toutes",
+        "80, 443",
+        "Internet"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Créer une règle"
+    },
+    {
+     "etapes": [
+      "Firewall > Rules, onglet de l'interface d'entrée, puis Add.",
+      "Action, protocole, source, destination, port.",
+      "Description : « Fichiers – ticket 132 ». Écris-la toujours.",
+      "Coche Log pour les règles de blocage importantes.",
+      "Save, puis Apply Changes. Sans ce dernier clic, rien ne change."
+     ]
+    },
+    {
+     "h": "Les alias, pour rester lisible"
+    },
+    {
+     "p": "Firewall > Aliases permet de donner un nom à un groupe d'adresses ou de ports. RESEAUX_PRIVES contient 10.0.0.0/8, 172.16.0.0/12 et 192.168.0.0/16. Une règle avec un alias se lit comme une phrase, et se corrige à un seul endroit."
+    },
+    {
+     "h": "Bloquer ou rejeter ?"
+    },
+    {
+     "p": "Block jette en silence : le client attend. Reject répond « non » : le client sait tout de suite. Reject est agréable en interne, Block est préférable face à Internet."
+    },
+    {
+     "attention": "Avant de modifier les règles du LAN, vérifie que la règle « Anti-Lockout » est active : elle t'évite de t'enfermer dehors."
+    },
+    {
+     "retenir": [
+      "Un tableau d'abord, les règles ensuite.",
+      "Apply Changes, et une description à chaque règle."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "NAT",
+   "blocs": [
+    {
+     "p": "Deux NAT se croisent sur pfSense. Le premier marche tout seul, le second se règle."
+    },
+    {
+     "h": "Sortir : le NAT sortant"
+    },
+    {
+     "p": "Firewall > NAT > Outbound, en mode automatique : tes postes sortent avec l'adresse WAN. Tu n'as rien à faire."
+    },
+    {
+     "h": "Entrer : la redirection de port"
+    },
+    {
+     "p": "But : rendre le serveur web de la DMZ (192.168.50.30) visible depuis Internet."
+    },
+    {
+     "etapes": [
+      "Firewall > NAT > Port Forward > Add.",
+      "Interface WAN, protocole TCP, destination « WAN address », port HTTPS.",
+      "Redirect target IP : 192.168.50.30, port HTTPS.",
+      "Laisse « Add associated filter rule » : pfSense crée la règle de pare-feu avec.",
+      "Save, Apply Changes.",
+      "Teste depuis l'extérieur du pare-feu, par exemple depuis ton PC hôte vers l'adresse WAN."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ça ne marche pas…",
+       "Vérifie"
+      ],
+      "lignes": [
+       [
+        "Depuis l'extérieur",
+        "L'adresse WAN est-elle publique ? La box devant bloque-t-elle ?"
+       ],
+       [
+        "Rien dans les journaux",
+        "Le paquet n'arrive pas jusqu'à pfSense"
+       ],
+       [
+        "Bloqué dans les journaux",
+        "La règle WAN associée"
+       ],
+       [
+        "Autorisé, sans réponse",
+        "Le serveur : service, pare-feu local, passerelle"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Dans un labo, le WAN reçoit une adresse privée (192.168.x). Décoche « Block private networks » dans Interfaces > WAN, sinon tes tests depuis ton PC seront bloqués. Sur un vrai accès Internet, laisse-le coché."
+    },
+    {
+     "retenir": [
+      "Sortir : automatique. Entrer : Port Forward + règle.",
+      "On publie depuis la DMZ, jamais depuis le LAN."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Vérifier",
+   "blocs": [
+    {
+     "p": "Une règle est écrite. Marche-t-elle ? Et si quelque chose est bloqué, où ? pfSense te dit tout, à condition de regarder au bon endroit."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Question",
+       "Menu"
+      ],
+      "lignes": [
+       [
+        "Qu'est-ce qui est bloqué en ce moment ?",
+        "Status > System Logs > Firewall"
+       ],
+       [
+        "Quelles connexions passent ?",
+        "Diagnostics > States"
+       ],
+       [
+        "Le pare-feu joint-il cette machine ?",
+        "Diagnostics > Ping"
+       ],
+       [
+        "Ce port est-il ouvert ?",
+        "Diagnostics > Test Port"
+       ],
+       [
+        "Le paquet arrive-t-il vraiment ?",
+        "Diagnostics > Packet Capture"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La méthode quand « ça ne passe pas »"
+    },
+    {
+     "etapes": [
+      "Regarde le journal en filtrant sur l'adresse du poste.",
+      "Une croix rouge ? Lis quelle règle a bloqué, et sur quelle interface.",
+      "Rien du tout ? Le paquet n'arrive pas : problème de passerelle ou de VLAN.",
+      "Une ligne verte, mais pas de réponse ? Le problème est sur le serveur."
+     ]
+    },
+    {
+     "attention": "Une connexion déjà ouverte survit à une nouvelle règle de blocage. Ferme-la dans Diagnostics > States > Reset States, sinon tu croiras que ta règle ne marche pas."
+    },
+    {
+     "h": "Sauvegarder avant de toucher"
+    },
+    {
+     "p": "Diagnostics > Backup & Restore > Download configuration. Un seul fichier XML contient tout. En cas d'erreur, tu le recharges et tu reviens en arrière. Range-le en lieu sûr : il contient des secrets."
+    },
+    {
+     "retenir": [
+      "Journal, états, capture : dans cet ordre.",
+      "Sauvegarde de la configuration avant chaque changement."
+     ]
+    }
+   ]
+  }
+ ]
+}

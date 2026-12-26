@@ -1,0 +1,250 @@
+{
+ "module": "dev-01",
+ "sections": [
+  {
+   "titre": "Langages",
+   "blocs": [
+    {
+     "p": "Un technicien n'est pas développeur, mais il lit et adapte des programmes chaque semaine. Il doit donc reconnaître ce qu'il a sous les yeux."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Langage",
+       "Où tu le croises",
+       "On le reconnaît à"
+      ],
+      "lignes": [
+       [
+        "Bash",
+        "Serveurs Linux",
+        "#!/bin/bash, $variable"
+       ],
+       [
+        "PowerShell",
+        "Windows, Microsoft 365",
+        "Get-…, Set-…, $variable"
+       ],
+       [
+        "Python",
+        "Outils, automatisation, IA",
+        "def, import, blocs décalés"
+       ],
+       [
+        "SQL",
+        "Bases de données",
+        "SELECT, FROM, WHERE"
+       ],
+       [
+        "PHP",
+        "GLPI, sites web",
+        "<?php"
+       ],
+       [
+        "JavaScript",
+        "Pages web",
+        "function, =>"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Compilé ou interprété ?"
+    },
+    {
+     "p": "Un langage compilé (C, Go) est traduit une fois en programme .exe. Un langage interprété (Python, Bash) est lu ligne par ligne au moment de l'exécution. Pour toi, la différence est pratique : un script interprété s'ouvre dans un éditeur de texte et se corrige tout de suite."
+    },
+    {
+     "h": "Les briques communes"
+    },
+    {
+     "p": "Tous les langages ont les mêmes idées."
+    },
+    {
+     "liste": [
+      "Une variable garde une valeur : seuil = 80",
+      "Une condition choisit : si l'espace dépasse le seuil, alors alerter",
+      "Une boucle répète : pour chaque serveur, faire un ping",
+      "Une fonction regroupe un travail qu'on réutilise"
+     ]
+    },
+    {
+     "p": "Quand tu les as comprises dans un langage, tu les lis dans tous les autres."
+    },
+    {
+     "retenir": [
+      "Variable, condition, boucle, fonction : partout pareil.",
+      "Un script se lit de haut en bas : prends ton temps."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "API et formats",
+   "blocs": [
+    {
+     "p": "Une API est un guichet pour programmes. Au lieu de cliquer dans une page, un script pose une question et reçoit une réponse bien rangée."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Verbe HTTP",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "GET",
+        "Lire"
+       ],
+       [
+        "POST",
+        "Créer"
+       ],
+       [
+        "PUT, PATCH",
+        "Modifier"
+       ],
+       [
+        "DELETE",
+        "Supprimer"
+       ]
+      ]
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Code de réponse",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "200, 201",
+        "Réussi"
+       ],
+       [
+        "400",
+        "Question mal posée"
+       ],
+       [
+        "401, 403",
+        "Pas connecté, ou pas le droit"
+       ],
+       [
+        "404",
+        "N'existe pas"
+       ],
+       [
+        "500",
+        "Panne du serveur"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Une réponse en 4xx dit : « c'est toi ». En 5xx : « c'est le serveur »."
+    },
+    {
+     "h": "Les trois formats"
+    },
+    {
+     "code": {
+      "titre": "La même information",
+      "code": "JSON : { \"nom\": \"SRV-WEB01\", \"ports\": [80, 443] }\n\nYAML :\nnom: SRV-WEB01\nports:\n  - 80\n  - 443\n\nXML  : <serveur><nom>SRV-WEB01</nom><port>80</port><port>443</port></serveur>"
+     }
+    },
+    {
+     "p": "JSON pour les API, YAML pour les configurations (Docker Compose, Ansible), XML pour des outils plus anciens."
+    },
+    {
+     "code": {
+      "titre": "Interroger une API en PowerShell",
+      "code": "$r = Invoke-RestMethod \"https://geo.api.gouv.fr/communes?codePostal=69001\"\n$r | Select-Object nom, population"
+     }
+    },
+    {
+     "attention": "Une clé d'API est un mot de passe. Elle ne va ni dans un script partagé, ni dans un ticket, ni dans une IA publique."
+    },
+    {
+     "retenir": [
+      "GET lit, POST crée. 4xx : ta demande. 5xx : le serveur.",
+      "JSON, YAML, XML : trois façons d'écrire la même chose."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Bonnes pratiques",
+   "blocs": [
+    {
+     "p": "Un script que toi seul comprends est un problème qui attend. Dans six mois, même toi, tu ne le comprendras plus."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mauvais",
+       "Bon"
+      ],
+      "lignes": [
+       [
+        "$a = 85",
+        "$seuilDisque = 85"
+       ],
+       [
+        "Aucun commentaire",
+        "# On garde 7 jours : demandé par la compta"
+       ],
+       [
+        "Chemin écrit partout",
+        "Une seule variable, en haut"
+       ],
+       [
+        "Échec silencieux",
+        "Un message et un code d'erreur"
+       ],
+       [
+        "Mot de passe dans le code",
+        "Lu dans un coffre ou demandé"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un bon commentaire dit pourquoi"
+    },
+    {
+     "p": "« # ajoute 1 à i » ne sert à rien : on le voit. « # le premier port est réservé au routeur » explique une décision."
+    },
+    {
+     "h": "Avant de lancer un script trouvé ailleurs"
+    },
+    {
+     "etapes": [
+      "Lis-le en entier. Si une ligne t'échappe, cherche-la.",
+      "Repère ce qui supprime, télécharge ou demande des droits.",
+      "Essaie dans une VM avec un snapshot.",
+      "Garde une version dans Git."
+     ]
+    },
+    {
+     "h": "Bien demander à une IA"
+    },
+    {
+     "p": "Elle écrit vite, et parfois faux. Demande-lui d'expliquer chaque ligne, vérifie les commandes dans la documentation et teste en labo. Le responsable du résultat, c'est toi."
+    },
+    {
+     "exemple": {
+      "titre": "La recette de grand-mère",
+      "texte": "« Un peu de farine, cuire comme d'habitude. » Seule grand-mère peut la refaire. « 200 g de farine, 180 degrés, 35 minutes » : tout le monde peut."
+     }
+    },
+    {
+     "retenir": [
+      "Des noms clairs, des commentaires qui disent pourquoi.",
+      "On lit et on teste avant d'exécuter."
+     ]
+    }
+   ]
+  }
+ ]
+}

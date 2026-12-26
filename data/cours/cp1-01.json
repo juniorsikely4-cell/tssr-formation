@@ -1,0 +1,234 @@
+{
+ "module": "cp1-01",
+ "sections": [
+  {
+   "titre": "Accueillir et identifier",
+   "blocs": [
+    {
+     "p": "Les trente premières secondes décident de la suite. Un utilisateur en panne est souvent stressé : il ne peut plus travailler. Ta voix calme fait partie de la réparation."
+    },
+    {
+     "etapes": [
+      "Dis bonjour, donne ton prénom et ton service.",
+      "Demande le nom, le service et le numéro de rappel. La ligne peut couper.",
+      "Demande le nom du poste. S'il ne le connaît pas, guide-le : Windows + Pause affiche le nom de l'appareil.",
+      "Laisse-le raconter sans le couper."
+     ]
+    },
+    {
+     "h": "Vérifier l'identité"
+    },
+    {
+     "p": "Au téléphone, n'importe qui peut dire « je suis le directeur ». Avant de réinitialiser un mot de passe ou de donner un accès, tu suis la procédure de l'entreprise : rappeler le numéro interne connu, ou demander une validation au responsable. Ce n'est pas un manque de confiance, c'est la règle pour tous."
+    },
+    {
+     "h": "S'adapter à la personne"
+    },
+    {
+     "p": "Certaines personnes sont sourdes, malvoyantes, dyslexiques ou gênées dans leurs gestes. On demande simplement ce qui les aide : écrire au lieu de téléphoner, parler plus lentement, envoyer des étapes courtes, prendre la main à distance avec leur accord. On s'adresse toujours à la personne elle-même, pas à celle qui l'accompagne."
+    },
+    {
+     "exemple": {
+      "titre": "Une ouverture d'appel",
+      "texte": "« Service informatique, Hugo, bonjour. Je vais vous aider. Pouvez-vous me donner votre nom et un numéro où vous rappeler si la ligne coupe ? »"
+     }
+    },
+    {
+     "retenir": [
+      "Se présenter, noter qui appelle, quel poste, quel numéro.",
+      "Vérifier l'identité avant tout mot de passe ou accès.",
+      "Demander ce qui aide la personne et s'adapter."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Recueillir les symptômes",
+   "blocs": [
+    {
+     "p": "Un utilisateur décrit ce qu'il ressent (« plus rien ne marche »). Tu as besoin de faits. Les questions suivent un entonnoir : larges au début, précises à la fin."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Type de question",
+       "Exemple",
+       "Elle sert à"
+      ],
+      "lignes": [
+       [
+        "Ouverte",
+        "« Que se passe-t-il exactement ? »",
+        "Laisser venir l'information"
+       ],
+       [
+        "De temps",
+        "« Depuis quand ? Ça marchait hier ? »",
+        "Trouver ce qui a changé"
+       ],
+       [
+        "D'étendue",
+        "« Vos collègues ont-ils le même souci ? »",
+        "Savoir si c'est un poste ou un service"
+       ],
+       [
+        "De preuve",
+        "« Que dit le message, mot pour mot ? »",
+        "Pouvoir chercher"
+       ],
+       [
+        "Fermée",
+        "« Le voyant du câble est-il allumé ? »",
+        "Vérifier une idée"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La question en or"
+    },
+    {
+     "p": "« Qu'est-ce qui a changé depuis que ça marchait ? » Un déménagement de bureau, un nouveau téléphone, une mise à jour, un mot de passe changé : la cause est souvent là."
+    },
+    {
+     "h": "Reformuler"
+    },
+    {
+     "p": "Avant d'agir, répète avec tes mots : « Si je comprends bien, depuis ce matin, Outlook ne s'ouvre plus sur votre portable, mais vous lisez vos mails sur votre téléphone. C'est ça ? » S'il corrige, tu viens d'éviter une demi-heure de fausse piste."
+    },
+    {
+     "attention": "Ne pose pas de question qui accuse. « Qu'est-ce que vous avez touché ? » ferme la discussion. Dis plutôt : « Vous vous souvenez de la dernière chose faite avant ? »"
+    },
+    {
+     "retenir": [
+      "Des questions larges puis précises.",
+      "Depuis quand, qui d'autre, quel message, qu'est-ce qui a changé.",
+      "On reformule avant d'agir."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Qualifier",
+   "blocs": [
+    {
+     "p": "Qualifier, c'est décider de quoi il s'agit et à quelle vitesse il faut agir. Une mauvaise qualification envoie le ticket au mauvais endroit."
+    },
+    {
+     "h": "Incident ou demande ?"
+    },
+    {
+     "p": "Quelque chose marchait et ne marche plus : c'est un incident. L'utilisateur veut quelque chose de nouveau, comme un logiciel ou un accès : c'est une demande."
+    },
+    {
+     "h": "Calculer la priorité"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Impact faible (une personne)",
+       "Impact moyen (un service)",
+       "Impact fort (toute l'entreprise)"
+      ],
+      "lignes": [
+       [
+        "Urgence faible (il peut attendre)",
+        "Basse",
+        "Basse",
+        "Moyenne"
+       ],
+       [
+        "Urgence moyenne (il est gêné)",
+        "Basse",
+        "Moyenne",
+        "Haute"
+       ],
+       [
+        "Urgence forte (il est bloqué)",
+        "Moyenne",
+        "Haute",
+        "Critique"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Trois tickets au même moment",
+      "texte": "Un écran qui scintille chez une personne : priorité basse. L'imprimante de la comptabilité le jour des paies : haute. Plus personne ne peut ouvrir de session : critique, on appelle tout de suite le niveau 2."
+     }
+    },
+    {
+     "attention": "La priorité ne dépend pas de la personne qui crie le plus fort. Elle se calcule. En cas de désaccord, on explique le délai et on passe au responsable."
+    },
+    {
+     "retenir": [
+      "Ça marchait : incident. C'est nouveau : demande.",
+      "Priorité = impact × urgence.",
+      "La catégorie envoie le ticket à la bonne équipe."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Rédiger le ticket",
+   "blocs": [
+    {
+     "p": "Imagine que tu sois absent demain. Un collègue doit pouvoir reprendre le ticket sans rappeler l'utilisateur. C'est le test d'un bon ticket."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mauvais ticket",
+       "Bon ticket"
+      ],
+      "lignes": [
+       [
+        "« PB outlook »",
+        "« Outlook ne démarre plus – PC-COMPTA-03 »"
+       ],
+       [
+        "« ne marche pas »",
+        "« Message : Impossible de démarrer Outlook, depuis ce matin 8 h »"
+       ],
+       [
+        "« fait des tests »",
+        "« Redémarrage : même erreur. Webmail : fonctionne. Mode sans échec : Outlook s'ouvre »"
+       ],
+       [
+        "« réglé »",
+        "« Cause : complément X. Désactivé. Testé avec Mme Kone à 10 h 20 »"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un modèle à recopier"
+    },
+    {
+     "etapes": [
+      "Titre : le symptôme et le nom du poste.",
+      "Contexte : qui, où, depuis quand, combien de personnes.",
+      "Message d'erreur exact, avec une capture si possible.",
+      "Tests faits et résultat de chacun.",
+      "Suite : ce qu'il reste à faire, et par qui."
+     ]
+    },
+    {
+     "attention": "N'écris jamais de mot de passe dans un ticket, même provisoire : tout le service peut le lire. N'écris pas non plus de jugement sur la personne : elle a le droit de lire ce qui la concerne."
+    },
+    {
+     "p": "Pour finir, on ferme le ticket seulement quand l'utilisateur confirme. Une phrase suffit : « Pouvez-vous essayer maintenant, pendant que je suis là ? »"
+    },
+    {
+     "retenir": [
+      "Un collègue doit pouvoir continuer sans rappeler.",
+      "Symptôme, contexte, message exact, tests, suite.",
+      "Jamais de mot de passe dans un ticket."
+     ]
+    }
+   ]
+  }
+ ]
+}

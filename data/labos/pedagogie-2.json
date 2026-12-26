@@ -221,7 +221,7 @@
     ],
     "animations": ["wsus"],
     "erreurs": [
-      {"symptome": "Le poste n'apparaît pas dans la console WSUS", "cause": "La GPO ne s'applique pas ou l'adresse du serveur est fausse (port 8530 oublié).", "solution": "Vérifie la clé de registre côté poste puis force la détection.", "code": "gpresult /r\nGet-ItemProperty HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\nwuauclt /detectnow"},
+      {"symptome": "Le poste n'apparaît pas dans la console WSUS", "cause": "La GPO ne s'applique pas ou l'adresse du serveur est fausse (port 8530 oublié).", "solution": "Vérifie la clé de registre côté poste puis force la détection.", "code": "gpresult /r\nGet-ItemProperty HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\nUsoClient StartScan"},
       {"symptome": "Le poste est dans « Ordinateurs non attribués »", "cause": "Le ciblage côté client n'est pas activé dans la GPO ou dans WSUS.", "solution": "WSUS > Options > Ordinateurs : « Utiliser les paramètres de stratégie de groupe », et le nom du groupe exact dans la GPO.", "code": ""},
       {"symptome": "La synchronisation WSUS échoue", "cause": "Le serveur n'a pas accès à Internet ou le DNS ne résout pas les serveurs Microsoft.", "solution": "Vérifie le redirecteur DNS du DC et l'accès sortant via pfSense.", "code": "Resolve-DnsName update.microsoft.com\nTest-NetConnection update.microsoft.com -Port 443"},
       {"symptome": "Le disque F: se remplit très vite", "cause": "Trop de produits, de langues ou de classifications synchronisés.", "solution": "Ne garde que Windows 11, le français et les mises à jour de sécurité et critiques ; lance l'assistant de nettoyage.", "code": "Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles"}

@@ -1,0 +1,231 @@
+{
+ "module": "m01",
+ "sections": [
+  {
+   "titre": "Comprendre les outils bureautiques et collaboratifs",
+   "blocs": [
+    {
+     "p": "L'utilisateur ne voit pas le réseau ni les serveurs. Il voit Word, ses mails et ses réunions. C'est là qu'il a besoin d'aide, donc c'est là que commence ton métier."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Besoin",
+       "Outil Microsoft",
+       "Équivalent libre"
+      ],
+      "lignes": [
+       [
+        "Écrire un texte",
+        "Word (.docx)",
+        "LibreOffice Writer (.odt)"
+       ],
+       [
+        "Calculer",
+        "Excel (.xlsx)",
+        "LibreOffice Calc (.ods)"
+       ],
+       [
+        "Présenter",
+        "PowerPoint (.pptx)",
+        "LibreOffice Impress (.odp)"
+       ],
+       [
+        "Mails et agenda",
+        "Outlook",
+        "Thunderbird"
+       ],
+       [
+        "Réunions, discussion",
+        "Teams",
+        "Jitsi, Element"
+       ],
+       [
+        "Fichiers partagés",
+        "OneDrive, SharePoint",
+        "Nextcloud"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Où est mon fichier ?"
+    },
+    {
+     "p": "C'est la question la plus fréquente. Trois réponses possibles."
+    },
+    {
+     "liste": [
+      "Local : seulement sur ce PC. Si le disque meurt, il est perdu.",
+      "Synchronisé : sur le PC et dans le cloud. Ce qui est effacé d'un côté l'est aussi de l'autre.",
+      "Partagé : à un seul endroit, lu par plusieurs personnes selon leurs droits."
+     ]
+    },
+    {
+     "h": "Lire l'icône OneDrive"
+    },
+    {
+     "p": "Nuage bleu : le fichier est en ligne, il se télécharge à l'ouverture. Coche verte : il est aussi sur le PC. Croix rouge : la synchronisation est bloquée."
+    },
+    {
+     "h": "Le minimum à savoir faire dans un tableur"
+    },
+    {
+     "p": "Le technicien ouvre des exports toute la journée. Apprends à trier, filtrer (Données > Filtrer), figer la première ligne et écrire =NB.SI(B2:B100;\"En panne\") pour compter."
+    },
+    {
+     "attention": "Avant de désinstaller une suite bureautique ou de changer un poste, vérifie les modèles, les signatures et les dossiers locaux de l'utilisateur."
+    },
+    {
+     "retenir": [
+      "Local, synchronisé, partagé : trois réponses à « où est mon fichier ? »",
+      "L'icône OneDrive dit où il se trouve vraiment."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Découvrir le SI et ses composants",
+   "blocs": [
+    {
+     "p": "Le système d'information (SI) est tout ce qui permet à l'entreprise de traiter son information : le matériel, les logiciels, les données, mais aussi les personnes et les règles."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Exemples",
+       "S'il tombe"
+      ],
+      "lignes": [
+       [
+        "Postes",
+        "PC, téléphones, imprimantes",
+        "Une personne est gênée"
+       ],
+       [
+        "Réseau",
+        "Switchs, Wi-Fi, pare-feu",
+        "Un étage, ou tout le monde"
+       ],
+       [
+        "Serveurs",
+        "Annuaire, fichiers, applications",
+        "Un service ou toute l'entreprise"
+       ],
+       [
+        "Données",
+        "Clients, factures, plans",
+        "Le plus grave : elles ne se rachètent pas"
+       ],
+       [
+        "Personnes et règles",
+        "Utilisateurs, charte, procédures",
+        "Désordre, erreurs"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Dessiner le SI"
+    },
+    {
+     "etapes": [
+      "Commence par Internet, en haut.",
+      "Dessous, le pare-feu, puis les switchs.",
+      "Ajoute les serveurs, avec leur nom, leur rôle et leur adresse.",
+      "Termine par les postes, le Wi-Fi et les imprimantes.",
+      "Écris la date. Un schéma sans date n'est pas fiable."
+     ]
+    },
+    {
+     "p": "Utilise draw.io, gratuit. Un bon schéma tient sur une page et se comprend en une minute."
+    },
+    {
+     "h": "S'en servir pour dépanner"
+    },
+    {
+     "p": "« Personne n'accède à la comptabilité, mais Internet marche. » Sur le schéma, suis le trajet du poste jusqu'au serveur : le réseau est bon, donc regarde le serveur ou l'application. Le schéma élimine la moitié des pistes."
+    },
+    {
+     "h": "Trois mots de métier"
+    },
+    {
+     "p": "Application critique : son arrêt bloque l'entreprise. Production : ce que les gens utilisent vraiment. Environnement de test : une copie où on a le droit de casser."
+    },
+    {
+     "retenir": [
+      "Matériel, logiciels, données, personnes, règles.",
+      "Un schéma simple et daté fait gagner des heures."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Dette technique et support utilisateur",
+   "blocs": [
+    {
+     "p": "Remettre à plus tard une mise à jour, garder un vieux PC « tant qu'il marche », ne pas écrire une procédure : chaque raccourci est un petit emprunt. Un jour, il faut rembourser, avec des intérêts. C'est la dette technique."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Signe",
+       "Ce qu'il coûte"
+      ],
+      "lignes": [
+       [
+        "Windows ou logiciel hors support",
+        "Plus de correctif : une faille reste ouverte"
+       ],
+       [
+        "PC de plus de 6 ans",
+        "Lenteur, pannes, temps perdu chaque jour"
+       ],
+       [
+        "« Seul Marc sait faire »",
+        "Tout s'arrête quand Marc est absent"
+       ],
+       [
+        "Le même ticket chaque semaine",
+        "On répare sans jamais guérir"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Ton rôle : voir et prouver"
+    },
+    {
+     "p": "Le support est le premier à voir la dette. Mais « c'est vieux » ne convainc personne. Des chiffres, si."
+    },
+    {
+     "etapes": [
+      "Trouve : dans GLPI, trie les postes par âge et par nombre de tickets.",
+      "Compte : 12 tickets en 3 mois sur le même modèle, 20 heures de travail.",
+      "Propose : remplacer 5 postes par trimestre, en commençant par les pires.",
+      "Transmets au responsable, qui décidera du budget."
+     ]
+    },
+    {
+     "h": "Acheter et utiliser mieux"
+    },
+    {
+     "p": "Réparer, ajouter de la mémoire ou un SSD, donner un PC à un usage plus léger : c'est souvent moins cher et toujours plus écologique. Éteindre les postes la nuit et supprimer les fichiers inutiles aide aussi."
+    },
+    {
+     "exemple": {
+      "titre": "La fuite sous l'évier",
+      "texte": "On peut changer la serviette chaque matin. Ou réparer le joint une fois."
+     }
+    },
+    {
+     "retenir": [
+      "La dette se montre avec des chiffres, pas avec des plaintes.",
+      "On soigne la cause des tickets qui reviennent."
+     ]
+    }
+   ]
+  }
+ ]
+}

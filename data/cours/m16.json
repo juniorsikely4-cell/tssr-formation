@@ -1,0 +1,404 @@
+{
+ "module": "m16",
+ "sections": [
+  {
+   "titre": "Identification des menaces en entreprise",
+   "blocs": [
+    {
+     "p": "On ne se protège pas de « tout ». On se protège de ce qui peut vraiment arriver, en commençant par le plus grave. Cela s'appelle une analyse de risques, et elle tient dans un tableau."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Menace",
+       "Probabilité (1 à 4)",
+       "Impact (1 à 4)",
+       "Score",
+       "Mesure"
+      ],
+      "lignes": [
+       [
+        "Hameçonnage d'un salarié",
+        "4",
+        "3",
+        "12",
+        "MFA, sensibilisation"
+       ],
+       [
+        "Rançongiciel",
+        "3",
+        "4",
+        "12",
+        "Sauvegarde hors ligne, segmentation"
+       ],
+       [
+        "Serveur web pas à jour",
+        "3",
+        "3",
+        "9",
+        "Mises à jour, DMZ"
+       ],
+       [
+        "Vol d'un portable",
+        "3",
+        "2",
+        "6",
+        "BitLocker"
+       ],
+       [
+        "Inondation de la salle",
+        "1",
+        "4",
+        "4",
+        "Copie hors site"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "On traite de haut en bas. Un risque peut être réduit (mesure), transféré (assurance), évité (on arrête l'activité) ou accepté, mais par la direction et par écrit."
+    },
+    {
+     "h": "D'où viennent les menaces ?"
+    },
+    {
+     "liste": [
+      "Dehors : criminels qui cherchent de l'argent, robots qui scannent tout Internet.",
+      "Dedans : une erreur, un compte oublié, plus rarement une vengeance.",
+      "À côté : un fournisseur piraté qui a un accès chez toi."
+     ]
+    },
+    {
+     "h": "EBIOS RM, en trois phrases"
+    },
+    {
+     "p": "C'est la méthode de l'ANSSI. On part de ce qui a de la valeur pour l'entreprise. On imagine qui voudrait l'atteindre et par quel chemin. On choisit les mesures qui coupent ces chemins."
+    },
+    {
+     "h": "Suivre l'actualité"
+    },
+    {
+     "p": "Chaque semaine, lis les avis du CERT-FR et pose une question : « avons-nous ce produit ? » GLPI répond. Si oui, ticket."
+    },
+    {
+     "retenir": [
+      "Probabilité × impact, puis on trie.",
+      "Un risque accepté l'est par la direction, pas par le technicien."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurisation des flux réseau",
+   "blocs": [
+    {
+     "p": "Qui a le droit de parler à qui ? Si personne ne peut répondre, tout le monde parle à tout le monde, et un pirate aussi. La matrice des flux est la réponse écrite."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Source",
+       "Destination",
+       "Port",
+       "Pourquoi",
+       "Autorisé"
+      ],
+      "lignes": [
+       [
+        "Postes",
+        "SRV-DC01",
+        "53, 88, 389, 445",
+        "Domaine",
+        "Oui"
+       ],
+       [
+        "Postes",
+        "Serveur web DMZ",
+        "443",
+        "Intranet",
+        "Oui"
+       ],
+       [
+        "Internet",
+        "Serveur web DMZ",
+        "443",
+        "Site public",
+        "Oui"
+       ],
+       [
+        "DMZ",
+        "LAN",
+        "Tous",
+        "Aucun besoin",
+        "Non"
+       ],
+       [
+        "Administration",
+        "DMZ",
+        "22",
+        "Entretien",
+        "Oui"
+       ],
+       [
+        "Tout",
+        "Tout",
+        "Tous",
+        "—",
+        "Non"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Du tableau à pfSense"
+    },
+    {
+     "etapes": [
+      "Une ligne « Oui » devient une règle, sur l'interface d'où vient le trafic.",
+      "La ligne DMZ → LAN devient une règle de blocage, placée avant « DMZ vers Internet ».",
+      "La dernière ligne existe déjà : pfSense refuse tout le reste."
+     ]
+    },
+    {
+     "h": "Pourquoi une DMZ change tout"
+    },
+    {
+     "p": "Le serveur web est piraté. Sans DMZ, le pirate voit l'annuaire et les fichiers. Avec une DMZ, il est dans une pièce vide."
+    },
+    {
+     "code": {
+      "titre": "Le prouver depuis SRV-LNX01, dans la DMZ",
+      "code": "sudo apt install netcat-openbsd\nnc -zv -w 3 192.168.10.10 445\nnc -zv -w 3 debian.org 443"
+     }
+    },
+    {
+     "p": "La première commande doit échouer, la seconde doit réussir."
+    },
+    {
+     "h": "Chiffrer ce qui circule"
+    },
+    {
+     "p": "HTTPS pour le web, SSH pour l'administration, LDAPS pour l'annuaire, VPN entre les sites. Un mot de passe qui passe en clair est un mot de passe donné."
+    },
+    {
+     "attention": "Une règle « any → any » créée « juste pour tester » reste souvent des années. Donne-lui une date de fin dans sa description, et relis toutes les règles deux fois par an."
+    },
+    {
+     "retenir": [
+      "Chaque règle vient d'une ligne de la matrice.",
+      "DMZ vers LAN : jamais."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Politiques de sécurité système",
+   "blocs": [
+    {
+     "p": "Une politique de sécurité dit ce qu'on attend. La technique le fait appliquer. L'une sans l'autre ne tient pas."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Document",
+       "À qui il parle",
+       "Contenu"
+      ],
+      "lignes": [
+       [
+        "PSSI",
+        "Direction et informatique",
+        "Les grandes règles"
+       ],
+       [
+        "Charte",
+        "Tous les salariés",
+        "Ce qu'on peut faire ou non"
+       ],
+       [
+        "Guide de durcissement",
+        "Techniciens",
+        "Réglage par réglage"
+       ],
+       [
+        "Procédures",
+        "Techniciens",
+        "Pas à pas"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le socle, appliqué par GPO"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Réglage",
+       "Chemin ou commande",
+       "Ce qu'il bloque"
+      ],
+      "lignes": [
+       [
+        "SMBv1 désactivé",
+        "Set-SmbServerConfiguration",
+        "Vers et rançongiciels anciens"
+       ],
+       [
+        "LLMNR désactivé",
+        "Modèles d'administration > Réseau > Client DNS > Désactiver la résolution de noms multidiffusion",
+        "Capture d'empreintes de mots de passe"
+       ],
+       [
+        "Verrouillage automatique",
+        "Options de sécurité",
+        "Session laissée ouverte"
+       ],
+       [
+        "Journal Sécurité à 1 Go",
+        "Observateur d'événements, par GPO",
+        "Perte de traces"
+       ],
+       [
+        "Windows LAPS",
+        "Modèles d'administration > Système > LAPS",
+        "Un mot de passe local identique partout"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le modèle en tiers"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau",
+       "Machines",
+       "Compte"
+      ],
+      "lignes": [
+       [
+        "0",
+        "Contrôleurs de domaine",
+        "adm0-awa"
+       ],
+       [
+        "1",
+        "Serveurs",
+        "adm1-awa"
+       ],
+       [
+        "2",
+        "Postes",
+        "adm2-awa"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Un compte du niveau 0 ne se connecte jamais sur un poste. Pourquoi : un poste infecté garde en mémoire les traces de ceux qui s'y connectent. Si c'est l'administrateur du domaine, tout est perdu."
+    },
+    {
+     "code": {
+      "titre": "Voir l'effet d'une GPO",
+      "code": "gpupdate /force\ngpresult /h C:\\Temp\\socle.html"
+     }
+    },
+    {
+     "attention": "Teste le socle sur une OU de test pendant une semaine. Couper LLMNR ou SMBv1 révèle souvent un vieux copieur ou un nom mal déclaré dans le DNS."
+    },
+    {
+     "retenir": [
+      "La règle écrite et le réglage technique vont ensemble.",
+      "Un compte puissant ne descend jamais d'un niveau."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Supervision de la sécurité réseau",
+   "blocs": [
+    {
+     "p": "Un pirate reste souvent plusieurs jours avant d'agir. Pendant ce temps, il laisse des traces. Superviser la sécurité, c'est les voir à temps."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Capteur",
+       "Il voit",
+       "Exemple d'alerte"
+      ],
+      "lignes": [
+       [
+        "Pare-feu",
+        "Ce qui est bloqué",
+        "Un poste qui essaie 200 adresses"
+       ],
+       [
+        "IDS (Suricata)",
+        "Attaques connues",
+        "Scan de ports depuis la DMZ"
+       ],
+       [
+        "EDR",
+        "Comportement d'un poste",
+        "Word lance PowerShell"
+       ],
+       [
+        "Annuaire",
+        "Comptes et groupes",
+        "Ajout dans Admins du domaine à 3 h du matin"
+       ],
+       [
+        "SIEM",
+        "Le lien entre tout",
+        "Échecs, puis succès, puis gros envoi"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Provoque ta première alerte"
+    },
+    {
+     "code": {
+      "titre": "Depuis une machine du labo, vers une autre du labo",
+      "code": "sudo nmap -sS -p 1-1000 192.168.10.10"
+     }
+    },
+    {
+     "p": "Le scan furtif (-sS) demande les droits root, d'où sudo. Regarde ensuite Services > Suricata > Alerts dans pfSense. Le trafic doit traverser l'interface surveillée, sinon Suricata ne voit rien."
+    },
+    {
+     "h": "Traiter une alerte"
+    },
+    {
+     "etapes": [
+      "Réelle ou fausse ? Qui, vers quoi, à quelle heure, est-ce prévu ?",
+      "Grave ? La cible compte-t-elle ? Le compte est-il puissant ?",
+      "Contenir : isoler la machine du réseau, sans l'éteindre.",
+      "Prévenir la personne désignée, tout de suite.",
+      "Garder les preuves : journaux, heures, captures.",
+      "Corriger, remettre en service, écrire ce qu'on a appris."
+     ]
+    },
+    {
+     "h": "Les obligations"
+    },
+    {
+     "p": "Une fuite de données personnelles se signale à la CNIL sous 72 heures si elle présente un risque. Un technicien ne décide pas seul, mais il doit prévenir immédiatement : c'est lui qui fait démarrer le compte à rebours."
+    },
+    {
+     "attention": "Ne redémarre pas et ne « nettoie » pas une machine suspecte pour rendre service. Tu effaces la seule preuve de ce qui s'est passé."
+    },
+    {
+     "retenir": [
+      "Isoler sans éteindre, prévenir, garder les traces.",
+      "Le SIEM voit ce qu'aucune machine ne voit seule."
+     ]
+    }
+   ]
+  }
+ ]
+}

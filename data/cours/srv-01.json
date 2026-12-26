@@ -1,0 +1,162 @@
+{
+ "module": "srv-01",
+ "sections": [
+  {
+   "titre": "Préparer le serveur",
+   "blocs": [
+    {
+     "p": "Un serveur est un ordinateur qui rend un service aux autres, jour et nuit. S'il change de nom ou d'adresse, tous ceux qui l'utilisent sont perdus. On le prépare donc avant de lui donner le moindre rôle."
+    },
+    {
+     "etapes": [
+      "Donne-lui un nom clair : SRV-FIC01 dit « serveur de fichiers numéro 1 ».",
+      "Fixe son adresse IP, hors de la plage du DHCP.",
+      "Règle son DNS : dans un domaine, c'est l'adresse du contrôleur de domaine.",
+      "Vérifie l'heure et le fuseau horaire.",
+      "Installe toutes les mises à jour, redémarre, puis prends un snapshot."
+     ]
+    },
+    {
+     "code": {
+      "titre": "La préparation en PowerShell (administrateur)",
+      "code": "New-NetIPAddress -InterfaceAlias Ethernet0 -IPAddress 192.168.10.12 -PrefixLength 24 -DefaultGateway 192.168.10.1\nSet-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.10\nSet-TimeZone -Id \"Romance Standard Time\"\nRename-Computer -NewName SRV-FIC01 -Restart"
+     }
+    },
+    {
+     "attention": "Le nom de la carte réseau change d'une machine à l'autre. Lance Get-NetAdapter d'abord et remplace Ethernet0 si besoin."
+    },
+    {
+     "retenir": [
+      "Nom, adresse fixe, DNS, heure, mises à jour : avant tout rôle.",
+      "Un snapshot « serveur propre » évite de tout recommencer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Rôles et fonctionnalités",
+   "blocs": [
+    {
+     "p": "Un rôle est un métier que le serveur exerce pour le réseau. Une fonctionnalité est un outil en plus. Windows Server arrive presque vide : on ajoute seulement ce qui sert."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Rôle",
+       "Service rendu"
+      ],
+      "lignes": [
+       [
+        "AD DS",
+        "L'annuaire : comptes et connexions"
+       ],
+       [
+        "DNS",
+        "Traduire les noms en adresses"
+       ],
+       [
+        "DHCP",
+        "Donner une adresse aux postes"
+       ],
+       [
+        "Services de fichiers",
+        "Partager des dossiers"
+       ],
+       [
+        "IIS",
+        "Héberger des sites web"
+       ],
+       [
+        "Hyper-V",
+        "Faire tourner des machines virtuelles"
+       ],
+       [
+        "WSUS",
+        "Distribuer les mises à jour"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Chercher, installer, vérifier",
+      "code": "Get-WindowsFeature *DHCP*\nInstall-WindowsFeature DHCP -IncludeManagementTools\nGet-WindowsFeature | Where-Object Installed"
+     }
+    },
+    {
+     "p": "Pourquoi -IncludeManagementTools : sans cette option, le rôle s'installe sans sa console. Tu aurais un service sans tableau de bord."
+    },
+    {
+     "h": "Avec ou sans bureau ?"
+    },
+    {
+     "p": "À l'installation, Windows propose deux formes. « Expérience de bureau » ressemble à un Windows normal. Sans elle, c'est Server Core : une ligne de commande et le menu sconfig. Core consomme moins, redémarre moins souvent et offre moins de prises aux attaquants. On l'administre à distance. On ne passe pas de l'un à l'autre après coup : il faut réinstaller."
+    },
+    {
+     "retenir": [
+      "Rôle = métier du serveur. On n'installe que l'utile.",
+      "Toujours ajouter les outils de gestion.",
+      "Core : plus léger et plus sûr, administré à distance."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Administration à distance",
+   "blocs": [
+    {
+     "p": "Un technicien ne va presque jamais devant le serveur, et il évite même d'y ouvrir une session. Il travaille depuis son poste. Pourquoi : chaque session ouverte sur un serveur y laisse des traces et peut le ralentir ou le mettre en danger."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Pour quoi faire",
+       "Port"
+      ],
+      "lignes": [
+       [
+        "RSAT",
+        "Les consoles (AD, DNS, DHCP) sur ton poste",
+        "Variable selon la console"
+       ],
+       [
+        "Windows Admin Center",
+        "Gérer les serveurs dans un navigateur",
+        "443"
+       ],
+       [
+        "PowerShell à distance (WinRM)",
+        "Lancer des commandes sur un ou cent serveurs",
+        "5985"
+       ],
+       [
+        "Bureau à distance (RDP)",
+        "Voir l'écran du serveur, en dernier recours",
+        "3389"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Installer les outils et parler à un serveur",
+      "code": "Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0\nEnter-PSSession -ComputerName SRV-FIC01\nInvoke-Command -ComputerName SRV-FIC01,SRV-DC01 -ScriptBlock { Get-Service W32Time }"
+     }
+    },
+    {
+     "p": "Après Enter-PSSession, l'invite affiche le nom du serveur entre crochets : tout ce que tu tapes s'exécute là-bas. Exit-PSSession te ramène chez toi."
+    },
+    {
+     "attention": "Lis toujours l'invite avant de taper Restart-Computer. Beaucoup de serveurs ont été redémarrés par quelqu'un qui croyait être sur son propre poste."
+    },
+    {
+     "retenir": [
+      "RSAT pour les consoles, PowerShell à distance pour les commandes, RDP en dernier.",
+      "Le nom entre crochets dit sur quelle machine tu travailles."
+     ]
+    }
+   ]
+  }
+ ]
+}

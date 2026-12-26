@@ -1,0 +1,211 @@
+{
+ "module": "cp3-04",
+ "sections": [
+  {
+   "titre": "La pile LAMP",
+   "blocs": [
+    {
+     "p": "LAMP réunit quatre logiciels libres : Linux, Apache, MariaDB, PHP. Beaucoup d'applications d'entreprise reposent dessus, dont GLPI."
+    },
+    {
+     "h": "Le trajet d'une page"
+    },
+    {
+     "etapes": [
+      "Le navigateur demande une page à Apache.",
+      "Apache donne le fichier à PHP, qui exécute le programme.",
+      "PHP pose des questions à MariaDB.",
+      "PHP fabrique la page, et Apache la renvoie au navigateur."
+     ]
+    },
+    {
+     "p": "Quand tu connais ce trajet, l'erreur te dit où chercher : pas de page du tout, c'est Apache ; une page qui parle de base de données, c'est MariaDB ; une page blanche ou une erreur 500, c'est PHP."
+    },
+    {
+     "code": {
+      "titre": "Installer (avec toutes les extensions demandées par GLPI)",
+      "code": "sudo apt update\nsudo apt install apache2 mariadb-server php libapache2-mod-php php-mysql php-xml php-curl php-gd php-intl php-mbstring php-bcmath php-zip php-bz2 php-ldap"
+     }
+    },
+    {
+     "code": {
+      "titre": "Vérifier chaque brique",
+      "code": "systemctl is-active apache2 mariadb\nphp -v\ncurl -I http://localhost"
+     }
+    },
+    {
+     "p": "La dernière commande doit répondre « 200 OK »."
+    },
+    {
+     "attention": "php-bcmath manque dans beaucoup de vieux tutoriels. Les versions récentes de GLPI le réclament et bloquent l'installation sans lui."
+    },
+    {
+     "retenir": [
+      "Navigateur → Apache → PHP → MariaDB, et retour.",
+      "L'erreur affichée désigne la brique en panne."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Base de données",
+   "blocs": [
+    {
+     "p": "Chaque application a sa base et son compte. Si l'une est piratée, les autres restent à l'abri."
+    },
+    {
+     "code": {
+      "titre": "Créer la base et son compte (remplace le mot de passe)",
+      "code": "sudo mariadb -e \"CREATE DATABASE glpi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE USER 'glpi'@'localhost' IDENTIFIED BY 'MOT-DE-PASSE';\nGRANT ALL PRIVILEGES ON glpi.* TO 'glpi'@'localhost';\""
+     }
+    },
+    {
+     "code": {
+      "titre": "Vérifier que le compte marche vraiment",
+      "code": "mariadb -u glpi -p -e \"SHOW DATABASES;\""
+     }
+    },
+    {
+     "p": "Tu dois voir « glpi », et pas les bases des autres applications."
+    },
+    {
+     "h": "Comprendre la commande"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Morceau",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "utf8mb4",
+        "Accepte tous les caractères, accents et symboles"
+       ],
+       [
+        "'glpi'@'localhost'",
+        "Le compte glpi, seulement depuis ce serveur"
+       ],
+       [
+        "glpi.*",
+        "Toutes les tables de la base glpi, et rien d'autre"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Pourquoi sudo mariadb ne demande pas de mot de passe : sur Debian, le compte root de MariaDB est lié au root de Linux. sudo suffit à prouver qui tu es."
+    },
+    {
+     "attention": "N'écris jamais le mot de passe directement après -p dans une commande : il resterait dans l'historique du terminal. Tape -p seul et saisis-le ensuite."
+    },
+    {
+     "retenir": [
+      "Une base, un compte, un seul endroit d'où se connecter.",
+      "On teste le compte avant de passer à la suite."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Déployer GLPI",
+   "blocs": [
+    {
+     "p": "Regarde d'abord le numéro de la dernière version sur glpi-project.org, puis adapte la ligne VERSION."
+    },
+    {
+     "code": {
+      "titre": "Télécharger et placer",
+      "code": "cd /tmp\nVERSION=12.0.2\nwget https://github.com/glpi-project/glpi/releases/download/$VERSION/glpi-$VERSION.tgz\nsudo tar xzf glpi-$VERSION.tgz -C /var/www\nsudo chown -R www-data:www-data /var/www/glpi"
+     }
+    },
+    {
+     "p": "www-data est l'utilisateur qui fait tourner Apache. Il doit posséder les fichiers pour y écrire les documents joints aux tickets."
+    },
+    {
+     "code": {
+      "titre": "Créer le site",
+      "code": "sudo tee /etc/apache2/sites-available/glpi.conf > /dev/null <<'FIN'\n<VirtualHost *:80>\n    ServerName glpi.ad-lab.test\n    DocumentRoot /var/www/glpi/public\n    <Directory /var/www/glpi/public>\n        Require all granted\n        RewriteEngine On\n        RewriteCond %{HTTP:Authorization} ^(.+)$\n        RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]\n        RewriteCond %{REQUEST_FILENAME} !-f\n        RewriteRule ^(.*)$ index.php [QSA,L]\n    </Directory>\n</VirtualHost>\nFIN\nsudo a2enmod rewrite\nsudo a2dissite 000-default\nsudo a2ensite glpi\nsudo apachectl configtest && sudo systemctl restart apache2"
+     }
+    },
+    {
+     "p": "Pourquoi le dossier public : seules les pages y sont visibles. La configuration et les fichiers privés restent hors de portée du navigateur."
+    },
+    {
+     "p": "Ouvre http://192.168.10.30 et suis l'assistant : serveur localhost, utilisateur glpi, base glpi."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Problème",
+       "Où regarder"
+      ],
+      "lignes": [
+       [
+        "Page d'accueil d'Apache",
+        "Le site par défaut est encore actif"
+       ],
+       [
+        "« Extension manquante »",
+        "sudo apt install, puis redémarrer Apache"
+       ],
+       [
+        "Erreur 500",
+        "sudo tail /var/log/apache2/error.log"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "On pointe Apache vers public, jamais vers la racine de GLPI.",
+      "configtest avant de redémarrer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Après l'installation",
+   "blocs": [
+    {
+     "p": "GLPI marche, mais il n'est pas encore prêt pour de vrais utilisateurs. Quatre gestes restent à faire."
+    },
+    {
+     "etapes": [
+      "Change le mot de passe des comptes glpi, tech, normal et post-only, ou désactive ceux que tu n'utilises pas.",
+      "Supprime l'installeur.",
+      "Fais tourner les tâches automatiques avec cron.",
+      "Sauvegarde la base et les fichiers."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Sécuriser et automatiser",
+      "code": "sudo rm /var/www/glpi/install/install.php\necho '* * * * * www-data /usr/bin/php /var/www/glpi/front/cron.php' | sudo tee /etc/cron.d/glpi"
+     }
+    },
+    {
+     "p": "Pourquoi cron : GLPI envoie les notifications et calcule les délais avec des tâches de fond. Sans cron, elles ne partent que lorsque quelqu'un ouvre une page."
+    },
+    {
+     "code": {
+      "titre": "Sauvegarder",
+      "code": "sudo mkdir -p /sauvegardes\nsudo sh -c 'mariadb-dump --single-transaction glpi | gzip > /sauvegardes/glpi-$(date +%F).sql.gz'\nsudo tar czf /sauvegardes/glpi-fichiers-$(date +%F).tar.gz /var/www/glpi\nls -lh /sauvegardes"
+     }
+    },
+    {
+     "attention": "Le dossier config de GLPI contient la clé qui protège les mots de passe enregistrés (glpicrypt.key). Une sauvegarde de la base sans cette clé est incomplète : sauvegarde toujours les deux."
+    },
+    {
+     "p": "Dans une vraie entreprise, on ajoute aussi HTTPS : sinon, les mots de passe circulent en clair."
+    },
+    {
+     "retenir": [
+      "Comptes, install.php, cron, sauvegarde.",
+      "Base + fichiers, avec la clé de chiffrement."
+     ]
+    }
+   ]
+  }
+ ]
+}

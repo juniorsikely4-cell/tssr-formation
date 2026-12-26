@@ -1,0 +1,405 @@
+{
+ "module": "m07",
+ "sections": [
+  {
+   "titre": "Stratégies de sauvegarde",
+   "blocs": [
+    {
+     "p": "Une stratégie de sauvegarde répond à cinq questions, dans l'ordre. Écris les réponses avant de taper la moindre commande."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Question",
+       "Réponse pour ton labo"
+      ],
+      "lignes": [
+       [
+        "Quoi ?",
+        "GLPI (base et fichiers), /etc, état du système de SRV-DC01"
+       ],
+       [
+        "À quelle fréquence ?",
+        "Chaque nuit"
+       ],
+       [
+        "Quel type ?",
+        "Complète le dimanche, incrémentielle les autres jours"
+       ],
+       [
+        "Où ?",
+        "Deuxième disque, puis une copie ailleurs"
+       ],
+       [
+        "Combien de temps ?",
+        "14 jours, plus une par mois"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "RPO et RTO sur un exemple"
+    },
+    {
+     "p": "Sauvegarde à 2 h du matin, panne à 16 h. On perd 14 heures de travail : c'est le maximum de ton RPO de 24 h. La remise en route prend 3 heures : c'est ton RTO réel. Si la direction voulait 1 heure, il faut changer quelque chose."
+    },
+    {
+     "h": "Les trois types, avec la restauration"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Type",
+       "Taille le jeudi",
+       "Pour restaurer jeudi soir"
+      ],
+      "lignes": [
+       [
+        "Complète chaque nuit",
+        "100 %",
+        "Celle de jeudi"
+       ],
+       [
+        "Différentielle",
+        "Dimanche à jeudi",
+        "Dimanche + jeudi"
+       ],
+       [
+        "Incrémentielle",
+        "Jeudi seulement",
+        "Dimanche + lundi + mardi + mercredi + jeudi"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Ce qu'on oublie toujours"
+    },
+    {
+     "p": "La configuration du pare-feu et des switchs, les clés SSH, les certificats, et la liste des mots de passe dans son coffre."
+    },
+    {
+     "exemple": {
+      "titre": "La photo de classe",
+      "texte": "Une seule photo, gardée dans le même carton que les autres souvenirs, brûle avec le carton. On en donne une à la grand-mère : c'est la copie hors site."
+     }
+    },
+    {
+     "retenir": [
+      "Quoi, quand, comment, où, combien de temps.",
+      "On compare le RTO voulu au RTO mesuré."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Outils de sauvegarde Linux",
+   "blocs": [
+    {
+     "p": "Deux outils sont sur tous les Linux : tar range dans une boîte, rsync tient un double à jour."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "tar",
+       "rsync"
+      ],
+      "lignes": [
+       [
+        "Résultat",
+        "Un seul fichier compressé",
+        "Un dossier identique"
+       ],
+       [
+        "Garde plusieurs dates",
+        "Oui, un fichier par jour",
+        "Non, sauf réglage"
+       ],
+       [
+        "Vitesse les jours suivants",
+        "La même",
+        "Très rapide : seulement les changements"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "tar : créer, regarder, restaurer",
+      "code": "sudo tar czf /sauvegardes/etc-$(date +%F).tar.gz /etc\ntar tzf /sauvegardes/etc-$(date +%F).tar.gz | head\nmkdir -p /tmp/essai\nsudo tar xzf /sauvegardes/etc-$(date +%F).tar.gz -C /tmp/essai\nls /tmp/essai/etc | head"
+     }
+    },
+    {
+     "p": "c crée, t liste, x extrait, z compresse, f donne le nom du fichier."
+    },
+    {
+     "code": {
+      "titre": "rsync : simuler, puis copier",
+      "code": "sudo apt install rsync\nsudo rsync -av --dry-run /var/www/ /sauvegardes/www/\nsudo rsync -av /var/www/ /sauvegardes/www/"
+     }
+    },
+    {
+     "attention": "La barre à la fin change tout. /var/www/ copie le contenu ; /var/www copie le dossier lui-même. Et --delete efface dans la copie ce qui a disparu de l'original : une erreur se propage. Toujours --dry-run d'abord."
+    },
+    {
+     "code": {
+      "titre": "Une base de données ne se copie pas, elle s'exporte",
+      "code": "sudo sh -c 'mariadb-dump --single-transaction glpi | gzip > /sauvegardes/glpi-$(date +%F).sql.gz'"
+     }
+    },
+    {
+     "h": "Le script de la nuit"
+    },
+    {
+     "code": {
+      "titre": "/opt/scripts/sauvegarde.sh",
+      "code": "#!/bin/bash\nset -euo pipefail\nDEST=/sauvegardes\nmountpoint -q \"$DEST\" || { logger -t sauvegarde \"ECHEC : disque non monte\"; exit 1; }\ntar czf \"$DEST/etc-$(date +%F).tar.gz\" /etc 2>/dev/null\nmariadb-dump --single-transaction glpi | gzip > \"$DEST/glpi-$(date +%F).sql.gz\"\nfind \"$DEST\" -maxdepth 1 -name '*.gz' -mtime +14 -delete\nlogger -t sauvegarde \"OK\""
+     }
+    },
+    {
+     "p": "La ligne mountpoint est précieuse : si le disque n'est pas branché, le script s'arrête au lieu de remplir le disque du système."
+    },
+    {
+     "p": "Pour aller plus loin, BorgBackup ne stocke que les morceaux nouveaux et chiffre tout. Tu l'utilises dans l'atelier Infrastructure."
+    },
+    {
+     "retenir": [
+      "tar pour archiver, rsync pour copier, mariadb-dump pour les bases.",
+      "On vérifie que le disque est monté avant d'écrire."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Principes de supervision",
+   "blocs": [
+    {
+     "p": "Sans supervision, c'est l'utilisateur qui t'apprend la panne. Avec elle, tu l'appelles avant qu'il ne s'en aperçoive."
+    },
+    {
+     "etapes": [
+      "Un agent sur chaque serveur mesure : processeur, mémoire, disque, services.",
+      "Le serveur de supervision reçoit les mesures et les garde.",
+      "Il compare à des seuils.",
+      "Un seuil dépassé crée un problème, et envoie une alerte."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Agent",
+       "SNMP"
+      ],
+      "lignes": [
+       [
+        "Pour",
+        "Serveurs Windows et Linux",
+        "Switchs, imprimantes, onduleurs"
+       ],
+       [
+        "Détail",
+        "Très fin",
+        "Ce que le constructeur a prévu"
+       ],
+       [
+        "Port",
+        "10050 (Zabbix)",
+        "161 en UDP"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Installer Zabbix sur SRV-SUP01 (Debian 13)"
+    },
+    {
+     "code": {
+      "titre": "Dépôt, paquets, base",
+      "code": "wget \"https://repo.zabbix.com/zabbix/8.0/release/debian/pool/main/z/zabbix-release/zabbix-release_latest+debian13_all.deb\"\nsudo dpkg -i zabbix-release_latest+debian13_all.deb\nsudo apt update\nsudo apt install mariadb-server zabbix-server-mysql zabbix-frontend-php zabbix-apache-conf zabbix-sql-scripts zabbix-agent2\nsudo mariadb -e \"CREATE DATABASE zabbix CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;\nCREATE USER 'zabbix'@'localhost' IDENTIFIED BY 'MOT-DE-PASSE';\nGRANT ALL PRIVILEGES ON zabbix.* TO 'zabbix'@'localhost';\nSET GLOBAL log_bin_trust_function_creators = 1;\"\nzcat \"$(dpkg -L zabbix-sql-scripts | grep mysql/server.sql.gz)\" | mariadb --default-character-set=utf8mb4 -u zabbix -p zabbix\nsudo mariadb -e \"SET GLOBAL log_bin_trust_function_creators = 0;\"\nsudo sed -i 's/^#\\? *DBPassword=.*/DBPassword=MOT-DE-PASSE/' /etc/zabbix/zabbix_server.conf\nsudo systemctl restart zabbix-server zabbix-agent2 apache2\nsudo systemctl enable zabbix-server zabbix-agent2 apache2"
+     }
+    },
+    {
+     "p": "L'import des tables dure plusieurs minutes sans rien afficher : attends. Ouvre ensuite http://192.168.10.40/zabbix (compte Admin, mot de passe zabbix) et change ce mot de passe."
+    },
+    {
+     "attention": "Pour qu'un serveur réponde à Zabbix, son agent doit connaître l'adresse du serveur : Server=192.168.10.40 dans /etc/zabbix/zabbix_agent2.conf, puis un redémarrage de l'agent."
+    },
+    {
+     "retenir": [
+      "Mesurer, comparer, alerter.",
+      "Agent pour les serveurs, SNMP pour les équipements."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Analyse des métriques système",
+   "blocs": [
+    {
+     "p": "Un chiffre seul ne dit rien. « 80 % » peut être excellent ou catastrophique, selon ce qu'on mesure et depuis quand."
+    },
+    {
+     "code": {
+      "titre": "Les quatre regards",
+      "code": "uptime\nfree -h\ndf -h\ntop"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mesure",
+       "Comment la lire",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Charge (uptime)",
+        "À comparer au nombre de processeurs (nproc)",
+        "3,8 sur 4 processeurs : presque plein"
+       ],
+       [
+        "Mémoire (free)",
+        "Regarde « available », pas « used »",
+        "200 Mo sur 4 Go : ça va manquer"
+       ],
+       [
+        "Swap",
+        "Doit rester presque inutilisé",
+        "S'il grossit, la mémoire manque"
+       ],
+       [
+        "Disque (df)",
+        "85 % : prévoir. 95 % : agir",
+        "100 % arrête les bases de données"
+       ],
+       [
+        "iowait (« wa » dans top)",
+        "Le processeur attend le disque",
+        "Au-dessus de 20 % : disque trop lent"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Les trois nombres d'uptime sont les moyennes sur 1, 5 et 15 minutes. « 6.0 2.0 0.8 » : ça monte. « 0.8 2.0 6.0 » : ça se calme."
+    },
+    {
+     "h": "Voir une alerte en vrai"
+    },
+    {
+     "code": {
+      "titre": "Occuper un processeur, puis arrêter",
+      "code": "yes > /dev/null &\ntop\nkill %1"
+     }
+    },
+    {
+     "p": "Regarde la courbe monter dans Zabbix, puis redescendre."
+    },
+    {
+     "h": "Trouver ce qui remplit un disque"
+    },
+    {
+     "code": {
+      "titre": "Du plus gros au plus petit",
+      "code": "sudo du -xh --max-depth=1 / | sort -h | tail\nsudo du -xh --max-depth=1 /var | sort -h | tail\nsudo journalctl --disk-usage"
+     }
+    },
+    {
+     "h": "Penser en tendance"
+    },
+    {
+     "p": "Un disque à 70 % qui gagne 1 % par jour sera plein dans un mois. Un disque à 88 % qui ne bouge plus depuis un an ne presse pas. La courbe compte plus que le point."
+    },
+    {
+     "retenir": [
+      "On compare à la capacité et au passé.",
+      "Disque plein = service arrêté."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Procédures de backup et supervision",
+   "blocs": [
+    {
+     "p": "Le meilleur outil ne sert à rien si personne ne regarde. La procédure du matin prend dix minutes et tient sur une feuille."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Heure",
+       "Contrôle",
+       "Si c'est mauvais"
+      ],
+      "lignes": [
+       [
+        "8 h 00",
+        "Rapport de sauvegarde : toutes réussies ?",
+        "Ticket, relance dans la journée"
+       ],
+       [
+        "8 h 03",
+        "Date et taille du dernier fichier",
+        "Comparer avec hier : une taille divisée par dix est un échec"
+       ],
+       [
+        "8 h 05",
+        "Problèmes ouverts dans Zabbix",
+        "Ticket, avec un responsable"
+       ],
+       [
+        "8 h 08",
+        "Espace disque : qui dépasse 85 % ?",
+        "Nettoyer ou agrandir"
+       ],
+       [
+        "8 h 10",
+        "Noter « contrôle fait », avec son nom",
+        "—"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Un contrôle rapide sur le serveur",
+      "code": "ls -lh /sauvegardes | tail -5\njournalctl -t sauvegarde --since yesterday\nsystemctl --failed"
+     }
+    },
+    {
+     "h": "Régler les alertes pour qu'on les lise"
+    },
+    {
+     "liste": [
+      "Une alerte doit demander une action. Sinon, c'est une information : pas de message.",
+      "Une alerte a un destinataire connu.",
+      "On attend un peu avant d'alerter (5 minutes), pour éviter les faux départs."
+     ]
+    },
+    {
+     "p": "Trop d'alertes, et tout le monde les ignore. Le jour de la vraie panne, personne ne la voit."
+    },
+    {
+     "h": "Une fois par trimestre"
+    },
+    {
+     "p": "Restaure une sauvegarde au hasard dans un endroit à part, chronomètre et écris le résultat."
+    },
+    {
+     "exemple": {
+      "titre": "Le détecteur de fumée",
+      "texte": "S'il sonne à chaque tartine grillée, quelqu'un finit par retirer la pile."
+     }
+    },
+    {
+     "retenir": [
+      "Dix minutes chaque matin, écrites et signées.",
+      "Peu d'alertes, mais toutes utiles."
+     ]
+    }
+   ]
+  }
+ ]
+}

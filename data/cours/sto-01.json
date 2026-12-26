@@ -1,0 +1,259 @@
+{
+ "module": "sto-01",
+ "sections": [
+  {
+   "titre": "Disques",
+   "blocs": [
+    {
+     "p": "Un disque garde les données quand l'ordinateur est éteint. Trois familles existent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Disque dur (HDD)",
+       "SSD SATA",
+       "SSD NVMe"
+      ],
+      "lignes": [
+       [
+        "Fonctionnement",
+        "Plateaux qui tournent",
+        "Puces",
+        "Puces, liaison directe"
+       ],
+       [
+        "Débit environ",
+        "150 Mo/s",
+        "550 Mo/s",
+        "3 000 Mo/s et plus"
+       ],
+       [
+        "Craint",
+        "Les chocs",
+        "L'usure des écritures",
+        "La chaleur"
+       ],
+       [
+        "Bon pour",
+        "Archives, sauvegardes",
+        "Ancien PC à ranimer",
+        "Système, bases, VM"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Préparer un disque : trois étages"
+    },
+    {
+     "etapes": [
+      "La table de partitions : GPT aujourd'hui. MBR est l'ancien, limité à 2 To.",
+      "La partition : une part du disque.",
+      "Le système de fichiers : la façon de ranger. NTFS sous Windows, ext4 ou XFS sous Linux."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Un nouveau disque sous Windows (vérifie le numéro)",
+      "code": "Get-Disk\nInitialize-Disk -Number 1 -PartitionStyle GPT\nNew-Partition -DiskNumber 1 -UseMaximumSize -DriveLetter E | Format-Volume -FileSystem NTFS -NewFileSystemLabel \"Donnees\""
+     }
+    },
+    {
+     "code": {
+      "titre": "Et sous Linux",
+      "code": "lsblk\nsudo mkfs.ext4 /dev/sdb\nsudo mkdir -p /donnees\nsudo mount /dev/sdb /donnees"
+     }
+    },
+    {
+     "p": "Pour qu'il revienne après un redémarrage, on ajoute une ligne dans /etc/fstab avec l'UUID du disque et l'option nofail."
+    },
+    {
+     "attention": "Formater efface tout. Compare la taille affichée avec celle du disque que tu attends, deux fois, avant de valider."
+    },
+    {
+     "h": "LVM"
+    },
+    {
+     "p": "Sous Linux, LVM regroupe plusieurs disques et permet d'agrandir un volume sans l'arrêter. C'est l'habitude sur les serveurs."
+    },
+    {
+     "retenir": [
+      "HDD pour stocker, SSD pour travailler.",
+      "GPT, partition, système de fichiers."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "RAID",
+   "blocs": [
+    {
+     "p": "Un disque finit toujours par tomber en panne. Le RAID en associe plusieurs pour que le serveur continue quand l'un meurt."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "RAID",
+       "Disques",
+       "Place utile",
+       "Peut perdre",
+       "Pour"
+      ],
+      "lignes": [
+       [
+        "0",
+        "2 ou plus",
+        "100 %",
+        "Aucun : tout est perdu",
+        "Rien d'important"
+       ],
+       [
+        "1",
+        "2",
+        "50 %",
+        "1",
+        "Le système d'un serveur"
+       ],
+       [
+        "5",
+        "3 ou plus",
+        "Tous moins 1",
+        "1",
+        "Fichiers, petite taille"
+       ],
+       [
+        "6",
+        "4 ou plus",
+        "Tous moins 2",
+        "2",
+        "Gros disques"
+       ],
+       [
+        "10",
+        "4 ou plus",
+        "50 %",
+        "1 par paire",
+        "Bases de données, VM"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un calcul d'examen"
+    },
+    {
+     "p": "Quatre disques de 4 To. En RAID 5 : 3 × 4 = 12 To utiles. En RAID 6 : 2 × 4 = 8 To. En RAID 10 : 8 To."
+    },
+    {
+     "h": "Pourquoi le RAID 5 fait peur avec de gros disques"
+    },
+    {
+     "p": "Quand un disque meurt, on le remplace et le RAID se reconstruit en lisant tous les autres pendant des heures, parfois des jours. Si un deuxième lâche à ce moment, tout est perdu. Avec de gros disques, on préfère le RAID 6 ou 10."
+    },
+    {
+     "h": "Quand un disque tombe"
+    },
+    {
+     "etapes": [
+      "Repère le bon disque : numéro de série, voyant.",
+      "Vérifie que la sauvegarde de la nuit est bonne.",
+      "Remplace-le par un disque au moins aussi grand.",
+      "Surveille la reconstruction jusqu'au bout."
+     ]
+    },
+    {
+     "attention": "Retirer le mauvais disque d'un RAID 5 déjà abîmé détruit tout. Prends le temps de lire le numéro de série."
+    },
+    {
+     "attention": "Le RAID n'est pas une sauvegarde. Il recopie aussi l'erreur : un fichier effacé l'est sur tous les disques en même temps."
+    },
+    {
+     "retenir": [
+      "RAID 1 et 10 : miroir. RAID 5 et 6 : parité.",
+      "RAID = continuer. Sauvegarde = récupérer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "NAS et SAN",
+   "blocs": [
+    {
+     "p": "Quand plusieurs serveurs ont besoin des mêmes données, on sort les disques des serveurs. Deux solutions portent des noms proches, mais ne font pas la même chose."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "NAS",
+       "SAN"
+      ],
+      "lignes": [
+       [
+        "Il donne",
+        "Des fichiers",
+        "Un disque brut"
+       ],
+       [
+        "Protocole",
+        "SMB, NFS",
+        "iSCSI, Fibre Channel"
+       ],
+       [
+        "Le serveur voit",
+        "Un dossier partagé",
+        "Un disque à formater"
+       ],
+       [
+        "Prix, difficulté",
+        "Abordable, simple",
+        "Cher, spécialisé"
+       ],
+       [
+        "Pour",
+        "Documents, sauvegardes",
+        "VM et bases en cluster"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "La bibliothèque et le terrain",
+      "texte": "Le NAS est une bibliothèque : tu demandes un livre, on te le donne. Le SAN est un terrain vide : tu construis ce que tu veux dessus."
+     }
+    },
+    {
+     "h": "iSCSI en quatre mots"
+    },
+    {
+     "liste": [
+      "Cible (target) : le SAN qui offre le disque.",
+      "Initiateur : le serveur qui le demande.",
+      "LUN : le numéro du disque offert.",
+      "IQN : le nom unique de chacun."
+     ]
+    },
+    {
+     "p": "On met iSCSI sur un réseau séparé : un disque qui passe par un réseau encombré devient très lent."
+    },
+    {
+     "attention": "Deux serveurs qui écrivent en même temps sur le même LUN détruisent les données, sauf si un système fait pour cela les coordonne : cluster Windows, VMFS, ou autre. Un LUN ne se partage pas comme un dossier."
+    },
+    {
+     "h": "Le bon choix pour une petite entreprise"
+    },
+    {
+     "p": "Un NAS en RAID, avec une copie ailleurs, répond à presque tous les besoins. Change son mot de passe d'origine, mets-le à jour et ne l'expose pas sur Internet : les NAS sont une cible favorite des rançongiciels."
+    },
+    {
+     "retenir": [
+      "NAS : fichiers. SAN : blocs.",
+      "Un LUN est réservé, sauf dans un vrai cluster."
+     ]
+    }
+   ]
+  }
+ ]
+}

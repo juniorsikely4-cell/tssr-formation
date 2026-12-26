@@ -1,0 +1,320 @@
+{
+ "module": "cp4-01",
+ "sections": [
+  {
+   "titre": "La méthode",
+   "blocs": [
+    {
+     "p": "Tous les calculs d'adresses reposent sur une seule idée : un réseau est un bloc d'adresses qui se suivent, et la taille de ce bloc est toujours une puissance de 2."
+    },
+    {
+     "h": "La méthode en quatre gestes"
+    },
+    {
+     "etapes": [
+      "Taille du bloc = 2 puissance (32 – préfixe). Pour /26 : 2 puissance 6 = 64.",
+      "Compte de bloc en bloc : 0, 64, 128, 192.",
+      "Trouve le bloc qui contient ton adresse : son début est l'adresse du réseau.",
+      "La fin du bloc est la diffusion. Entre les deux, les machines."
+     ]
+    },
+    {
+     "h": "Trois exemples résolus"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Adresse",
+       "Bloc",
+       "Réseau",
+       "Diffusion",
+       "Machines"
+      ],
+      "lignes": [
+       [
+        "192.168.10.77/26",
+        "64",
+        ".64",
+        ".127",
+        ".65 à .126"
+       ],
+       [
+        "192.168.10.200/28",
+        "16",
+        ".192",
+        ".207",
+        ".193 à .206"
+       ],
+       [
+        "172.16.5.10/23",
+        "512",
+        "172.16.4.0",
+        "172.16.5.255",
+        "172.16.4.1 à 172.16.5.254"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Le dernier exemple surprend : avec un /23, le bloc fait 512 adresses, donc deux valeurs du troisième nombre. Les réseaux vont de 2 en 2 : 0, 2, 4, 6. Le 5 est dans le bloc qui commence à 4."
+    },
+    {
+     "h": "À toi"
+    },
+    {
+     "p": "Trouve le réseau et la diffusion de 192.168.1.130/25, 10.0.0.35/29 et 192.168.0.94/27."
+    },
+    {
+     "p": "Réponses : .128 et .255 ; .32 et .39 ; .64 et .95."
+    },
+    {
+     "retenir": [
+      "Taille du bloc = 2 puissance (32 – préfixe).",
+      "Début = réseau, fin = diffusion."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Choisir le masque",
+   "blocs": [
+    {
+     "p": "On ne choisit pas un masque au hasard. On part du nombre de machines, puis on prend le plus petit bloc qui les contient, avec de la marge."
+    },
+    {
+     "etapes": [
+      "Compte tout ce qui aura une adresse : postes, téléphones, imprimantes, caméras, bornes.",
+      "Ajoute environ 30 % pour les années à venir.",
+      "Ajoute 2 (réseau et diffusion) et la passerelle.",
+      "Prends la puissance de 2 juste au-dessus."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Besoin réel",
+       "Avec 30 %",
+       "Masque",
+       "Places"
+      ],
+      "lignes": [
+       [
+        "8 serveurs",
+        "11",
+        "/28",
+        "14"
+       ],
+       [
+        "20 postes",
+        "26",
+        "/27",
+        "30"
+       ],
+       [
+        "45 postes",
+        "59",
+        "/26",
+        "62"
+       ],
+       [
+        "90 postes",
+        "117",
+        "/25",
+        "126"
+       ],
+       [
+        "180 postes",
+        "234",
+        "/24",
+        "254"
+       ],
+       [
+        "Lien entre deux routeurs",
+        "2",
+        "/30",
+        "2"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Trop petit ou trop grand ?"
+    },
+    {
+     "p": "Trop petit, le DHCP n'a plus d'adresses et les derniers arrivés ne se connectent pas. Agrandir demande de tout reconfigurer. Trop grand, tu gaspilles de la place dans le plan et la diffusion augmente. Dans le doute, prends un /24 par VLAN : les adresses privées sont gratuites et la lecture est plus simple."
+    },
+    {
+     "attention": "Une personne n'est pas une adresse. Un salarié avec un PC, un téléphone IP et un smartphone en Wi-Fi en utilise trois."
+    },
+    {
+     "retenir": [
+      "On compte les appareils, pas les personnes.",
+      "Dans une petite entreprise, un /24 par VLAN est un choix simple et solide."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Exercice corrigé",
+   "blocs": [
+    {
+     "p": "Énoncé : tu as 10.0.0.0/24 et trois besoins : Postes (100), Wi-Fi invités (50), Serveurs (10). Découpe sans perdre de place."
+    },
+    {
+     "h": "La règle d'or"
+    },
+    {
+     "p": "On commence toujours par le plus grand besoin. Pourquoi : un bloc ne peut commencer qu'à un multiple de sa taille. Si on place d'abord les petits, on casse la place des grands."
+    },
+    {
+     "etapes": [
+      "Postes : 100 machines → /25 (126). Bloc de 128 : de .0 à .127.",
+      "Invités : 50 machines → /26 (62). Bloc de 64, juste après : de .128 à .191.",
+      "Serveurs : 10 machines → /28 (14). Bloc de 16, juste après : de .192 à .207."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Réseau",
+       "Adresse",
+       "Machines",
+       "Diffusion"
+      ],
+      "lignes": [
+       [
+        "Postes",
+        "10.0.0.0/25",
+        ".1 à .126",
+        ".127"
+       ],
+       [
+        "Invités",
+        "10.0.0.128/26",
+        ".129 à .190",
+        ".191"
+       ],
+       [
+        "Serveurs",
+        "10.0.0.192/28",
+        ".193 à .206",
+        ".207"
+       ],
+       [
+        "Libre",
+        "de .208 à .255",
+        "Pour plus tard",
+        ""
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Se vérifier"
+    },
+    {
+     "liste": [
+      "Aucun bloc n'en recouvre un autre.",
+      "Chaque début est un multiple de la taille du bloc : 128 est un multiple de 64, 192 est un multiple de 16.",
+      "Chaque besoin tient dans son bloc."
+     ]
+    },
+    {
+     "h": "Un deuxième pour t'entraîner"
+    },
+    {
+     "p": "192.168.50.0/24 pour 60 postes, 25 téléphones, 12 imprimantes et un lien entre routeurs."
+    },
+    {
+     "p": "Réponse : .0/26, .64/27, .96/28, .112/30."
+    },
+    {
+     "retenir": [
+      "Du plus grand au plus petit.",
+      "On vérifie : pas de recouvrement, départ multiple de la taille."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le plan d'adressage",
+   "blocs": [
+    {
+     "p": "Le calcul est fait. Il faut maintenant l'écrire dans un tableau que toute l'équipe utilisera. C'est le plan d'adressage, le premier document qu'un nouveau technicien demande."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "VLAN",
+       "Nom",
+       "Réseau",
+       "Passerelle",
+       "DHCP",
+       "Adresses fixes"
+      ],
+      "lignes": [
+       [
+        "10",
+        "Postes",
+        "192.168.10.0/24",
+        ".1",
+        ".100 à .199",
+        ".50 à .99 imprimantes"
+       ],
+       [
+        "20",
+        "Serveurs",
+        "192.168.20.0/24",
+        ".1",
+        "aucun",
+        ".10 à .49"
+       ],
+       [
+        "30",
+        "Invités",
+        "192.168.30.0/24",
+        ".1",
+        ".50 à .250",
+        "aucune"
+       ],
+       [
+        "99",
+        "Administration",
+        "192.168.99.0/24",
+        ".1",
+        "aucun",
+        ".2 à .50 switchs"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les habitudes qui aident"
+    },
+    {
+     "liste": [
+      "Toujours la même adresse pour la passerelle : .1 partout.",
+      "Le numéro du VLAN dans l'adresse : VLAN 20 → 192.168.20.0. On lit le réseau d'un coup d'œil.",
+      "Les adresses fixes hors de la plage DHCP. Sinon, un jour, deux machines ont la même.",
+      "Une plage laissée libre dans chaque réseau."
+     ]
+    },
+    {
+     "h": "Le garder vivant"
+    },
+    {
+     "p": "Un plan faux est pire que pas de plan. On le met à jour le jour où on ajoute une machine, pas « plus tard ». Range-le avec la documentation, et note la date et l'auteur de chaque changement."
+    },
+    {
+     "attention": "Si l'entreprise a plusieurs sites, donne des réseaux différents à chacun. Deux agences en 192.168.1.0/24 ne pourront pas être reliées simplement par un VPN."
+    },
+    {
+     "retenir": [
+      "VLAN, réseau, passerelle, DHCP, adresses fixes.",
+      "Une logique constante, un document à jour."
+     ]
+    }
+   ]
+  }
+ ]
+}

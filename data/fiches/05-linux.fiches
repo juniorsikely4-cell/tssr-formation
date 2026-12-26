@@ -111,7 +111,7 @@ syn: rsyslog; journal système; serveur syslog
 simple: Système standard qui collecte les messages des services et des équipements, localement ou sur un serveur central.
 tech: Messages avec une facilité (auth, daemon, kern…) et une gravité (0 urgence à 7 debug), transport UDP/TCP 514. Les switchs, pare-feux et serveurs Linux peuvent envoyer leurs journaux à un serveur syslog ou un SIEM.
 cas: On configure tous les switchs pour envoyer leurs journaux vers le serveur syslog central afin d'analyser une coupure.
-cmd: linux | tail -f /var/log/syslog | Affiche en direct les nouveaux messages du journal système (Debian) | Vérifie qu'un événement se produit au moment d'un test
+cmd: linux | journalctl -f | Affiche en direct les nouveaux messages du journal système (Debian) | Vérifie qu'un événement se produit au moment d'un test
 voir: journalctl; SIEM; Journalisation
 cours: lin-02; sec-02
 
@@ -151,7 +151,7 @@ simple: Service Linux qui exécute automatiquement des commandes à des heures p
 tech: Syntaxe : minute heure jour-du-mois mois jour-de-semaine commande (ex. 30 2 * * * = tous les jours à 2 h 30). crontab -e édite les tâches de l'utilisateur ; /etc/cron.d pour le système. Les timers systemd sont une alternative.
 cas: Une sauvegarde de la base GLPI est lancée chaque nuit à 2 h par une tâche cron.
 cmd: linux | crontab -l | Liste les tâches planifiées de l'utilisateur | Vérifie l'horaire et la commande de chaque tâche
-cmd: linux | grep CRON /var/log/syslog | tail | Affiche les dernières exécutions de cron | Vérifie qu'une tâche s'est bien lancée
+cmd: linux | journalctl -u cron -n 20 | Affiche les dernières exécutions de cron | Vérifie qu'une tâche s'est bien lancée
 voir: Planificateur de tâches; Script Bash
 cours: lin-02; aut-01
 
@@ -181,7 +181,7 @@ syn: recherche de texte; filtre
 simple: Commande qui cherche un mot ou un motif dans des fichiers ou dans le résultat d'une autre commande.
 tech: Options : -i (sans casse), -r (récursif), -n (numéros de ligne), -v (inverse), -E (expressions régulières étendues). Souvent combiné par tube avec d'autres commandes.
 cas: Pour trouver les échecs de connexion SSH, on filtre le journal d'authentification avec grep.
-cmd: linux | grep -i "failed password" /var/log/auth.log | tail -20 | Cherche les échecs d'authentification SSH | Vérifie s'il y a des tentatives répétées et leurs IP
+cmd: linux | journalctl -u ssh | grep -i "failed password" | tail -20 | Cherche les échecs d'authentification SSH | Vérifie s'il y a des tentatives répétées et leurs IP
 cmd: linux | grep -rn "DocumentRoot" /etc/apache2/ | Cherche un paramètre dans toute la configuration Apache | Vérifie dans quel fichier et à quelle ligne il est défini
 voir: Tube; Expression régulière; Shell
 cours: lin-01

@@ -1,0 +1,235 @@
+{
+ "module": "res-05",
+ "sections": [
+  {
+   "titre": "Résoudre un nom",
+   "blocs": [
+    {
+     "p": "Le DNS est l'annuaire du réseau : on lui donne un nom, il rend une adresse. Quand il tombe, l'utilisateur dit « Internet est en panne », alors que le réseau marche très bien."
+    },
+    {
+     "h": "Le chemin d'une question"
+    },
+    {
+     "etapes": [
+      "Le poste regarde dans sa mémoire (le cache), puis dans son fichier hosts.",
+      "Sinon, il demande au serveur DNS indiqué dans sa configuration.",
+      "Pour un nom interne, ce serveur répond avec sa propre zone.",
+      "Pour un nom d'Internet, il transmet à son redirecteur, ou interroge lui-même les serveurs racine, puis ceux de .fr, puis celui du site.",
+      "La réponse est gardée un certain temps : le TTL."
+     ]
+    },
+    {
+     "p": "Le TTL explique un cas courant : tu changes l'adresse d'un serveur, et certains postes vont encore à l'ancienne. Leur mémoire n'a pas expiré."
+    },
+    {
+     "code": {
+      "titre": "Interroger et comparer",
+      "code": "nslookup intranet.ad-lab.test\nnslookup intranet.ad-lab.test 192.168.10.10\nnslookup www.service-public.fr 9.9.9.9\nipconfig /flushdns"
+     }
+    },
+    {
+     "p": "Le deuxième mot après nslookup choisit le serveur à interroger. En comparant deux serveurs, tu vois lequel se trompe."
+    },
+    {
+     "attention": "Dans un domaine, les postes interrogent le DNS du domaine, et lui seul. Un DNS public ne connaît pas tes serveurs internes."
+    },
+    {
+     "retenir": [
+      "Cache, hosts, serveur DNS, redirecteur.",
+      "On compare deux serveurs avec nslookup."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Enregistrements",
+   "blocs": [
+    {
+     "p": "Une zone DNS est une liste de lignes. Chaque ligne a un type, et chaque type répond à une question différente."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Type",
+       "Il dit",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "A",
+        "Ce nom a cette adresse IPv4",
+        "srv-web → 192.168.10.30"
+       ],
+       [
+        "AAAA",
+        "Ce nom a cette adresse IPv6",
+        "srv-web → 2001:db8::30"
+       ],
+       [
+        "CNAME",
+        "Ce nom est un surnom",
+        "intranet → srv-web"
+       ],
+       [
+        "MX",
+        "Les mails du domaine vont là",
+        "ad-lab.test → mail"
+       ],
+       [
+        "PTR",
+        "Cette adresse a ce nom",
+        "192.168.10.30 → srv-web"
+       ],
+       [
+        "SRV",
+        "Ce service est sur cette machine",
+        "_ldap._tcp → srv-dc01"
+       ],
+       [
+        "TXT",
+        "Un texte libre",
+        "Protection des mails (SPF, DKIM, DMARC)"
+       ],
+       [
+        "NS",
+        "Qui gère cette zone",
+        "srv-dc01"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi SRV est vital"
+    },
+    {
+     "p": "Un poste Windows ne sait pas où est son contrôleur de domaine. Il demande au DNS l'enregistrement SRV _ldap._tcp.dc._msdcs.ad-lab.test. Sans cette ligne, pas de connexion au domaine."
+    },
+    {
+     "code": {
+      "titre": "Demander un type précis",
+      "code": "nslookup -type=MX service-public.fr\nResolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.ad-lab.test"
+     }
+    },
+    {
+     "h": "SPF, DKIM, DMARC en une phrase chacun"
+    },
+    {
+     "p": "SPF liste les serveurs qui ont le droit d'envoyer des mails pour ton domaine. DKIM signe chaque mail. DMARC dit quoi faire si les deux échouent. Sans eux, tes messages finissent en indésirables et n'importe qui peut imiter ton adresse."
+    },
+    {
+     "retenir": [
+      "A, CNAME, MX, PTR, SRV : les cinq à connaître par cœur.",
+      "SRV permet de trouver le domaine."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Protocoles applicatifs courants",
+   "blocs": [
+    {
+     "p": "Un protocole est une langue commune entre deux programmes. Le port est le numéro de guichet où on la parle. Tu les retrouveras dans chaque règle de pare-feu."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Usage",
+       "Protocole",
+       "Port"
+      ],
+      "lignes": [
+       [
+        "Web",
+        "HTTP / HTTPS",
+        "80 / 443"
+       ],
+       [
+        "Noms",
+        "DNS",
+        "53"
+       ],
+       [
+        "Adresses automatiques",
+        "DHCP",
+        "67 et 68 (UDP)"
+       ],
+       [
+        "Administration Linux",
+        "SSH",
+        "22"
+       ],
+       [
+        "Bureau à distance",
+        "RDP",
+        "3389"
+       ],
+       [
+        "Partage de fichiers",
+        "SMB",
+        "445"
+       ],
+       [
+        "Annuaire",
+        "LDAP / LDAPS",
+        "389 / 636"
+       ],
+       [
+        "Connexion au domaine",
+        "Kerberos",
+        "88"
+       ],
+       [
+        "Envoi de mails",
+        "SMTP",
+        "25, 587"
+       ],
+       [
+        "Lecture de mails",
+        "IMAP",
+        "143, 993"
+       ],
+       [
+        "Heure",
+        "NTP",
+        "123 (UDP)"
+       ],
+       [
+        "Supervision",
+        "SNMP",
+        "161 (UDP)"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi l'heure est un service vital"
+    },
+    {
+     "p": "Si l'horloge d'un poste s'écarte de plus de 5 minutes, Kerberos refuse la connexion. Et des journaux avec des heures fausses rendent une enquête impossible. NTP met tout le monde à la même heure."
+    },
+    {
+     "h": "Vérifier un port"
+    },
+    {
+     "code": {
+      "titre": "Le service répond-il sur ce port ?",
+      "code": "Test-NetConnection SRV-FIC01 -Port 445\nTest-NetConnection 192.168.10.30 -Port 22"
+     }
+    },
+    {
+     "p": "« TcpTestSucceeded : True » veut dire que le chemin est libre et que le programme écoute. Cette commande ne teste que TCP, pas UDP."
+    },
+    {
+     "attention": "Un ping qui répond ne prouve pas que le service marche. Un serveur web arrêté répond très bien au ping."
+    },
+    {
+     "retenir": [
+      "Chaque service a son port.",
+      "Test-NetConnection teste le service, ping teste seulement la machine."
+     ]
+    }
+   ]
+  }
+ ]
+}

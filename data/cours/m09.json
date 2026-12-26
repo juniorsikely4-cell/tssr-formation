@@ -1,0 +1,324 @@
+{
+ "module": "m09",
+ "sections": [
+  {
+   "titre": "Concepts de la virtualisation",
+   "blocs": [
+    {
+     "p": "Tu utilises déjà la virtualisation : tes labos tournent dans VMware Workstation. Ce module te fait passer de l'outil de labo à l'outil d'entreprise."
+    },
+    {
+     "h": "Les trois couches de ton labo"
+    },
+    {
+     "etapes": [
+      "Ton PC, avec Windows : l'hôte.",
+      "VMware Workstation : un hyperviseur de type 2, une application comme une autre.",
+      "Dans une VM, Proxmox : un hyperviseur de type 1, qui croit être sur un vrai serveur.",
+      "Dans Proxmox, tes petites VM."
+     ]
+    },
+    {
+     "p": "On appelle cela la virtualisation imbriquée. C'est lent, mais parfait pour apprendre."
+    },
+    {
+     "h": "Que partage l'hyperviseur ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ressource",
+       "Peut-on en promettre plus qu'on en a ?"
+      ],
+      "lignes": [
+       [
+        "Processeur",
+        "Oui, raisonnablement : les VM ne travaillent pas toutes en même temps"
+       ],
+       [
+        "Mémoire",
+        "À éviter : si elle manque, tout ralentit d'un coup"
+       ],
+       [
+        "Disque",
+        "Oui avec le mode « thin », mais il faut surveiller"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "VM ou conteneur ?"
+    },
+    {
+     "p": "Une VM contient un système entier, avec son noyau. Un conteneur (LXC) partage le noyau de Proxmox : il démarre en quelques secondes et consomme peu, mais il ne fait tourner que du Linux."
+    },
+    {
+     "attention": "Dans VMware, coche « Virtualiser Intel VT-x/EPT ou AMD-V/RVI » dans les réglages du processeur de PVE-01. Sans cette case, les VM de Proxmox refusent de démarrer."
+    },
+    {
+     "retenir": [
+      "Type 2 pour apprendre, type 1 pour l'entreprise.",
+      "On surveille d'abord la mémoire et le disque."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Comparaison des solutions de virtualisation",
+   "blocs": [
+    {
+     "p": "Quatre produits reviennent dans les offres d'emploi. Les idées sont les mêmes partout : VM, stockage, réseau virtuel, snapshot, cluster. Seuls les menus changent."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "vSphere (VMware)",
+       "Hyper-V",
+       "Proxmox VE",
+       "Workstation"
+      ],
+      "lignes": [
+       [
+        "Type",
+        "1",
+        "1",
+        "1",
+        "2"
+       ],
+       [
+        "Prix",
+        "Abonnement, élevé",
+        "Avec Windows Server",
+        "Libre, support payant",
+        "Gratuit"
+       ],
+       [
+        "Gestion centrale",
+        "vCenter",
+        "SCVMM, Windows Admin Center",
+        "Intégrée",
+        "Non"
+       ],
+       [
+        "Sauvegarde intégrée",
+        "Non",
+        "Non",
+        "Oui",
+        "Non"
+       ],
+       [
+        "Conteneurs",
+        "Non inclus",
+        "Conteneurs Windows",
+        "LXC",
+        "Non"
+       ],
+       [
+        "Où",
+        "Grandes entreprises",
+        "Entreprises Windows",
+        "PME, écoles, collectivités",
+        "Ton PC"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le vocabulaire qui change"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Idée",
+       "vSphere",
+       "Hyper-V",
+       "Proxmox"
+      ],
+      "lignes": [
+       [
+        "Déplacer sans couper",
+        "vMotion",
+        "Migration dynamique",
+        "Migration en ligne"
+       ],
+       [
+        "Réseau virtuel",
+        "vSwitch, groupe de ports",
+        "Commutateur virtuel",
+        "Pont vmbr0"
+       ],
+       [
+        "Snapshot",
+        "Snapshot",
+        "Point de contrôle",
+        "Snapshot"
+       ],
+       [
+        "Outils dans la VM",
+        "VMware Tools",
+        "Services d'intégration",
+        "QEMU guest agent"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Comment choisir ?"
+    },
+    {
+     "p": "Pose trois questions : quel budget, quelles compétences dans l'équipe, quels logiciels sont déjà là ? Depuis que les prix de VMware ont changé, beaucoup d'entreprises étudient Proxmox ou Hyper-V. Savoir passer de l'un à l'autre est un vrai plus sur un CV."
+    },
+    {
+     "retenir": [
+      "Les concepts sont communs : un produit appris, les autres suivent.",
+      "Installe toujours les outils invités dans la VM."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Gestion des snapshots et du stockage",
+   "blocs": [
+    {
+     "p": "Le snapshot sert à oser. Tu essaies, tu casses, tu reviens. Dans Proxmox, cela se fait à la souris ou en ligne de commande."
+    },
+    {
+     "code": {
+      "titre": "Sur PVE-01, avec la VM 101",
+      "code": "qm list\nqm snapshot 101 avant-test --description \"Avant mise a jour\"\nqm listsnapshot 101\nqm rollback 101 avant-test\nqm delsnapshot 101 avant-test"
+     }
+    },
+    {
+     "h": "Exercice"
+    },
+    {
+     "p": "Crée un fichier dans la VM. Prends le snapshot. Supprime le fichier. Reviens en arrière : le fichier est là. Maintenant, imagine que le disque de PVE-01 meure : la VM et son snapshot disparaissent ensemble. Voilà pourquoi ce n'est pas une sauvegarde."
+    },
+    {
+     "h": "Le stockage : fin ou épais"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Fin (thin)",
+       "Épais"
+      ],
+      "lignes": [
+       [
+        "Un disque de 100 Go occupe",
+        "Ce qui est vraiment écrit",
+        "100 Go tout de suite"
+       ],
+       [
+        "Avantage",
+        "Économe",
+        "Prévisible"
+       ],
+       [
+        "Danger",
+        "Le stockage peut se remplir d'un coup",
+        "Du gaspillage"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Exemple : dix VM de 100 Go sur un stockage de 500 Go. En mode fin, ça marche… jusqu'au jour où elles se remplissent toutes. Quand le stockage est plein, les VM s'arrêtent."
+    },
+    {
+     "code": {
+      "titre": "Surveiller",
+      "code": "pvesm status\nlvs\ndf -h"
+     }
+    },
+    {
+     "attention": "Un snapshot oublié grossit chaque jour. Mets un rappel : supprimé sous une semaine."
+    },
+    {
+     "retenir": [
+      "Snapshot nommé, court, supprimé.",
+      "Thin = économique, à condition de surveiller."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Introduction à Proxmox VE",
+   "blocs": [
+    {
+     "p": "Proxmox VE est basé sur Debian. Il s'installe comme un système normal, puis tout se pilote dans un navigateur."
+    },
+    {
+     "h": "Installer dans ton labo"
+    },
+    {
+     "etapes": [
+      "Dans VMware : 2 processeurs avec la virtualisation activée, 8 Go de mémoire (4 au minimum), 60 Go de disque, carte sur LAB-LAN.",
+      "Démarre sur l'image de Proxmox et accepte les valeurs par défaut.",
+      "Réseau : 192.168.10.50/24, passerelle 192.168.10.1, DNS 192.168.10.1.",
+      "Depuis le poste : https://192.168.10.50:8006, compte root, domaine « Linux PAM »."
+     ]
+    },
+    {
+     "p": "Le navigateur avertit que le certificat n'est pas reconnu : c'est normal ici, il est auto-signé. Le message « No valid subscription » aussi : il rappelle l'offre de support."
+    },
+    {
+     "h": "Se repérer"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "À l'écran",
+       "Contient"
+      ],
+      "lignes": [
+       [
+        "Datacenter",
+        "Ce qui est commun : stockages, sauvegardes, comptes"
+       ],
+       [
+        "pve-01",
+        "L'hôte : disques, réseau, mises à jour"
+       ],
+       [
+        "101 (nom)",
+        "Une VM ou un conteneur"
+       ],
+       [
+        "local",
+        "Images ISO, modèles, sauvegardes"
+       ],
+       [
+        "local-lvm",
+        "Les disques des VM"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un conteneur en trois commandes"
+    },
+    {
+     "code": {
+      "titre": "Dans le shell de PVE-01",
+      "code": "pveam update\npveam available --section system | grep debian-13\npveam download local NOM-DU-MODELE\npct create 201 local:vztmpl/NOM-DU-MODELE --hostname ct-web --memory 512 --rootfs local-lvm:4 --net0 name=eth0,bridge=vmbr0,ip=dhcp --unprivileged 1 --password\npct start 201\npct enter 201"
+     }
+    },
+    {
+     "p": "Remplace NOM-DU-MODELE par le nom exact affiché par la deuxième commande. --password te demande le mot de passe de root."
+    },
+    {
+     "attention": "Sans abonnement, le dépôt « enterprise » renvoie une erreur 401 aux mises à jour. Va dans pve-01 > Updates > Repositories, désactive-le et ajoute « No-Subscription »."
+    },
+    {
+     "retenir": [
+      "Port 8006, en HTTPS.",
+      "qm gère les VM, pct gère les conteneurs."
+     ]
+    }
+   ]
+  }
+ ]
+}

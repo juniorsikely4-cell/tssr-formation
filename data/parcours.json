@@ -268,7 +268,7 @@
     },
     {
      "title": "Logs et audits",
-     "text": "On active la stratégie d'audit (ouvertures de session, modifications de comptes) puis on consulte l'Observateur d'événements : 4624 connexion réussie, 4625 échec, 4740 compte verrouillé.",
+     "text": "On active la stratégie d'audit (ouvertures de session, modifications de comptes) puis on consulte l'Observateur d'événements : 4624 connexion réussie, 4740 compte verrouillé. Pour un mauvais mot de passe : 4625 sur la machine utilisée, 4771 sur le contrôleur de domaine.",
      "code": "auditpol /get /category:*\nGet-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 10"
     }
    ],
@@ -313,7 +313,7 @@
     {
      "title": "Les commandes de base",
      "text": "Se déplacer, lire, copier, chercher : la moitié du travail d'administration.",
-     "code": "pwd ; ls -l ; cd /etc\ncat /etc/os-release\ncp fichier fichier.bak ; mv ; rm\ngrep -i erreur /var/log/syslog\nman ls"
+     "code": "pwd ; ls -l ; cd /etc\ncat /etc/os-release\ncp fichier fichier.bak ; mv ; rm\ngrep -i nameserver /etc/resolv.conf\nman ls"
     },
     {
      "title": "Gestion des utilisateurs et groupes",
@@ -328,7 +328,7 @@
     {
      "title": "Sécurité de base et journalisation",
      "text": "Mises à jour régulières, SSH par clé sans connexion root, pare-feu, fail2ban. Les journaux se lisent avec journalctl ou dans /var/log.",
-     "code": "journalctl -p err -b\nsudo tail -f /var/log/auth.log"
+     "code": "journalctl -p err -b\nsudo journalctl -u ssh -f"
     }
    ],
    "termes": [

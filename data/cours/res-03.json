@@ -1,0 +1,233 @@
+{
+ "module": "res-03",
+ "sections": [
+  {
+   "titre": "Le switch et sa table MAC",
+   "blocs": [
+    {
+     "p": "Un switch relie les machines d'un même réseau. Contrairement à une vieille multiprise réseau (hub), il n'envoie pas tout à tout le monde : il apprend."
+    },
+    {
+     "etapes": [
+      "Le PC A envoie une trame. Le switch lit l'adresse MAC de départ et note : « A est sur le port 1 ».",
+      "Il cherche l'adresse d'arrivée dans sa table. S'il la connaît, il envoie seulement sur le bon port.",
+      "S'il ne la connaît pas, il envoie sur tous les ports, sauf celui d'arrivée. La réponse lui apprendra où elle est."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le nouveau concierge",
+      "texte": "Le premier jour, il sonne chez tout le monde pour remettre un colis. Après une semaine, il connaît chaque étage et va droit à la bonne porte."
+     }
+    },
+    {
+     "code": {
+      "titre": "Sur un switch Cisco",
+      "code": "show mac address-table\nshow interfaces status"
+     }
+    },
+    {
+     "h": "La boucle, l'ennemi du switch"
+    },
+    {
+     "p": "Si on relie deux switchs avec deux câbles, une diffusion tourne sans fin et tout le réseau s'arrête en quelques secondes. Le protocole STP l'évite : il bloque un des deux liens et le rouvre si l'autre tombe. Pour utiliser les deux câbles en même temps, on les regroupe en un seul lien logique (EtherChannel ou LACP)."
+    },
+    {
+     "attention": "Un câble branché par erreur entre deux prises murales suffit à créer une boucle. Si tout le réseau ralentit d'un coup et que tous les voyants clignotent ensemble, cherche un câble ajouté récemment."
+    },
+    {
+     "retenir": [
+      "Le switch apprend les MAC et envoie au bon port.",
+      "STP protège des boucles, LACP regroupe des liens."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "VLAN et trunk",
+   "blocs": [
+    {
+     "p": "Un VLAN découpe un switch en plusieurs réseaux séparés, sans acheter de matériel. Un poste du VLAN 10 ne voit pas un poste du VLAN 30, même branché juste à côté."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "VLAN",
+       "Usage",
+       "Réseau"
+      ],
+      "lignes": [
+       [
+        "10",
+        "Postes",
+        "192.168.10.0/24"
+       ],
+       [
+        "20",
+        "Serveurs",
+        "192.168.20.0/24"
+       ],
+       [
+        "30",
+        "Invités",
+        "192.168.30.0/24"
+       ],
+       [
+        "99",
+        "Administration",
+        "192.168.99.0/24"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Deux sortes de ports"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Port d'accès",
+       "Port trunk"
+      ],
+      "lignes": [
+       [
+        "Un seul VLAN",
+        "Plusieurs VLAN"
+       ],
+       [
+        "Relie un PC, une imprimante",
+        "Relie deux switchs, un switch et un routeur"
+       ],
+       [
+        "Aucune étiquette",
+        "Une étiquette 802.1Q sur chaque trame"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Passer d'un VLAN à l'autre"
+    },
+    {
+     "p": "Deux VLAN sont deux réseaux : il faut un routeur ou un switch de niveau 3 entre eux. C'est voulu. À cet endroit, on place des règles : les postes joignent les serveurs, les invités joignent seulement Internet."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Panne",
+       "Cause probable"
+      ],
+      "lignes": [
+       [
+        "Un poste a une adresse du mauvais réseau",
+        "Son port est dans le mauvais VLAN"
+       ],
+       [
+        "Un VLAN ne marche que sur un switch",
+        "Il n'est pas autorisé sur le trunk"
+       ],
+       [
+        "Aucun VLAN ne joint un autre",
+        "Routage entre VLAN absent"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Ne laisse pas les utilisateurs dans le VLAN 1, celui d'origine. Crée tes propres VLAN et éteins les ports libres."
+    },
+    {
+     "retenir": [
+      "Accès = un VLAN. Trunk = plusieurs, avec étiquette.",
+      "Entre deux VLAN, il faut un routeur."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Wi-Fi",
+   "blocs": [
+    {
+     "p": "Le Wi-Fi est un réseau comme un autre, sauf que le câble est l'air. Et l'air se partage : plus il y a de monde sur le même canal, plus chacun attend son tour."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Bande",
+       "Portée",
+       "Vitesse",
+       "Remarque"
+      ],
+      "lignes": [
+       [
+        "2,4 GHz",
+        "Longue",
+        "Faible",
+        "Encombrée, 3 canaux utiles : 1, 6, 11"
+       ],
+       [
+        "5 GHz",
+        "Moyenne",
+        "Bonne",
+        "Le bon choix en entreprise"
+       ],
+       [
+        "6 GHz",
+        "Courte",
+        "Très bonne",
+        "Wi-Fi 6E et 7, appareils récents"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le vocabulaire"
+    },
+    {
+     "liste": [
+      "SSID : le nom du réseau que tu vois.",
+      "Point d'accès : la borne, reliée au switch par un câble.",
+      "Itinérance : passer d'une borne à l'autre en marchant, sans coupure."
+     ]
+    },
+    {
+     "h": "Sécuriser"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Protection",
+       "Verdict"
+      ],
+      "lignes": [
+       [
+        "Ouvert, WEP, WPA",
+        "À bannir"
+       ],
+       [
+        "WPA2 ou WPA3 Personnel",
+        "Un mot de passe commun : maison, petite structure"
+       ],
+       [
+        "WPA2 ou WPA3 Entreprise",
+        "Chacun son compte, vérifié par un serveur RADIUS"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Pourquoi le mode Entreprise : quand quelqu'un part, on désactive son compte. Avec un mot de passe commun, il faudrait le changer sur tous les appareils."
+    },
+    {
+     "attention": "Cacher le nom du réseau n'est pas une protection : il se découvre en quelques secondes."
+    },
+    {
+     "retenir": [
+      "5 GHz de préférence, canaux qui ne se gênent pas.",
+      "WPA3, ou WPA2/WPA3 Entreprise avec RADIUS."
+     ]
+    }
+   ]
+  }
+ ]
+}

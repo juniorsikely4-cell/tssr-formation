@@ -1,0 +1,275 @@
+{
+ "module": "cp6-02",
+ "sections": [
+  {
+   "titre": "Squelette d'un script",
+   "blocs": [
+    {
+     "p": "Tous tes scripts sérieux commencent de la même façon. Ce squelette évite la moitié des accidents."
+    },
+    {
+     "code": {
+      "titre": "Le squelette",
+      "code": "#!/bin/bash\n# But : contrôler l'espace disque\n# Lancé par : cron, chaque heure\nset -euo pipefail\n\nSEUIL=\"${1:-85}\"\nJOURNAL=\"/var/log/controle-disque.log\"\n\nlog() {\n  echo \"$(date '+%F %T') $*\" >> \"$JOURNAL\"\n}\n\nlog \"Début, seuil à $SEUIL %\""
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ligne",
+       "Elle évite"
+      ],
+      "lignes": [
+       [
+        "set -e",
+        "De continuer après une commande qui a échoué"
+       ],
+       [
+        "set -u",
+        "D'utiliser une variable jamais remplie"
+       ],
+       [
+        "set -o pipefail",
+        "De rater une erreur au milieu d'un tube"
+       ],
+       [
+        "${1:-85}",
+        "Le blocage si on ne donne pas de valeur : 85 par défaut"
+       ],
+       [
+        "log()",
+        "De répéter la même ligne partout"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi set -u peut sauver un serveur"
+    },
+    {
+     "p": "Imagine rm -rf \"$DOSSIER/\" avec DOSSIER vide : la commande devient rm -rf \"/\". Avec set -u, le script s'arrête avant, si la variable n'existe pas. Vérifie aussi qu'elle n'est pas vide."
+    },
+    {
+     "attention": "Mets toujours les variables entre guillemets doubles : \"$fichier\". Sans eux, « mon rapport.txt » devient deux fichiers, « mon » et « rapport.txt »."
+    },
+    {
+     "retenir": [
+      "Shebang, set -euo pipefail, variables en haut, journal.",
+      "Guillemets autour des variables, toujours."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Exemple : alerte disque",
+   "blocs": [
+    {
+     "p": "On complète le squelette : le script lit chaque partition et prévient si elle est trop pleine."
+    },
+    {
+     "code": {
+      "titre": "/opt/scripts/controle-disque.sh",
+      "code": "#!/bin/bash\nset -euo pipefail\nSEUIL=\"${1:-85}\"\nALERTE=0\n\nwhile read -r pourcent montage; do\n  if [ \"$pourcent\" -ge \"$SEUIL\" ]; then\n    echo \"ALERTE : $montage est rempli à $pourcent %\"\n    logger -t disque \"$montage est rempli à $pourcent %\"\n    ALERTE=1\n  fi\ndone < <(df -P -x tmpfs -x devtmpfs | awk 'NR>1 {gsub(\"%\",\"\",$5); print $5, $6}')\n\nexit \"$ALERTE\""
+     }
+    },
+    {
+     "h": "Le lire morceau par morceau"
+    },
+    {
+     "etapes": [
+      "df -P donne une ligne par partition. -x retire les mémoires temporaires.",
+      "awk saute la première ligne, retire le % et garde deux colonnes : le pourcentage et le dossier.",
+      "while read reçoit ces deux valeurs, ligne après ligne.",
+      "-ge veut dire « supérieur ou égal ».",
+      "logger écrit dans le journal du système.",
+      "exit 1 dit « il y a un problème » à celui qui a lancé le script."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Essayer",
+      "code": "sudo mkdir -p /opt/scripts\nsudo nano /opt/scripts/controle-disque.sh\nsudo chmod +x /opt/scripts/controle-disque.sh\n/opt/scripts/controle-disque.sh 1 ; echo \"code : $?\"\njournalctl -t disque -n 5"
+     }
+    },
+    {
+     "p": "Avec un seuil de 1 %, l'alerte est certaine : c'est ainsi qu'on teste une alarme."
+    },
+    {
+     "retenir": [
+      "On teste l'alarme en baissant le seuil.",
+      "Le code de sortie parle aux autres programmes."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Tester et déboguer",
+   "blocs": [
+    {
+     "p": "Un script ne marche pas ? Ne le relis pas dix fois. Fais-le parler."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Il montre"
+      ],
+      "lignes": [
+       [
+        "bash -n script.sh",
+        "Les fautes de syntaxe, sans rien exécuter"
+       ],
+       [
+        "shellcheck script.sh",
+        "Les pièges et comment les corriger"
+       ],
+       [
+        "bash -x script.sh",
+        "Chaque ligne au moment où elle s'exécute"
+       ],
+       [
+        "echo \"ici : $var\"",
+        "La valeur d'une variable"
+       ],
+       [
+        "echo $?",
+        "Le résultat de la dernière commande (0 = réussi)"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Installer le meilleur ami du débutant",
+      "code": "sudo apt install shellcheck\nshellcheck /opt/scripts/controle-disque.sh"
+     }
+    },
+    {
+     "h": "Les erreurs qu'on rencontre tous"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message",
+       "Cause"
+      ],
+      "lignes": [
+       [
+        "command not found (sur une variable)",
+        "Espace autour du ="
+       ],
+       [
+        "$'\\r': command not found",
+        "Fichier écrit sous Windows : sed -i 's/\\r$//' script.sh"
+       ],
+       [
+        "Permission denied",
+        "Il manque chmod +x"
+       ],
+       [
+        "unexpected end of file",
+        "Un fi ou un done oublié"
+       ],
+       [
+        "unary operator expected",
+        "Variable vide sans guillemets"
+       ],
+       [
+        "[: missing ]",
+        "Il faut des espaces dans [ \"$a\" -gt 5 ]"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Tester sans danger"
+    },
+    {
+     "p": "Place echo devant une commande dangereuse : echo rm \"$fichier\". Le script affiche ce qu'il ferait. Quand la liste est bonne, retire echo."
+    },
+    {
+     "attention": "Teste aussi les cas bizarres : un fichier avec un espace, un dossier absent, aucun argument. Les scripts cassent toujours là."
+    },
+    {
+     "retenir": [
+      "shellcheck d'abord, bash -x ensuite.",
+      "echo devant la commande = simulation."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Rendre exécutable et planifier",
+   "blocs": [
+    {
+     "p": "Ton script marche à la main. Il reste à le lancer automatiquement, et à savoir s'il a vraiment tourné."
+    },
+    {
+     "code": {
+      "titre": "Planifier chaque heure",
+      "code": "sudo crontab -e"
+     }
+    },
+    {
+     "code": {
+      "titre": "La ligne à ajouter",
+      "code": "0 * * * * /opt/scripts/controle-disque.sh >> /var/log/controle-disque.log 2>&1"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Morceau",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "0 * * * *",
+        "À la minute 0 de chaque heure"
+       ],
+       [
+        ">>",
+        "Ajoute à la fin du fichier"
+       ],
+       [
+        "2>&1",
+        "Écrit aussi les erreurs au même endroit"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Vérifier",
+      "code": "sudo crontab -l\njournalctl -u cron --since \"1 hour ago\"\ntail /var/log/controle-disque.log"
+     }
+    },
+    {
+     "h": "Il marche à la main, mais pas dans cron"
+    },
+    {
+     "etapes": [
+      "Le PATH de cron est très court : écris /usr/bin/rsync plutôt que rsync.",
+      "Le dossier de départ n'est pas le tien : utilise des chemins complets.",
+      "Le compte n'est pas le même : la crontab de root n'est pas la tienne."
+     ]
+    },
+    {
+     "h": "L'autre solution : un timer systemd"
+    },
+    {
+     "p": "Il fait la même chose, avec un journal intégré et le rattrapage des exécutions manquées quand le serveur était éteint. Tu le pratiques dans le module 8."
+    },
+    {
+     "attention": "Un script peut durer plus longtemps que prévu et se lancer deux fois en même temps. flock l'empêche : flock -n /tmp/disque.lock /opt/scripts/controle-disque.sh"
+    },
+    {
+     "retenir": [
+      "chmod +x, chemins complets, sortie gardée dans un fichier.",
+      "On vérifie dans le journal que cron l'a bien lancé."
+     ]
+    }
+   ]
+  }
+ ]
+}

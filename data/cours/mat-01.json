@@ -1,0 +1,231 @@
+{
+ "module": "mat-01",
+ "sections": [
+  {
+   "titre": "Composants",
+   "blocs": [
+    {
+     "p": "Un ordinateur est une équipe : chaque pièce a un seul travail. Quand tu connais ce travail, tu devines quelle pièce soupçonner."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Son travail",
+       "Panne typique"
+      ],
+      "lignes": [
+       [
+        "Processeur (CPU)",
+        "Calcule",
+        "Surchauffe, PC qui s'éteint"
+       ],
+       [
+        "Mémoire vive (RAM)",
+        "Garde ce qui est en cours d'utilisation",
+        "Écrans bleus au hasard, bips au démarrage"
+       ],
+       [
+        "Disque ou SSD",
+        "Garde les fichiers, même éteint",
+        "Lenteur extrême, fichiers illisibles"
+       ],
+       [
+        "Carte mère",
+        "Relie toutes les pièces",
+        "Rien ne s'allume, ports morts"
+       ],
+       [
+        "Alimentation",
+        "Transforme le courant du mur",
+        "Aucun signe de vie, coupures"
+       ],
+       [
+        "Carte graphique",
+        "Dessine l'image",
+        "Écran noir, traits colorés"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Une cuisine",
+      "texte": "Le processeur est le cuisinier. La mémoire est le plan de travail : plus il est grand, plus on prépare de plats à la fois. Le disque est le placard : on y range tout, mais il faut aller chercher. Si le plan de travail est trop petit, le cuisinier passe son temps devant le placard : c'est un PC qui manque de mémoire."
+     }
+    },
+    {
+     "h": "Avant d'acheter une pièce, on vérifie"
+    },
+    {
+     "liste": [
+      "Mémoire : le type (DDR4 ou DDR5 ne se mélangent pas), le format (portable ou fixe) et le maximum accepté.",
+      "Disque : le format du port (M.2 ou SATA) et le protocole (NVMe ou SATA).",
+      "Processeur : le socket de la carte mère et sa liste de modèles acceptés."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Lire le matériel sans ouvrir le PC",
+      "code": "Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer, Model\nGet-CimInstance Win32_PhysicalMemory | Select-Object Capacity, Speed\nGet-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus"
+     }
+    },
+    {
+     "h": "Réparer avant de remplacer"
+    },
+    {
+     "p": "Fabriquer un ordinateur pollue beaucoup plus que l'utiliser. Ajouter de la mémoire ou un SSD peut prolonger un poste de plusieurs années. En fin de vie, on efface les données, on réemploie ou on donne, et le reste part en filière de recyclage (DEEE), jamais à la poubelle. Cette attention s'appelle la sobriété numérique, et elle fait partie du métier."
+    },
+    {
+     "retenir": [
+      "RAM : ce qui est en cours. Disque : ce qui est rangé.",
+      "On vérifie la compatibilité avant d'acheter.",
+      "Faire durer un poste est le geste le plus écologique."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Démarrage",
+   "blocs": [
+    {
+     "p": "Entre le bouton Marche et le bureau de Windows, cinq étapes se suivent. Savoir à laquelle le PC s'arrête donne déjà la moitié de la réponse."
+    },
+    {
+     "etapes": [
+      "Le courant arrive et la carte mère se réveille.",
+      "Le firmware UEFI teste le matériel. C'est le POST. Un problème donne des bips ou des voyants.",
+      "L'UEFI choisit le disque de démarrage selon l'ordre défini.",
+      "Le chargeur de Windows se lance. Avec Secure Boot, l'UEFI vérifie d'abord sa signature.",
+      "Windows charge ses pilotes, ses services, puis affiche l'écran de connexion."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Le PC s'arrête…",
+       "Pense à…"
+      ],
+      "lignes": [
+       [
+        "Rien ne s'allume",
+        "Prise, câble, alimentation, batterie"
+       ],
+       [
+        "Bips ou voyants, écran noir",
+        "Mémoire, carte graphique"
+       ],
+       [
+        "« No bootable device »",
+        "Disque débranché, mort, ou mauvais ordre de démarrage"
+       ],
+       [
+        "Logo Windows puis redémarrage",
+        "Pilote, mise à jour, fichiers système"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "UEFI, Secure Boot, TPM"
+    },
+    {
+     "p": "L'UEFI remplace l'ancien BIOS. On y entre avec une touche au démarrage (F2, F10, F12 ou Suppr selon la marque). Secure Boot refuse un chargeur non signé, donc certains virus très profonds. La puce TPM 2.0 garde des clés secrètes, dont celle de BitLocker. Windows 11 demande un UEFI compatible Secure Boot et une puce TPM 2.0."
+    },
+    {
+     "code": {
+      "titre": "Vérifier un poste (PowerShell en administrateur)",
+      "code": "Confirm-SecureBootUEFI\nGet-Tpm"
+     }
+    },
+    {
+     "attention": "Changer un réglage de l'UEFI ou vider le TPM peut déclencher la demande de clé BitLocker. Suspends BitLocker avant, et garde la clé de récupération sous la main."
+    },
+    {
+     "retenir": [
+      "Courant, POST, choix du disque, chargeur, Windows.",
+      "L'étape où le PC s'arrête désigne le suspect."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Diagnostic",
+   "blocs": [
+    {
+     "p": "Le diagnostic matériel suit une règle : on observe d'abord, on ouvre ensuite, on remplace en dernier."
+    },
+    {
+     "h": "Se protéger et protéger le matériel"
+    },
+    {
+     "etapes": [
+      "Éteins, débranche le secteur et retire la batterie si elle est amovible.",
+      "Appuie quelques secondes sur le bouton Marche pour vider l'électricité restante.",
+      "Touche une partie métallique du boîtier ou porte un bracelet antistatique. L'électricité de tes doigts, que tu ne sens même pas, peut tuer une puce.",
+      "Photographie les branchements avant de les défaire."
+     ]
+    },
+    {
+     "attention": "N'ouvre jamais un bloc d'alimentation : il garde une tension dangereuse même débranché. On le remplace en entier. Une batterie gonflée ne se perce pas et ne se recharge pas : on l'isole et on la confie au recyclage."
+    },
+    {
+     "h": "Les tests"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Suspect",
+       "Test",
+       "Signe qui confirme"
+      ],
+      "lignes": [
+       [
+        "Mémoire",
+        "mdsched.exe, ou une barrette à la fois",
+        "Erreurs signalées, ou panne qui suit la barrette"
+       ],
+       [
+        "Disque",
+        "État SMART, bruit",
+        "HealthStatus différent de Healthy, claquements"
+       ],
+       [
+        "Température",
+        "Ventilateur, poussière",
+        "PC brûlant qui s'éteint sous l'effort"
+       ],
+       [
+        "Alimentation",
+        "Essai avec un bloc identique",
+        "Le PC revit"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "État des disques",
+      "code": "Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus, OperationalStatus\nGet-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object Temperature, Wear, ReadErrorsTotal"
+     }
+    },
+    {
+     "h": "La technique du minimum"
+    },
+    {
+     "p": "Le PC ne démarre pas ? Retire tout ce qui n'est pas indispensable : périphériques, deuxième barrette, disques secondaires. S'il démarre, remets les pièces une par une. La panne revient avec la coupable."
+    },
+    {
+     "attention": "Un disque qui donne des signes de fatigue se sauvegarde tout de suite, avant tout autre test. Chaque heure compte."
+    },
+    {
+     "retenir": [
+      "Hors tension, sans électricité statique, avec une photo.",
+      "On teste une pièce à la fois.",
+      "Disque suspect : sauvegarde d'abord, diagnostic ensuite."
+     ]
+    }
+   ]
+  }
+ ]
+}

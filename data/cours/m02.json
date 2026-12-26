@@ -1,0 +1,211 @@
+{
+ "module": "m02",
+ "sections": [
+  {
+   "titre": "Le rôle du support utilisateur (N1, N2, N3)",
+   "blocs": [
+    {
+     "p": "Un appel arrive. Qui répond, qui répare, qui décide ? Les niveaux de support évitent que tout le monde fasse tout."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau",
+       "Il traite",
+       "Il ne fait pas"
+      ],
+      "lignes": [
+       [
+        "N1",
+        "Accueil, tickets, solutions connues",
+        "Chercher deux heures sur un cas rare"
+       ],
+       [
+        "N2",
+        "Panne inconnue, serveur, intervention sur place",
+        "Développer une correction"
+       ],
+       [
+        "N3",
+        "Expert, éditeur, constructeur",
+        "Répondre au premier appel"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Quand passer au niveau suivant ?"
+    },
+    {
+     "liste": [
+      "Le temps prévu est dépassé (souvent 15 à 20 minutes au N1).",
+      "Tu n'as pas les droits.",
+      "Beaucoup de personnes sont touchées : tout de suite, sans attendre."
+     ]
+    },
+    {
+     "h": "Une escalade réussie"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mauvaise",
+       "Bonne"
+      ],
+      "lignes": [
+       [
+        "« Marche pas, voir avec le N2 »",
+        "« PC-RH-04, pas de réseau depuis 9 h. Câble changé, prise testée avec un autre PC : pas de réseau non plus. Je soupçonne le port du switch. »"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La seconde donne au N2 son point de départ. Il va droit au switch."
+    },
+    {
+     "h": "Mesurer sans se tromper"
+    },
+    {
+     "p": "On suit le délai de prise en charge, le taux de résolution au premier appel et la satisfaction. Attention : si on demande seulement d'aller vite, on obtient des tickets fermés trop tôt. Un bon indicateur se lit toujours avec un autre."
+    },
+    {
+     "exemple": {
+      "titre": "Aux urgences",
+      "texte": "L'accueil soigne une petite coupure et envoie une fracture en radio, avec un dossier. Le radiologue ne redemande pas ce qui s'est passé."
+     }
+    },
+    {
+     "retenir": [
+      "N1 accueille, N2 approfondit, N3 expertise.",
+      "On escalade avec les tests déjà faits."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Outils de gestion de parc informatique",
+   "blocs": [
+    {
+     "p": "Un parc de 200 postes ne se gère pas de mémoire. GLPI réunit au même endroit le matériel, les logiciels, les contrats et les tickets."
+    },
+    {
+     "h": "Installer le GLPI du labo"
+    },
+    {
+     "p": "Suis le cours « Serveur web LAMP et installation de GLPI » : toutes les commandes y sont, dans l'ordre. À la fin, http://192.168.10.30 affiche la page de connexion."
+    },
+    {
+     "h": "Préparer GLPI avant les premiers tickets"
+    },
+    {
+     "etapes": [
+      "Administration > Utilisateurs : crée un compte par personne, avec le bon profil.",
+      "Administration > Groupes : crée N1 et N2, et coche qu'ils peuvent recevoir des tickets.",
+      "Configuration > Intitulés > Catégories ITIL : Matériel, Réseau, Logiciel, Compte, Impression.",
+      "Configuration > Niveaux de service : un SLA par priorité.",
+      "Administration > Inventaire : active la réception des inventaires."
+     ]
+    },
+    {
+     "h": "Installer l'agent sur un poste"
+    },
+    {
+     "p": "Télécharge le fichier MSI sur glpi-agent.org, puis lance l'installation avec l'adresse du serveur."
+    },
+    {
+     "code": {
+      "titre": "Dans un terminal administrateur, dans le dossier du fichier",
+      "code": "msiexec /i GLPI-Agent-x64.msi /quiet SERVER=\"http://192.168.10.30/\" RUNNOW=1\n\"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force"
+     }
+    },
+    {
+     "p": "Remplace GLPI-Agent-x64.msi par le nom exact de ton fichier."
+    },
+    {
+     "h": "Lire une fiche comme un technicien"
+    },
+    {
+     "p": "Âge, mémoire, garantie, derniers tickets : quatre informations à regarder avant de rappeler l'utilisateur. Souvent, la réponse est déjà là."
+    },
+    {
+     "attention": "Un inventaire faux trompe tout le monde. À chaque changement de poste, d'utilisateur ou de bureau, mets la fiche à jour avant de fermer le ticket."
+    },
+    {
+     "retenir": [
+      "Comptes, groupes, catégories, SLA, inventaire.",
+      "La fiche du poste se lit avant d'agir."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Usages de l'IA dans le support IT",
+   "blocs": [
+    {
+     "p": "Une IA générative écrit vite et bien. Elle peut t'aider tous les jours, à condition de savoir ce qu'elle ne sait pas faire : vérifier."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Bon usage",
+       "Mauvais usage"
+      ],
+      "lignes": [
+       [
+        "Expliquer un message d'erreur",
+        "Coller le journal complet avec des noms"
+       ],
+       [
+        "Reformuler une réponse à un utilisateur",
+        "Envoyer sa réponse sans la relire"
+       ],
+       [
+        "Proposer des pistes de diagnostic",
+        "Appliquer la première commande donnée"
+       ],
+       [
+        "Écrire un brouillon de procédure",
+        "Croire une source sans l'ouvrir"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Demander clairement"
+    },
+    {
+     "p": "Donne le rôle, le contexte, ce que tu as déjà essayé et la forme voulue. Exemple : « Tu aides un technicien débutant. Poste Windows 11, Outlook affiche l'erreur 0x800CCC0E. Le webmail marche. Donne cinq causes, de la plus probable à la moins probable, avec un test pour chacune. »"
+    },
+    {
+     "h": "Vérifier en trois gestes"
+    },
+    {
+     "etapes": [
+      "La commande existe-t-elle dans la documentation officielle ?",
+      "Que fait chaque option ? Si tu ne peux pas l'expliquer, tu ne la lances pas.",
+      "Essaie dans une VM avec un snapshot."
+     ]
+    },
+    {
+     "h": "Encadrer les utilisateurs"
+    },
+    {
+     "p": "On te demandera : « J'ai le droit d'utiliser l'IA ? » Réponds avec la règle de l'entreprise : quels outils, quelles données interdites, et qui relit. S'il n'y a pas de règle, préviens ton responsable : les gens s'en servent déjà."
+    },
+    {
+     "attention": "Jamais de mot de passe, de nom de client, de dossier médical ni de contrat dans un outil public. Remplace les noms par [CLIENT], [SERVEUR]."
+    },
+    {
+     "p": "Pour aller plus loin, le cours « L'intelligence artificielle au service du technicien » te fait installer ta propre IA."
+    },
+    {
+     "retenir": [
+      "L'IA propose, tu vérifies, tu signes.",
+      "On anonymise avant de coller."
+     ]
+    }
+   ]
+  }
+ ]
+}

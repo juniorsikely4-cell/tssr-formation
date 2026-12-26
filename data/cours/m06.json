@@ -1,0 +1,355 @@
+{
+ "module": "m06",
+ "sections": [
+  {
+   "titre": "Installation et configuration d'un service DHCP",
+   "blocs": [
+    {
+     "p": "Un serveur Debian peut distribuer des adresses comme un serveur Windows. Le logiciel actuel s'appelle Kea. Sa configuration est un fichier JSON : des accolades, des guillemets, des virgules."
+    },
+    {
+     "code": {
+      "titre": "Installer et garder l'original",
+      "code": "sudo apt update\nsudo apt install kea-dhcp4-server\nsudo cp /etc/kea/kea-dhcp4.conf /etc/kea/kea-dhcp4.conf.bak\nip -br address"
+     }
+    },
+    {
+     "p": "Repère le nom de la deuxième carte, celle du réseau LAB-LNX. Dans l'exemple, c'est ens37 : remplace-le par le tien."
+    },
+    {
+     "code": {
+      "titre": "La configuration complète",
+      "code": "sudo tee /etc/kea/kea-dhcp4.conf > /dev/null <<'FIN'\n{\n  \"Dhcp4\": {\n    \"interfaces-config\": { \"interfaces\": [ \"ens37\" ] },\n    \"lease-database\": { \"type\": \"memfile\", \"persist\": true },\n    \"valid-lifetime\": 28800,\n    \"subnet4\": [\n      {\n        \"id\": 1,\n        \"subnet\": \"192.168.30.0/24\",\n        \"pools\": [ { \"pool\": \"192.168.30.100 - 192.168.30.150\" } ],\n        \"option-data\": [\n          { \"name\": \"routers\", \"data\": \"192.168.30.1\" },\n          { \"name\": \"domain-name-servers\", \"data\": \"192.168.30.1\" },\n          { \"name\": \"domain-name\", \"data\": \"lnx.lab\" }\n        ]\n      }\n    ]\n  }\n}\nFIN\nsudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf\nsudo systemctl restart kea-dhcp4-server\nsystemctl status kea-dhcp4-server --no-pager"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ligne",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "interfaces",
+        "La carte sur laquelle il écoute : jamais celle du réseau principal"
+       ],
+       [
+        "valid-lifetime",
+        "Durée du bail en secondes : 28800 = 8 heures"
+       ],
+       [
+        "pool",
+        "Les adresses à distribuer"
+       ],
+       [
+        "routers",
+        "La passerelle donnée aux postes"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Suivre une attribution en direct",
+      "code": "sudo journalctl -u kea-dhcp4-server -f"
+     }
+    },
+    {
+     "p": "Sur CLI-TEST, tape ipconfig /renew : une adresse en 192.168.30.1xx doit arriver."
+    },
+    {
+     "attention": "La faute classique est une virgule en trop après le dernier élément d'une liste, ou une virgule oubliée entre deux. kea-dhcp4 -t donne le numéro de la ligne."
+    },
+    {
+     "retenir": [
+      "On teste avec -t avant de redémarrer.",
+      "Kea n'écoute que sur la carte du labo."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Introduction à Bash scripting",
+   "blocs": [
+    {
+     "p": "Tu vas écrire un petit script qui surveille tes machines. Il teste une liste d'adresses et note qui répond."
+    },
+    {
+     "code": {
+      "titre": "/opt/scripts/check.sh",
+      "code": "#!/bin/bash\nJOURNAL=\"/var/log/check.log\"\nMACHINES=\"192.168.10.1 192.168.10.10 192.168.10.30\"\nERREURS=0\n\nfor ip in $MACHINES; do\n  if ping -c 1 -W 1 \"$ip\" > /dev/null 2>&1; then\n    echo \"$(date '+%F %T') $ip OK\" >> \"$JOURNAL\"\n  else\n    echo \"$(date '+%F %T') $ip KO\" >> \"$JOURNAL\"\n    ERREURS=$((ERREURS + 1))\n  fi\ndone\n\necho \"$ERREURS machine(s) en panne\"\nexit \"$ERREURS\""
+     }
+    },
+    {
+     "code": {
+      "titre": "Installer et lancer",
+      "code": "sudo mkdir -p /opt/scripts\nsudo nano /opt/scripts/check.sh\nsudo chmod +x /opt/scripts/check.sh\nsudo /opt/scripts/check.sh\necho \"code de retour : $?\"\ntail /var/log/check.log"
+     }
+    },
+    {
+     "h": "Lire le script"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Morceau",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "for ip in $MACHINES",
+        "Répète pour chaque adresse"
+       ],
+       [
+        "ping -c 1 -W 1",
+        "Un seul essai, une seconde d'attente"
+       ],
+       [
+        "> /dev/null 2>&1",
+        "Jette ce que ping affiche : seul le résultat compte"
+       ],
+       [
+        "$((ERREURS + 1))",
+        "Fait un calcul"
+       ],
+       [
+        "exit",
+        "Dit au système si tout va bien : 0 = oui"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Améliore-le toi-même"
+    },
+    {
+     "etapes": [
+      "Ajoute une machine qui n'existe pas et vérifie qu'elle est notée KO.",
+      "Ne note que les pannes, pas les succès.",
+      "Mets la liste dans un fichier à part et lis-la avec while read."
+     ]
+    },
+    {
+     "attention": "Si tu écris le script sous Windows, choisis les fins de ligne « LF ». Sinon, Linux affiche « $'\\r': command not found »."
+    },
+    {
+     "retenir": [
+      "for répète, if choisit, $? donne le résultat.",
+      "0 = réussi, tout le reste = problème."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Planification des tâches avec crontab",
+   "blocs": [
+    {
+     "p": "Ton script doit tourner toutes les 10 minutes, même la nuit. cron s'en charge."
+    },
+    {
+     "code": {
+      "titre": "Une ligne de crontab, case par case",
+      "code": "*/10 * * * *  /opt/scripts/check.sh\n|    | | | |\n|    | | | jour de la semaine (0 et 7 = dimanche)\n|    | | mois\n|    | jour du mois\n|    heure\nminute"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Je veux",
+       "J'écris"
+      ],
+      "lignes": [
+       [
+        "Toutes les 10 minutes",
+        "*/10 * * * *"
+       ],
+       [
+        "Tous les jours à 2 h 30",
+        "30 2 * * *"
+       ],
+       [
+        "Du lundi au vendredi à 8 h",
+        "0 8 * * 1-5"
+       ],
+       [
+        "Le lundi à 3 h",
+        "0 3 * * 1"
+       ],
+       [
+        "À chaque démarrage",
+        "@reboot"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Mettre en place et vérifier",
+      "code": "sudo crontab -e\nsudo crontab -l\njournalctl -u cron --since \"30 min ago\"\ntail -f /var/log/check.log"
+     }
+    },
+    {
+     "h": "Pourquoi le journal ?"
+    },
+    {
+     "p": "Sur Debian 12 et 13, le fichier /var/log/syslog n'existe plus par défaut. C'est journalctl -u cron qui montre ce que cron a lancé."
+    },
+    {
+     "h": "« À la main ça marche, pas dans cron »"
+    },
+    {
+     "liste": [
+      "cron ne connaît presque aucun dossier : écris des chemins complets.",
+      "La crontab de tech et celle de root sont deux listes différentes.",
+      "Sans sortie gardée, l'erreur est perdue : ajoute >> /var/log/check-cron.log 2>&1.",
+      "Un % dans la ligne doit s'écrire \\%. C'est le piège de date +%F."
+     ]
+    },
+    {
+     "attention": "crontab -r supprime toute la liste sans demander. La touche r est juste à côté du e : fais une copie avec crontab -l > cron.bak."
+    },
+    {
+     "retenir": [
+      "Minute, heure, jour, mois, jour de semaine.",
+      "On vérifie avec journalctl -u cron."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Configuration d'un service DNS sur Linux",
+   "blocs": [
+    {
+     "p": "BIND9 est le serveur DNS le plus répandu. Tu vas créer la zone lnx.lab : elle dira que srv.lnx.lab est à l'adresse 192.168.30.1."
+    },
+    {
+     "code": {
+      "titre": "1. Installer et déclarer la zone",
+      "code": "sudo apt install bind9 bind9-dnsutils\nsudo tee -a /etc/bind/named.conf.local > /dev/null <<'FIN'\nzone \"lnx.lab\" {\n    type master;\n    file \"/etc/bind/db.lnx.lab\";\n};\nFIN"
+     }
+    },
+    {
+     "code": {
+      "titre": "2. Écrire le fichier de zone",
+      "code": "sudo tee /etc/bind/db.lnx.lab > /dev/null <<'FIN'\n$TTL 3600\n@       IN  SOA srv.lnx.lab. admin.lnx.lab. (\n                1       ; numero de serie\n                3600    ; rafraichissement\n                900     ; nouvel essai\n                604800  ; expiration\n                300 )   ; reponse negative\n@       IN  NS  srv.lnx.lab.\nsrv     IN  A   192.168.30.1\nposte   IN  A   192.168.30.50\nweb     IN  CNAME srv.lnx.lab.\nFIN"
+     }
+    },
+    {
+     "code": {
+      "titre": "3. Vérifier, démarrer, interroger",
+      "code": "sudo named-checkconf\nsudo named-checkzone lnx.lab /etc/bind/db.lnx.lab\nsudo systemctl restart named\ndig @127.0.0.1 srv.lnx.lab +short\ndig @127.0.0.1 web.lnx.lab +short"
+     }
+    },
+    {
+     "h": "Les deux règles qui évitent 90 % des erreurs"
+    },
+    {
+     "etapes": [
+      "Un nom complet finit par un point. Sans lui, BIND ajoute la zone : srv.lnx.lab devient srv.lnx.lab.lnx.lab.",
+      "À chaque modification, augmente le numéro de série. Sinon, un serveur secondaire ne voit pas le changement."
+     ]
+    },
+    {
+     "h": "Et pour les noms d'Internet ?"
+    },
+    {
+     "p": "Dans /etc/bind/named.conf.options, ajoute un redirecteur : forwarders { 9.9.9.9; }; et n'autorise que ton réseau : allow-query { localhost; 192.168.30.0/24; };"
+    },
+    {
+     "attention": "Un DNS ouvert à tout Internet sert à attaquer les autres. Il ne répond qu'à ton réseau."
+    },
+    {
+     "retenir": [
+      "Point final sur les noms complets, numéro de série augmenté.",
+      "named-checkzone avant de redémarrer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurisation d'un serveur Linux",
+   "blocs": [
+    {
+     "p": "Ton serveur rend maintenant deux services : DHCP et DNS. Il doit ouvrir ces deux portes, l'administration, et rien d'autre."
+    },
+    {
+     "code": {
+      "titre": "Un pare-feu par carte réseau",
+      "code": "sudo apt install ufw fail2ban unattended-upgrades\nsudo ufw default deny incoming\nsudo ufw allow OpenSSH\nsudo ufw allow in on ens37 to any port 67 proto udp\nsudo ufw allow in on ens37 to any port 53\nsudo ufw enable\nsudo ufw status verbose"
+     }
+    },
+    {
+     "p": "Remplace ens37 par le nom de ta carte LAB-LNX. « in on ens37 » limite la règle à ce réseau : les autres ne peuvent pas utiliser ton DNS."
+    },
+    {
+     "h": "La liste de contrôle d'un serveur Linux"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Point",
+       "Commande de preuve"
+      ],
+      "lignes": [
+       [
+        "À jour",
+        "apt list --upgradable"
+       ],
+       [
+        "Mises à jour automatiques",
+        "systemctl is-enabled unattended-upgrades"
+       ],
+       [
+        "SSH sans mot de passe ni root",
+        "sudo sshd -T | grep -E 'permitroot|passwordauth'"
+       ],
+       [
+        "Pare-feu actif",
+        "sudo ufw status"
+       ],
+       [
+        "Seulement les bons ports",
+        "sudo ss -tulpn"
+       ],
+       [
+        "Comptes nominatifs",
+        "getent group sudo"
+       ],
+       [
+        "Rien en panne",
+        "systemctl --failed"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "fail2ban, vérifié"
+    },
+    {
+     "code": {
+      "titre": "Qui a été bloqué ?",
+      "code": "sudo fail2ban-client status\nsudo fail2ban-client status sshd"
+     }
+    },
+    {
+     "h": "Relire les journaux chaque semaine"
+    },
+    {
+     "code": {
+      "titre": "Connexions refusées et utilisations de sudo",
+      "code": "journalctl -u ssh --since \"7 days ago\" | grep -i failed | tail\njournalctl _COMM=sudo --since \"7 days ago\" | tail"
+     }
+    },
+    {
+     "attention": "Une règle ufw se pose, puis se teste depuis une autre machine. Depuis le serveur lui-même, tout semble toujours ouvert."
+    },
+    {
+     "retenir": [
+      "Chaque port ouvert correspond à un service rendu.",
+      "Une preuve par point de contrôle."
+     ]
+    }
+   ]
+  }
+ ]
+}

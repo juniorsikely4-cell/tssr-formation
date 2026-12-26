@@ -1,0 +1,252 @@
+{
+ "module": "cp2-04",
+ "sections": [
+  {
+   "titre": "DHCP",
+   "blocs": [
+    {
+     "p": "Le DHCP donne une adresse à chaque poste. On décrit au serveur ce qu'il a le droit de distribuer : c'est l'étendue."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Exemple",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "Plage",
+        ".100 à .199",
+        "On garde le reste pour les adresses fixes"
+       ],
+       [
+        "Exclusion",
+        ".150 à .155",
+        "Des adresses déjà prises dans la plage"
+       ],
+       [
+        "Bail",
+        "8 jours",
+        "Durée du prêt ; court pour le Wi-Fi invités"
+       ],
+       [
+        "Option 003",
+        "192.168.10.1",
+        "La passerelle"
+       ],
+       [
+        "Option 006",
+        "192.168.10.10",
+        "Le DNS : celui du domaine"
+       ],
+       [
+        "Option 015",
+        "ad-lab.test",
+        "Le nom de domaine"
+       ],
+       [
+        "Réservation",
+        "Imprimante → .60",
+        "Toujours la même adresse, reconnue par la MAC"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Installer et configurer (sur SRV-DC01)",
+      "code": "Install-WindowsFeature DHCP -IncludeManagementTools\nAdd-DhcpServerInDC -DnsName SRV-DC01.ad-lab.test -IPAddress 192.168.10.10\nAdd-DhcpServerv4Scope -Name \"LAN\" -StartRange 192.168.10.100 -EndRange 192.168.10.199 -SubnetMask 255.255.255.0\nSet-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -Router 192.168.10.1 -DnsServer 192.168.10.10 -DnsDomain ad-lab.test\nAdd-DhcpServerv4Reservation -ScopeId 192.168.10.0 -IPAddress 192.168.10.60 -ClientId \"00-11-22-33-44-55\" -Description \"Imprimante\""
+     }
+    },
+    {
+     "p": "Pourquoi autoriser le serveur dans AD : un serveur DHCP Windows non autorisé refuse de démarrer. Cela évite qu'un serveur installé par erreur distribue de fausses adresses."
+    },
+    {
+     "attention": "Un seul service DHCP par réseau. Dans ton labo, coupe celui de pfSense sur ce réseau avant d'activer celui de Windows."
+    },
+    {
+     "retenir": [
+      "Étendue = plage + bail + options 003, 006 et 015.",
+      "Réservation = adresse toujours identique, sans la fixer sur l'appareil."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "DNS",
+   "blocs": [
+    {
+     "p": "Le DNS du domaine est créé avec Active Directory. Il connaît les machines internes. Pour les noms d'Internet, il passe la question à un autre serveur : le redirecteur."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Il répond à"
+      ],
+      "lignes": [
+       [
+        "Zone directe",
+        "« Quelle est l'adresse de srv-fic01 ? »"
+       ],
+       [
+        "Zone inverse",
+        "« Quel est le nom de 192.168.10.12 ? »"
+       ],
+       [
+        "Redirecteur",
+        "« Et pour les noms d'Internet ? »"
+       ],
+       [
+        "Nettoyage",
+        "Efface les noms des machines disparues"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Compléter le DNS (sur SRV-DC01)",
+      "code": "Add-DnsServerPrimaryZone -NetworkId \"192.168.10.0/24\" -ReplicationScope Domain\nSet-DnsServerForwarder -IPAddress 9.9.9.9\nAdd-DnsServerResourceRecordA -ZoneName ad-lab.test -Name intranet -IPv4Address 192.168.10.30 -CreatePtr\nAdd-DnsServerResourceRecordCName -ZoneName ad-lab.test -Name portail -HostNameAlias intranet.ad-lab.test\nResolve-DnsName portail.ad-lab.test"
+     }
+    },
+    {
+     "p": "Pourquoi le nettoyage : un PC parti il y a un an a laissé son nom. Un autre PC a reçu son adresse. Le DNS répond alors faux, et tu te connectes à la mauvaise machine."
+    },
+    {
+     "attention": "Le DNS externe se met dans le redirecteur du serveur, jamais sur la carte réseau des postes."
+    },
+    {
+     "retenir": [
+      "Zone directe : nom vers adresse. Zone inverse : adresse vers nom.",
+      "Internet passe par le redirecteur."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Diagnostiquer",
+   "blocs": [
+    {
+     "p": "Deux familles de pannes, deux démarches. Le symptôme te dit laquelle suivre."
+    },
+    {
+     "h": "Le poste n'a pas d'adresse (169.254)"
+    },
+    {
+     "etapes": [
+      "Un seul poste ou tous ? Un seul : câble, prise, VLAN. Tous : le serveur.",
+      "Le service tourne-t-il ? Get-Service DHCPServer",
+      "L'étendue est-elle active, et reste-t-il des adresses libres ?",
+      "Le poste est-il dans un autre réseau ? Alors il faut un relais DHCP."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Côté serveur",
+      "code": "Get-Service DHCPServer\nGet-DhcpServerv4Scope\nGet-DhcpServerv4ScopeStatistics\nGet-DhcpServerv4Lease -ScopeId 192.168.10.0"
+     }
+    },
+    {
+     "h": "Le nom ne se résout pas"
+    },
+    {
+     "etapes": [
+      "Quel DNS le poste utilise-t-il ? ipconfig /all",
+      "Le serveur DNS répond-il à cette question précise ? nslookup srv-fic01 192.168.10.10",
+      "Il répond juste, mais le poste se trompe ? Vide sa mémoire : ipconfig /flushdns",
+      "Il répond faux ? L'enregistrement est à corriger dans la zone."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message de nslookup",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "Non-existent domain",
+        "Le serveur répond, mais ne connaît pas ce nom"
+       ],
+       [
+        "Request timed out",
+        "Le serveur DNS ne répond pas du tout"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "nslookup interroge directement le DNS et ignore le fichier hosts. Un nom peut donc marcher dans le navigateur et pas dans nslookup, ou l'inverse."
+    },
+    {
+     "retenir": [
+      "169.254 : on suit le DHCP. Nom inconnu : on suit le DNS.",
+      "« Existe pas » et « ne répond pas » sont deux pannes différentes."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Haute disponibilité",
+   "blocs": [
+    {
+     "p": "Sans DHCP ni DNS, l'entreprise s'arrête en quelques heures. On double donc ces deux services."
+    },
+    {
+     "h": "Le DNS"
+    },
+    {
+     "p": "Il suffit d'un second contrôleur de domaine avec le rôle DNS : la zone se copie toute seule. Il faut ensuite donner les deux adresses aux postes, dans l'option 006 du DHCP. C'est l'étape qu'on oublie le plus souvent."
+    },
+    {
+     "h": "Le DHCP en basculement"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mode",
+       "Fonctionnement",
+       "Quand le choisir"
+      ],
+      "lignes": [
+       [
+        "Équilibrage",
+        "Les deux serveurs distribuent",
+        "Même site"
+       ],
+       [
+        "Secours",
+        "Un seul distribue, l'autre attend",
+        "Site distant"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Créer le basculement (depuis SRV-DC01)",
+      "code": "Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -DnsServer 192.168.10.10,192.168.10.11\nAdd-DhcpServerv4Failover -Name \"HA-LAN\" -PartnerServer SRV-DC02.ad-lab.test -ScopeId 192.168.10.0 -SharedSecret \"A-REMPLACER\"\nGet-DhcpServerv4Failover"
+     }
+    },
+    {
+     "p": "L'étendue ne doit exister que sur le premier serveur : la commande la recopie sur le second."
+    },
+    {
+     "h": "Prouver que ça marche"
+    },
+    {
+     "p": "Éteins SRV-DC01. Sur un poste, lance ipconfig /release, puis ipconfig /renew, puis nslookup ad-lab.test. Tout doit fonctionner. Une redondance jamais testée n'est qu'une supposition."
+    },
+    {
+     "retenir": [
+      "Deux DNS donnés aux postes, sinon le second ne sert à rien.",
+      "Basculement : équilibrage ou secours.",
+      "On éteint un serveur pour le vérifier."
+     ]
+    }
+   ]
+  }
+ ]
+}

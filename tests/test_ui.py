@@ -365,7 +365,7 @@ class UiTests(unittest.TestCase):
         p.reload()
         expect(p.locator('[data-prog="m04-labo"]')).to_be_checked()
         q = p.locator(".quiz[data-quiz]").first
-        q.locator(".quiz-btn").nth(1).click()
+        q.locator('.quiz-btn[data-choix="1"]').click()
         expect(q.locator(".quiz-fb")).to_contain_text("Bonne réponse")
         self.shot(p, "module-labo-vmware")
         p.goto(self.base + "/#/cours/m03")

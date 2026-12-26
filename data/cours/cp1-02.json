@@ -1,0 +1,244 @@
+{
+ "module": "cp1-02",
+ "sections": [
+  {
+   "titre": "Isoler le problème",
+   "blocs": [
+    {
+     "p": "Isoler, c'est couper le problème en deux jusqu'à le coincer. À chaque test, tu élimines la moitié des causes possibles."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Question",
+       "Test",
+       "Ce que ça élimine"
+      ],
+      "lignes": [
+       [
+        "Le matériel ?",
+        "Autre câble, autre écran, autre prise",
+        "La pièce qui marche ailleurs"
+       ],
+       [
+        "Le profil ?",
+        "Ouvrir la session d'un autre compte",
+        "Si ça marche, Windows et le matériel sont bons"
+       ],
+       [
+        "Le système ?",
+        "Démarrer en mode sans échec",
+        "Si ça marche, un pilote ou un logiciel est en cause"
+       ],
+       [
+        "Le réseau ?",
+        "Partage de connexion d'un téléphone",
+        "Si ça marche, le poste est bon"
+       ],
+       [
+        "L'application ?",
+        "La même sur un autre poste",
+        "Si ça échoue partout, le serveur est en cause"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un exemple suivi du début à la fin"
+    },
+    {
+     "p": "Lea ne peut plus imprimer. 1) Un collègue imprime sur la même imprimante : elle marche. 2) Lea se connecte sur le poste du collègue et imprime : son compte est bon. 3) Le collègue se connecte sur le poste de Lea : il n'imprime pas. La cause est donc sur le poste de Lea. En trois tests, tu ne regardes plus qu'un seul endroit : son pilote ou son spouleur."
+    },
+    {
+     "attention": "Écris chaque test et son résultat au fur et à mesure. Après une heure, on ne se souvient plus de ce qu'on a déjà essayé."
+    },
+    {
+     "retenir": [
+      "On coupe le problème en deux à chaque test.",
+      "Si ça marche ailleurs, la cause est ici. Si ça échoue partout, elle est plus haut."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les outils du technicien",
+   "blocs": [
+    {
+     "p": "Chaque outil répond à une question. Ne les lance pas tous : choisis celui qui répond à la tienne."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ma question",
+       "L'outil",
+       "Comment l'ouvrir"
+      ],
+      "lignes": [
+       [
+        "Qui consomme tout ?",
+        "Gestionnaire des tâches",
+        "Ctrl + Maj + Échap"
+       ],
+       [
+        "Quel fichier le disque lit-il ?",
+        "Moniteur de ressources",
+        "resmon"
+       ],
+       [
+        "Que s'est-il passé à 9 h 12 ?",
+        "Observateur d'événements",
+        "eventvwr.msc"
+       ],
+       [
+        "Le PC plante-t-il souvent ?",
+        "Moniteur de fiabilité",
+        "perfmon /rel"
+       ],
+       [
+        "Un matériel a-t-il un souci ?",
+        "Gestionnaire de périphériques",
+        "devmgmt.msc"
+       ],
+       [
+        "Qu'est-ce qui se lance au démarrage ?",
+        "Gestionnaire des tâches, onglet Applications de démarrage",
+        "Ctrl + Maj + Échap"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le plus sous-estimé : le Moniteur de fiabilité"
+    },
+    {
+     "p": "Il affiche un calendrier avec une croix rouge à chaque plantage et une icône à chaque installation. Si les croix commencent le lendemain d'une installation, tu as ta piste sans lire un seul journal."
+    },
+    {
+     "h": "Lire un événement"
+    },
+    {
+     "etapes": [
+      "Filtre : clic droit sur le journal Système > Filtrer, coche Critique et Erreur.",
+      "Va à l'heure de la panne donnée par l'utilisateur.",
+      "Note la source et le numéro, puis cherche les deux ensemble dans la documentation."
+     ]
+    },
+    {
+     "attention": "Un Windows en bonne santé contient aussi des erreurs dans ses journaux. Une erreur n'est intéressante que si elle est à la bonne heure et en rapport avec le symptôme."
+    },
+    {
+     "retenir": [
+      "Une question, un outil.",
+      "perfmon /rel montre en un coup d'œil quand les ennuis ont commencé."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Exemple : poste très lent",
+   "blocs": [
+    {
+     "p": "« Mon PC est lent » est la plainte la plus fréquente. Elle a quatre causes possibles, et le Gestionnaire des tâches te dit laquelle en dix secondes : regarde quelle colonne est proche de 100 %."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Colonne à 100 %",
+       "Causes fréquentes",
+       "Actions"
+      ],
+      "lignes": [
+       [
+        "Processeur",
+        "Programme bloqué, analyse antivirus, navigateur chargé",
+        "Fermer le programme, attendre la fin de l'analyse, le mettre à jour"
+       ],
+       [
+        "Mémoire",
+        "Trop de programmes, trop peu de RAM",
+        "Fermer, réduire le démarrage, ajouter de la mémoire"
+       ],
+       [
+        "Disque",
+        "Disque usé, mise à jour, synchronisation",
+        "État SMART, planifier la synchronisation, passer au SSD"
+       ],
+       [
+        "Aucune",
+        "Réseau lent, serveur, page web",
+        "Tester en local, puis sur un autre poste"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le cas complet"
+    },
+    {
+     "etapes": [
+      "Le disque est à 100 %. Ouvre resmon, onglet Disque : un logiciel de synchronisation lit des milliers de fichiers.",
+      "Vérifie l'état du disque. S'il est sain, le disque n'est pas en panne : il est occupé.",
+      "Décale la synchronisation à midi ou au soir, puis mesure de nouveau.",
+      "Si l'état est mauvais : sauvegarde immédiate, puis remplacement."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Vérifier, puis réparer si besoin (terminal administrateur)",
+      "code": "Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus\nDISM /Online /Cleanup-Image /RestoreHealth\nsfc /scannow\nGet-WinEvent -LogName System -MaxEvents 20"
+     }
+    },
+    {
+     "attention": "Regarde aussi la durée de fonctionnement (onglet Performance > Processeur). Un poste mis en veille chaque soir peut tourner depuis 40 jours. « Éteindre » ne suffit pas toujours, à cause du démarrage rapide : choisis « Redémarrer »."
+    },
+    {
+     "retenir": [
+      "Quatre suspects : processeur, mémoire, disque, réseau.",
+      "On mesure avant et après : c'est la preuve que ça a marché."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Clore proprement",
+   "blocs": [
+    {
+     "p": "Une panne réparée mais pas écrite reviendra comme si c'était la première fois. La fin de l'intervention fait partie de l'intervention."
+    },
+    {
+     "etapes": [
+      "Fais tester l'utilisateur lui-même, dans son usage réel, pas seulement toi.",
+      "Retire ce que tu as ajouté : comptes de test, outils, mode de démarrage.",
+      "Écris la cause, la solution et la preuve dans le ticket.",
+      "Explique en une phrase ce qui s'est passé et comment l'éviter."
+     ]
+    },
+    {
+     "h": "Cause ou symptôme ?"
+    },
+    {
+     "p": "« Redémarré le poste » décrit un geste, pas une cause. Si tu ne connais pas la cause, écris-le honnêtement : « Cause non trouvée, le redémarrage a rétabli le service, à surveiller. » Le collègue suivant saura qu'il faut chercher plus loin."
+    },
+    {
+     "h": "Quand écrire un article ?"
+    },
+    {
+     "p": "Si le cas peut se reproduire, un article dans la base de connaissances fait gagner du temps à toute l'équipe. Il tient en quatre lignes : symptôme, cause, solution pas à pas, comment vérifier."
+    },
+    {
+     "exemple": {
+      "titre": "La règle de trois",
+      "texte": "Une fois, c'est un incident. Deux fois, c'est une coïncidence. Trois fois, c'est un problème : on ouvre une recherche de cause au lieu de réparer encore."
+     }
+    },
+    {
+     "retenir": [
+      "L'utilisateur teste, pas seulement toi.",
+      "On écrit la cause, la solution et la preuve.",
+      "Trois fois la même panne : on cherche la cause profonde."
+     ]
+    }
+   ]
+  }
+ ]
+}

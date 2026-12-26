@@ -1,0 +1,248 @@
+{
+ "module": "cp6-03",
+ "sections": [
+  {
+   "titre": "Planifier",
+   "blocs": [
+    {
+     "p": "Planifier, c'est confier une tâche à quelqu'un qui n'oublie jamais. Mais il fait exactement ce qu'on lui dit, même si c'est faux."
+    },
+    {
+     "h": "Sous Windows, en PowerShell"
+    },
+    {
+     "code": {
+      "titre": "Tous les jours à 7 h (administrateur)",
+      "code": "$action = New-ScheduledTaskAction -Execute \"powershell.exe\" -Argument \"-NoProfile -ExecutionPolicy Bypass -File C:\\Scripts\\Controle-Disque.ps1\"\n$quand = New-ScheduledTaskTrigger -Daily -At 7am\nRegister-ScheduledTask -TaskName \"Controle-Disque\" -Action $action -Trigger $quand -User \"SYSTEM\" -RunLevel Highest\nStart-ScheduledTask -TaskName \"Controle-Disque\"\nGet-ScheduledTaskInfo -TaskName \"Controle-Disque\""
+     }
+    },
+    {
+     "p": "LastTaskResult à 0 veut dire « réussi »."
+    },
+    {
+     "h": "Sous Linux"
+    },
+    {
+     "code": {
+      "titre": "La même chose",
+      "code": "sudo crontab -e\n# 0 7 * * * /opt/scripts/controle-disque.sh >> /var/log/controle-disque.log 2>&1"
+     }
+    },
+    {
+     "p": "Retire le # quand tu ajoutes la ligne."
+    },
+    {
+     "h": "Avec quel compte ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Compte",
+       "À savoir"
+      ],
+      "lignes": [
+       [
+        "Ton compte",
+        "La tâche s'arrête quand tu changes de mot de passe"
+       ],
+       [
+        "SYSTEM",
+        "Tous les droits sur la machine, à limiter"
+       ],
+       [
+        "Compte de service",
+        "Le bon choix : juste les droits utiles"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Ne planifie jamais une tâche importante avec le compte d'une personne. Le jour de son départ, la sauvegarde s'arrête sans bruit."
+    },
+    {
+     "retenir": [
+      "Action, déclencheur, compte, puis un essai immédiat.",
+      "0 = réussi, des deux côtés."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Surveiller",
+   "blocs": [
+    {
+     "p": "La tâche la plus dangereuse est celle qui échoue en silence. Tout le monde croit que la sauvegarde tourne, jusqu'au jour où on en a besoin."
+    },
+    {
+     "h": "Trois niveaux de surveillance"
+    },
+    {
+     "etapes": [
+      "Le script écrit un journal : début, fin, erreurs.",
+      "Il renvoie un code : 0 si tout va bien, autre chose sinon.",
+      "Quelqu'un ou quelque chose lit ce résultat et prévient."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Voir les tâches Windows en échec",
+      "code": "Get-ScheduledTask | Get-ScheduledTaskInfo | Where-Object { $_.LastTaskResult -ne 0 } | Select-Object TaskName, LastRunTime, LastTaskResult"
+     }
+    },
+    {
+     "p": "Certaines tâches de Windows affichent un code différent de 0 sans être en panne, par exemple 267011 : « jamais lancée ». Regarde surtout les tiennes."
+    },
+    {
+     "code": {
+      "titre": "Voir les échecs sous Linux",
+      "code": "systemctl --failed\njournalctl -u cron -p warning --since today"
+     }
+    },
+    {
+     "h": "Surveiller l'absence"
+    },
+    {
+     "p": "Un script qui ne se lance pas n'écrit aucune erreur. Il faut donc surveiller le résultat, pas seulement les erreurs : le fichier de sauvegarde existe-t-il, date-t-il de cette nuit, a-t-il une taille normale ?"
+    },
+    {
+     "code": {
+      "titre": "Le fichier de moins de 24 heures existe-t-il ?",
+      "code": "find /sauvegardes -name 'glpi-*.sql.gz' -mtime -1 -size +1k | grep . || echo \"ALERTE : pas de sauvegarde récente\""
+     }
+    },
+    {
+     "retenir": [
+      "Journal, code de sortie, alerte.",
+      "Pas d'erreur ne veut pas dire que tout va bien : on vérifie le résultat."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Versionner avec Git",
+   "blocs": [
+    {
+     "p": "Tu modifies un script vendredi soir. Lundi, plus rien ne marche. Quelle était la version de jeudi ? Avec Git, la réponse prend dix secondes."
+    },
+    {
+     "code": {
+      "titre": "La première fois",
+      "code": "sudo apt install git\ngit config --global user.name \"Ton Nom\"\ngit config --global user.email \"toi@example.com\"\nmkdir scripts && cd scripts\ngit init"
+     }
+    },
+    {
+     "code": {
+      "titre": "Le geste de tous les jours",
+      "code": "nano sauvegarde.sh\ngit status\ngit diff\ngit add sauvegarde.sh\ngit commit -m \"Contrôle l'espace libre avant la sauvegarde\"\ngit log --oneline"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Situation",
+       "Commande"
+      ],
+      "lignes": [
+       [
+        "Qu'est-ce que j'ai changé ?",
+        "git diff"
+       ],
+       [
+        "Annuler avant le commit",
+        "git restore sauvegarde.sh"
+       ],
+       [
+        "Voir une ancienne version",
+        "git show a1b2c3:sauvegarde.sh"
+       ],
+       [
+        "Annuler un commit déjà fait",
+        "git revert a1b2c3"
+       ],
+       [
+        "Récupérer le travail des autres",
+        "git pull"
+       ],
+       [
+        "Envoyer le mien",
+        "git push"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "a1b2c3 représente le numéro du commit, affiché par git log."
+    },
+    {
+     "h": "Un bon message"
+    },
+    {
+     "p": "« modif » n'aide personne. « Garde 14 jours au lieu de 7 : demande du ticket 245 » explique le changement et sa raison."
+    },
+    {
+     "exemple": {
+      "titre": "Les points de sauvegarde d'un jeu",
+      "texte": "Avant un passage difficile, on sauvegarde. Si on perd, on recommence de là, pas du début."
+     }
+    },
+    {
+     "retenir": [
+      "add prépare, commit enregistre, push partage.",
+      "Un commit = un seul changement = un message clair."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Jamais de secret dans Git",
+   "blocs": [
+    {
+     "p": "Un mot de passe envoyé dans Git y reste, même si tu l'effaces ensuite : l'historique garde tout. Des robots parcourent les dépôts publics et trouvent ces secrets en quelques minutes."
+    },
+    {
+     "h": "Séparer le code et le secret"
+    },
+    {
+     "code": {
+      "titre": "Un fichier de secrets, à part",
+      "code": "echo \"DB_PASS=MOT-DE-PASSE\" > .env\nchmod 600 .env\necho \".env\" >> .gitignore\ngit status"
+     }
+    },
+    {
+     "p": "git status ne doit pas afficher .env : il est ignoré."
+    },
+    {
+     "code": {
+      "titre": "Le lire dans le script",
+      "code": "#!/bin/bash\nset -euo pipefail\nsource /opt/scripts/.env\nmariadb-dump --user=sauvegarde --password=\"$DB_PASS\" glpi > /sauvegardes/glpi.sql"
+     }
+    },
+    {
+     "h": "Mieux encore"
+    },
+    {
+     "p": "Sous Linux, un fichier /root/.my.cnf en droits 600 évite de passer le mot de passe dans la commande, où d'autres utilisateurs pourraient le voir. En entreprise, un coffre-fort (Vault, KeePass, Bitwarden) garde tous les secrets et trace qui les lit."
+    },
+    {
+     "h": "Le secret est déjà parti ?"
+    },
+    {
+     "etapes": [
+      "Change-le tout de suite. C'est la seule vraie réparation.",
+      "Regarde s'il a été utilisé.",
+      "Nettoie l'historique ensuite, et préviens l'équipe."
+     ]
+    },
+    {
+     "attention": "Effacer le fichier et refaire un commit ne suffit pas. Le secret est toujours visible dans l'ancien commit."
+    },
+    {
+     "retenir": [
+      ".env à part, en 600, dans .gitignore.",
+      "Un secret publié est un secret à changer."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,284 @@
+{
+ "module": "cp7-02",
+ "sections": [
+  {
+   "titre": "Deux usages",
+   "blocs": [
+    {
+     "p": "Internet est une route publique : tout le monde peut regarder passer les camions. Un VPN est un tunnel : on voit qu'il existe, pas ce qu'il transporte."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Site à site",
+       "Nomade"
+      ],
+      "lignes": [
+       [
+        "Relie",
+        "Deux pare-feux",
+        "Un ordinateur et un pare-feu"
+       ],
+       [
+        "Allumé",
+        "En permanence",
+        "Quand la personne en a besoin"
+       ],
+       [
+        "L'utilisateur",
+        "Ne voit rien",
+        "Lance un logiciel"
+       ],
+       [
+        "Technologie courante",
+        "IPsec, WireGuard",
+        "OpenVPN, WireGuard, IPsec"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Deux règles avant de commencer"
+    },
+    {
+     "p": "Les réseaux des deux côtés doivent être différents. Si le siège et l'agence sont tous les deux en 192.168.1.0/24, un poste croit que l'autre site est à côté de lui et n'utilise jamais le tunnel."
+    },
+    {
+     "p": "Un VPN chiffre le trajet, il ne rend pas le visiteur honnête. Un PC infecté qui se connecte apporte son infection. On filtre donc aussi ce qui sort du tunnel."
+    },
+    {
+     "h": "Tout ou une partie ?"
+    },
+    {
+     "p": "En tunnel complet, tout le trafic de l'utilisateur passe par l'entreprise. En tunnel partagé, seul le trafic vers l'entreprise y passe, et la navigation reste directe. Le premier est plus contrôlé, le second plus rapide."
+    },
+    {
+     "retenir": [
+      "Site à site : pare-feu à pare-feu. Nomade : personne à entreprise.",
+      "Des réseaux différents de chaque côté, sinon rien ne marche."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Paramètres IPsec",
+   "blocs": [
+    {
+     "p": "IPsec se monte en deux temps. D'abord, les deux pare-feux se reconnaissent (phase 1). Ensuite, ils se mettent d'accord sur ce qu'ils transportent (phase 2)."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Phase 1 : « Qui es-tu ? »",
+       "Valeur conseillée"
+      ],
+      "lignes": [
+       [
+        "Version",
+        "IKEv2"
+       ],
+       [
+        "Adresse d'en face",
+        "L'adresse publique de l'autre pare-feu"
+       ],
+       [
+        "Authentification",
+        "Certificat, ou secret partagé très long"
+       ],
+       [
+        "Chiffrement",
+        "AES-256-GCM"
+       ],
+       [
+        "Groupe Diffie-Hellman",
+        "14 au minimum, 19 ou plus si possible"
+       ]
+      ]
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Phase 2 : « Que transportes-tu ? »",
+       "Siège",
+       "Agence"
+      ],
+      "lignes": [
+       [
+        "Réseau local",
+        "192.168.10.0/24",
+        "192.168.60.0/24"
+       ],
+       [
+        "Réseau distant",
+        "192.168.60.0/24",
+        "192.168.10.0/24"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Regarde la phase 2 : les deux côtés sont en miroir. Le local de l'un est le distant de l'autre."
+    },
+    {
+     "h": "Sur pfSense"
+    },
+    {
+     "etapes": [
+      "VPN > IPsec > Add P1 : remplis la phase 1.",
+      "Show Phase 2 > Add P2 : les deux réseaux.",
+      "Firewall > Rules > IPsec : autorise ce qui a le droit de sortir du tunnel.",
+      "Refais la même chose en face, en miroir.",
+      "Status > IPsec : le tunnel doit être « Established »."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le téléphone et la conversation",
+      "texte": "Phase 1 : on décroche et on vérifie qui parle. Phase 2 : on se met d'accord sur le sujet. Sans la première, pas de seconde."
+     }
+    },
+    {
+     "attention": "Remplis une fiche avec tous les paramètres et envoie-la à l'autre côté. Une seule valeur différente, et le tunnel ne monte pas. Le secret partagé, lui, se transmet par un autre canal."
+    },
+    {
+     "retenir": [
+      "Phase 1 : se reconnaître. Phase 2 : quels réseaux.",
+      "Tout identique, et les réseaux en miroir."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "VPN nomade",
+   "blocs": [
+    {
+     "p": "Awa travaille de chez elle. Elle doit ouvrir un dossier du serveur, et rien de plus. Un bon VPN nomade tient en trois idées : savoir qui entre, limiter où il va, vérifier avec quoi il vient."
+    },
+    {
+     "etapes": [
+      "Authentifier : un certificat par personne, son mot de passe, et la MFA.",
+      "Limiter : un groupe « VPN » dans l'annuaire, et des règles qui n'ouvrent que les serveurs utiles.",
+      "Vérifier l'appareil : un PC de l'entreprise, à jour et chiffré, pas l'ordinateur familial."
+     ]
+    },
+    {
+     "h": "OpenVPN sur pfSense, dans l'ordre"
+    },
+    {
+     "etapes": [
+      "System > Certificates : une autorité, un certificat pour le serveur, un par utilisateur.",
+      "VPN > OpenVPN > Wizards : réseau du tunnel 10.8.0.0/24, réseau local 192.168.10.0/24, DNS 192.168.10.10.",
+      "Installe le paquet openvpn-client-export et télécharge l'installeur de l'utilisateur.",
+      "Firewall > Rules > OpenVPN : remplace « tout autoriser » par les accès utiles."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Test",
+       "Résultat attendu"
+      ],
+      "lignes": [
+       [
+        "Connecté : ouvrir \\\\SRV-FIC01",
+        "Ça marche"
+       ],
+       [
+        "Connecté : joindre un serveur non prévu",
+        "Refusé"
+       ],
+       [
+        "Déconnecté : ouvrir \\\\SRV-FIC01",
+        "Impossible"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le jour du départ"
+    },
+    {
+     "p": "On désactive le compte et on révoque le certificat (System > Certificates > Revocation). Supprimer le fichier du PC ne suffit pas : il a pu être copié."
+    },
+    {
+     "retenir": [
+      "Qui, où, avec quoi.",
+      "Au départ : compte désactivé et certificat révoqué."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Dépanner",
+   "blocs": [
+    {
+     "p": "Un VPN en panne se dépanne en deux questions : le tunnel monte-t-il ? et si oui, le trafic passe-t-il ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Cause probable",
+       "Vérification"
+      ],
+      "lignes": [
+       [
+        "Rien ne se passe",
+        "L'autre côté n'est pas joignable",
+        "Ports UDP 500 et 4500 (IPsec), 1194 (OpenVPN)"
+       ],
+       [
+        "Phase 1 refusée",
+        "Paramètres ou secret différents",
+        "Comparer les deux fiches ligne par ligne"
+       ],
+       [
+        "Phase 1 bonne, phase 2 refusée",
+        "Réseaux pas en miroir",
+        "Relire les réseaux"
+       ],
+       [
+        "Tunnel monté, aucun ping",
+        "Règle absente dans l'onglet IPsec ou OpenVPN",
+        "Journal du pare-feu"
+       ],
+       [
+        "Ça marche par adresse, pas par nom",
+        "DNS non donné au client",
+        "Réglage DNS du VPN"
+       ],
+       [
+        "Petits messages bons, gros fichiers bloqués",
+        "Taille des paquets (MTU)",
+        "Baisser le MSS à 1300 pour tester"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le test de la taille"
+    },
+    {
+     "code": {
+      "titre": "Trouver la taille qui passe",
+      "code": "ping 192.168.60.10 -f -l 1400\nping 192.168.60.10 -f -l 1300"
+     }
+    },
+    {
+     "p": "-f interdit de découper le paquet, -l fixe sa taille. Si 1300 passe et 1400 non, le tunnel a besoin de paquets plus petits."
+    },
+    {
+     "attention": "Beaucoup de pare-feux ne montent le tunnel que lorsqu'il y a du trafic. Avant de conclure à une panne, lance un ping depuis une machine d'un site vers une machine de l'autre, pas depuis le pare-feu lui-même."
+    },
+    {
+     "retenir": [
+      "Le tunnel monte ? Sinon, compare les paramètres.",
+      "Il monte mais rien ne passe ? Règles, routes, réseaux en miroir."
+     ]
+    }
+   ]
+  }
+ ]
+}

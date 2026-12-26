@@ -68,9 +68,9 @@
    "attendu": "Le lecteur Z: apparaît à l'ouverture de session d'un membre de Compta."
   },
   {
-   "consigne": "Active l'audit des ouvertures de session, tape trois mauvais mots de passe sur le poste, puis retrouve les événements sur le serveur.",
-   "code": "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 5",
-   "attendu": "Trois événements 4625 avec le nom du compte et du poste."
+   "consigne": "Active l'audit des ouvertures de session, tape trois mauvais mots de passe sur le poste, puis retrouve les événements sur le poste et sur le serveur.",
+   "code": "# Sur CLI-W11-01, en administrateur :\nGet-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 5\n# Sur SRV-DC01 :\nGet-WinEvent -FilterHashtable @{LogName='Security';Id=4771} -MaxEvents 5",
+   "attendu": "Des événements 4625 sur le poste et 4771 sur le contrôleur de domaine, avec le nom du compte. Le 4771 donne l'adresse du poste."
   }
  ],
  "m05": [
@@ -113,7 +113,7 @@
   },
   {
    "consigne": "Planifie ce script toutes les 10 minutes, puis vérifie qu'il s'exécute.",
-   "code": "crontab -e\n*/10 * * * * /opt/scripts/check.sh\ngrep CRON /var/log/syslog | tail",
+   "code": "crontab -e\n*/10 * * * * /opt/scripts/check.sh\nsudo journalctl -u cron -n 10",
    "attendu": "De nouvelles lignes apparaissent dans le journal toutes les 10 minutes."
   },
   {
@@ -192,7 +192,7 @@
   },
   {
    "consigne": "Crée un conteneur LXC Debian (CT 201, 512 Mo) et compare son temps de démarrage et sa mémoire avec la VM 101.",
-   "code": "pct create 201 local:vztmpl/debian-13-standard_*.tar.zst --memory 512 --net0 name=eth0,bridge=vmbr0,ip=dhcp\npct start 201 && pct list",
+   "code": "pveam update\npveam available --section system | grep debian-13\npveam download local NOM_EXACT_DU_MODELE\npct create 201 local:vztmpl/NOM_EXACT_DU_MODELE --memory 512 --net0 name=eth0,bridge=vmbr0,ip=dhcp\npct start 201 && pct list",
    "attendu": "Le conteneur démarre en quelques secondes et consomme bien moins de mémoire que la VM."
   }
  ],
@@ -340,7 +340,7 @@
   },
   {
    "consigne": "Lance depuis Debian un scan nmap vers le serveur, puis retrouve les alertes dans Suricata et note ce qu'un SOC en ferait.",
-   "code": "nmap -sS -p 1-1000 192.168.10.10",
+   "code": "sudo nmap -sS -p 1-1000 192.168.10.10",
    "attendu": "Des alertes de scan apparaissent avec l'IP source de Debian."
   }
  ],

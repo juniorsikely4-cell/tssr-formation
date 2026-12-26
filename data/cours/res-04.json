@@ -1,0 +1,213 @@
+{
+ "module": "res-04",
+ "sections": [
+  {
+   "titre": "Routage",
+   "blocs": [
+    {
+     "p": "Un switch relie les machines d'un même réseau. Dès qu'on veut aller ailleurs, il faut un routeur. Son travail tient en une question : « pour cette destination, par quelle porte je sors ? »"
+    },
+    {
+     "p": "Il répond grâce à sa table de routage."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Destination",
+       "Sortie",
+       "D'où vient la ligne"
+      ],
+      "lignes": [
+       [
+        "192.168.10.0/24",
+        "Port 1",
+        "Réseau directement branché"
+       ],
+       [
+        "192.168.20.0/24",
+        "Port 2",
+        "Réseau directement branché"
+       ],
+       [
+        "10.50.0.0/16",
+        "192.168.20.254",
+        "Route écrite à la main (statique)"
+       ],
+       [
+        "0.0.0.0/0",
+        "Fournisseur",
+        "Route par défaut : tout le reste"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Quelle ligne gagne ?"
+    },
+    {
+     "p": "La plus précise. Pour 10.50.3.7, deux lignes conviennent : 10.50.0.0/16 et 0.0.0.0/0. Le routeur choisit /16, car il décrit mieux la destination."
+    },
+    {
+     "h": "Statique ou dynamique ?"
+    },
+    {
+     "p": "Une route statique est écrite par toi : simple, parfaite pour un petit réseau. Un protocole comme OSPF laisse les routeurs échanger leurs routes et contourner une panne tout seuls : utile avec plusieurs sites."
+    },
+    {
+     "attention": "Un trajet a deux sens. Le paquet arrive, mais la réponse se perd si le routeur d'en face ne connaît pas ton réseau. Quand un ping échoue entre deux sites, vérifie les routes des deux côtés."
+    },
+    {
+     "code": {
+      "titre": "Voir les routes",
+      "code": "route print\nip route"
+     }
+    },
+    {
+     "retenir": [
+      "La route la plus précise gagne.",
+      "0.0.0.0/0 = tout ce que je ne connais pas.",
+      "On vérifie toujours l'aller et le retour."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "NAT",
+   "blocs": [
+    {
+     "p": "Les adresses privées ne circulent pas sur Internet. Le NAT règle le problème : le pare-feu remplace l'adresse du poste par la sienne, et se souvient de qui a demandé quoi."
+    },
+    {
+     "etapes": [
+      "Le poste .20 demande une page. Son paquet part avec son adresse privée.",
+      "Le pare-feu note : « le poste .20, port 51000 ».",
+      "Il remplace l'adresse par son adresse publique et envoie.",
+      "La réponse revient au pare-feu, qui consulte sa note et la rend au poste .20."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Type",
+       "Ce qu'il fait",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "PAT (NAT sortant)",
+        "Toute l'entreprise partage une adresse publique",
+        "Naviguer sur Internet"
+       ],
+       [
+        "Redirection de port",
+        "Internet atteint un serveur interne précis",
+        "Publier un site web"
+       ],
+       [
+        "NAT 1:1",
+        "Une adresse publique pour un serveur",
+        "Serveur de messagerie"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Le standard téléphonique",
+      "texte": "De l'extérieur, on ne voit qu'un numéro. Le standard sait quel poste a appelé, et lui passe la réponse."
+     }
+    },
+    {
+     "attention": "Une redirection de port ouvre une porte vers l'intérieur. Ne publie jamais le bureau à distance (3389) sur Internet : il est attaqué en permanence. On passe par un VPN."
+    },
+    {
+     "retenir": [
+      "PAT : beaucoup de postes, une adresse.",
+      "Redirection : une porte ouverte, donc surveillée et placée en DMZ."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Pare-feu et VPN",
+   "blocs": [
+    {
+     "p": "Le pare-feu lit chaque connexion et la compare à une liste de règles, de haut en bas. La première qui correspond décide. Ce qui ne correspond à rien est refusé."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ordre",
+       "Source",
+       "Destination",
+       "Port",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "1",
+        "Postes",
+        "Serveur de fichiers",
+        "445",
+        "Autoriser"
+       ],
+       [
+        "2",
+        "Postes",
+        "Réseaux internes",
+        "Tous",
+        "Refuser"
+       ],
+       [
+        "3",
+        "Postes",
+        "Internet",
+        "80, 443",
+        "Autoriser"
+       ],
+       [
+        "—",
+        "Tout",
+        "Tout",
+        "Tous",
+        "Refuser (automatique)"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Si tu places la règle 2 avant la règle 1, plus personne n'accède aux fichiers. L'ordre fait tout."
+    },
+    {
+     "h": "Le pare-feu a de la mémoire"
+    },
+    {
+     "p": "Un pare-feu moderne suit les connexions. Si un poste a le droit de demander, la réponse passe toute seule : pas besoin d'une règle de retour."
+    },
+    {
+     "h": "Le VPN"
+    },
+    {
+     "p": "Un VPN crée un tunnel chiffré à travers Internet. Deux usages : relier deux sites en permanence, ou laisser un télétravailleur rejoindre l'entreprise."
+    },
+    {
+     "h": "Écrire une bonne règle"
+    },
+    {
+     "etapes": [
+      "Qui a besoin de quoi, et pourquoi ? Écris-le.",
+      "Une source précise, une destination précise, un port précis.",
+      "Un commentaire avec le numéro du ticket.",
+      "Un test de ce qui doit passer, et un test de ce qui doit être bloqué."
+     ]
+    },
+    {
+     "retenir": [
+      "De haut en bas, la première règle gagne.",
+      "Tout refuser, puis ouvrir le nécessaire."
+     ]
+    }
+   ]
+  }
+ ]
+}

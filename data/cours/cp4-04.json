@@ -1,0 +1,311 @@
+{
+ "module": "cp4-04",
+ "sections": [
+  {
+   "titre": "Du bas vers le haut",
+   "blocs": [
+    {
+     "p": "Un message part de ton poste et traverse des étapes. Une seule est cassée. Au lieu de tout essayer, tu avances d'étape en étape et tu t'arrêtes à la première qui échoue."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Étape",
+       "Test",
+       "Si ça échoue"
+      ],
+      "lignes": [
+       [
+        "1. Lien",
+        "Voyant, Get-NetAdapter",
+        "Câble, prise, switch"
+       ],
+       [
+        "2. Adresse",
+        "ipconfig /all",
+        "DHCP, VLAN"
+       ],
+       [
+        "3. Passerelle",
+        "ping de la passerelle",
+        "Masque, VLAN, routeur éteint"
+       ],
+       [
+        "4. Extérieur",
+        "ping 9.9.9.9",
+        "Routage, pare-feu, fournisseur"
+       ],
+       [
+        "5. Nom",
+        "nslookup",
+        "DNS"
+       ],
+       [
+        "6. Service",
+        "Test-NetConnection -Port",
+        "Service arrêté, pare-feu"
+       ],
+       [
+        "7. Application",
+        "Ouvrir et lire l'erreur",
+        "Compte, droits, réglage"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le raccourci du professionnel"
+    },
+    {
+     "p": "Si le ping par nom vers l'extérieur marche, les étapes 1 à 5 sont bonnes d'un seul coup. Commence par là : si ça passe, va directement à l'étape 6."
+    },
+    {
+     "h": "Une seule personne ou toutes ?"
+    },
+    {
+     "p": "C'est la question qui fait gagner le plus de temps. Une seule : regarde son poste et son câble. Tout un étage : le switch ou le VLAN. Tout le monde : le routeur, le DNS, l'accès Internet."
+    },
+    {
+     "retenir": [
+      "On avance dans l'ordre, on s'arrête au premier échec.",
+      "Un poste, un étage, tout le monde : trois endroits différents."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les commandes",
+   "blocs": [
+    {
+     "p": "Chaque commande pose une question. Apprends à lire la réponse, pas seulement à taper."
+    },
+    {
+     "h": "ping : es-tu là ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Réponse",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "Réponse de… temps=2 ms",
+        "Tout va bien"
+       ],
+       [
+        "Délai d'attente dépassé",
+        "Pas de réponse : machine éteinte, pare-feu, ou retour impossible"
+       ],
+       [
+        "Impossible de joindre l'hôte de destination",
+        "Aucun chemin, ou voisin introuvable"
+       ],
+       [
+        "L'hôte… est introuvable",
+        "Le nom ne se traduit pas : DNS"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "tracert : par où passes-tu ?"
+    },
+    {
+     "p": "Chaque ligne est un routeur. Des étoiles sur une seule ligne ne sont pas graves : ce routeur ne veut pas répondre. Des étoiles à partir d'une ligne et jusqu'au bout montrent où le chemin s'arrête."
+    },
+    {
+     "h": "nslookup : quelle adresse a ce nom ?"
+    },
+    {
+     "p": "Il affiche d'abord le serveur interrogé. Lis cette ligne : c'est souvent là qu'est l'erreur."
+    },
+    {
+     "h": "Test-NetConnection : ce service m'écoute-t-il ?"
+    },
+    {
+     "code": {
+      "titre": "Les quatre à connaître",
+      "code": "ping 192.168.10.1\ntracert 9.9.9.9\nnslookup srv-fic01\nTest-NetConnection srv-fic01 -Port 445"
+     }
+    },
+    {
+     "p": "Sous Linux : ping, traceroute, dig, et nc -zv srv-fic01 445."
+    },
+    {
+     "attention": "Deux commandes utiles de plus : ping -t envoie sans arrêt (Ctrl + C pour stopper), idéal quand on cherche un mauvais câble. pathping mesure les pertes à chaque étape."
+    },
+    {
+     "retenir": [
+      "On lit la réponse : « dépassé », « impossible » et « introuvable » sont trois pannes différentes."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Côté switch et routeur",
+   "blocs": [
+    {
+     "p": "Quand le poste est bon, on regarde le switch et le routeur. Voici les commandes Cisco, avec la question à laquelle chacune répond."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Question",
+       "Commande",
+       "Ce qu'il faut voir"
+      ],
+      "lignes": [
+       [
+        "Le port est-il allumé ?",
+        "show interfaces status",
+        "connected"
+       ],
+       [
+        "Est-il dans le bon VLAN ?",
+        "show vlan brief",
+        "Le port à côté du bon VLAN"
+       ],
+       [
+        "Le switch voit-il le PC ?",
+        "show mac address-table",
+        "L'adresse MAC du PC sur le bon port"
+       ],
+       [
+        "Le VLAN passe-t-il vers l'autre switch ?",
+        "show interfaces trunk",
+        "Le VLAN dans la liste autorisée"
+       ],
+       [
+        "Les adresses du routeur sont-elles bonnes ?",
+        "show ip interface brief",
+        "up / up"
+       ],
+       [
+        "Le routeur connaît-il le chemin ?",
+        "show ip route",
+        "Une ligne vers le réseau, ou une route par défaut"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Comprendre « up / down »"
+    },
+    {
+     "p": "show ip interface brief affiche deux mots. « administratively down » : le port est éteint par la configuration, tape no shutdown. « down / down » : le câble. « up / down » : le câble est là, mais les deux côtés ne se comprennent pas."
+    },
+    {
+     "h": "Retrouver un PC à partir de son adresse"
+    },
+    {
+     "etapes": [
+      "Sur le routeur : show ip arp donne la MAC de cette adresse IP.",
+      "Sur le switch : show mac address-table address suivi de la MAC donne le port."
+     ]
+    },
+    {
+     "p": "Tu sais maintenant quelle prise débrancher si ce poste est infecté."
+    },
+    {
+     "attention": "Un port en « err-disabled » a été coupé par une protection. Trouve pourquoi avant de le rallumer avec shutdown puis no shutdown."
+    },
+    {
+     "retenir": [
+      "Port, VLAN, MAC, trunk, adresse, route.",
+      "De l'adresse IP au port : arp, puis table MAC."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Wireshark",
+   "blocs": [
+    {
+     "p": "Wireshark montre chaque message qui passe par ta carte réseau. C'est impressionnant au début, mais trois filtres suffisent pour commencer."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Filtre",
+       "Il montre"
+      ],
+      "lignes": [
+       [
+        "ip.addr == 192.168.10.20",
+        "Tout ce qui concerne cette machine"
+       ],
+       [
+        "dns",
+        "Les questions de noms et leurs réponses"
+       ],
+       [
+        "dhcp",
+        "L'échange DORA"
+       ],
+       [
+        "icmp",
+        "Les ping"
+       ],
+       [
+        "tcp.port == 443",
+        "Le web sécurisé"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Lire l'ouverture d'une connexion"
+    },
+    {
+     "p": "Une connexion TCP commence par trois messages : SYN (« je peux ? »), SYN-ACK (« oui »), ACK (« d'accord »)."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce que tu vois",
+       "Conclusion"
+      ],
+      "lignes": [
+       [
+        "SYN, SYN, SYN, sans réponse",
+        "Un pare-feu jette les demandes en silence"
+       ],
+       [
+        "SYN puis RST",
+        "La machine répond, mais rien n'écoute sur ce port"
+       ],
+       [
+        "SYN, SYN-ACK, ACK",
+        "La connexion marche : le problème est plus haut, dans l'application"
+       ],
+       [
+        "Beaucoup de « Retransmission »",
+        "Des messages se perdent : câble, Wi-Fi, lien saturé"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Exercice"
+    },
+    {
+     "etapes": [
+      "Lance une capture, filtre dhcp.",
+      "Sur le poste, tape ipconfig /release puis ipconfig /renew.",
+      "Retrouve les quatre messages Discover, Offer, Request et ACK, et l'adresse proposée."
+     ]
+    },
+    {
+     "attention": "Une capture peut contenir des informations privées. On ne capture que dans son labo ou avec un accord, on filtre au minimum, et on ne joint pas le fichier brut à un ticket ouvert à tous."
+    },
+    {
+     "retenir": [
+      "SYN sans réponse : filtré. RST : rien n'écoute.",
+      "On filtre d'abord par adresse, puis par protocole."
+     ]
+    }
+   ]
+  }
+ ]
+}

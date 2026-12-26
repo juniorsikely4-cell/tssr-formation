@@ -1,0 +1,257 @@
+{
+ "module": "lin-01",
+ "sections": [
+  {
+   "titre": "Arborescence",
+   "blocs": [
+    {
+     "p": "Windows a des lettres de lecteur (C:, D:). Linux n'a qu'un seul arbre, qui part de la racine, notée /. Un disque ajouté vient se greffer sur une branche : on dit qu'on le monte."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Dossier",
+       "Ce qu'on y trouve",
+       "Équivalent Windows"
+      ],
+      "lignes": [
+       [
+        "/etc",
+        "La configuration, en fichiers texte",
+        "Le registre"
+       ],
+       [
+        "/home",
+        "Les dossiers des personnes",
+        "C:\\Users"
+       ],
+       [
+        "/var/log",
+        "Une partie des journaux",
+        "L'Observateur d'événements"
+       ],
+       [
+        "/usr",
+        "Les programmes",
+        "Program Files"
+       ],
+       [
+        "/root",
+        "Le dossier de l'administrateur",
+        "—"
+       ],
+       [
+        "/tmp",
+        "Le temporaire, vidé régulièrement",
+        "Temp"
+       ],
+       [
+        "/srv",
+        "Les données des services",
+        "—"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Se déplacer et regarder",
+      "code": "pwd\nls -l /etc\ncd /var/log\ncd ~\nless /etc/passwd"
+     }
+    },
+    {
+     "p": "pwd dit où tu es. cd change de dossier. ~ est ton dossier personnel. Dans less, la touche q permet de quitter et / permet de chercher."
+    },
+    {
+     "h": "Chemin absolu ou relatif ?"
+    },
+    {
+     "p": "/etc/ssh part de la racine : il marche de partout. ssh/config part de l'endroit où tu es. Dans un script, on écrit toujours des chemins absolus."
+    },
+    {
+     "attention": "Linux distingue les majuscules : Rapport.txt et rapport.txt sont deux fichiers. Et il n'y a pas de corbeille : rm efface pour de bon."
+    },
+    {
+     "p": "La touche Tab complète les noms. Utilise-la tout le temps : elle évite les fautes de frappe."
+    },
+    {
+     "retenir": [
+      "Un seul arbre, qui part de /.",
+      "/etc pour configurer, /home pour les personnes, /srv pour les services.",
+      "Tab pour compléter, q pour quitter."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Droits",
+   "blocs": [
+    {
+     "p": "Chaque fichier appartient à un propriétaire et à un groupe. Pour chacun, Linux note trois droits : lire (r), écrire (w), exécuter (x)."
+    },
+    {
+     "h": "Lire une ligne de ls -l"
+    },
+    {
+     "p": "« -rw-r----- 1 awa compta 1200 budget.txt » se découpe ainsi :"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Morceau",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "-",
+        "C'est un fichier (d = un dossier)"
+       ],
+       [
+        "rw-",
+        "Awa lit et écrit"
+       ],
+       [
+        "r--",
+        "Le groupe compta lit seulement"
+       ],
+       [
+        "---",
+        "Les autres n'ont rien"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les chiffres"
+    },
+    {
+     "p": "r vaut 4, w vaut 2, x vaut 1. On additionne : rw = 6, rx = 5, rwx = 7. Donc 640 veut dire « propriétaire 6, groupe 4, autres 0 »."
+    },
+    {
+     "code": {
+      "titre": "Changer les droits",
+      "code": "chmod 640 budget.txt\nchmod u+x script.sh\nsudo chown awa:compta budget.txt"
+     }
+    },
+    {
+     "h": "Et sur un dossier ?"
+    },
+    {
+     "p": "Le x change de sens : il permet d'entrer dans le dossier. Sans lui, même avec r, on ne peut rien ouvrir à l'intérieur."
+    },
+    {
+     "h": "sudo"
+    },
+    {
+     "p": "sudo exécute une seule commande avec les droits de l'administrateur, et garde une trace. On préfère cela à travailler tout le temps en root."
+    },
+    {
+     "attention": "Ne règle jamais un problème avec chmod 777. Tout le monde pourrait modifier le fichier. Cherche quel groupe a besoin du droit, et donne-le à ce groupe."
+    },
+    {
+     "retenir": [
+      "Trois droits (rwx) pour trois publics (propriétaire, groupe, autres).",
+      "4 + 2 + 1. 640 pour un fichier de service, 750 pour un script.",
+      "777 n'est jamais la bonne réponse."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Paquets",
+   "blocs": [
+    {
+     "p": "Sous Linux, on ne télécharge pas un installeur sur un site. On demande au gestionnaire de paquets, qui va chercher le logiciel dans des dépôts vérifiés, avec tout ce dont il a besoin."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Je veux…",
+       "Debian, Ubuntu",
+       "Red Hat, Rocky"
+      ],
+      "lignes": [
+       [
+        "Actualiser la liste",
+        "sudo apt update",
+        "(automatique)"
+       ],
+       [
+        "Tout mettre à jour",
+        "sudo apt upgrade",
+        "sudo dnf upgrade"
+       ],
+       [
+        "Installer",
+        "sudo apt install nginx",
+        "sudo dnf install nginx"
+       ],
+       [
+        "Chercher",
+        "apt search nginx",
+        "dnf search nginx"
+       ],
+       [
+        "Retirer",
+        "sudo apt remove nginx",
+        "sudo dnf remove nginx"
+       ],
+       [
+        "Retirer avec la configuration",
+        "sudo apt purge nginx",
+        "—"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Attention au piège : apt update ne met rien à jour. Il rafraîchit seulement le catalogue. C'est apt upgrade qui installe les nouvelles versions."
+    },
+    {
+     "code": {
+      "titre": "Le duo du quotidien",
+      "code": "sudo apt update\nsudo apt upgrade\napt list --installed | grep ssh"
+     }
+    },
+    {
+     "h": "Quand ça bloque"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message",
+       "Sens",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "Unable to locate package",
+        "Nom faux, ou catalogue vide",
+        "sudo apt update, puis vérifier le nom"
+       ],
+       [
+        "Could not resolve",
+        "Pas de DNS",
+        "cat /etc/resolv.conf"
+       ],
+       [
+        "Could not get lock",
+        "Une autre installation tourne",
+        "Attendre quelques minutes"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Ne colle jamais une commande du type « curl … | sudo bash » trouvée sur un forum. Elle exécute un programme inconnu avec tous les droits. Télécharge, lis, puis décide."
+    },
+    {
+     "retenir": [
+      "update = catalogue, upgrade = mises à jour.",
+      "Les dépôts officiels d'abord, toujours."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "module": "srv-02",
+ "sections": [
+  {
+   "titre": "Partages et droits",
+   "blocs": [
+    {
+     "p": "Quand un utilisateur ouvre un dossier du serveur, il passe deux portes : le droit de partage, puis le droit NTFS. Il faut que les deux soient ouvertes. Le plus strict des deux gagne."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Droit de partage",
+       "Droit NTFS",
+       "Résultat par le réseau"
+      ],
+      "lignes": [
+       [
+        "Contrôle total",
+        "Lecture",
+        "Lecture"
+       ],
+       [
+        "Lecture",
+        "Modification",
+        "Lecture"
+       ],
+       [
+        "Contrôle total",
+        "Modification",
+        "Modification"
+       ],
+       [
+        "Contrôle total",
+        "Aucun",
+        "Accès refusé"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Conseil simple : ouvre large au niveau du partage, et règle finement en NTFS. Tu n'as alors qu'un seul endroit à vérifier."
+    },
+    {
+     "h": "Des droits aux groupes, jamais aux personnes"
+    },
+    {
+     "p": "AGDLP est un ordre de rangement : les Comptes vont dans un groupe Global (le métier), ce groupe va dans un groupe de Domaine Local (la ressource), et lui seul reçoit la Permission. Exemple : Karim → GG_Compta → DL_Compta_RW → Modification sur le dossier Compta. Quand Karim change de service, on change un seul groupe."
+    },
+    {
+     "attention": "Un refus l'emporte sur une autorisation. Évite « Refuser » : il crée des situations très difficiles à comprendre. Mieux vaut ne pas donner le droit."
+    },
+    {
+     "retenir": [
+      "Partage et NTFS : le plus restrictif gagne.",
+      "Comptes → GG (métier) → DL (ressource) → droits."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "DFS et quotas",
+   "blocs": [
+    {
+     "p": "Avec trois serveurs de fichiers, l'utilisateur doit retenir trois chemins. Le jour où un serveur change, tous les raccourcis cassent. DFS règle ce problème."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Ce qu'il fait",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Espace de noms DFS",
+        "Un seul chemin pour plusieurs partages",
+        "\\\\ad-lab.test\\Partages"
+       ],
+       [
+        "Réplication DFS",
+        "Copie un dossier entre deux serveurs",
+        "Le siège et l'agence ont les mêmes modèles"
+       ],
+       [
+        "Quota FSRM",
+        "Limite la taille d'un dossier",
+        "2 Go pour Commun"
+       ],
+       [
+        "Filtre FSRM",
+        "Interdit un type de fichier",
+        "Pas de .mp4"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Poser un quota (sur le serveur de fichiers)",
+      "code": "Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools\nNew-FsrmQuota -Path D:\\Partages\\Commun -Size 2GB\nGet-FsrmQuota"
+     }
+    },
+    {
+     "p": "Un quota peut être inconditionnel (il bloque) ou conditionnel (il prévient seulement). Commence par le conditionnel : tu verras l'usage réel avant de bloquer quelqu'un."
+    },
+    {
+     "attention": "La réplication DFS n'est pas une sauvegarde. Si un fichier est effacé ou chiffré d'un côté, il l'est aussi de l'autre quelques instants plus tard."
+    },
+    {
+     "retenir": [
+      "DFS : un chemin unique et, si besoin, une copie entre serveurs.",
+      "FSRM : quotas et filtres."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Impression et WSUS",
+   "blocs": [
+    {
+     "p": "L'impression produit beaucoup de tickets. Un serveur d'impression aide : les pilotes et les files d'attente sont à un seul endroit."
+    },
+    {
+     "h": "Le trajet d'un document"
+    },
+    {
+     "etapes": [
+      "Le poste envoie le document au serveur d'impression.",
+      "Le serveur le met dans la file d'attente de l'imprimante.",
+      "Le spouleur l'envoie à l'imprimante, qui a une adresse IP fixe ou réservée."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Où regarder"
+      ],
+      "lignes": [
+       [
+        "Une seule personne n'imprime plus",
+        "Son poste : pilote, imprimante par défaut"
+       ],
+       [
+        "Tout le monde est bloqué",
+        "La file : un document coincé en tête"
+       ],
+       [
+        "Caractères bizarres",
+        "Mauvais pilote"
+       ],
+       [
+        "Imprimante « hors connexion »",
+        "Câble, adresse IP changée, imprimante éteinte"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Vider une file bloquée (administrateur)",
+      "code": "Stop-Service Spooler\nRemove-Item C:\\Windows\\System32\\spool\\PRINTERS\\* -Force\nStart-Service Spooler"
+     }
+    },
+    {
+     "p": "Attention : cette commande efface tous les documents en attente. Préviens les utilisateurs."
+    },
+    {
+     "h": "WSUS en deux phrases"
+    },
+    {
+     "p": "WSUS télécharge une seule fois les mises à jour de Microsoft, puis les distribue aux postes que tu choisis. On les approuve d'abord pour un petit groupe pilote, ensuite pour tous. Le détail est dans le cours « Gérer les mises à jour »."
+    },
+    {
+     "attention": "Le spouleur a déjà connu des failles graves. On l'arrête sur les contrôleurs de domaine, qui n'ont aucune raison d'imprimer."
+    },
+    {
+     "retenir": [
+      "Une personne : le poste. Tout le monde : la file ou l'imprimante.",
+      "Une imprimante garde une adresse fixe ou réservée."
+     ]
+    }
+   ]
+  }
+ ]
+}

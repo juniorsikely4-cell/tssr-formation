@@ -1,0 +1,201 @@
+{
+ "module": "win-01",
+ "sections": [
+  {
+   "titre": "Comptes et droits",
+   "blocs": [
+    {
+     "p": "Un compte, c'est ton identité pour l'ordinateur : un nom, un mot de passe et des droits. Windows connaît trois sortes de comptes, et un technicien doit savoir immédiatement lequel il a devant lui, car on ne les répare pas de la même façon."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Compte",
+       "Où il est stocké",
+       "Quand on l'utilise"
+      ],
+      "lignes": [
+       [
+        "Local",
+        "Sur le PC lui-même",
+        "PC isolé, dépannage, labo"
+       ],
+       [
+        "Microsoft",
+        "Chez Microsoft, avec une adresse e-mail",
+        "PC personnel"
+       ],
+       [
+        "Du domaine",
+        "Dans Active Directory, sur un serveur",
+        "Entreprise : le même compte marche sur tous les postes"
+       ],
+       [
+        "Professionnel ou scolaire (Entra ID)",
+        "Dans le cloud de l'entreprise",
+        "Postes gérés avec Microsoft 365"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Standard ou administrateur ?"
+    },
+    {
+     "p": "Un compte standard utilise l'ordinateur. Un compte administrateur peut le modifier : installer un logiciel, créer un compte, changer un réglage système. Au quotidien, tout le monde travaille en compte standard. Pourquoi : un virus ouvert par erreur a les mêmes droits que la personne qui l'ouvre."
+    },
+    {
+     "p": "Quand une action demande plus de droits, Windows affiche la fenêtre de l'UAC (contrôle de compte d'utilisateur). Un administrateur clique sur Oui ; un utilisateur standard doit fournir le mot de passe d'un administrateur."
+    },
+    {
+     "code": {
+      "titre": "Qui suis-je et quels sont mes droits ?",
+      "code": "whoami\nwhoami /groups\nGet-LocalUser\nGet-LocalGroupMember -Group \"Administrateurs\""
+     }
+    },
+    {
+     "attention": "« Exécuter en tant qu'administrateur » n'est pas la même chose qu'être connecté en administrateur. Même avec un compte administrateur, un terminal ouvert normalement n'a que des droits limités."
+    },
+    {
+     "retenir": [
+      "Trois familles de comptes : local, Microsoft, entreprise (domaine ou Entra ID).",
+      "On travaille en compte standard et on élève ses droits seulement quand c'est nécessaire.",
+      "whoami donne le compte utilisé, avec le nom du PC ou du domaine devant."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Consoles utiles",
+   "blocs": [
+    {
+     "p": "Windows range ses réglages à deux endroits : l'application Paramètres, faite pour l'utilisateur, et des consoles plus complètes, faites pour le technicien. Une console s'ouvre très vite : appuie sur Windows + R, tape son nom, puis Entrée."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Je veux…",
+       "Console à ouvrir"
+      ],
+      "lignes": [
+       [
+        "Voir pourquoi un matériel ne marche pas",
+        "devmgmt.msc (Gestionnaire de périphériques)"
+       ],
+       [
+        "Lire les erreurs du système",
+        "eventvwr.msc (Observateur d'événements)"
+       ],
+       [
+        "Démarrer ou arrêter un service",
+        "services.msc"
+       ],
+       [
+        "Créer ou agrandir une partition",
+        "diskmgmt.msc"
+       ],
+       [
+        "Gérer les comptes locaux",
+        "lusrmgr.msc (éditions Pro et Entreprise)"
+       ],
+       [
+        "Tout avoir au même endroit",
+        "compmgmt.msc"
+       ],
+       [
+        "Voir la version de Windows",
+        "winver"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Exemple : une imprimante ne sort plus rien"
+    },
+    {
+     "etapes": [
+      "Ouvre services.msc et cherche « Spouleur d'impression ». C'est le programme qui garde les documents en attente.",
+      "S'il est arrêté, clic droit > Démarrer. S'il tourne, choisis Redémarrer : la file bloquée se débloque souvent.",
+      "S'il s'arrête de nouveau, ouvre eventvwr.msc et lis l'erreur du journal Système à la même heure."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Comme le tableau électrique",
+      "texte": "Dans une maison, on allume la lumière avec l'interrupteur (Paramètres). Mais quand rien ne marche, on ouvre le tableau électrique (les consoles) pour voir quel disjoncteur a sauté."
+     }
+    },
+    {
+     "attention": "Dans la gestion des disques, « Supprimer le volume » efface les données. Vérifie deux fois la taille et la lettre du disque avant de cliquer."
+    },
+    {
+     "retenir": [
+      "Windows + R puis le nom de la console : le raccourci du technicien.",
+      "Matériel : devmgmt.msc. Erreurs : eventvwr.msc. Services : services.msc. Disques : diskmgmt.msc."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Mises à jour et sécurité",
+   "blocs": [
+    {
+     "p": "Un poste sûr repose sur quatre protections qui se complètent. Si l'une manque, les autres ne suffisent pas."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Protection",
+       "Ce qu'elle évite",
+       "Comment vérifier"
+      ],
+      "lignes": [
+       [
+        "Mises à jour",
+        "Les attaques qui utilisent une faille déjà connue",
+        "Paramètres > Windows Update"
+       ],
+       [
+        "Antivirus Defender",
+        "Les programmes malveillants connus ou suspects",
+        "Sécurité Windows"
+       ],
+       [
+        "BitLocker",
+        "La lecture du disque si le PC est volé",
+        "manage-bde -status C:"
+       ],
+       [
+        "Pare-feu",
+        "Les connexions non demandées venant du réseau",
+        "wf.msc"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Contrôle rapide d'un poste (PowerShell en administrateur)",
+      "code": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5\nGet-MpComputerStatus | Select-Object RealTimeProtectionEnabled, AntivirusSignatureLastUpdated\nmanage-bde -status C:\nGet-NetFirewallProfile | Select-Object Name, Enabled"
+     }
+    },
+    {
+     "h": "Chez soi ou en entreprise"
+    },
+    {
+     "p": "Sur un PC personnel, on règle tout à la main. En entreprise, avec 200 postes, c'est impossible : les réglages sont envoyés par une stratégie de groupe (GPO), les mises à jour par WSUS, ou tout est piloté depuis le cloud avec Intune. Conséquence pour toi : si une option est grisée avec le message « géré par votre organisation », ce n'est pas une panne. Le réglage se change à la source, pas sur le poste."
+    },
+    {
+     "attention": "Avant de toucher au matériel ou au BIOS d'un poste chiffré, récupère la clé de récupération BitLocker (48 chiffres). Sans elle, les données sont perdues."
+    },
+    {
+     "retenir": [
+      "Mises à jour, antivirus, chiffrement, pare-feu : les quatre se vérifient.",
+      "« Géré par votre organisation » veut dire que le réglage vient d'une GPO ou d'Intune.",
+      "La clé de récupération BitLocker se retrouve avant l'intervention, jamais après."
+     ]
+    }
+   ]
+  }
+ ]
+}

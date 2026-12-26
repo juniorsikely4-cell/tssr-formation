@@ -1,0 +1,285 @@
+{
+ "module": "cp8-01",
+ "sections": [
+  {
+   "titre": "Partir des besoins",
+   "blocs": [
+    {
+     "p": "On ne commence pas par choisir un logiciel. On commence par demander ce que coûte un arrêt."
+    },
+    {
+     "etapes": [
+      "Liste les applications et les données avec les services.",
+      "Pour chacune, demande : que se passe-t-il si vous n'y avez plus accès pendant une heure ? un jour ? une semaine ?",
+      "Demande ensuite : si on revient à hier soir, pouvez-vous refaire le travail perdu ?",
+      "Écris RPO et RTO, et fais valider par la direction."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Service",
+       "RPO",
+       "RTO",
+       "Ce que ça impose"
+      ],
+      "lignes": [
+       [
+        "Site de vente",
+        "15 min",
+        "1 h",
+        "Copie presque continue, serveur de secours"
+       ],
+       [
+        "Gestion commerciale",
+        "4 h",
+        "4 h",
+        "Plusieurs sauvegardes par jour"
+       ],
+       [
+        "Fichiers partagés",
+        "24 h",
+        "8 h",
+        "Sauvegarde chaque nuit"
+       ],
+       [
+        "Archives",
+        "1 semaine",
+        "3 jours",
+        "Sauvegarde hebdomadaire"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Tout le monde répond « zéro et zéro ». Donne alors le prix : la réponse change. C'est la direction qui choisit entre le risque et le coût, et elle le signe."
+    },
+    {
+     "h": "Ce qu'on oublie souvent"
+    },
+    {
+     "liste": [
+      "La configuration des switchs et du pare-feu.",
+      "Les clés de chiffrement et les certificats.",
+      "Les boîtes mail et les fichiers dans le cloud.",
+      "La documentation elle-même."
+     ]
+    },
+    {
+     "retenir": [
+      "Les métiers donnent RPO et RTO, la direction valide.",
+      "On dresse aussi la liste de ce qui n'est PAS sauvegardé."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Planifier",
+   "blocs": [
+    {
+     "p": "Les besoins sont connus. On les traduit en calendrier : quel type, à quelle heure, et combien de temps on garde."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Quand",
+       "Type",
+       "On garde"
+      ],
+      "lignes": [
+       [
+        "Vendredi 20 h",
+        "Complète",
+        "4 semaines"
+       ],
+       [
+        "Chaque nuit, 1 h",
+        "Incrémentielle",
+        "14 jours"
+       ],
+       [
+        "Premier du mois",
+        "Complète, archivée",
+        "12 mois"
+       ],
+       [
+        "Chaque année",
+        "Complète, archivée",
+        "Selon les obligations légales"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Combien de place faut-il ?"
+    },
+    {
+     "p": "Exemple : 500 Go de données, 5 % de changement par jour, donc 25 Go. Quatre complètes : 4 × 500 = 2 000 Go. Quatorze incrémentielles : 14 × 25 = 350 Go. Total : environ 2,4 To, avant compression. On ajoute 30 % de marge."
+    },
+    {
+     "h": "Pourquoi garder longtemps ?"
+    },
+    {
+     "p": "Un rançongiciel peut rester caché trois semaines. Si tu ne gardes que 7 jours, toutes tes copies sont déjà infectées. Un fichier effacé par erreur est aussi souvent découvert un mois plus tard."
+    },
+    {
+     "h": "La fenêtre de sauvegarde"
+    },
+    {
+     "p": "La sauvegarde ralentit les serveurs et le réseau. On la lance la nuit et on vérifie qu'elle finit avant l'arrivée du premier salarié. Si elle déborde, on passe à l'incrémentielle ou on commence plus tôt."
+    },
+    {
+     "attention": "Une base de données se sauvegarde avec son propre outil (mariadb-dump, sauvegarde SQL) ou avec un logiciel qui utilise VSS. Copier ses fichiers en cours d'écriture donne une copie abîmée."
+    },
+    {
+     "retenir": [
+      "Type + heure + durée de garde.",
+      "On calcule la place avant d'acheter."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "3-2-1 et au-delà",
+   "blocs": [
+    {
+     "p": "Le calendrier dit quand. Il reste à dire où, et surtout à empêcher un pirate de tout effacer."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Copie",
+       "Où",
+       "Protection"
+      ],
+      "lignes": [
+       [
+        "1",
+        "Serveur en production",
+        "Droits, antivirus"
+       ],
+       [
+        "2",
+        "NAS dans les locaux",
+        "Compte de sauvegarde à part, réseau séparé"
+       ],
+       [
+        "3",
+        "Cloud ou autre site",
+        "Chiffrée, immuable 30 jours"
+       ],
+       [
+        "4",
+        "Disque débranché",
+        "Au coffre, ailleurs"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les comptes, le point faible"
+    },
+    {
+     "etapes": [
+      "Le compte qui sauvegarde lit les données, il ne les modifie pas.",
+      "Le serveur de sauvegarde n'est pas dans le domaine.",
+      "La MFA protège l'accès à la console.",
+      "Les postes des utilisateurs ne peuvent pas joindre le NAS de sauvegarde."
+     ]
+    },
+    {
+     "h": "Chiffrer, et garder la clé"
+    },
+    {
+     "p": "Une copie qui voyage doit être chiffrée : un disque perdu contient toute l'entreprise. Mais une clé perdue rend la sauvegarde inutile. Range-la dans deux endroits, dont un sur papier, au coffre."
+    },
+    {
+     "exemple": {
+      "titre": "L'incendie",
+      "texte": "Un cabinet avait un serveur et un disque de sauvegarde posé dessus. Le feu a pris les deux. Le disque emporté chez la gérante chaque vendredi a sauvé l'entreprise : elle a perdu trois jours, pas dix ans."
+     }
+    },
+    {
+     "attention": "La règle du RGPD s'applique aussi aux sauvegardes : on ne garde pas des données personnelles pour toujours, et une copie volée est une fuite."
+    },
+    {
+     "retenir": [
+      "Le pirate ne doit pas pouvoir atteindre toutes les copies.",
+      "Clé de chiffrement en double, hors du système."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Supports",
+   "blocs": [
+    {
+     "p": "Chaque support a un caractère. On les combine : un pour aller vite, un pour durer, un pour survivre."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Famille",
+       "Exemples",
+       "Restauration",
+       "Face à un pirate"
+      ],
+      "lignes": [
+       [
+        "En ligne",
+        "Disque, NAS",
+        "Minutes",
+        "Vulnérable"
+       ],
+       [
+        "Presque en ligne",
+        "Bibliothèque de bandes, stockage froid",
+        "Heures",
+        "Moyen"
+       ],
+       [
+        "Hors ligne",
+        "Bande sortie, disque débranché",
+        "Le temps d'aller le chercher",
+        "Très bon"
+       ],
+       [
+        "Cloud immuable",
+        "Stockage objet verrouillé",
+        "Dépend de la connexion",
+        "Très bon"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La bande n'est pas morte"
+    },
+    {
+     "p": "Une bande LTO range des téraoctets, coûte peu, se garde plusieurs dizaines d'années et ne craint pas un pirate quand elle est sur une étagère. Beaucoup de grandes entreprises l'utilisent encore."
+    },
+    {
+     "h": "Restaurer depuis le cloud : fais le calcul"
+    },
+    {
+     "p": "2 To à télécharger avec une ligne à 100 Mbit/s : environ 45 heures. Si ton RTO est de 8 heures, le cloud seul ne suffit pas. Il faut une copie locale pour aller vite, et le cloud pour le pire."
+    },
+    {
+     "code": {
+      "titre": "Le calcul rapide",
+      "code": "2 To = 2 000 000 Mo = 16 000 000 Mbit\n16 000 000 / 100 = 160 000 secondes = environ 44 heures"
+     }
+    },
+    {
+     "attention": "Étiquette chaque support avec son contenu et sa date, et tiens un registre. Une bande sans étiquette est une bande perdue."
+    },
+    {
+     "retenir": [
+      "En ligne : rapide. Hors ligne : sûr.",
+      "On calcule le temps de téléchargement avant de compter sur le cloud."
+     ]
+    }
+   ]
+  }
+ ]
+}

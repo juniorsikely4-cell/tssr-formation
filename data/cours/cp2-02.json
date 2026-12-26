@@ -1,0 +1,184 @@
+{
+ "module": "cp2-02",
+ "sections": [
+  {
+   "titre": "Concevoir les OU",
+   "blocs": [
+    {
+     "p": "Une bonne arborescence se dessine sur papier avant de se créer. Pose-toi deux questions : à qui vais-je appliquer des GPO, et à qui vais-je déléguer ? Si deux services ont les mêmes réglages, une seule OU suffit."
+    },
+    {
+     "code": {
+      "titre": "Une arborescence simple et solide",
+      "code": "AD-LAB\n├── Utilisateurs\n│   ├── Direction\n│   ├── Compta\n│   └── Departs\n├── Postes\n├── Serveurs\n└── Groupes"
+     }
+    },
+    {
+     "p": "Pourquoi séparer les postes des utilisateurs : les GPO d'ordinateurs visent les uns, les GPO d'utilisateurs visent les autres. Mélangés, on ne contrôle plus rien."
+    },
+    {
+     "code": {
+      "titre": "Créer l'arborescence",
+      "code": "$base = \"DC=ad-lab,DC=test\"\nNew-ADOrganizationalUnit \"AD-LAB\" -Path $base\n\"Utilisateurs\",\"Postes\",\"Serveurs\",\"Groupes\" | ForEach-Object {\n  New-ADOrganizationalUnit $_ -Path \"OU=AD-LAB,$base\"\n}\n\"Direction\",\"Compta\",\"Departs\" | ForEach-Object {\n  New-ADOrganizationalUnit $_ -Path \"OU=Utilisateurs,OU=AD-LAB,$base\"\n}"
+     }
+    },
+    {
+     "attention": "Les OU sont protégées contre la suppression par défaut. C'est voulu : une OU effacée emporte tous les comptes qu'elle contient. Ne retire cette protection que pour un exercice."
+    },
+    {
+     "retenir": [
+      "On dessine d'abord : une OU = une raison (GPO ou délégation).",
+      "Ordinateurs et utilisateurs dans des OU différentes."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Créer des comptes",
+   "blocs": [
+    {
+     "p": "Une convention de nommage se décide une fois et ne change plus. Exemple : prénom.nom en minuscules, sans accent. Prévois les homonymes : karim.benali2."
+    },
+    {
+     "code": {
+      "titre": "Créer un compte complet",
+      "code": "$mdp = Read-Host \"Mot de passe provisoire\" -AsSecureString\nNew-ADUser -Name \"Awa Diallo\" -GivenName Awa -Surname Diallo -SamAccountName awa.diallo `\n  -UserPrincipalName awa.diallo@ad-lab.test -Path \"OU=Compta,OU=Utilisateurs,OU=AD-LAB,DC=ad-lab,DC=test\" `\n  -AccountPassword $mdp -ChangePasswordAtLogon $true -Enabled $true"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Paramètre",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "SamAccountName",
+        "Le nom court de connexion (20 caractères au plus)"
+       ],
+       [
+        "UserPrincipalName",
+        "La connexion en forme d'adresse, utilisée aussi par Microsoft 365"
+       ],
+       [
+        "ChangePasswordAtLogon",
+        "Toi, tu connais le mot de passe provisoire. Elle seule doit connaître le vrai."
+       ],
+       [
+        "Enabled",
+        "Sans lui, le compte est créé désactivé"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Créer vingt comptes d'un coup"
+    },
+    {
+     "p": "Prépare un fichier comptes.csv avec une première ligne Prenom,Nom,Service, puis teste avec -WhatIf avant de créer pour de vrai."
+    },
+    {
+     "code": {
+      "titre": "Import depuis un fichier",
+      "code": "$mdp = Read-Host \"Mot de passe provisoire\" -AsSecureString\nImport-Csv C:\\Scripts\\comptes.csv | ForEach-Object {\n  $login = ($_.Prenom + \".\" + $_.Nom).ToLower()\n  New-ADUser -Name \"$($_.Prenom) $($_.Nom)\" -SamAccountName $login -UserPrincipalName \"$login@ad-lab.test\" `\n    -Path \"OU=$($_.Service),OU=Utilisateurs,OU=AD-LAB,DC=ad-lab,DC=test\" `\n    -AccountPassword $mdp -ChangePasswordAtLogon $true -Enabled $true -WhatIf\n}"
+     }
+    },
+    {
+     "p": "Relis ce qui s'affiche, puis retire -WhatIf."
+    },
+    {
+     "retenir": [
+      "Une convention de noms, décidée une seule fois.",
+      "Mot de passe provisoire, changé à la première connexion.",
+      "-WhatIf avant tout import."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Groupes et AGDLP",
+   "blocs": [
+    {
+     "p": "Voici AGDLP en vrai, du début à la fin, pour le dossier Compta."
+    },
+    {
+     "etapes": [
+      "Crée le groupe du métier : GG_Compta (global). Mets-y les comptables.",
+      "Crée les groupes de la ressource : DL_Compta_RW (écriture) et DL_Compta_R (lecture), en domaine local.",
+      "Mets GG_Compta dans DL_Compta_RW, et GG_Direction dans DL_Compta_R.",
+      "Donne les droits du dossier aux deux groupes DL, et à personne d'autre."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Les mêmes étapes en PowerShell",
+      "code": "$g = \"OU=Groupes,OU=AD-LAB,DC=ad-lab,DC=test\"\nNew-ADGroup GG_Compta -GroupScope Global -Path $g\nNew-ADGroup DL_Compta_RW -GroupScope DomainLocal -Path $g\nAdd-ADGroupMember GG_Compta -Members awa.diallo\nAdd-ADGroupMember DL_Compta_RW -Members GG_Compta\nGet-ADGroupMember DL_Compta_RW -Recursive"
+     }
+    },
+    {
+     "h": "Pourquoi se compliquer la vie ?"
+    },
+    {
+     "p": "Un nouveau comptable arrive : une seule action, l'ajouter à GG_Compta. Il obtient le dossier, le lecteur et l'imprimante. Une stagiaire doit seulement lire : on l'ajoute à un groupe en lecture. Sans groupes, il faudrait ouvrir chaque dossier un par un."
+    },
+    {
+     "exemple": {
+      "titre": "Les clés de l'immeuble",
+      "texte": "On ne remet pas une clé à chaque habitant pour chaque porte. On crée un badge « résident » qui ouvre le hall, le garage et le local vélos."
+     }
+    },
+    {
+     "retenir": [
+      "Compte → GG → DL → permission.",
+      "Le nom du groupe dit la ressource et le niveau : DL_Compta_RW."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Départ d'un salarié",
+   "blocs": [
+    {
+     "p": "Un départ mal géré est une faille : le compte d'un ancien salarié reste une porte ouverte. Le jour même, on suit toujours la même liste."
+    },
+    {
+     "etapes": [
+      "Désactiver le compte. Ne pas le supprimer : ses fichiers et ses droits sont liés à son identifiant.",
+      "Changer le mot de passe et fermer les sessions, y compris dans Microsoft 365.",
+      "Noter ses groupes dans le ticket, puis les retirer.",
+      "Déplacer le compte dans l'OU Departs.",
+      "Récupérer le matériel et transférer les fichiers utiles au responsable, selon la procédure.",
+      "Supprimer le compte après le délai prévu par l'entreprise."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Les gestes techniques",
+      "code": "$u = \"awa.diallo\"\nGet-ADPrincipalGroupMembership $u | Select-Object Name\nDisable-ADAccount $u\nGet-ADUser $u | Move-ADObject -TargetPath \"OU=Departs,OU=Utilisateurs,OU=AD-LAB,DC=ad-lab,DC=test\""
+     }
+    },
+    {
+     "h": "Et quand quelqu'un change de service ?"
+    },
+    {
+     "p": "On retire l'ancien groupe avant ou en même temps qu'on ajoute le nouveau. Sinon, après dix ans et cinq services, une personne a accès à tout."
+    },
+    {
+     "code": {
+      "titre": "Trouver les comptes oubliés",
+      "code": "Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Where-Object Enabled | Select-Object Name, LastLogonDate"
+     }
+    },
+    {
+     "attention": "Un compte supprimé puis recréé avec le même nom n'est pas le même compte : son identifiant (SID) est différent, et tous ses droits sont perdus."
+    },
+    {
+     "retenir": [
+      "On désactive d'abord, on supprime plus tard.",
+      "Changement de service : on retire autant qu'on ajoute."
+     ]
+    }
+   ]
+  }
+ ]
+}

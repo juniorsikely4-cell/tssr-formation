@@ -1,0 +1,316 @@
+{
+ "module": "cp7-04",
+ "sections": [
+  {
+   "titre": "Deux familles de chiffrement",
+   "blocs": [
+    {
+     "p": "Chiffrer, c'est rendre un message illisible pour qui n'a pas la clé. Deux méthodes existent, et elles travaillent ensemble."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Symétrique",
+       "Asymétrique"
+      ],
+      "lignes": [
+       [
+        "Clés",
+        "Une seule, partagée",
+        "Une paire : publique et privée"
+       ],
+       [
+        "Vitesse",
+        "Très rapide",
+        "Lente"
+       ],
+       [
+        "Exemple",
+        "AES",
+        "RSA, courbes elliptiques"
+       ],
+       [
+        "Problème",
+        "Comment donner la clé sans la montrer ?",
+        "Trop lente pour de gros fichiers"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Le cadenas ouvert",
+      "texte": "Je distribue partout des cadenas ouverts : c'est ma clé publique. Tout le monde peut fermer une boîte avec. Mais seule ma clé privée peut l'ouvrir."
+     }
+    },
+    {
+     "h": "Comment HTTPS utilise les deux"
+    },
+    {
+     "etapes": [
+      "Le site montre son certificat, avec sa clé publique.",
+      "Avec l'asymétrique, les deux côtés se mettent d'accord sur une clé secrète neuve.",
+      "Tout le reste est chiffré avec cette clé, en symétrique, donc vite."
+     ]
+    },
+    {
+     "h": "Signer, c'est l'inverse"
+    },
+    {
+     "p": "Avec ma clé privée, je signe. N'importe qui vérifie avec ma clé publique : le message vient bien de moi et n'a pas été modifié."
+    },
+    {
+     "h": "Et le hachage ?"
+    },
+    {
+     "p": "Une empreinte (SHA-256) résume un fichier en une suite fixe. On ne peut pas revenir au fichier. Elle sert à vérifier un téléchargement ou à stocker un mot de passe."
+    },
+    {
+     "code": {
+      "titre": "Vérifier un fichier",
+      "code": "Get-FileHash C:\\ISO\\debian-13-amd64-netinst.iso -Algorithm SHA256"
+     }
+    },
+    {
+     "attention": "La clé privée ne quitte jamais sa machine et ne s'envoie jamais par mail. Si elle fuit, le certificat est mort : on le révoque et on en refait un."
+    },
+    {
+     "retenir": [
+      "Symétrique : rapide. Asymétrique : pour échanger et signer.",
+      "Publique : je la donne. Privée : je la garde."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le certificat",
+   "blocs": [
+    {
+     "p": "Un certificat est la carte d'identité d'un serveur. Il dit : « cette clé publique appartient bien à intranet.ad-lab.test », et une autorité a signé."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Champ",
+       "Ce qu'il dit"
+      ],
+      "lignes": [
+       [
+        "Sujet et SAN",
+        "Le ou les noms du site"
+       ],
+       [
+        "Émetteur",
+        "L'autorité qui a signé"
+       ],
+       [
+        "Validité",
+        "Date de début et de fin"
+       ],
+       [
+        "Clé publique",
+        "La clé à utiliser"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Ce que le navigateur vérifie"
+    },
+    {
+     "etapes": [
+      "Le nom tapé est-il dans le certificat ?",
+      "La date est-elle bonne ?",
+      "Qui a signé ? Il remonte la chaîne : serveur → autorité intermédiaire → autorité racine. La racine doit être dans sa liste de confiance."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Message d'erreur",
+       "Cause"
+      ],
+      "lignes": [
+       [
+        "Nom non valide",
+        "On utilise l'adresse IP ou un autre nom"
+       ],
+       [
+        "Certificat expiré",
+        "Pas renouvelé, ou horloge du PC fausse"
+       ],
+       [
+        "Autorité inconnue",
+        "Certificat interne : la racine manque sur le poste"
+       ],
+       [
+        "Chaîne incomplète",
+        "Le serveur n'envoie pas l'autorité intermédiaire"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Regarder un certificat à distance",
+      "code": "openssl s_client -connect www.service-public.fr:443 -servername www.service-public.fr </dev/null | openssl x509 -noout -subject -issuer -dates"
+     }
+    },
+    {
+     "attention": "N'habitue jamais les utilisateurs à cliquer sur « Continuer quand même ». Le jour d'une vraie attaque, ils cliqueront aussi."
+    },
+    {
+     "retenir": [
+      "Nom, date, chaîne de confiance.",
+      "L'erreur du navigateur dit lequel des trois est faux."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "PKI interne",
+   "blocs": [
+    {
+     "p": "Pour un site public, on demande un certificat à une autorité reconnue, comme Let's Encrypt, gratuite. Pour les serveurs internes, l'entreprise crée sa propre autorité : c'est une PKI."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Rôle"
+      ],
+      "lignes": [
+       [
+        "Autorité racine",
+        "Signe l'autorité intermédiaire, puis reste éteinte, au coffre"
+       ],
+       [
+        "Autorité émettrice",
+        "Signe les certificats du quotidien"
+       ],
+       [
+        "Modèle",
+        "Le type de certificat : serveur web, poste, utilisateur"
+       ],
+       [
+        "Liste de révocation (CRL)",
+        "Les certificats annulés avant leur date"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Pourquoi éteindre la racine : si un pirate la vole, il peut fabriquer n'importe quelle identité, et tout est à refaire. Si l'émettrice est touchée, la racine peut la révoquer et en signer une autre."
+    },
+    {
+     "h": "Dans un domaine Windows"
+    },
+    {
+     "p": "Le rôle AD CS joue l'autorité. Les postes du domaine font confiance à la racine automatiquement, et une GPO leur distribue des certificats sans clic."
+    },
+    {
+     "h": "Pour ton labo, un certificat simple"
+    },
+    {
+     "code": {
+      "titre": "Un certificat auto-signé sur Debian",
+      "code": "sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/private/labo.key -out /etc/ssl/certs/labo.crt -subj \"/CN=intranet.ad-lab.test\" -addext \"subjectAltName=DNS:intranet.ad-lab.test\"\nsudo openssl x509 -in /etc/ssl/certs/labo.crt -noout -subject -dates"
+     }
+    },
+    {
+     "p": "Il chiffre, mais personne ne l'a signé : le navigateur affichera un avertissement. C'est normal dans un labo, pas en production."
+    },
+    {
+     "attention": "Une autorité mal réglée est une faille majeure du domaine. Un modèle qui laisse choisir le nom demandé permet de se faire passer pour l'administrateur."
+    },
+    {
+     "retenir": [
+      "Racine hors ligne, émettrice au travail.",
+      "AD CS distribue automatiquement dans le domaine."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Expiration",
+   "blocs": [
+    {
+     "p": "Le certificat est la panne la plus prévisible du métier : la date est écrite dedans. Et pourtant, elle arrive toutes les semaines dans le monde."
+    },
+    {
+     "h": "Tenir la liste"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Service",
+       "Nom",
+       "Expire le",
+       "Qui renouvelle",
+       "Comment"
+      ],
+      "lignes": [
+       [
+        "Site web",
+        "www",
+        "Automatique",
+        "Équipe web",
+        "Let's Encrypt"
+       ],
+       [
+        "VPN",
+        "vpn",
+        "12 mars",
+        "Hugo",
+        "Autorité publique"
+       ],
+       [
+        "Intranet",
+        "intranet",
+        "3 mai",
+        "Awa",
+        "AD CS"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Contrôler la date",
+      "code": "echo | openssl s_client -connect www.service-public.fr:443 -servername www.service-public.fr 2>/dev/null | openssl x509 -noout -enddate\nopenssl x509 -in /etc/ssl/certs/labo.crt -noout -checkend 2592000 && echo \"OK plus de 30 jours\" || echo \"A RENOUVELER\""
+     }
+    },
+    {
+     "p": "2592000 est le nombre de secondes dans 30 jours. Cette ligne se met dans un script lancé chaque matin."
+    },
+    {
+     "h": "Renouveler sans coupure"
+    },
+    {
+     "etapes": [
+      "Demande le nouveau certificat plusieurs semaines avant.",
+      "Installe-le à côté de l'ancien.",
+      "Recharge le service, puis vérifie la date avec la commande ci-dessus.",
+      "Pense aux autres endroits : répartiteur de charge, application mobile, imprimante."
+     ]
+    },
+    {
+     "h": "Pourquoi automatiser devient obligatoire"
+    },
+    {
+     "p": "La durée des certificats publics diminue d'année en année. Les renouveler à la main plusieurs fois par an n'est plus tenable. L'outil certbot le fait tout seul."
+    },
+    {
+     "attention": "Le lundi matin d'un certificat expiré, tout semble en panne à la fois : site, mails, VPN. Pense à regarder les dates avant de chercher plus loin."
+    },
+    {
+     "retenir": [
+      "Une liste, une alerte à 30 jours, un responsable.",
+      "On vérifie la date servie, pas celle du fichier."
+     ]
+    }
+   ]
+  }
+ ]
+}

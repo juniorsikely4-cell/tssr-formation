@@ -1,0 +1,232 @@
+{
+ "module": "aut-01",
+ "sections": [
+  {
+   "titre": "Pourquoi automatiser ?",
+   "blocs": [
+    {
+     "p": "Créer un compte à la main prend cinq minutes et six clics. Pour quarante nouveaux, c'est une matinée, avec au moins une erreur. Un script fait les quarante en dix secondes, tous pareils."
+    },
+    {
+     "h": "Quand automatiser ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Bon candidat",
+       "Mauvais candidat"
+      ],
+      "lignes": [
+       [
+        "Ça revient souvent",
+        "Une seule fois dans l'année"
+       ],
+       [
+        "Toujours les mêmes étapes",
+        "Il faut juger au cas par cas"
+       ],
+       [
+        "L'erreur coûte cher",
+        "Personne n'a encore fait la tâche à la main"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "On n'automatise que ce qu'on sait déjà faire. Un script qui répète une erreur la répète deux cents fois."
+    },
+    {
+     "h": "La bonne progression"
+    },
+    {
+     "etapes": [
+      "Fais la tâche à la main et note chaque étape.",
+      "Écris un script pour un seul cas.",
+      "Ajoute la boucle pour plusieurs cas.",
+      "Ajoute la simulation, le journal et la gestion des erreurs.",
+      "Planifie seulement quand tu as confiance."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "La machine à café",
+      "texte": "Si le réglage est mauvais, une tasse ratée n'est pas grave. Si la machine en prépare cent pour un mariage, mieux vaut avoir goûté la première."
+     }
+    },
+    {
+     "retenir": [
+      "Fréquent, répétitif, bien connu : on automatise.",
+      "Un cas, puis plusieurs, puis la planification."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "PowerShell",
+   "blocs": [
+    {
+     "p": "PowerShell est installé sur tous les Windows. Ses commandes, les cmdlets, se lisent presque comme des phrases en anglais : Verbe-Nom."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Verbe",
+       "Action",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Get",
+        "Lire, sans rien changer",
+        "Get-Service"
+       ],
+       [
+        "Set",
+        "Modifier",
+        "Set-Service"
+       ],
+       [
+        "New",
+        "Créer",
+        "New-ADUser"
+       ],
+       [
+        "Remove",
+        "Supprimer",
+        "Remove-Item"
+       ],
+       [
+        "Start, Stop, Restart",
+        "Agir",
+        "Restart-Service"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Tu peux lancer tous les Get- sans peur : ils ne font que regarder."
+    },
+    {
+     "h": "Le tube, ou pipeline"
+    },
+    {
+     "p": "Le signe | envoie le résultat d'une commande à la suivante. On lit de gauche à droite."
+    },
+    {
+     "code": {
+      "titre": "Les 5 programmes les plus gourmands en mémoire",
+      "code": "Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, WorkingSet"
+     }
+    },
+    {
+     "p": "« Prends les programmes, trie-les du plus gourmand au moins gourmand, garde les cinq premiers et montre deux colonnes. »"
+    },
+    {
+     "h": "Se débrouiller seul"
+    },
+    {
+     "code": {
+      "titre": "L'aide intégrée",
+      "code": "Get-Command *firewall*\nGet-Help Get-Process -Examples\nGet-Process | Get-Member"
+     }
+    },
+    {
+     "p": "Pour filtrer : -eq (égal), -ne (différent), -gt (plus grand), -lt (plus petit), -like (ressemble, avec *)."
+    },
+    {
+     "attention": "Ajoute -WhatIf à une commande qui modifie ou supprime. Elle dit ce qu'elle ferait, sans le faire."
+    },
+    {
+     "retenir": [
+      "Verbe-Nom. Get regarde, Set et Remove changent.",
+      "| enchaîne, -WhatIf simule."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Bash et planification",
+   "blocs": [
+    {
+     "p": "Sous Linux, un script Bash est une suite de commandes que tu connais déjà, rangées dans un fichier."
+    },
+    {
+     "code": {
+      "titre": "bonjour.sh",
+      "code": "#!/bin/bash\nNOM=\"SRV-LNX01\"\nLIBRE=$(df -h / | awk 'NR==2 {print $4}')\n\necho \"Serveur : $NOM\"\necho \"Espace libre : $LIBRE\"\n\nif ping -c 1 -W 1 192.168.10.1 > /dev/null; then\n  echo \"La passerelle répond\"\nelse\n  echo \"La passerelle ne répond pas\"\nfi"
+     }
+    },
+    {
+     "code": {
+      "titre": "Le rendre exécutable et le lancer",
+      "code": "chmod +x bonjour.sh\n./bonjour.sh"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "#!/bin/bash",
+        "« Lis-moi avec Bash », toujours en première ligne"
+       ],
+       [
+        "NOM=\"…\"",
+        "Une variable, sans espace autour du ="
+       ],
+       [
+        "$(…)",
+        "Le résultat d'une commande"
+       ],
+       [
+        "if … then … else … fi",
+        "Une condition"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le faire tourner tout seul"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Linux",
+       "Windows"
+      ],
+      "lignes": [
+       [
+        "Outil",
+        "cron",
+        "Planificateur de tâches"
+       ],
+       [
+        "Ouvrir",
+        "crontab -e",
+        "taskschd.msc"
+       ],
+       [
+        "Tous les jours à 2 h",
+        "0 2 * * * /opt/scripts/x.sh",
+        "Déclencheur quotidien, 02:00"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "L'erreur classique : NOM = \"SRV\" avec des espaces. Bash croit que NOM est une commande et répond « command not found »."
+    },
+    {
+     "retenir": [
+      "Pas d'espace autour du = en Bash.",
+      "cron sous Linux, Planificateur de tâches sous Windows."
+     ]
+    }
+   ]
+  }
+ ]
+}

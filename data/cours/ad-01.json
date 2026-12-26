@@ -1,0 +1,196 @@
+{
+ "module": "ad-01",
+ "sections": [
+  {
+   "titre": "Le domaine",
+   "blocs": [
+    {
+     "p": "Sans domaine, chaque PC a ses propres comptes. Avec 50 PC, il faudrait créer Karim 50 fois. Le domaine règle cela : un seul compte, connu de tous les postes. Active Directory (AD) est l'annuaire qui garde ces comptes."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Ce qu'il désigne"
+      ],
+      "lignes": [
+       [
+        "Contrôleur de domaine (DC)",
+        "Le serveur qui garde l'annuaire et vérifie les mots de passe"
+       ],
+       [
+        "Domaine",
+        "L'ensemble géré par cet annuaire, par exemple ad-lab.test"
+       ],
+       [
+        "Arbre",
+        "Des domaines dont les noms se suivent : paris.ad-lab.test"
+       ],
+       [
+        "Forêt",
+        "Le tout : la frontière la plus large de confiance"
+       ],
+       [
+        "Réplication",
+        "La copie permanente de l'annuaire entre les DC"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "La mairie",
+      "texte": "La mairie tient le registre des habitants. Chaque commerçant n'a pas besoin de son propre registre : il fait confiance à la carte d'identité délivrée par la mairie. Le DC est la mairie, le compte est la carte d'identité."
+     }
+    },
+    {
+     "h": "Pourquoi deux DC ?"
+    },
+    {
+     "p": "Si l'unique DC tombe, plus personne n'ouvre de nouvelle session et plus aucun nom ne se résout. Avec deux DC, l'annuaire est copié sur les deux : l'un prend le relais de l'autre."
+    },
+    {
+     "code": {
+      "titre": "Voir son domaine",
+      "code": "Get-ADDomain | Select-Object DNSRoot, NetBIOSName\nGet-ADDomainController -Filter * | Select-Object Name, IPv4Address"
+     }
+    },
+    {
+     "retenir": [
+      "Le domaine centralise les comptes ; le DC garde l'annuaire.",
+      "Au moins deux DC, qui se copient l'un l'autre."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Objets et OU",
+   "blocs": [
+    {
+     "p": "L'annuaire contient des objets : un utilisateur, un ordinateur, un groupe, une imprimante. Pour ne pas tout mélanger, on les range dans des unités d'organisation (OU), un peu comme des dossiers."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "OU",
+       "Groupe"
+      ],
+      "lignes": [
+       [
+        "À quoi ça sert",
+        "Ranger, appliquer des GPO, déléguer",
+        "Donner des droits"
+       ],
+       [
+        "Un objet peut être dans…",
+        "Une seule OU",
+        "Plusieurs groupes"
+       ],
+       [
+        "Donne accès à un dossier ?",
+        "Non",
+        "Oui"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "C'est la confusion la plus fréquente chez les débutants : mettre Karim dans l'OU Compta ne lui donne aucun accès au dossier Compta. C'est le groupe qui ouvre la porte."
+    },
+    {
+     "h": "Les types de groupes"
+    },
+    {
+     "liste": [
+      "Global (GG_) : regroupe des personnes du même métier.",
+      "Domaine local (DL_) : porte un droit sur une ressource.",
+      "Universel : utile seulement avec plusieurs domaines."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Chercher dans l'annuaire",
+      "code": "Get-ADUser karim.benali -Properties MemberOf\nGet-ADGroupMember GG_Compta\nGet-ADOrganizationalUnit -Filter * | Select-Object Name, DistinguishedName"
+     }
+    },
+    {
+     "p": "Le DistinguishedName est l'adresse complète d'un objet. « CN=Karim Benali,OU=Utilisateurs,DC=ad-lab,DC=test » se lit de droite à gauche : le domaine, l'OU, puis la personne."
+    },
+    {
+     "attention": "Les conteneurs Users et Computers, créés d'origine, ne sont pas des OU : on ne peut pas y lier de GPO. Déplace tes objets dans tes propres OU."
+    },
+    {
+     "retenir": [
+      "OU : ranger et cibler les GPO. Groupe : donner des droits.",
+      "Un DistinguishedName se lit de droite à gauche."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Authentification",
+   "blocs": [
+    {
+     "p": "Quand Karim ouvre sa session, son mot de passe ne voyage pas sur le réseau. Kerberos fonctionne avec des tickets."
+    },
+    {
+     "etapes": [
+      "Le poste demande au DNS : « où est un contrôleur de domaine ? » Il reçoit un enregistrement SRV.",
+      "Le poste prouve au DC qu'il connaît le mot de passe, sans l'envoyer.",
+      "Le DC donne un premier ticket, le TGT, valable environ 10 heures.",
+      "Pour ouvrir un partage, le poste montre ce TGT et reçoit un ticket pour ce serveur précis.",
+      "Le serveur accepte le ticket. Karim n'a pas retapé son mot de passe."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le bracelet du festival",
+      "texte": "À l'entrée, on montre une fois sa pièce d'identité et on reçoit un bracelet. Ensuite, le bracelet suffit à chaque scène."
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce qui casse Kerberos",
+       "Pourquoi",
+       "Vérification"
+      ],
+      "lignes": [
+       [
+        "Mauvais DNS sur le poste",
+        "Il ne trouve pas le DC",
+        "nslookup ad-lab.test"
+       ],
+       [
+        "Plus de 5 minutes d'écart d'heure",
+        "Le ticket paraît faux",
+        "w32tm /query /status"
+       ],
+       [
+        "Accès par adresse IP",
+        "Il n'y a pas de ticket pour une adresse, Windows utilise l'ancien NTLM",
+        "Utiliser le nom du serveur"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Voir ses tickets",
+      "code": "klist\nnltest /dsgetdc:ad-lab.test"
+     }
+    },
+    {
+     "attention": "Un poste du domaine n'a jamais de DNS public, même en second. S'il interroge 9.9.9.9, celui-ci ne connaît pas ton domaine et la connexion échoue une fois sur deux."
+    },
+    {
+     "retenir": [
+      "Le DNS trouve le DC, Kerberos donne des tickets.",
+      "Problème de connexion : vérifie d'abord le DNS, puis l'heure."
+     ]
+    }
+   ]
+  }
+ ]
+}

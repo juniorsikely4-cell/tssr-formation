@@ -1,0 +1,219 @@
+{
+ "module": "cp3-01",
+ "sections": [
+  {
+   "titre": "Installation minimale",
+   "blocs": [
+    {
+     "p": "Moins il y a de logiciels sur un serveur, moins il y a de pannes et de failles. On installe donc Debian sans bureau graphique : une ligne de commande, et c'est tout."
+    },
+    {
+     "etapes": [
+      "Télécharge l'image « netinst amd64 » sur debian.org et vérifie son empreinte.",
+      "Crée la VM : 1 ou 2 processeurs, 1 à 2 Go de mémoire, 20 Go de disque.",
+      "Démarre sur l'image, choisis « Install », la langue et le clavier français.",
+      "Réseau : donne l'adresse fixe si ton réseau n'a pas de DHCP.",
+      "Laisse le mot de passe root vide : Debian installe alors sudo pour ton utilisateur.",
+      "Partitionnement assisté, disque entier.",
+      "Logiciels : décoche les environnements de bureau. Garde « serveur SSH » et « utilitaires usuels du système ».",
+      "Installe GRUB sur le disque, retire l'image, redémarre."
+     ]
+    },
+    {
+     "p": "Pourquoi root sans mot de passe : personne ne peut se connecter directement en root. Chaque action d'administration passe par sudo, avec un nom et une trace."
+    },
+    {
+     "code": {
+      "titre": "Premier contrôle",
+      "code": "cat /etc/os-release\nip -br address\ndf -h\nsudo whoami"
+     }
+    },
+    {
+     "p": "La dernière commande doit répondre « root »."
+    },
+    {
+     "attention": "Si tu as donné un mot de passe à root pendant l'installation, sudo n'est pas installé. Connecte-toi en root avec su - , puis tape apt install sudo et usermod -aG sudo tech."
+    },
+    {
+     "retenir": [
+      "netinst, sans bureau, avec SSH.",
+      "Mot de passe root vide = sudo prêt à l'emploi."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Réseau et mises à jour",
+   "blocs": [
+    {
+     "p": "Un serveur a une adresse fixe. Sur Debian, elle s'écrit dans un fichier texte."
+    },
+    {
+     "code": {
+      "titre": "Contenu de /etc/network/interfaces",
+      "code": "auto ens33\niface ens33 inet static\n    address 192.168.10.30/24\n    gateway 192.168.10.1"
+     }
+    },
+    {
+     "p": "Le nom de la carte (ici ens33) se trouve avec ip -br address. Le DNS s'écrit dans /etc/resolv.conf, avec la ligne « nameserver 192.168.10.10 »."
+    },
+    {
+     "code": {
+      "titre": "Appliquer et vérifier",
+      "code": "sudo systemctl restart networking\nip -br address\nip route\nping -c 2 192.168.10.1\nping -c 2 debian.org"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Le ping échoue sur…",
+       "Le problème est…"
+      ],
+      "lignes": [
+       [
+        "192.168.10.1",
+        "L'adresse, le masque ou le segment réseau de la VM"
+       ],
+       [
+        "debian.org seulement",
+        "Le DNS (/etc/resolv.conf)"
+       ],
+       [
+        "9.9.9.9",
+        "La passerelle ou le pare-feu"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Mettre à jour",
+      "code": "sudo apt update\nsudo apt full-upgrade"
+     }
+    },
+    {
+     "attention": "Avant de modifier un fichier de configuration, copie-le : sudo cp interfaces interfaces.bak. Une faute de frappe dans ce fichier coupe le réseau, donc ta session SSH. Travaille depuis la console de la VM."
+    },
+    {
+     "retenir": [
+      "Adresse et passerelle : /etc/network/interfaces. DNS : /etc/resolv.conf.",
+      "On teste la passerelle, puis un nom."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Comptes et SSH",
+   "blocs": [
+    {
+     "p": "Trois règles protègent l'accès au serveur : un compte par personne, une clé au lieu d'un mot de passe, et jamais de connexion directe en root."
+    },
+    {
+     "code": {
+      "titre": "Un compte pour un technicien",
+      "code": "sudo adduser awa\nsudo usermod -aG sudo awa\nid awa"
+     }
+    },
+    {
+     "p": "Pourquoi un compte nominatif : le journal dira « awa a redémarré le serveur ». Avec un compte partagé, il dirait seulement « admin »."
+    },
+    {
+     "h": "La clé, puis la fermeture"
+    },
+    {
+     "etapes": [
+      "Depuis ton poste, envoie ta clé publique (voir le cours « Services et sécurité sous Linux »).",
+      "Vérifie que la connexion par clé marche.",
+      "Crée le fichier de durcissement.",
+      "Teste la configuration avant de redémarrer SSH."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Durcir SSH",
+      "code": "echo \"PermitRootLogin no\nPasswordAuthentication no\" | sudo tee /etc/ssh/sshd_config.d/durcissement.conf\nsudo sshd -t && sudo systemctl restart ssh"
+     }
+    },
+    {
+     "p": "sshd -t vérifie la syntaxe. Le && veut dire : « redémarre seulement si le test est bon ». Une faute de frappe ne peut donc pas te mettre dehors."
+    },
+    {
+     "attention": "Dans usermod, n'oublie jamais le a de -aG. Sans lui, l'utilisateur est retiré de tous ses autres groupes."
+    },
+    {
+     "retenir": [
+      "Un compte par personne, avec sudo si besoin.",
+      "Clé testée d'abord, mots de passe coupés ensuite."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Pare-feu et protection",
+   "blocs": [
+    {
+     "p": "Dernière étape : on ferme les portes inutiles et on laisse le serveur se protéger seul."
+    },
+    {
+     "code": {
+      "titre": "Pare-feu, dans le bon ordre",
+      "code": "sudo apt install ufw fail2ban unattended-upgrades\nsudo ufw default deny incoming\nsudo ufw allow OpenSSH\nsudo ufw enable\nsudo ufw status verbose"
+     }
+    },
+    {
+     "code": {
+      "titre": "Mises à jour de sécurité automatiques",
+      "code": "sudo dpkg-reconfigure -plow unattended-upgrades\nsudo systemctl status unattended-upgrades --no-pager"
+     }
+    },
+    {
+     "h": "Contrôler ce qui écoute"
+    },
+    {
+     "code": {
+      "titre": "Quelles portes sont ouvertes ?",
+      "code": "sudo ss -tulpn"
+     }
+    },
+    {
+     "p": "Chaque ligne est un programme qui attend des connexions. 0.0.0.0 veut dire « de partout », 127.0.0.1 « seulement de cette machine ». Pour chaque ligne, demande-toi : à quoi ça sert ? Si tu ne sais pas, cherche avant de laisser ouvert."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mesure",
+       "Contre quoi"
+      ],
+      "lignes": [
+       [
+        "ufw",
+        "Les accès non prévus"
+       ],
+       [
+        "fail2ban",
+        "Les essais répétés de mots de passe"
+       ],
+       [
+        "unattended-upgrades",
+        "Les failles déjà corrigées"
+       ],
+       [
+        "Clé SSH",
+        "Les mots de passe devinés"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Termine par un snapshot « debian-propre ». Ce sera la base de tous tes prochains serveurs."
+    },
+    {
+     "retenir": [
+      "Tout fermer, puis ouvrir le nécessaire.",
+      "ss -tulpn : chaque port ouvert doit avoir une raison."
+     ]
+    }
+   ]
+  }
+ ]
+}

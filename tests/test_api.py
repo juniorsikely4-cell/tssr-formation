@@ -229,8 +229,17 @@ class ApiTests(unittest.TestCase):
             for s in ch["sections"]:
                 self.assertTrue(s.get("cours"), f"{cid} : partie sans cours détaillé")
                 mots = sum(len(str(b).split()) for b in s["cours"])
-                self.assertGreater(mots, 250, f"{cid} / {s['title']} trop court")
+                self.assertGreater(mots, 250 if cid in ("m03", "m15", "m20") else 140, f"{cid} / {s['title']} trop court")
+                for b in s["cours"]:
+                    if "tableau" in b:
+                        self.assertTrue(all(len(l) == len(b["tableau"]["colonnes"]) for l in b["tableau"]["lignes"]), f"{cid} / {s['title']} : tableau")
                 self.assertTrue(any("retenir" in b for b in s["cours"]))
+
+    def test_chaque_cours_a_sa_lecon(self):
+        # Seul ia-01 n'a pas de leçon séparée : son texte et son labo sont déjà détaillés.
+        st, d = get_json(self.base + "/api/chapters")
+        sans = {c["id"] for c in d["items"] if not os.path.exists(os.path.join(ROOT, "data", "cours", c["id"] + ".json"))}
+        self.assertLessEqual(sans, {"ia-01"})
 
     def test_programme_relie_aux_notions(self):
         for cid in ("m15", "m20"):

@@ -1,0 +1,312 @@
+{
+ "module": "cp8-02",
+ "sections": [
+  {
+   "titre": "Tester régulièrement",
+   "blocs": [
+    {
+     "p": "Un test de restauration n'est pas une corvée. C'est le seul moment où tu apprends, au calme, ce qui ne marche pas."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Fréquence",
+       "Test",
+       "Durée"
+      ],
+      "lignes": [
+       [
+        "Chaque mois",
+        "Un fichier pris au hasard",
+        "10 minutes"
+       ],
+       [
+        "Chaque trimestre",
+        "Une VM, dans un réseau isolé",
+        "1 à 2 heures"
+       ],
+       [
+        "Chaque trimestre",
+        "Une base de données",
+        "1 heure"
+       ],
+       [
+        "Chaque année",
+        "Un exercice complet du PRA",
+        "Une journée"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La méthode"
+    },
+    {
+     "etapes": [
+      "Choisis au hasard, pas toujours le même fichier facile.",
+      "Restaure ailleurs, jamais par-dessus l'original.",
+      "Ouvre le résultat : le document s'affiche-t-il ? l'application démarre-t-elle ?",
+      "Chronomètre du début à la fin.",
+      "Écris le résultat, même s'il est mauvais."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Date",
+       "Élément",
+       "Résultat",
+       "Temps",
+       "Prévu (RTO)",
+       "Action"
+      ],
+      "lignes": [
+       [
+        "12/01",
+        "Fichier compta",
+        "Réussi",
+        "6 min",
+        "1 h",
+        "—"
+       ],
+       [
+        "12/01",
+        "VM GLPI",
+        "Réussi",
+        "3 h 10",
+        "2 h",
+        "Accélérer le stockage"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Une VM restaurée qui démarre sur le vrai réseau crée un double : même nom, même adresse. Coupe toujours sa carte réseau avant de l'allumer."
+    },
+    {
+     "h": "Demande à un collègue"
+    },
+    {
+     "p": "Donne-lui ta procédure et regarde-le faire sans l'aider. S'il est bloqué, c'est la procédure qu'il faut corriger. Le jour de la panne, tu seras peut-être en vacances."
+    },
+    {
+     "retenir": [
+      "Au hasard, ailleurs, chronométré, écrit.",
+      "La procédure est bonne quand un autre y arrive seul."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Restaurer une base MariaDB",
+   "blocs": [
+    {
+     "p": "Restaurer une base, c'est rejouer le fichier de sauvegarde dans une base vide. On le fait d'abord dans une base de test : si le fichier est mauvais, rien n'est perdu."
+    },
+    {
+     "code": {
+      "titre": "Restaurer à côté, puis comparer",
+      "code": "ls -lh /sauvegardes/\ngunzip -t /sauvegardes/glpi.sql.gz && echo \"archive lisible\"\nsudo mariadb -e \"CREATE DATABASE glpi_test\"\ngunzip < /sauvegardes/glpi.sql.gz | sudo mariadb glpi_test\nsudo mariadb -e \"SELECT COUNT(*) AS tickets FROM glpi_test.glpi_tickets\"\nsudo mariadb -e \"SELECT MAX(date_creation) FROM glpi_test.glpi_tickets\""
+     }
+    },
+    {
+     "p": "Remplace le nom du fichier par le tien. Les deux dernières lignes sont les plus importantes : combien de tickets, et de quand date le dernier. Une sauvegarde qui se restaure bien, mais qui date de six mois, ne vaut rien."
+    },
+    {
+     "h": "Remettre en production"
+    },
+    {
+     "etapes": [
+      "Arrête l'application, pour que personne n'écrive : sudo systemctl stop apache2",
+      "Sauvegarde la base abîmée : elle peut servir à l'enquête.",
+      "Recrée la base et restaure.",
+      "Remets les fichiers de l'application, avec la clé de chiffrement.",
+      "Redémarre, teste avec un utilisateur, note l'heure."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Erreur",
+       "Cause"
+      ],
+      "lignes": [
+       [
+        "Unknown database",
+        "La base de destination n'existe pas"
+       ],
+       [
+        "Fichier de quelques octets",
+        "La sauvegarde a échoué sans prévenir"
+       ],
+       [
+        "Access denied",
+        "Compte ou droits"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Faire le ménage",
+      "code": "sudo mariadb -e \"DROP DATABASE glpi_test\""
+     }
+    },
+    {
+     "attention": "Relis le nom avant DROP DATABASE : il n'y a pas de corbeille."
+    },
+    {
+     "retenir": [
+      "Base de test d'abord.",
+      "On vérifie le nombre et la date des données."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le PRA",
+   "blocs": [
+    {
+     "p": "Le PRA est un document qu'on lit un jour de panique. Il doit être court, dans l'ordre, et lisible sans le système en panne."
+    },
+    {
+     "h": "Ce qu'il contient"
+    },
+    {
+     "etapes": [
+      "Qui décide de le déclencher, et son numéro de téléphone.",
+      "Les contacts : équipe, fournisseurs, assurance, autorités.",
+      "Les services par priorité, avec leur RTO.",
+      "L'ordre de redémarrage.",
+      "Où sont les sauvegardes, les clés et les mots de passe de secours.",
+      "Une fiche par service, pas à pas."
+     ]
+    },
+    {
+     "h": "L'ordre de redémarrage"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Étape",
+       "Quoi",
+       "Pourquoi avant le reste"
+      ],
+      "lignes": [
+       [
+        "1",
+        "Électricité, réseau, pare-feu",
+        "Rien ne communique sans eux"
+       ],
+       [
+        "2",
+        "Stockage et hyperviseurs",
+        "Ils portent les VM"
+       ],
+       [
+        "3",
+        "Active Directory, DNS, DHCP",
+        "Tout le monde s'y connecte"
+       ],
+       [
+        "4",
+        "Bases de données",
+        "Les applications en dépendent"
+       ],
+       [
+        "5",
+        "Applications, par priorité",
+        "Le métier reprend"
+       ],
+       [
+        "6",
+        "Postes et imprimantes",
+        "En dernier"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Le piège du serpent qui se mord la queue : le mot de passe de la sauvegarde est dans un coffre… qui est sur le serveur en panne. Garde une enveloppe scellée hors des locaux, avec les accès de secours et le PRA imprimé."
+    },
+    {
+     "h": "Le faire vivre"
+    },
+    {
+     "p": "On le relit à chaque changement important et on le joue une fois par an. Après chaque exercice, on corrige."
+    },
+    {
+     "retenir": [
+      "Court, dans l'ordre, imprimé.",
+      "Réseau, stockage, annuaire, bases, applications."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "PCA",
+   "blocs": [
+    {
+     "p": "Le PRA répond à « comment repartir ». Le PCA répond à une question plus exigeante : « comment ne pas s'arrêter ? »"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Panne",
+       "Réponse PRA",
+       "Réponse PCA"
+      ],
+      "lignes": [
+       [
+        "Un serveur brûle",
+        "On restaure en 4 heures",
+        "Un autre serveur prend le relais"
+       ],
+       [
+        "Internet coupé",
+        "On attend le fournisseur",
+        "Une deuxième ligne, d'un autre fournisseur"
+       ],
+       [
+        "Coupure électrique",
+        "On redémarre après",
+        "Onduleur, puis groupe électrogène"
+       ],
+       [
+        "Locaux inaccessibles",
+        "On prépare d'autres locaux",
+        "Télétravail déjà prêt"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le PCA n'est pas que technique"
+    },
+    {
+     "p": "Comment la caisse encaisse-t-elle sans réseau ? Où est la liste des clients si le logiciel est mort ? Un cahier papier, un tableur exporté chaque soir, un numéro de téléphone de secours font aussi partie du PCA. On les prépare avec les métiers."
+    },
+    {
+     "h": "Trouver les points uniques de défaillance"
+    },
+    {
+     "etapes": [
+      "Dessine le trajet d'un utilisateur jusqu'à son application.",
+      "Pour chaque élément, demande : s'il meurt, que se passe-t-il ?",
+      "Si la réponse est « tout s'arrête », tu as trouvé un point unique.",
+      "Double-le, ou prévois une procédure."
+     ]
+    },
+    {
+     "attention": "Deux serveurs sur la même multiprise, ou deux lignes Internet dans la même tranchée, ne sont pas une redondance. Cherche ce qu'ils ont en commun."
+    },
+    {
+     "retenir": [
+      "PRA : repartir. PCA : continuer.",
+      "La redondance se teste en coupant pour de vrai, un jour choisi."
+     ]
+    }
+   ]
+  }
+ ]
+}

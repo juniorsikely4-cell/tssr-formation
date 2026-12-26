@@ -1,0 +1,355 @@
+{
+ "module": "m05",
+ "sections": [
+  {
+   "titre": "L'univers Linux et les distributions",
+   "blocs": [
+    {
+     "p": "Linux est le cœur : le noyau, qui parle au matériel. Une distribution, c'est ce noyau plus tout ce qu'il faut pour s'en servir : outils, installeur, mises à jour."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Famille",
+       "Distributions",
+       "Paquets",
+       "Où on la voit"
+      ],
+      "lignes": [
+       [
+        "Debian",
+        "Debian, Ubuntu",
+        ".deb, apt",
+        "Serveurs web, PME, cloud"
+       ],
+       [
+        "Red Hat",
+        "RHEL, Rocky, AlmaLinux",
+        ".rpm, dnf",
+        "Grandes entreprises"
+       ],
+       [
+        "SUSE",
+        "SLES, openSUSE",
+        ".rpm, zypper",
+        "Industrie, SAP"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi Linux sur les serveurs ?"
+    },
+    {
+     "liste": [
+      "Libre et souvent gratuit.",
+      "Léger : 1 Go de mémoire suffit pour un petit serveur.",
+      "Stable : il tourne des mois sans redémarrer.",
+      "Tout se règle avec des fichiers texte, donc tout s'automatise."
+     ]
+    },
+    {
+     "h": "Choisir une version"
+    },
+    {
+     "p": "En entreprise, on ne prend pas la plus récente, mais la plus longtemps maintenue. Une version hors support ne reçoit plus de correctif : elle devient dangereuse, même si elle marche."
+    },
+    {
+     "code": {
+      "titre": "Qui es-tu ?",
+      "code": "cat /etc/os-release\nuname -r"
+     }
+    },
+    {
+     "p": "La première commande donne la distribution, la seconde la version du noyau."
+    },
+    {
+     "h": "Le premier contact"
+    },
+    {
+     "p": "Pas de souris, pas de fenêtres : une invite. « tech@srv-lnx01:~$ » se lit : l'utilisateur tech, sur la machine srv-lnx01, dans son dossier personnel (~). Le $ indique un utilisateur normal, le # indique root."
+    },
+    {
+     "retenir": [
+      "Noyau = moteur, distribution = voiture complète.",
+      "On choisit la stabilité et la durée de support."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les commandes de base",
+   "blocs": [
+    {
+     "p": "Douze commandes couvrent l'essentiel. Tape-les vraiment : on n'apprend pas à nager en lisant."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Je veux…",
+       "Commande"
+      ],
+      "lignes": [
+       [
+        "Savoir où je suis",
+        "pwd"
+       ],
+       [
+        "Voir le contenu",
+        "ls -lh"
+       ],
+       [
+        "Changer de dossier",
+        "cd /etc, cd .., cd ~"
+       ],
+       [
+        "Lire un fichier",
+        "less fichier"
+       ],
+       [
+        "Voir la fin",
+        "tail -n 20 fichier"
+       ],
+       [
+        "Copier, déplacer, supprimer",
+        "cp, mv, rm"
+       ],
+       [
+        "Créer un dossier",
+        "mkdir -p a/b"
+       ],
+       [
+        "Chercher un mot",
+        "grep -i erreur fichier"
+       ],
+       [
+        "Chercher un fichier",
+        "find /etc -name \"*.conf\""
+       ],
+       [
+        "Modifier un fichier",
+        "nano fichier"
+       ],
+       [
+        "L'espace disque",
+        "df -h, puis du -sh *"
+       ],
+       [
+        "L'aide",
+        "man ls, ou ls --help"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Un parcours à refaire sans regarder",
+      "code": "mkdir -p ~/essai && cd ~/essai\necho \"premiere ligne\" > note.txt\necho \"deuxieme ligne\" >> note.txt\ncat note.txt\ncp note.txt copie.txt\ngrep deux *.txt\nls -lh\nrm copie.txt"
+     }
+    },
+    {
+     "p": "> remplace le contenu, >> ajoute à la fin. Les confondre efface un fichier."
+    },
+    {
+     "h": "Les raccourcis qui changent la vie"
+    },
+    {
+     "p": "Tab complète. Flèche haut rappelle la dernière commande. Ctrl + C arrête. Ctrl + R cherche dans l'historique. clear nettoie l'écran."
+    },
+    {
+     "attention": "rm -r supprime un dossier et tout son contenu, sans corbeille. Lance d'abord ls sur le même chemin pour voir ce qui va partir."
+    },
+    {
+     "retenir": [
+      "pwd, ls, cd, less, grep, find, nano : tous les jours.",
+      "> écrase, >> ajoute."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Gestion des utilisateurs et groupes",
+   "blocs": [
+    {
+     "p": "Sur un serveur, chacun a son compte. Les droits, eux, se donnent à des groupes. C'est exactement l'idée d'AGDLP sous Windows."
+    },
+    {
+     "code": {
+      "titre": "Un groupe, une personne, un dossier",
+      "code": "sudo groupadd techs\nsudo adduser awa\nsudo usermod -aG techs awa\nsudo mkdir /srv/techs\nsudo chown root:techs /srv/techs\nsudo chmod 2770 /srv/techs"
+     }
+    },
+    {
+     "code": {
+      "titre": "Vérifier avec deux personnes",
+      "code": "id awa\nsudo -u awa touch /srv/techs/ok.txt\nsudo -u nobody ls /srv/techs"
+     }
+    },
+    {
+     "p": "La dernière commande doit être refusée : nobody n'est pas dans le groupe."
+    },
+    {
+     "h": "sudo, le passe-partout contrôlé"
+    },
+    {
+     "p": "Un membre du groupe sudo peut lancer une commande d'administration avec son propre mot de passe. Chaque utilisation est écrite dans le journal."
+    },
+    {
+     "code": {
+      "titre": "Donner et retirer",
+      "code": "sudo usermod -aG sudo awa\nsudo deluser awa sudo\njournalctl _COMM=sudo --since today"
+     }
+    },
+    {
+     "h": "Lire 2770"
+    },
+    {
+     "p": "2 : les nouveaux fichiers prennent le groupe du dossier. 7 : le propriétaire fait tout. 7 : le groupe fait tout. 0 : les autres, rien."
+    },
+    {
+     "attention": "usermod -G sans le a retire la personne de tous ses autres groupes. Si c'était ton compte, tu perds sudo. Écris toujours -aG."
+    },
+    {
+     "retenir": [
+      "Compte par personne, droits par groupe.",
+      "On teste aussi quelqu'un qui doit être refusé."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Installation et configuration des services simples",
+   "blocs": [
+    {
+     "p": "Installer un service sous Linux suit toujours le même rythme, quel que soit le service. Apprends-le avec Apache, tu sauras le refaire avec tous les autres."
+    },
+    {
+     "etapes": [
+      "Installer le paquet.",
+      "Trouver sa configuration, dans /etc.",
+      "Modifier, après avoir fait une copie.",
+      "Tester la configuration.",
+      "Recharger, puis vérifier."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Le rythme complet avec Apache",
+      "code": "sudo apt update\nsudo apt install apache2\nsystemctl status apache2 --no-pager\necho '<h1>Labo TSSR</h1>' | sudo tee /var/www/html/index.html\ncurl http://localhost\nsudo cp /etc/apache2/apache2.conf /etc/apache2/apache2.conf.bak\nsudo apachectl configtest\nsudo systemctl reload apache2"
+     }
+    },
+    {
+     "p": "Ouvre ensuite http://192.168.10.30 depuis le poste Windows."
+    },
+    {
+     "h": "Où sont les choses ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Chemin",
+       "Contenu"
+      ],
+      "lignes": [
+       [
+        "/etc/apache2",
+        "La configuration"
+       ],
+       [
+        "/var/www/html",
+        "Les pages"
+       ],
+       [
+        "/var/log/apache2",
+        "Les visites et les erreurs"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi « sudo tee » et pas « sudo echo > »"
+    },
+    {
+     "p": "Avec sudo echo \"…\" > fichier, sudo ne s'applique qu'à echo. L'écriture, elle, est faite par toi, et elle est refusée. tee écrit le fichier avec les droits de sudo."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "La page ne s'affiche pas",
+       "Vérifie"
+      ],
+      "lignes": [
+       [
+        "Depuis le serveur non plus",
+        "systemctl status apache2"
+       ],
+       [
+        "Depuis le serveur oui, le poste non",
+        "sudo ufw status, puis l'adresse"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "Installer, configurer, tester, recharger, vérifier.",
+      "On garde toujours une copie du fichier d'origine."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurité de base et journalisation",
+   "blocs": [
+    {
+     "p": "Un serveur allumé est un serveur attaqué : dès qu'il est visible sur Internet, des robots essaient d'entrer, jour et nuit. Quatre gestes le protègent."
+    },
+    {
+     "code": {
+      "titre": "1. Mises à jour automatiques de sécurité",
+      "code": "sudo apt install unattended-upgrades\nsudo dpkg-reconfigure -plow unattended-upgrades"
+     }
+    },
+    {
+     "code": {
+      "titre": "2. Pare-feu, SSH en premier",
+      "code": "sudo apt install ufw\nsudo ufw allow OpenSSH\nsudo ufw allow 80/tcp\nsudo ufw enable\nsudo ufw status"
+     }
+    },
+    {
+     "code": {
+      "titre": "3. SSH par clé, depuis le poste Windows",
+      "code": "ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh tech@192.168.10.30 \"mkdir -p .ssh && cat >> .ssh/authorized_keys && chmod 700 .ssh && chmod 600 .ssh/authorized_keys\"\nssh tech@192.168.10.30"
+     }
+    },
+    {
+     "code": {
+      "titre": "4. Bloquer ceux qui insistent",
+      "code": "sudo apt install fail2ban\nsudo systemctl status fail2ban --no-pager"
+     }
+    },
+    {
+     "h": "Lire les journaux"
+    },
+    {
+     "code": {
+      "titre": "Trois questions, trois commandes",
+      "code": "journalctl -p err -b\njournalctl -u ssh --since today\nsudo journalctl -f"
+     }
+    },
+    {
+     "p": "Erreurs depuis le démarrage ; connexions SSH d'aujourd'hui ; suivi en direct."
+    },
+    {
+     "attention": "Sur Debian 12 et 13, /var/log/syslog et /var/log/auth.log n'existent plus par défaut. Si un tutoriel te les fait ouvrir, utilise journalctl à la place."
+    },
+    {
+     "retenir": [
+      "Mises à jour, pare-feu, clé SSH, fail2ban.",
+      "journalctl remplace les anciens fichiers de /var/log."
+     ]
+    }
+   ]
+  }
+ ]
+}

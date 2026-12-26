@@ -1,0 +1,371 @@
+{
+ "module": "m14",
+ "sections": [
+  {
+   "titre": "Protocoles IP avancés",
+   "blocs": [
+    {
+     "p": "Tu connais IPv4, le ping et le routage. Voici ce qui vient ensuite dans un vrai réseau."
+    },
+    {
+     "h": "IPv6 : pourquoi et comment"
+    },
+    {
+     "p": "IPv4 offre 4 milliards d'adresses. Ce n'est plus assez. IPv6 en offre un nombre presque infini, écrites en hexadécimal."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Écrire court",
+       "Règle"
+      ],
+      "lignes": [
+       [
+        "2001:0db8:0010:0000:0000:0000:0000:0001",
+        "Forme complète"
+       ],
+       [
+        "2001:db8:10:0:0:0:0:1",
+        "On retire les zéros du début"
+       ],
+       [
+        "2001:db8:10::1",
+        "On remplace une seule suite de zéros par ::"
+       ]
+      ]
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Début",
+       "Sens",
+       "Comme en IPv4"
+      ],
+      "lignes": [
+       [
+        "fe80::",
+        "Lien local, automatique, ne sort pas du réseau",
+        "169.254, mais normal ici"
+       ],
+       [
+        "fd00::",
+        "Privé",
+        "192.168.x.x"
+       ],
+       [
+        "2000:: à 3fff::",
+        "Public",
+        "Adresse publique"
+       ],
+       [
+        "ff00::",
+        "Multicast",
+        "Remplace la diffusion"
+       ],
+       [
+        "::1",
+        "La machine elle-même",
+        "127.0.0.1"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Un réseau de postes a presque toujours un /64. Le poste peut fabriquer son adresse tout seul, avec l'annonce du routeur : c'est SLAAC."
+    },
+    {
+     "code": {
+      "titre": "Sur le switch de niveau 3",
+      "code": "ipv6 unicast-routing\ninterface vlan 10\n ipv6 address 2001:db8:10::1/64\nend\nshow ipv6 interface brief"
+     }
+    },
+    {
+     "attention": "Windows préfère IPv6 quand il est présent. Un réseau où IPv6 est à moitié réglé donne des lenteurs étranges. Et un pare-feu qui filtre seulement IPv4 laisse une porte ouverte."
+    },
+    {
+     "h": "ICMP n'est pas que le ping"
+    },
+    {
+     "p": "ICMP signale aussi « paquet trop gros » ou « destination inaccessible ». Le bloquer entièrement crée des pannes difficiles à comprendre."
+    },
+    {
+     "retenir": [
+      "On coupe les zéros, et :: une seule fois.",
+      "fe80 est normal, chaque machine en a une."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Configuration d'un serveur DHCP avancé",
+   "blocs": [
+    {
+     "p": "Avec dix VLAN, on ne veut pas dix serveurs DHCP. Un seul serveur, au centre, avec une étendue par VLAN. Mais il y a un obstacle : le « Discover » est une diffusion, et une diffusion s'arrête au routeur."
+    },
+    {
+     "h": "Le relais fait le facteur"
+    },
+    {
+     "etapes": [
+      "Le poste du VLAN 30 crie : « une adresse ! »",
+      "La passerelle du VLAN 30 entend, et réécrit la demande au serveur, avec sa propre adresse : « de la part de 192.168.30.1 ».",
+      "Le serveur lit 192.168.30.1, choisit l'étendue 192.168.30.0 et répond.",
+      "La passerelle rend la réponse au poste."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Sur la passerelle de chaque VLAN",
+      "code": "interface vlan 30\n ip address 192.168.30.1 255.255.255.0\n ip helper-address 192.168.20.10"
+     }
+    },
+    {
+     "p": "C'est l'adresse de la passerelle qui choisit l'étendue. Si elle ne correspond à aucune étendue, le serveur se tait."
+    },
+    {
+     "h": "Les réglages d'un DHCP d'entreprise"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Réglage",
+       "Exemple",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "Réservation",
+        "Imprimante, borne",
+        "Toujours la même adresse"
+       ],
+       [
+        "Exclusion",
+        ".1 à .20",
+        "Adresses fixes des équipements"
+       ],
+       [
+        "Bail long (8 jours)",
+        "Postes de bureau",
+        "Moins de trafic"
+       ],
+       [
+        "Bail court (2 heures)",
+        "Wi-Fi invités",
+        "Les adresses se libèrent"
+       ],
+       [
+        "Option 150 ou 66",
+        "Téléphones IP",
+        "Où trouver leur configuration"
+       ],
+       [
+        "Basculement",
+        "Deux serveurs",
+        "Continuer si l'un tombe"
+       ]
+      ]
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Panne",
+       "Cherche"
+      ],
+      "lignes": [
+       [
+        "Un seul VLAN sans adresse",
+        "Le helper-address de ce VLAN, son étendue"
+       ],
+       [
+        "Tous les VLAN",
+        "Le serveur, ou le chemin vers lui"
+       ],
+       [
+        "« Plus d'adresses »",
+        "Bail trop long, étendue trop petite"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "Une diffusion ne traverse pas un routeur : il faut un relais.",
+      "L'adresse de la passerelle choisit l'étendue."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "VLAN dynamiques et 802.1X",
+   "blocs": [
+    {
+     "p": "Dans une salle de réunion, n'importe qui peut brancher un câble. Avec 802.1X, la prise reste fermée tant que l'appareil n'a pas prouvé qui il est."
+    },
+    {
+     "h": "Trois acteurs"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Acteur",
+       "Rôle",
+       "Dans le labo"
+      ],
+      "lignes": [
+       [
+        "Demandeur (supplicant)",
+        "Présente son identité",
+        "Le poste"
+       ],
+       [
+        "Authentificateur",
+        "Bloque la prise, transmet",
+        "Le switch ou la borne"
+       ],
+       [
+        "Serveur RADIUS",
+        "Décide",
+        "SRV-AAA, ou NPS sous Windows"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le VLAN dynamique"
+    },
+    {
+     "p": "En disant oui, le serveur ajoute : « mets-le dans le VLAN 10 ». Awa a donc son réseau, quelle que soit la prise où elle se branche. Un visiteur, lui, tombe dans le VLAN Invités."
+    },
+    {
+     "code": {
+      "titre": "L'idée sur un switch Cisco réel",
+      "code": "aaa new-model\nradius server SRV-AAA\n address ipv4 192.168.20.10 auth-port 1812 acct-port 1813\n key SECRET-PARTAGE\naaa authentication dot1x default group radius\naaa authorization network default group radius\ndot1x system-auth-control\ninterface fa0/5\n switchport mode access\n authentication port-control auto\n dot1x pae authenticator"
+     }
+    },
+    {
+     "p": "Packet Tracer ne simule qu'une partie de ces commandes. Dans le labo, tu pratiques le même principe avec le Wi-Fi WPA2-Entreprise."
+    },
+    {
+     "h": "Et l'imprimante ?"
+    },
+    {
+     "p": "Elle ne sait pas toujours s'identifier. On l'accepte alors avec son adresse MAC (MAB). C'est plus faible, car une adresse MAC se copie : on la met dans un VLAN très limité."
+    },
+    {
+     "attention": "On ne déploie pas 802.1X un vendredi soir sur tout l'immeuble. On commence en mode surveillance, qui note sans bloquer, puis étage par étage."
+    },
+    {
+     "retenir": [
+      "Poste, switch, RADIUS : demande, transmet, décide.",
+      "Le VLAN suit la personne, pas la prise."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Outils de défense réseau",
+   "blocs": [
+    {
+     "p": "Aucun outil n'arrête tout. On en place plusieurs, chacun à son étage."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "Il protège",
+       "Son point faible"
+      ],
+      "lignes": [
+       [
+        "Pare-feu",
+        "Entre les zones",
+        "Ne voit pas l'attaque dans un flux autorisé"
+       ],
+       [
+        "IDS, IPS",
+        "Reconnaît des attaques connues",
+        "Fausses alertes, règles à entretenir"
+       ],
+       [
+        "Proxy, DNS filtrant",
+        "Sites dangereux",
+        "Ne voit pas tout le HTTPS"
+       ],
+       [
+        "Protections du switch",
+        "Le réseau local",
+        "Oubliées très souvent"
+       ],
+       [
+        "SIEM",
+        "Relie les événements",
+        "Inutile si personne ne lit"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les protections du switch, prise par prise"
+    },
+    {
+     "code": {
+      "titre": "Sur les ports des utilisateurs",
+      "code": "interface range fa0/1-20\n switchport mode access\n switchport access vlan 10\n switchport port-security\n switchport port-security maximum 2\n switchport port-security violation shutdown\n spanning-tree portfast\n spanning-tree bpduguard enable"
+     }
+    },
+    {
+     "code": {
+      "titre": "Contre les faux serveurs DHCP",
+      "code": "ip dhcp snooping\nip dhcp snooping vlan 10,20,30\ninterface g0/1\n ip dhcp snooping trust"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Protection",
+       "Elle bloque"
+      ],
+      "lignes": [
+       [
+        "port-security",
+        "Trop d'appareils sur une prise"
+       ],
+       [
+        "dhcp snooping",
+        "Un faux serveur DHCP : seul le port « trust » peut répondre"
+       ],
+       [
+        "bpduguard",
+        "Un switch branché par un utilisateur"
+       ],
+       [
+        "Dynamic ARP Inspection",
+        "Une machine qui se fait passer pour la passerelle"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un port coupé"
+    },
+    {
+     "code": {
+      "titre": "Comprendre, puis rallumer",
+      "code": "show port-security interface fa0/5\ninterface fa0/5\n shutdown\n no shutdown"
+     }
+    },
+    {
+     "attention": "Le port-security doit être sur un port en mode access, sinon la commande est refusée. Et pense aux téléphones IP : le téléphone et le PC derrière lui font déjà deux adresses."
+    },
+    {
+     "retenir": [
+      "Plusieurs murs, chacun à son étage.",
+      "Port « trust » uniquement vers le vrai serveur DHCP."
+     ]
+    }
+   ]
+  }
+ ]
+}

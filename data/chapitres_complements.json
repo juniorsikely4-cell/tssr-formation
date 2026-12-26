@@ -117,7 +117,7 @@
   "objectifs":["Installer la pile LAMP","Créer la base de données de l'application","Installer et sécuriser GLPI"],
   "sections":[
    {"title":"La pile LAMP","text":"Linux + Apache + MariaDB + PHP : la base de très nombreuses applications web d'entreprise.",
-    "code":"sudo apt install apache2 mariadb-server php php-{mysql,curl,gd,intl,xml,mbstring,zip,bz2,ldap}\nsudo mariadb-secure-installation"},
+    "code":"sudo apt install apache2 mariadb-server php php-{mysql,curl,gd,intl,xml,mbstring,zip,bz2,ldap,bcmath}\nsudo mariadb-secure-installation"},
    {"title":"Base de données","text":"Une base et un compte dédiés à GLPI, jamais root.",
     "code":"sudo mariadb -e \"CREATE DATABASE glpi; CREATE USER 'glpi'@'localhost' IDENTIFIED BY 'MotDePasseFort'; GRANT ALL ON glpi.* TO 'glpi'@'localhost';\""},
    {"title":"Déployer GLPI","text":"Télécharger l'archive officielle, la décompresser dans /var/www/glpi, donner les droits à www-data, faire pointer le site vers le dossier public puis lancer l'assistant web."},
@@ -260,7 +260,7 @@
   "objectifs":["Préparer et capturer une image (master)","Démarrer les postes en PXE","Automatiser la post-installation"],
   "sections":[
    {"title":"Le master","text":"Un poste de référence à jour, avec les logiciels communs, généralisé par Sysprep puis capturé. Les pilotes et les logiciels spécifiques s'ajoutent au déploiement."},
-   {"title":"Démarrage réseau","text":"Le poste démarre en PXE : le DHCP lui indique le serveur de déploiement (WDS, MDT, FOG) qui lui envoie l'image.",
+   {"title":"Démarrage réseau","text":"Le poste démarre en PXE : le DHCP lui indique le serveur de déploiement (FOG ou Configuration Manager aujourd'hui ; WDS et MDT dans les parcs plus anciens), qui lui envoie l'image.",
     "code":"C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown"},
    {"title":"Après l'installation","text":"Jonction au domaine, logiciels par winget ou GPO, agent GLPI pour l'inventaire, BitLocker. Tout ce qui peut être scripté l'est."},
    {"title":"Alternative cloud","text":"Windows Autopilot et Intune préparent un poste neuf directement chez l'utilisateur, sans image."}],

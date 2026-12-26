@@ -1,0 +1,361 @@
+{
+ "module": "m08",
+ "sections": [
+  {
+   "titre": "Notions de base en sécurité",
+   "blocs": [
+    {
+     "p": "Avant de poser des protections, il faut savoir ce qu'on protège, contre quoi, et avec quelle priorité."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Lettre",
+       "Objectif",
+       "Dans ton labo"
+      ],
+      "lignes": [
+       [
+        "D",
+        "Disponibilité",
+        "Si SRV-DC01 s'arrête, plus de connexion"
+       ],
+       [
+        "I",
+        "Intégrité",
+        "Une GPO modifiée change tous les postes"
+       ],
+       [
+        "C",
+        "Confidentialité",
+        "Les fiches de paie dans le partage Compta"
+       ],
+       [
+        "T",
+        "Traçabilité",
+        "Le journal dit qui a créé un compte"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Trois mots à ne pas mélanger"
+    },
+    {
+     "liste": [
+      "Vulnérabilité : une faiblesse. Une serrure cassée.",
+      "Menace : ce qui peut en profiter. Un voleur.",
+      "Risque : la chance que ça arrive, multipliée par les dégâts."
+     ]
+    },
+    {
+     "p": "Un serveur plein de failles mais débranché présente peu de risque. Une petite faille sur un serveur public en présente beaucoup."
+    },
+    {
+     "h": "Le moindre privilège"
+    },
+    {
+     "p": "Chacun a les droits de son travail, et rien de plus. Pourquoi : le pirate qui vole un compte hérite de ses droits. Un compte limité donne un pirate limité."
+    },
+    {
+     "h": "Défense en profondeur"
+    },
+    {
+     "p": "Un e-mail piégé passe le filtre. L'utilisateur clique. L'antivirus rate. Mais le compte n'est pas administrateur, le réseau est découpé, et la sauvegarde est hors ligne. Cinq murs : il suffit qu'un seul tienne."
+    },
+    {
+     "exemple": {
+      "titre": "Le château fort",
+      "texte": "Des douves, un mur, un pont-levis, un donjon. Personne ne compte sur un seul."
+     }
+    },
+    {
+     "retenir": [
+      "DICT : ce qu'on protège.",
+      "Risque = probabilité × dégâts."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Politique de mot de passe",
+   "blocs": [
+    {
+     "p": "Le mot de passe reste la première porte. Une bonne politique est stricte sur ce qui compte et simple pour les gens."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Bonne règle",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "14 caractères ou plus",
+        "La longueur ralentit énormément les essais"
+       ],
+       [
+        "Pas de changement forcé tous les mois",
+        "Les gens écrivent Ete2026! puis Automne2026!"
+       ],
+       [
+        "Changement immédiat en cas de doute",
+        "C'est là qu'il est utile"
+       ],
+       [
+        "Verrouillage après quelques échecs",
+        "Arrête les essais en série"
+       ],
+       [
+        "Un gestionnaire de mots de passe",
+        "Un mot de passe différent partout"
+       ],
+       [
+        "MFA",
+        "Un mot de passe volé ne suffit plus"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Régler le domaine"
+    },
+    {
+     "p": "gpmc.msc > Default Domain Policy > Configuration ordinateur > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes. Cette stratégie se règle au niveau du domaine : sur une OU, elle n'a pas d'effet sur les comptes du domaine."
+    },
+    {
+     "code": {
+      "titre": "Une règle plus dure pour les administrateurs",
+      "code": "Get-ADDefaultDomainPasswordPolicy\nNew-ADFineGrainedPasswordPolicy -Name PSO-Admins -Precedence 10 -MinPasswordLength 16 `\n  -PasswordHistoryCount 24 -ComplexityEnabled $true -LockoutThreshold 5 `\n  -LockoutDuration 00:15:00 -LockoutObservationWindow 00:15:00 `\n  -MinPasswordAge 1.00:00:00 -MaxPasswordAge 365.00:00:00 -ReversibleEncryptionEnabled $false\nAdd-ADFineGrainedPasswordPolicySubject PSO-Admins -Subjects \"Admins du domaine\"\nGet-ADUserResultantPasswordPolicy Administrateur"
+     }
+    },
+    {
+     "p": "La dernière commande prouve que la règle s'applique. Si elle ne répond rien, le compte suit la règle générale."
+    },
+    {
+     "attention": "Un verrouillage trop sévère (2 essais) permet à n'importe qui de bloquer toute l'entreprise en se trompant exprès. Entre 5 et 10 essais est raisonnable."
+    },
+    {
+     "retenir": [
+      "Long, unique, dans un gestionnaire, avec MFA.",
+      "PSO : une règle plus stricte pour un groupe."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Bonnes pratiques utilisateurs",
+   "blocs": [
+    {
+     "p": "La technique arrête beaucoup de choses, pas tout. Le reste dépend de gestes simples, répétés jusqu'à devenir automatiques."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Situation",
+       "Le bon geste"
+      ],
+      "lignes": [
+       [
+        "Je quitte mon bureau",
+        "Windows + L"
+       ],
+       [
+        "Un mail me presse",
+        "Je respire, je regarde l'adresse, je demande"
+       ],
+       [
+        "Je trouve une clé USB",
+        "Je la donne au support sans la brancher"
+       ],
+       [
+        "On m'appelle pour un code",
+        "Je raccroche et je rappelle le numéro connu"
+       ],
+       [
+        "J'ai cliqué, j'ai un doute",
+        "Je préviens tout de suite, même si j'ai honte"
+       ],
+       [
+        "Je travaille dans le train",
+        "Filtre d'écran, pas de Wi-Fi inconnu sans VPN"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Aider par la technique"
+    },
+    {
+     "p": "Tu peux rendre le bon geste automatique : verrouillage après 10 minutes, blocage des clés USB, bouton « Signaler » dans la messagerie. Une règle appliquée par une GPO n'est jamais oubliée."
+    },
+    {
+     "code": {
+      "titre": "Où régler le verrouillage dans une GPO",
+      "code": "Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité >\nStratégies locales > Options de sécurité >\n\"Ouverture de session interactive : limite d'inactivité de l'ordinateur\" = 600 secondes"
+     }
+    },
+    {
+     "h": "Parler à tout le monde"
+    },
+    {
+     "p": "Un message court, un exemple, un geste. Pense aux collègues malvoyants, sourds ou peu à l'aise avec le français : du texte clair, des sous-titres, des images décrites. Une règle que certains ne comprennent pas ne protège personne."
+    },
+    {
+     "attention": "Une campagne de faux hameçonnage sert à apprendre, pas à punir. Donne les résultats par service, jamais par personne."
+    },
+    {
+     "retenir": [
+      "Verrouiller, vérifier, signaler.",
+      "On remercie celui qui prévient."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Mesures correctives de base",
+   "blocs": [
+    {
+     "p": "Tu arrives sur un poste ou un serveur jamais entretenu. Par quoi commencer ? Dans cet ordre, du plus efficace au plus fin."
+    },
+    {
+     "etapes": [
+      "Installer les mises à jour, puis redémarrer.",
+      "Vérifier l'antivirus et le pare-feu.",
+      "Retirer les droits administrateur inutiles.",
+      "Désactiver les comptes inutilisés et changer les mots de passe par défaut.",
+      "Arrêter ce qui ne sert pas : services, partages, anciens protocoles.",
+      "Vérifier que la sauvegarde existe et se restaure."
+     ]
+    },
+    {
+     "code": {
+      "titre": "Contrôler un Windows",
+      "code": "Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled, AntivirusSignatureLastUpdated\nGet-NetFirewallProfile | Select-Object Name, Enabled\nGet-LocalGroupMember Administrateurs\nGet-LocalUser | Where-Object Enabled\nGet-SmbServerConfiguration | Select-Object EnableSMB1Protocol\nSet-SmbServerConfiguration -EnableSMB1Protocol $false -Force"
+     }
+    },
+    {
+     "code": {
+      "titre": "Contrôler un Debian",
+      "code": "apt list --upgradable\nsudo ss -tulpn\ngetent group sudo\nsudo ufw status\nsystemctl list-unit-files --state=enabled --type=service"
+     }
+    },
+    {
+     "h": "Changer sans casser"
+    },
+    {
+     "p": "Une mesure à la fois, avec un snapshot avant et un test après. Si une vieille imprimante a besoin de SMBv1, n'affaiblis pas tout le réseau pour elle : mets-la à jour, isole-la ou remplace-la, et note l'exception."
+    },
+    {
+     "h": "Garder la preuve"
+    },
+    {
+     "p": "Note l'état avant et après chaque mesure. C'est ce que demandera un audit, et c'est ce qui montre ton travail."
+    },
+    {
+     "retenir": [
+      "Mises à jour d'abord : c'est le meilleur rapport effort-résultat.",
+      "Une mesure, un test, une trace."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Évaluation de l'exposition d'un système",
+   "blocs": [
+    {
+     "p": "Tu ne peux pas protéger une porte que tu ne connais pas. L'exposition, c'est la liste de tout ce qui est accessible, vu de l'extérieur."
+    },
+    {
+     "h": "Regarder de l'intérieur, puis de l'extérieur"
+    },
+    {
+     "code": {
+      "titre": "De l'intérieur : qui écoute ?",
+      "code": "sudo ss -tulpn"
+     }
+    },
+    {
+     "code": {
+      "titre": "De l'extérieur : que voit un visiteur ?",
+      "code": "sudo apt install nmap\nnmap -sV 192.168.10.30\nnmap -sV -oN avant.txt 192.168.10.10"
+     }
+    },
+    {
+     "p": "Les deux listes doivent s'expliquer l'une l'autre. Un port ouvert à l'intérieur mais invisible de l'extérieur est bloqué par le pare-feu : très bien."
+    },
+    {
+     "h": "Lire le résultat"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "État",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "open",
+        "Un programme répond"
+       ],
+       [
+        "closed",
+        "La machine répond « personne ici »"
+       ],
+       [
+        "filtered",
+        "Un pare-feu ne laisse rien voir"
+       ]
+      ]
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Port trouvé",
+       "Question à se poser"
+      ],
+      "lignes": [
+       [
+        "21 (FTP), 23 (Telnet)",
+        "Pourquoi un protocole en clair ?"
+       ],
+       [
+        "3389 (RDP)",
+        "Qui en a besoin, et depuis où ?"
+       ],
+       [
+        "3306, 1433 (bases)",
+        "Pourquoi visibles du réseau ?"
+       ],
+       [
+        "445 (SMB)",
+        "Réservé aux postes internes ?"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Avant et après"
+    },
+    {
+     "etapes": [
+      "Scanne et garde le résultat.",
+      "Pour chaque port, écris pourquoi il est ouvert. Pas de réponse ? On ferme.",
+      "Applique les mesures.",
+      "Scanne de nouveau et compare : diff avant.txt apres.txt"
+     ]
+    },
+    {
+     "attention": "Scanner une machine qui ne t'appartient pas, sans accord écrit, est interdit par la loi, même « pour voir ». Dans ton labo, fais-toi plaisir."
+    },
+    {
+     "retenir": [
+      "Chaque port ouvert a une raison écrite.",
+      "On scanne avant et après, chez soi seulement."
+     ]
+    }
+   ]
+  }
+ ]
+}

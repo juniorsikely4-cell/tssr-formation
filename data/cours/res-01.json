@@ -1,0 +1,198 @@
+{
+ "module": "res-01",
+ "sections": [
+  {
+   "titre": "Pourquoi des couches ?",
+   "blocs": [
+    {
+     "p": "Quand tu ouvres un site, dix choses doivent marcher en même temps. Les étudier toutes ensemble est impossible. On les a donc rangées en couches : chaque couche a un travail et fait confiance à celle du dessous."
+    },
+    {
+     "exemple": {
+      "titre": "La lettre",
+      "texte": "Tu écris une lettre, tu la mets dans une enveloppe, tu notes l'adresse, le facteur la transporte. Le facteur n'a pas besoin de lire la lettre, et tu n'as pas besoin de connaître sa tournée."
+     }
+    },
+    {
+     "p": "Le grand intérêt pour toi, c'est le dépannage. Si la couche du bas ne marche pas, rien au-dessus ne peut marcher. On vérifie donc de bas en haut."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Étape",
+       "Question",
+       "Vérification"
+      ],
+      "lignes": [
+       [
+        "1. Câble",
+        "Le voyant est-il allumé ?",
+        "Regarder la prise et le switch"
+       ],
+       [
+        "2. Lien local",
+        "Est-ce que je vois mes voisins ?",
+        "arp -a"
+       ],
+       [
+        "3. Adresse",
+        "Ai-je une bonne adresse et une passerelle ?",
+        "ipconfig /all, ping"
+       ],
+       [
+        "4. Port",
+        "Le service écoute-t-il ?",
+        "Test-NetConnection srv -Port 443"
+       ],
+       [
+        "5. Application",
+        "Le programme répond-il bien ?",
+        "Ouvrir la page, lire l'erreur"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "L'erreur du débutant est de commencer par le haut : réinstaller le navigateur alors que le câble est débranché."
+    },
+    {
+     "retenir": [
+      "Une couche = un travail.",
+      "On dépanne de bas en haut et on s'arrête à la première qui échoue."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "OSI (7 couches) et TCP/IP (4 couches)",
+   "blocs": [
+    {
+     "p": "Deux modèles existent. OSI, avec 7 couches, sert à expliquer et à se comprendre entre techniciens. TCP/IP, avec 4 couches, est celui qui fait vraiment marcher Internet."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "OSI",
+       "Nom",
+       "Ce qui s'y passe",
+       "TCP/IP"
+      ],
+      "lignes": [
+       [
+        "7",
+        "Application",
+        "HTTP, DNS, SMB",
+        "Application"
+       ],
+       [
+        "6",
+        "Présentation",
+        "Format, chiffrement",
+        "Application"
+       ],
+       [
+        "5",
+        "Session",
+        "Ouvrir et garder le dialogue",
+        "Application"
+       ],
+       [
+        "4",
+        "Transport",
+        "TCP, UDP, ports",
+        "Transport"
+       ],
+       [
+        "3",
+        "Réseau",
+        "Adresse IP, routeur",
+        "Internet"
+       ],
+       [
+        "2",
+        "Liaison",
+        "Adresse MAC, switch",
+        "Accès réseau"
+       ],
+       [
+        "1",
+        "Physique",
+        "Câble, ondes",
+        "Accès réseau"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les trois adresses à ne pas mélanger"
+    },
+    {
+     "liste": [
+      "L'adresse MAC (couche 2) désigne la carte réseau. Elle sert seulement dans le réseau local.",
+      "L'adresse IP (couche 3) désigne la machine sur tout le trajet.",
+      "Le port (couche 4) désigne le programme : 443 pour le web sécurisé, 22 pour SSH."
+     ]
+    },
+    {
+     "h": "TCP ou UDP ?"
+    },
+    {
+     "p": "TCP vérifie que tout arrive et renvoie ce qui manque : web, mail, fichiers. UDP envoie sans vérifier, mais plus vite : voix, vidéo, DNS. Un mot perdu dans un appel vaut mieux qu'un mot en retard."
+    },
+    {
+     "retenir": [
+      "MAC = couche 2, IP = couche 3, port = couche 4.",
+      "Un switch travaille en couche 2, un routeur en couche 3.",
+      "TCP vérifie, UDP va vite."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Encapsulation",
+   "blocs": [
+    {
+     "p": "Avant de partir, tes données sont emballées plusieurs fois, comme des poupées russes. Chaque couche ajoute son étiquette : c'est l'encapsulation."
+    },
+    {
+     "etapes": [
+      "L'application prépare la demande : « donne-moi cette page ».",
+      "TCP ajoute les ports : c'est un segment.",
+      "IP ajoute les adresses de départ et d'arrivée : c'est un paquet.",
+      "Ethernet ajoute les adresses MAC : c'est une trame.",
+      "La carte envoie le tout en signaux : des bits."
+     ]
+    },
+    {
+     "p": "À l'arrivée, on ouvre dans l'ordre inverse."
+    },
+    {
+     "h": "Ce qui change en route"
+    },
+    {
+     "p": "À chaque routeur, la trame est défaite puis refaite : les adresses MAC changent à chaque étape. Les adresses IP, elles, restent les mêmes du départ à l'arrivée (sauf si un NAT les traduit). C'est une question classique d'examen."
+    },
+    {
+     "h": "Le voir de tes yeux"
+    },
+    {
+     "etapes": [
+      "Installe Wireshark sur le poste de ton labo.",
+      "Lance une capture et tape le filtre icmp.",
+      "Fais ping 192.168.10.1.",
+      "Clique sur une ligne : tu vois Ethernet, puis IP, puis ICMP, empilés."
+     ]
+    },
+    {
+     "attention": "Capturer le trafic d'autres personnes sans autorisation est interdit. Entraîne-toi seulement dans ton labo."
+    },
+    {
+     "retenir": [
+      "Segment, paquet, trame, bits.",
+      "Les MAC changent à chaque routeur, les IP non."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "module": "m22",
+ "sections": [
+  {
+   "titre": "Installation et sécurisation des services Linux dans une architecture réseau",
+   "blocs": [
+    {
+     "p": "Un serveur Linux posé dans un réseau d'entreprise doit être un bon voisin : on connaît son nom, on sait à quoi il sert, il parle aux bonnes personnes et il raconte ce qu'il fait."
+    },
+    {
+     "h": "1. Lui donner une identité"
+    },
+    {
+     "code": {
+      "titre": "Sur SRV-DC01 : son nom dans le DNS",
+      "code": "Add-DnsServerResourceRecordA -ZoneName ad-lab.test -Name srv-lnx01 -IPv4Address 192.168.10.30 -CreatePtr"
+     }
+    },
+    {
+     "code": {
+      "titre": "Sur SRV-LNX01 : nom et heure",
+      "code": "sudo hostnamectl set-hostname srv-lnx01\nsudo apt install chrony\necho \"server 192.168.10.10 iburst\" | sudo tee /etc/chrony/conf.d/labo.conf\nsudo systemctl restart chrony\nchronyc sources\ntimedatectl"
+     }
+    },
+    {
+     "p": "-CreatePtr demande que la zone inverse existe. Sinon, retire cette option."
+    },
+    {
+     "h": "2. Séparer l'usage et l'administration"
+    },
+    {
+     "p": "Les utilisateurs viennent chercher un service. Les techniciens viennent administrer. Ce ne sont ni les mêmes ports, ni les mêmes réseaux."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Port",
+       "Service",
+       "Qui y accède"
+      ],
+      "lignes": [
+       [
+        "443",
+        "GLPI",
+        "Réseau des postes"
+       ],
+       [
+        "445",
+        "Samba",
+        "Réseau des postes"
+       ],
+       [
+        "10050",
+        "Agent Zabbix",
+        "SRV-SUP01 seulement"
+       ],
+       [
+        "22",
+        "SSH",
+        "Réseau d'administration seulement"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Traduire ce tableau en pare-feu",
+      "code": "sudo ufw default deny incoming\nsudo ufw allow from 192.168.99.0/24 to any port 22 proto tcp\nsudo ufw allow from 192.168.10.0/24 to any port 443 proto tcp\nsudo ufw allow from 192.168.10.0/24 to any port 445 proto tcp\nsudo ufw allow from 192.168.10.40 to any port 10050 proto tcp\nsudo ufw enable\nsudo ufw status numbered"
+     }
+    },
+    {
+     "attention": "Connecte-toi depuis CLI-ADM01 avant d'activer la règle SSH, ou garde la console de la VM ouverte. Depuis le réseau des postes, ta session sera refusée : c'est le but."
+    },
+    {
+     "h": "3. HTTPS, même en interne"
+    },
+    {
+     "code": {
+      "titre": "Un certificat de labo pour Apache",
+      "code": "sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/private/srv-lnx01.key -out /etc/ssl/certs/srv-lnx01.crt -subj \"/CN=srv-lnx01.ad-lab.test\" -addext \"subjectAltName=DNS:srv-lnx01.ad-lab.test\"\nsudo a2enmod ssl\nsudo sed -i 's#/etc/ssl/certs/ssl-cert-snakeoil.pem#/etc/ssl/certs/srv-lnx01.crt#; s#/etc/ssl/private/ssl-cert-snakeoil.key#/etc/ssl/private/srv-lnx01.key#' /etc/apache2/sites-available/default-ssl.conf\nsudo a2ensite default-ssl\nsudo apachectl configtest && sudo systemctl restart apache2\ncurl -kI https://localhost"
+     }
+    },
+    {
+     "h": "4. Envoyer ses journaux ailleurs"
+    },
+    {
+     "p": "Un pirate efface ses traces sur la machine qu'il a prise. Il ne peut pas effacer une copie déjà partie. Debian 13 n'installe plus rsyslog par défaut : on l'ajoute des deux côtés."
+    },
+    {
+     "code": {
+      "titre": "Sur le serveur central (SRV-SUP01, 192.168.10.40, ou une autre VM Debian)",
+      "code": "sudo apt install rsyslog\nsudo tee /etc/rsyslog.d/10-reception.conf > /dev/null <<'FIN'\nmodule(load=\"imtcp\")\ninput(type=\"imtcp\" port=\"514\" ruleset=\"distant\")\ntemplate(name=\"parMachine\" type=\"string\" string=\"/var/log/distant/%HOSTNAME%.log\")\nruleset(name=\"distant\") { action(type=\"omfile\" dynaFile=\"parMachine\") }\nFIN\nsudo rsyslogd -N1\nsudo systemctl restart rsyslog"
+     }
+    },
+    {
+     "code": {
+      "titre": "Sur SRV-LNX01",
+      "code": "sudo apt install rsyslog\necho '*.* @@192.168.10.40:514' | sudo tee /etc/rsyslog.d/90-central.conf\nsudo systemctl restart rsyslog\nlogger \"test depuis srv-lnx01\""
+     }
+    },
+    {
+     "p": "Sur le serveur central, le fichier /var/log/distant/srv-lnx01.log doit contenir ton message. S'il a un pare-feu, ouvre le port 514 en TCP pour 192.168.10.30."
+    },
+    {
+     "h": "5. Entrer avec son compte du domaine"
+    },
+    {
+     "code": {
+      "titre": "Joindre l'annuaire",
+      "code": "sudo apt install realmd sssd sssd-tools libnss-sss libpam-sss adcli samba-common-bin packagekit krb5-user\nsudo realm discover ad-lab.test\nsudo realm join ad-lab.test -U Administrateur\nsudo realm permit -g GG_Techs_Linux@ad-lab.test\nsudo pam-auth-update --enable mkhomedir\nid adiallo@ad-lab.test"
+     }
+    },
+    {
+     "p": "Le DNS du serveur doit être le contrôleur de domaine et l'heure doit être juste, comme pour un poste Windows. realm permit limite l'entrée à un seul groupe, qui doit exister : sans lui, tout le domaine pourrait se connecter."
+    },
+    {
+     "h": "6. La fiche du serveur"
+    },
+    {
+     "p": "Nom, adresse, rôle, responsable, ports et raisons, sauvegarde, supervision, date de la dernière mise à jour, procédure de redémarrage. Une page. Un port sans raison sur cette page doit être fermé."
+    },
+    {
+     "retenir": [
+      "Nom, heure, pare-feu, certificat, journaux, sauvegarde, fiche.",
+      "SSH depuis le réseau d'administration seulement.",
+      "Un journal copié ailleurs survit à l'attaque."
+     ]
+    }
+   ]
+  }
+ ]
+}

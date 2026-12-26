@@ -1,0 +1,247 @@
+{
+ "module": "cp6-01",
+ "sections": [
+  {
+   "titre": "Trouver la bonne commande",
+   "blocs": [
+    {
+     "p": "Personne ne connaît toutes les commandes PowerShell par cœur. Les bons techniciens savent les trouver. Trois outils suffisent."
+    },
+    {
+     "code": {
+      "titre": "Chercher",
+      "code": "Get-Command *service*\nGet-Command -Noun Service\nGet-Command -Module ActiveDirectory"
+     }
+    },
+    {
+     "code": {
+      "titre": "Comprendre",
+      "code": "Update-Help -ErrorAction SilentlyContinue\nGet-Help Restart-Service -Examples\nGet-Help Restart-Service -Parameter Force"
+     }
+    },
+    {
+     "code": {
+      "titre": "Voir ce qu'on a dans les mains",
+      "code": "Get-Service Spooler | Get-Member\nGet-Service Spooler | Select-Object *"
+     }
+    },
+    {
+     "h": "Pourquoi Get-Member est si important"
+    },
+    {
+     "p": "PowerShell ne renvoie pas du texte, mais des objets. Un service a un nom, un état, un type de démarrage. Ce qui s'affiche à l'écran n'est qu'une petite partie. Get-Member montre toutes les propriétés, et donc tout ce que tu peux filtrer ou exporter."
+    },
+    {
+     "h": "Exercice"
+    },
+    {
+     "p": "Trouve seul la commande qui liste les partages d'un serveur. Indice : cherche *share*. Réponse : Get-SmbShare. Puis affiche seulement son nom et son chemin."
+    },
+    {
+     "attention": "Certaines commandes viennent d'un module absent. « Le terme … n'est pas reconnu » peut vouloir dire « le module n'est pas installé », pas « la commande n'existe pas ». Get-ADUser, par exemple, demande les outils RSAT."
+    },
+    {
+     "retenir": [
+      "Get-Command cherche, Get-Help explique, Get-Member détaille.",
+      "PowerShell travaille avec des objets."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le pipeline",
+   "blocs": [
+    {
+     "p": "Le pipeline est une chaîne de travail : chaque poste reçoit des objets, fait une seule chose et passe au suivant."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Commande",
+       "Son travail"
+      ],
+      "lignes": [
+       [
+        "Where-Object",
+        "Garder certaines lignes"
+       ],
+       [
+        "Select-Object",
+        "Garder certaines colonnes"
+       ],
+       [
+        "Sort-Object",
+        "Trier"
+       ],
+       [
+        "Group-Object",
+        "Compter par catégorie"
+       ],
+       [
+        "ForEach-Object",
+        "Faire une action sur chacun"
+       ],
+       [
+        "Export-Csv",
+        "Écrire un tableau"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "On construit petit à petit",
+      "code": "Get-Service\nGet-Service | Where-Object Status -eq 'Stopped'\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName | Export-Csv C:\\Temp\\services.csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'"
+     }
+    },
+    {
+     "p": "Teste après chaque ajout. Tu sais ainsi quel maillon casse. $_ veut dire « celui dont on parle en ce moment »."
+    },
+    {
+     "p": "Pourquoi le point-virgule : Excel en français attend ce séparateur. Avec une virgule, tout s'affiche dans une seule colonne."
+    },
+    {
+     "h": "L'ordre compte"
+    },
+    {
+     "p": "Filtre avant de choisir les colonnes. Si tu retires la colonne Status, tu ne peux plus filtrer dessus ensuite."
+    },
+    {
+     "attention": "Ne mets pas Format-Table avant Export-Csv. Format-Table fabrique de l'affichage, pas des données : ton fichier serait inutilisable."
+    },
+    {
+     "retenir": [
+      "Filtrer, choisir, trier, exporter.",
+      "Format-Table seulement à la toute fin, pour l'écran."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Un vrai script",
+   "blocs": [
+    {
+     "p": "Voici un script complet et réutilisable. Il liste les disques presque pleins. Lis les commentaires : chaque ligne a une raison."
+    },
+    {
+     "code": {
+      "titre": "C:\\Scripts\\Controle-Disque.ps1",
+      "code": "param(\n  [int]$Seuil = 15,\n  [string]$Rapport = \"C:\\Scripts\\rapport-disque.csv\"\n)\nStart-Transcript -Path \"C:\\Scripts\\controle-disque.log\" -Append\ntry {\n  $disques = Get-CimInstance Win32_LogicalDisk -Filter \"DriveType=3\" -ErrorAction Stop\n  $resultat = foreach ($d in $disques) {\n    $libre = [math]::Round(100 * $d.FreeSpace / $d.Size, 1)\n    [PSCustomObject]@{ Poste = $env:COMPUTERNAME; Disque = $d.DeviceID; LibrePourcent = $libre; Alerte = ($libre -lt $Seuil) }\n  }\n  $resultat | Export-Csv $Rapport -NoTypeInformation -Encoding UTF8 -Delimiter ';'\n  $resultat | Format-Table\n}\ncatch {\n  Write-Error \"Le controle a echoue : $_\"\n  exit 1\n}\nfinally {\n  Stop-Transcript\n}"
+     }
+    },
+    {
+     "code": {
+      "titre": "L'utiliser",
+      "code": "C:\\Scripts\\Controle-Disque.ps1\nC:\\Scripts\\Controle-Disque.ps1 -Seuil 25"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Partie",
+       "À quoi elle sert"
+      ],
+      "lignes": [
+       [
+        "param",
+        "Changer le seuil sans toucher au script"
+       ],
+       [
+        "try / catch",
+        "Réagir proprement à une erreur"
+       ],
+       [
+        "-ErrorAction Stop",
+        "Sans lui, catch ne voit pas toutes les erreurs"
+       ],
+       [
+        "Start-Transcript",
+        "Garder une trace de l'exécution"
+       ],
+       [
+        "exit 1",
+        "Dire « échec » au Planificateur de tâches"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "Paramètres en haut, erreurs prévues, trace gardée.",
+      "Un script se lance deux fois sans dégât."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécurité",
+   "blocs": [
+    {
+     "p": "Un script a les droits de celui qui le lance. Écrit trop vite, il devient une arme contre ta propre entreprise."
+    },
+    {
+     "h": "La stratégie d'exécution"
+    },
+    {
+     "code": {
+      "titre": "Voir et régler pour soi",
+      "code": "Get-ExecutionPolicy -List\nSet-ExecutionPolicy RemoteSigned -Scope CurrentUser"
+     }
+    },
+    {
+     "p": "RemoteSigned laisse tourner tes scripts et bloque ceux venus d'Internet qui ne sont pas signés. C'est un garde-fou contre l'erreur, pas une vraie barrière contre un attaquant."
+    },
+    {
+     "h": "Les mots de passe"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Solution",
+       "Quand"
+      ],
+      "lignes": [
+       [
+        "Get-Credential",
+        "Le script est lancé par quelqu'un"
+       ],
+       [
+        "Compte de service géré (gMSA)",
+        "Tâche planifiée dans un domaine : Windows gère le mot de passe"
+       ],
+       [
+        "Coffre (SecretManagement)",
+        "Plusieurs secrets à lire"
+       ],
+       [
+        "En clair dans le fichier",
+        "Jamais"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Demander au lieu d'écrire",
+      "code": "$cred = Get-Credential ADLAB\\Administrateur\nInvoke-Command -ComputerName SRV-FIC01 -Credential $cred -ScriptBlock { hostname }"
+     }
+    },
+    {
+     "h": "Protéger le dossier des scripts"
+    },
+    {
+     "p": "Si un simple utilisateur peut modifier un script lancé chaque nuit par le système, il devient administrateur. Vérifie que seuls les administrateurs écrivent dans C:\\Scripts."
+    },
+    {
+     "attention": "Avant de lancer un script reçu, cherche ces mots : Remove-, Invoke-Expression, iex, DownloadString, -EncodedCommand. Ils ne sont pas toujours mauvais, mais ils méritent une explication."
+    },
+    {
+     "retenir": [
+      "RemoteSigned, compte limité, aucun mot de passe en clair.",
+      "Le dossier des scripts est aussi sensible que le serveur."
+     ]
+    }
+   ]
+  }
+ ]
+}

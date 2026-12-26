@@ -1,0 +1,192 @@
+{
+ "module": "ad-02",
+ "sections": [
+  {
+   "titre": "Principe",
+   "blocs": [
+    {
+     "p": "Une GPO est une liste de réglages que les postes appliquent tout seuls. Tu la règles une fois, et 200 postes obéissent."
+    },
+    {
+     "h": "Deux moitiés"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Configuration ordinateur",
+       "Configuration utilisateur"
+      ],
+      "lignes": [
+       [
+        "S'applique au démarrage du PC",
+        "S'applique à l'ouverture de session"
+       ],
+       [
+        "Quelle que soit la personne",
+        "Quel que soit le PC"
+       ],
+       [
+        "Pare-feu, mises à jour, mots de passe",
+        "Lecteurs réseau, fond d'écran, menus"
+       ],
+       [
+        "Se lie à une OU d'ordinateurs",
+        "Se lie à une OU d'utilisateurs"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "C'est la première cause de GPO « qui ne marche pas » : un réglage utilisateur lié à une OU qui ne contient que des ordinateurs."
+    },
+    {
+     "h": "L'ordre LSDOU"
+    },
+    {
+     "p": "Les GPO s'appliquent dans cet ordre : Local, Site, Domaine, OU. En cas de conflit, la dernière gagne, donc l'OU la plus proche de l'objet. Si le domaine dit « écran verrouillé après 15 minutes » et l'OU Accueil dit « 5 minutes », l'accueil a 5 minutes."
+    },
+    {
+     "exemple": {
+      "titre": "Les règles de la maison",
+      "texte": "Les parents fixent l'heure du coucher pour tous. Mais si une règle spéciale est affichée dans une chambre, elle l'emporte dans cette chambre."
+     }
+    },
+    {
+     "attention": "Deux options changent cet ordre : « Appliqué » impose une GPO malgré celles du dessous, et « Bloquer l'héritage » isole une OU. Utilise-les très peu : elles rendent le dépannage pénible."
+    },
+    {
+     "retenir": [
+      "Ordinateur au démarrage, utilisateur à la session.",
+      "LSDOU : la dernière appliquée l'emporte."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Exemples",
+   "blocs": [
+    {
+     "p": "On crée une GPO par besoin, avec un nom qui dit ce qu'elle fait. « U_Lecteurs_Compta » vaut mieux que « Nouvelle GPO 3 ». Voici un exemple complet : donner un lecteur S: à la comptabilité."
+    },
+    {
+     "etapes": [
+      "Ouvre gpmc.msc. Clic droit sur l'OU des utilisateurs > Créer un objet GPO et le lier ici. Nom : U_Lecteurs.",
+      "Clic droit > Modifier. Configuration utilisateur > Préférences > Paramètres Windows > Mappages de lecteurs.",
+      "Nouveau lecteur mappé. Action : Mettre à jour. Emplacement : \\\\SRV-FIC01\\Compta. Lettre : S.",
+      "Onglet Commun > Ciblage au niveau de l'élément > Groupe de sécurité > GG_Compta.",
+      "Ouvre la session de Karim : le lecteur apparaît."
+     ]
+    },
+    {
+     "h": "Où trouver les réglages utiles"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Besoin",
+       "Chemin dans la GPO"
+      ],
+      "lignes": [
+       [
+        "Interdire les clés USB",
+        "Ordinateur > Modèles d'administration > Système > Accès au stockage amovible"
+       ],
+       [
+        "Verrouillage automatique",
+        "Ordinateur > Paramètres Windows > Sécurité > Stratégies locales > Options de sécurité"
+       ],
+       [
+        "Pare-feu",
+        "Ordinateur > Paramètres Windows > Sécurité > Pare-feu Windows Defender"
+       ],
+       [
+        "Serveur WSUS",
+        "Ordinateur > Modèles d'administration > Composants Windows > Windows Update"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Stratégie ou préférence ?"
+    },
+    {
+     "p": "Une stratégie impose : l'utilisateur ne peut pas changer. Une préférence propose : elle installe un réglage que l'utilisateur peut modifier ensuite."
+    },
+    {
+     "attention": "La règle des mots de passe du domaine se place dans une GPO liée au domaine, pas à une OU. Ailleurs, elle ne change rien pour les comptes du domaine."
+    },
+    {
+     "retenir": [
+      "Une GPO = un besoin = un nom clair.",
+      "Teste sur une OU de test avant de lier au domaine."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Diagnostic",
+   "blocs": [
+    {
+     "p": "Une GPO ne s'applique pas ? Ne la recrée pas. Demande au poste ce qu'il a reçu."
+    },
+    {
+     "code": {
+      "titre": "Sur le poste concerné",
+      "code": "gpupdate /force\ngpresult /r\ngpresult /h C:\\Temp\\gpo.html"
+     }
+    },
+    {
+     "p": "Crée d'abord le dossier C:\\Temp. Le rapport HTML liste les GPO appliquées, celles qui sont refusées, et la raison du refus."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce que dit gpresult",
+       "Cause",
+       "Correction"
+      ],
+      "lignes": [
+       [
+        "La GPO n'apparaît pas du tout",
+        "Liée à la mauvaise OU",
+        "Déplacer l'objet ou le lien"
+       ],
+       [
+        "« Refusé (sécurité) »",
+        "Le filtrage exclut ce compte",
+        "Vérifier le groupe du filtrage"
+       ],
+       [
+        "« Vide »",
+        "Le réglage est dans l'autre moitié",
+        "Ordinateur ou utilisateur ?"
+       ],
+       [
+        "Appliquée, mais sans effet",
+        "Une autre GPO passe après",
+        "Lire quelle GPO a gagné"
+       ],
+       [
+        "Erreur d'accès à SYSVOL",
+        "Mauvais DNS, réseau absent",
+        "nslookup, puis ouvrir \\\\ad-lab.test\\SYSVOL"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Certains réglages demandent une nouvelle session ou un redémarrage. Avant de conclure à une panne, redémarre une fois."
+    },
+    {
+     "p": "Un ajout à un groupe ne compte qu'à la session suivante : le ciblage par groupe échoue donc tant que l'utilisateur ne s'est pas reconnecté."
+    },
+    {
+     "retenir": [
+      "gpresult dit ce qui est appliqué, refusé et pourquoi.",
+      "Bonne OU ? bonne moitié ? bon groupe ? session rouverte ?"
+     ]
+    }
+   ]
+  }
+ ]
+}

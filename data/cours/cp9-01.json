@@ -1,0 +1,299 @@
+{
+ "module": "cp9-01",
+ "sections": [
+  {
+   "titre": "Le master",
+   "blocs": [
+    {
+     "p": "Installer 50 postes à la main, c'est 50 journées et 50 résultats différents. On prépare donc un poste modèle, le master, et on le copie."
+    },
+    {
+     "etapes": [
+      "Installe Windows à neuf dans une VM. Une VM évite d'embarquer des pilotes particuliers.",
+      "Applique toutes les mises à jour.",
+      "Ajoute seulement ce que tout le monde utilise.",
+      "Prends un snapshot : tu en auras besoin pour la prochaine version.",
+      "Généralise avec Sysprep. La machine s'éteint : ne la rallume pas.",
+      "Capture l'image dans un fichier .wim."
+     ]
+    },
+    {
+     "code": {
+      "titre": "L'étape 5",
+      "code": "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown"
+     }
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Option",
+       "Effet"
+      ],
+      "lignes": [
+       [
+        "/generalize",
+        "Retire l'identité : nom, SID, pilotes"
+       ],
+       [
+        "/oobe",
+        "Le prochain démarrage affichera l'accueil de Windows"
+       ],
+       [
+        "/shutdown",
+        "Éteint, prêt à être capturé"
+       ]
+      ]
+     }
+    },
+    {
+     "exemple": {
+      "titre": "Le moule à gâteau",
+      "texte": "On soigne un seul moule. Ensuite, chaque gâteau est identique. Mais on ne grave pas le prénom d'un enfant dans le moule : on l'écrit à la fin, sur chaque gâteau."
+     }
+    },
+    {
+     "h": "Peu de choses dans l'image"
+    },
+    {
+     "p": "Une image remplie de logiciels est déjà vieille après un mois. On garde une image légère et on installe les logiciels ensuite, automatiquement, en dernière version."
+    },
+    {
+     "attention": "Ne joins jamais le master au domaine avant Sysprep. Et n'y laisse ni compte personnel, ni mot de passe."
+    },
+    {
+     "retenir": [
+      "Poste neuf, à jour, généralisé, capturé.",
+      "Image légère, logiciels après."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Démarrage réseau",
+   "blocs": [
+    {
+     "p": "Un poste neuf peut démarrer sans clé USB, directement par le réseau. C'est le PXE."
+    },
+    {
+     "etapes": [
+      "On allume le poste et on choisit le démarrage réseau (souvent F12).",
+      "Il demande une adresse au DHCP, et ajoute : « je veux démarrer par le réseau ».",
+      "Le DHCP, ou le serveur de déploiement, lui dit où chercher.",
+      "Il télécharge un petit système (WinPE ou autre) et le lance.",
+      "Ce petit système copie l'image sur le disque.",
+      "Le poste redémarre sur son nouveau Windows."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Outil",
+       "À savoir"
+      ],
+      "lignes": [
+       [
+        "FOG",
+        "Libre, clonage d'images, bon pour les écoles et les labos"
+       ],
+       [
+        "Configuration Manager",
+        "Complet, pour les grandes entreprises"
+       ],
+       [
+        "WDS",
+        "Encore présent dans Windows Server, mais son installation de Windows 11 est abandonnée par Microsoft ; il sert surtout à démarrer d'autres outils"
+       ],
+       [
+        "MDT",
+        "Retiré par Microsoft : à connaître, plus à choisir"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le poste ne démarre pas en PXE"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Vérification"
+      ],
+      "lignes": [
+       [
+        "Pas d'adresse",
+        "DHCP, câble, VLAN"
+       ],
+       [
+        "Adresse, mais pas de fichier",
+        "Options du DHCP, serveur de déploiement éteint"
+       ],
+       [
+        "Poste dans un autre VLAN",
+        "Le relais doit aussi viser le serveur de déploiement"
+       ],
+       [
+        "« Secure Boot violation »",
+        "Programme de démarrage non signé"
+       ],
+       [
+        "Mauvais fichier",
+        "Poste UEFI et fichier prévu pour l'ancien BIOS"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Un serveur de déploiement dans le réseau de production peut réinstaller un poste par erreur. Exige une validation à l'écran ou un mot de passe, et utilise un VLAN réservé."
+    },
+    {
+     "retenir": [
+      "Adresse, programme de démarrage, image.",
+      "UEFI et BIOS n'utilisent pas le même fichier."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Après l'installation",
+   "blocs": [
+    {
+     "p": "Windows est installé, mais le poste n'est pas prêt. Il reste une liste d'étapes, et une liste se met dans un script."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Étape",
+       "Comment l'automatiser"
+      ],
+      "lignes": [
+       [
+        "Nom du poste",
+        "Séquence de déploiement ou script"
+       ],
+       [
+        "Jonction au domaine, bonne OU",
+        "Add-Computer avec -OUPath"
+       ],
+       [
+        "Réglages",
+        "Les GPO, toutes seules"
+       ],
+       [
+        "Logiciels",
+        "winget, GPO, ou outil de déploiement"
+       ],
+       [
+        "Inventaire",
+        "Agent GLPI"
+       ],
+       [
+        "Chiffrement",
+        "BitLocker, clé enregistrée dans l'annuaire"
+       ],
+       [
+        "Mises à jour",
+        "WSUS ou Windows Update for Business"
+       ]
+      ]
+     }
+    },
+    {
+     "code": {
+      "titre": "Installer les logiciels communs",
+      "code": "$liste = \"7zip.7zip\", \"VideoLAN.VLC\", \"Mozilla.Firefox\"\nforeach ($app in $liste) {\n  winget install --id $app -e --silent --accept-package-agreements --accept-source-agreements\n}"
+     }
+    },
+    {
+     "h": "Le contrôle avant remise"
+    },
+    {
+     "etapes": [
+      "Le poste est dans la bonne OU et gpresult montre les bonnes GPO.",
+      "Antivirus actif, disque chiffré, clé sauvegardée.",
+      "Windows à jour et activé.",
+      "Il apparaît dans GLPI, relié à son utilisateur.",
+      "L'utilisateur ouvre sa session, imprime et ouvre ses dossiers devant toi."
+     ]
+    },
+    {
+     "attention": "N'écris pas un mot de passe d'administrateur dans le script de déploiement : il resterait lisible sur chaque poste. Utilise un compte qui a seulement le droit de joindre des machines."
+    },
+    {
+     "retenir": [
+      "Tout ce qui se répète se scripte.",
+      "Une liste de contrôle, la même pour chaque poste."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Alternative cloud",
+   "blocs": [
+    {
+     "p": "Avec Autopilot, le fournisseur livre le PC directement chez l'utilisateur. Personne au service informatique ne le touche."
+    },
+    {
+     "etapes": [
+      "À l'achat, le fournisseur enregistre le numéro du PC dans le compte de l'entreprise.",
+      "Le salarié l'allume, choisit le Wi-Fi et tape son adresse professionnelle.",
+      "Le PC reconnaît l'entreprise et rejoint Entra ID.",
+      "Intune envoie les réglages, les logiciels et le chiffrement.",
+      "Une heure plus tard, il est prêt."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "",
+       "Image et PXE",
+       "Autopilot et Intune"
+      ],
+      "lignes": [
+       [
+        "Où",
+        "Au bureau, sur le réseau",
+        "N'importe où avec Internet"
+       ],
+       [
+        "Windows",
+        "Remplacé par ton image",
+        "Celui d'usine est gardé et réglé"
+       ],
+       [
+        "Entretien",
+        "Refaire l'image",
+        "Changer un réglage en ligne"
+       ],
+       [
+        "Il faut",
+        "Un serveur",
+        "Des licences Microsoft adaptées"
+       ],
+       [
+        "Idéal pour",
+        "Salles de cours, sites isolés",
+        "Télétravail, plusieurs sites"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Intune en deux mots"
+    },
+    {
+     "p": "Intune gère les appareils à distance : PC, téléphones, tablettes. Il vérifie qu'ils sont conformes (à jour, chiffrés), installe des applications et peut effacer à distance un appareil perdu. Combiné à l'accès conditionnel, il interdit la messagerie à un appareil non conforme."
+    },
+    {
+     "attention": "Avant de revendre ou de donner un PC, retire-le d'Autopilot. Sinon, chez son nouveau propriétaire, il réclamera toujours une connexion à ton entreprise."
+    },
+    {
+     "retenir": [
+      "Autopilot : le PC se prépare tout seul chez l'utilisateur.",
+      "Intune : régler, vérifier, effacer à distance."
+     ]
+    }
+   ]
+  }
+ ]
+}

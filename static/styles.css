@@ -665,3 +665,4 @@ p.why { margin: 6px 0; }
 .prat .mot { font: inherit; color: var(--accent); background: none; border: 0; border-bottom: 2px dotted var(--accent); padding: 0; cursor: pointer; }
 .prat .trad { background: var(--accent-soft); border-radius: 6px; font-weight: 600; }
 .prat .saisie { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; }
+.chapter .scroll .tbl{overflow-wrap:break-word;hyphens:auto}@media(max-width:600px){.chapter .tbl tr:has(>:nth-child(4)) :is(th,td){min-width:104px}.chapter .scroll:has(th:nth-child(4))::before{content:"Fais glisser le tableau →";position:sticky;left:0;font-size:.8rem;color:var(--muted)}}
