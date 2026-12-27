@@ -363,5 +363,484 @@
     }
    ]
   }
+ },
+ {
+  "id": "sec-03",
+  "cp": 7,
+  "domain": "cybersecurite",
+  "title": "Piratage : comprendre les attaques pour les arrêter",
+  "summary": "Comment un pirate s'y prend, quelles traces il laisse, et comment le bloquer. Avec un labo pour essayer sur tes propres machines.",
+  "objectifs": [
+   "Dire ce que la loi permet et interdit",
+   "Raconter une attaque étape par étape et placer une protection à chaque étape",
+   "Reconnaître un mail, un appel ou un site piégé",
+   "Lire un journal et repérer une intrusion",
+   "Réagir dans le bon ordre pendant une attaque"
+  ],
+  "sections": [
+   {
+    "title": "Qui sont les pirates, et que veulent-ils ?",
+    "text": "Le pirate cherche la porte la moins bien fermée. Certains veulent de l'argent, d'autres des secrets. Le hacker éthique cherche les mêmes failles, mais avec une autorisation écrite, pour les corriger."
+   },
+   {
+    "title": "Ce que dit la loi",
+    "text": "Entrer dans un système sans droit est un délit, même sans rien casser et même si la porte était ouverte (code pénal, articles 323-1 et suivants). Avant tout test, il faut un accord écrit qui dit qui, quoi, quand et comment."
+   },
+   {
+    "title": "Les étapes d'une attaque",
+    "text": "Repérage, entrée, installation, montée en droits, déplacement, action. À chaque étape, le pirate laisse une trace, et une protection peut l'arrêter."
+   },
+   {
+    "title": "Comment on piège une personne",
+    "text": "L'ingénierie sociale joue sur la peur, l'urgence ou l'autorité pour obtenir un clic, un code ou un virement. La parade : vérifier par un autre moyen, et signaler sans honte."
+   },
+   {
+    "title": "Comment on vole un mot de passe",
+    "text": "Essais en masse, mots courants, réutilisation d'un mot de passe volé, logiciel voleur. La parade : long, unique, dans un coffre, avec une double authentification."
+   },
+   {
+    "title": "Comment on attaque un serveur ou un site",
+    "text": "Des robots cherchent les ports ouverts, lisent les versions et essaient les failles connues. La parade : exposer peu, mettre à jour, ne jamais mélanger le texte d'un visiteur avec un ordre."
+   },
+   {
+    "title": "Le Wi-Fi et le réseau local",
+    "text": "Sur le même réseau, un pirate peut se faire passer pour la passerelle, le serveur DHCP ou le Wi-Fi de l'entreprise. La parade : HTTPS, 802.1X, DHCP snooping et inspection ARP."
+   },
+   {
+    "title": "Repérer une intrusion",
+    "text": "Des échecs, puis une réussite, puis un nouveau compte administrateur : c'est l'histoire classique. On lit les journaux, on rassemble plusieurs indices, et on cherche l'accès créé pour revenir."
+   },
+   {
+    "title": "Réagir pendant une attaque",
+    "text": "Isoler sans éteindre, protéger les sauvegardes, prévenir, noter. Ensuite seulement : trouver la porte d'entrée, réinstaller proprement, changer les mots de passe et surveiller."
+   },
+   {
+    "title": "S'entraîner légalement et en faire un métier",
+    "text": "On s'entraîne dans son labo ou sur des plateformes prévues pour cela, jamais ailleurs. Analyste SOC est souvent la première marche pour un technicien."
+   }
+  ],
+  "demo": 0,
+  "sans_video": true,
+  "termes": [
+   "Hacker éthique",
+   "Phases d'une attaque",
+   "Ingénierie sociale",
+   "Hameçonnage",
+   "Attaque par force brute",
+   "Pulvérisation de mots de passe",
+   "Logiciel voleur",
+   "Scan de ports",
+   "Vulnérabilité",
+   "CVE",
+   "Injection SQL",
+   "XSS",
+   "Homme du milieu",
+   "Déni de service",
+   "Mouvement latéral",
+   "Indice de compromission",
+   "Rançongiciel",
+   "Pentest",
+   "Bug bounty",
+   "MFA",
+   "fail2ban"
+  ],
+  "extra": {
+   "approfondir": [
+    "sec-01",
+    "sec-02",
+    "m08",
+    "m16"
+   ],
+   "labo": {
+    "outil": "VMware Workstation",
+    "duree": "2 h",
+    "objectif": "Une machine à protéger et une machine pour la regarder de l'extérieur, comme le ferait un inconnu. Tout reste dans ton réseau de labo.",
+    "segments": [
+     {
+      "nom": "LAB-LAN",
+      "reseau": "192.168.10.0/24",
+      "etapes": [
+       "Dans VMware Workstation, ouvre les paramètres d'une VM (Modifier les paramètres de la machine virtuelle) puis sélectionne la carte réseau",
+       "Choisis « Segment LAN » puis clique sur « Segments LAN… » et « Ajouter »",
+       "Nomme le segment LAB-LAN : c'est un switch virtuel isolé, sans DHCP ni accès Internet, partagé par toutes les VM qui y sont reliées",
+       "Le réseau IP 192.168.10.0/24 sera configuré sur les machines elles-mêmes (adresses fixes ou serveur DHCP du labo)"
+      ]
+     }
+    ],
+    "nat": "Le réseau « NAT » (VMnet8) de VMware donne Internet à une VM en passant par ton ordinateur : dans ces labos, seule la carte WAN du pare-feu y est reliée.",
+    "machines": [
+     {
+      "nom": "FW-01",
+      "titre": "Pare-feu pfSense",
+      "modele": "pfsense",
+      "notes": "Si l’installeur s’arrête faute de mémoire, éteins la VM et donne-lui 2 Go. Si la liste des cartes te fait hésiter, compare les adresses MAC avec celles de VMware (carte réseau > Avancé).",
+      "reglages": [
+       [
+        "Image ISO",
+        "pfSense CE (installeur Netgate, ISO AMD64 : boutique Netgate, compte gratuit, fichier .iso.gz à décompresser)"
+       ],
+       [
+        "Système invité (assistant VMware)",
+        "Autre > FreeBSD 14 64 bits"
+       ],
+       [
+        "Nom de la VM",
+        "FW-01"
+       ],
+       [
+        "Micrologiciel",
+        "BIOS"
+       ],
+       [
+        "Processeurs",
+        "1"
+       ],
+       [
+        "Mémoire",
+        "1 Go"
+       ],
+       [
+        "Disque",
+        "16 Go (fichier unique)"
+       ],
+       [
+        "Réseau",
+        "LAB-LAN + NAT (WAN)"
+       ],
+       [
+        "Adresse IP",
+        "192.168.10.1/24"
+       ]
+      ],
+      "creation": [
+       "Fichier > Nouvelle machine virtuelle > Personnalisée (avancée)",
+       "Choisis « J'installerai le système d'exploitation plus tard », puis le système invité indiqué",
+       "Nomme la VM FW-01 et range-la dans un dossier du même nom",
+       "Règle processeurs, mémoire et disque comme dans le tableau",
+       "Termine l'assistant, puis Modifier les paramètres > CD/DVD : « Utiliser un fichier image ISO »",
+       "Ajoute une 2e carte réseau : Modifier les paramètres > Ajouter > Carte réseau",
+       "Carte réseau 1 = NAT (WAN, vers Internet) ; carte réseau 2 = segment LAN LAB-LAN"
+      ],
+      "installation": [
+       "Démarre sur l’ISO et accepte la licence, puis choisis « Install ». L’installeur télécharge pfSense : ton ordinateur doit être connecté à Internet",
+       "Interface WAN : choisis la première carte (em0, ou vmx0), en DHCP. Interface LAN : choisis la deuxième (em1, ou vmx1) et garde les valeurs proposées, tu les changeras juste après",
+       "À la question sur pfSense Plus, choisis « Install CE ». Garde ensuite les options par défaut (ZFS, un seul disque) et la version « Current Stable Version »",
+       "Au redémarrage, retire l’ISO. Si WAN et LAN sont inversés, corrige avec l’option 1 du menu console",
+       "Option 2 du menu console : adresse LAN 192.168.10.1/24, pas de passerelle sur le LAN, serveur DHCP LAN activé (plage 192.168.10.100 à 192.168.10.199)",
+       "Depuis une VM du LAN, ouvre https://192.168.10.1 (identifiants par défaut admin / pfsense) et change immédiatement le mot de passe dans l'assistant"
+      ],
+      "configuration": [],
+      "verification": "ping 9.9.9.9   (depuis le menu console, option 7)",
+      "segment": "LAB-LAN",
+      "ip": "192.168.10.1/24"
+     },
+     {
+      "nom": "SRV-LNX01",
+      "titre": "Debian 13",
+      "modele": "debian",
+      "notes": "C'est la machine à protéger. Si tu l'as déjà créée dans un autre module, garde-la et prends un snapshot.",
+      "reglages": [
+       [
+        "Image ISO",
+        "Debian 13 « trixie » – image netinst amd64 (debian.org)"
+       ],
+       [
+        "Système invité (assistant VMware)",
+        "Linux > Debian 12.x 64 bits (ou plus récent)"
+       ],
+       [
+        "Nom de la VM",
+        "SRV-LNX01"
+       ],
+       [
+        "Micrologiciel",
+        "UEFI"
+       ],
+       [
+        "Processeurs",
+        "1"
+       ],
+       [
+        "Mémoire",
+        "1 Go"
+       ],
+       [
+        "Disque",
+        "20 Go (fichier unique)"
+       ],
+       [
+        "Réseau",
+        "LAB-LAN"
+       ],
+       [
+        "Adresse IP",
+        "192.168.10.30/24"
+       ]
+      ],
+      "creation": [
+       "Fichier > Nouvelle machine virtuelle > Personnalisée (avancée)",
+       "Choisis « J'installerai le système d'exploitation plus tard », puis le système invité indiqué",
+       "Nomme la VM SRV-LNX01 et range-la dans un dossier du même nom",
+       "Règle processeurs, mémoire et disque comme dans le tableau",
+       "Termine l'assistant, puis Modifier les paramètres > CD/DVD : « Utiliser un fichier image ISO »",
+       "Carte réseau : segment LAN LAB-LAN"
+      ],
+      "installation": [
+       "Démarre sur l’ISO et choisis « Install » (mode texte), langue et clavier français",
+       "L’installeur ne trouve pas d’adresse automatique : c’est normal, ce réseau n’a pas de DHCP. Choisis « Configurer vous-même le réseau » : adresse 192.168.10.30/24, passerelle 192.168.10.1, serveur DNS 192.168.10.1",
+       "Nom de machine srv-lnx01, domaine ad-lab.test",
+       "Mot de passe root vide (sudo sera alors configuré), puis crée l’utilisateur tech",
+       "Partitionnement assisté, disque entier de 20 Go, tout dans une seule partition. S’il y a un 2e disque, n’y touche pas",
+       "Logiciels : décoche les environnements de bureau, garde « serveur SSH » et « utilitaires usuels du système »",
+       "Installe GRUB sur le disque principal, puis redémarre en retirant l’ISO"
+      ],
+      "configuration": [
+       "L’adresse fixe a été réglée pendant l’installation. Contrôle-la avec « ip -br address » : tu dois lire 192.168.10.30/24. Pour la corriger : sudo nano /etc/network/interfaces, puis sudo systemctl restart networking",
+       "DNS : le fichier /etc/resolv.conf doit contenir « nameserver 192.168.10.1 »",
+       "sudo apt update && sudo apt full-upgrade -y && sudo apt install -y open-vm-tools curl"
+      ],
+      "verification": "ip -br address\nping -c 2 192.168.10.1\nping -c 2 debian.org",
+      "segment": "LAB-LAN",
+      "ip": "192.168.10.30/24"
+     },
+     {
+      "nom": "AUDIT01",
+      "titre": "Debian 13",
+      "modele": "debian",
+      "notes": "C'est la machine qui observe. Elle joue le visiteur extérieur. Ne l'utilise que sur les machines de ton labo.",
+      "reglages": [
+       [
+        "Image ISO",
+        "Debian 13 « trixie » – image netinst amd64 (debian.org)"
+       ],
+       [
+        "Système invité (assistant VMware)",
+        "Linux > Debian 12.x 64 bits (ou plus récent)"
+       ],
+       [
+        "Nom de la VM",
+        "AUDIT01"
+       ],
+       [
+        "Micrologiciel",
+        "UEFI"
+       ],
+       [
+        "Processeurs",
+        "1"
+       ],
+       [
+        "Mémoire",
+        "1 Go"
+       ],
+       [
+        "Disque",
+        "20 Go (fichier unique)"
+       ],
+       [
+        "Réseau",
+        "LAB-LAN"
+       ],
+       [
+        "Adresse IP",
+        "192.168.10.70/24"
+       ]
+      ],
+      "creation": [
+       "Fichier > Nouvelle machine virtuelle > Personnalisée (avancée)",
+       "Choisis « J'installerai le système d'exploitation plus tard », puis le système invité indiqué",
+       "Nomme la VM AUDIT01 et range-la dans un dossier du même nom",
+       "Règle processeurs, mémoire et disque comme dans le tableau",
+       "Termine l'assistant, puis Modifier les paramètres > CD/DVD : « Utiliser un fichier image ISO »",
+       "Carte réseau : segment LAN LAB-LAN"
+      ],
+      "installation": [
+       "Démarre sur l’ISO et choisis « Install » (mode texte), langue et clavier français",
+       "L’installeur ne trouve pas d’adresse automatique : c’est normal, ce réseau n’a pas de DHCP. Choisis « Configurer vous-même le réseau » : adresse 192.168.10.70/24, passerelle 192.168.10.1, serveur DNS 192.168.10.1",
+       "Nom de machine audit01, domaine ad-lab.test",
+       "Mot de passe root vide (sudo sera alors configuré), puis crée l’utilisateur tech",
+       "Partitionnement assisté, disque entier de 20 Go, tout dans une seule partition. S’il y a un 2e disque, n’y touche pas",
+       "Logiciels : décoche les environnements de bureau, garde « serveur SSH » et « utilitaires usuels du système »",
+       "Installe GRUB sur le disque principal, puis redémarre en retirant l’ISO"
+      ],
+      "configuration": [
+       "L’adresse fixe a été réglée pendant l’installation. Contrôle-la avec « ip -br address » : tu dois lire 192.168.10.70/24. Pour la corriger : sudo nano /etc/network/interfaces, puis sudo systemctl restart networking",
+       "DNS : le fichier /etc/resolv.conf doit contenir « nameserver 192.168.10.1 »",
+       "sudo apt update && sudo apt full-upgrade -y && sudo apt install -y open-vm-tools curl"
+      ],
+      "verification": "ip -br address\nping -c 2 192.168.10.1\nping -c 2 debian.org",
+      "segment": "LAB-LAN",
+      "ip": "192.168.10.70/24"
+     }
+    ],
+    "module": [
+     "Sur SRV-LNX01, installe un site web, la protection contre les essais répétés et le pare-feu : sudo apt install -y apache2 fail2ban ufw",
+     "Toujours sur SRV-LNX01, ouvre SSH et le web, puis active le pare-feu : sudo ufw allow OpenSSH, sudo ufw allow 80/tcp, sudo ufw enable. Pourquoi dans cet ordre : si tu actives d'abord, tu peux te couper l'accès",
+     "Vérifie que fail2ban surveille SSH : sudo fail2ban-client status sshd. Pourquoi : un service installé mais inactif ne protège de rien",
+     "Sur AUDIT01, installe l'outil qui liste les ports : sudo apt install -y nmap curl openssl python3",
+     "Garde ouverte la fenêtre VMware (la console) de SRV-LNX01. Pourquoi : dans un exercice, AUDIT01 va être bloquée exprès, et la console reste ta porte de secours"
+    ],
+    "verification": {
+     "text": "AUDIT01 voit deux ports ouverts sur SRV-LNX01 : 22 et 80. fail2ban surveille SSH.",
+     "code": "# Sur AUDIT01\nnmap 192.168.10.30\n# Sur SRV-LNX01\nsudo fail2ban-client status sshd"
+    },
+    "snapshot": "PIRATAGE-pret"
+   },
+   "pratique": [
+    {
+     "consigne": "Regarde ton serveur comme un inconnu. Fais la liste de ce qu'il montre, puis ferme le web et recommence. Pourquoi : un port fermé ne peut pas être attaqué.",
+     "code": "# Sur AUDIT01\nnmap -sV 192.168.10.30\n# Sur SRV-LNX01\nsudo ufw delete allow 80/tcp\n# Sur AUDIT01, à nouveau\nnmap -sV 192.168.10.30\n# Sur SRV-LNX01, pour remettre comme avant\nsudo ufw allow 80/tcp",
+     "attendu": "La première fois, deux services avec leur version. La deuxième fois, seul SSH reste visible. Tu sais dire à quoi sert chaque port."
+    },
+    {
+     "consigne": "Fais-toi bloquer exprès. Depuis AUDIT01, connecte-toi en SSH et tape à la main un mauvais mot de passe, plusieurs fois. Regarde ensuite les traces sur SRV-LNX01, depuis la console. Pourquoi : tu vois ce que voit un administrateur pendant une attaque.",
+     "code": "# Sur AUDIT01, à répéter deux ou trois fois avec un faux mot de passe\nssh tech@192.168.10.30\n# Sur SRV-LNX01, dans la console VMware\nsudo journalctl -u ssh -n 20\nsudo fail2ban-client status sshd\n# Pour débloquer AUDIT01\nsudo fail2ban-client set sshd unbanip 192.168.10.70",
+     "attendu": "Le journal montre les échecs avec l'adresse 192.168.10.70. Après cinq échecs, fail2ban la bloque et SSH ne répond plus. Après le déblocage, la connexion remarche."
+    },
+    {
+     "consigne": "Supprime le problème au lieu de le ralentir : connecte-toi avec une clé, vérifie que cela marche, puis interdis les mots de passe. Pourquoi : sans mot de passe, il n'y a plus rien à deviner.",
+     "code": "# Sur AUDIT01\nssh-keygen -t ed25519\nssh-copy-id tech@192.168.10.30\nssh tech@192.168.10.30\n# Sur SRV-LNX01, seulement si la clé marche\necho \"PasswordAuthentication no\" | sudo tee /etc/ssh/sshd_config.d/cle-seulement.conf\nsudo sshd -t && sudo systemctl restart ssh\n# Sur AUDIT01 : sans la clé, le serveur doit refuser\nssh -o PubkeyAuthentication=no tech@192.168.10.30",
+     "attendu": "Avec la clé, tu entres. Sans la clé, le serveur répond « Permission denied (publickey) » sans demander de mot de passe."
+    },
+    {
+     "consigne": "Fais l'enquête de la partie 8 avec le fichier nuit.log, sans regarder la solution. Écris trois lignes : qui est entré, comment, et ce qu'il a laissé.",
+     "code": "grep Failed nuit.log | awk '{print $NF}' | sort | uniq -c | sort -nr\ngrep -E 'Accepted|useradd|usermod' nuit.log",
+     "attendu": "Tu trouves l'adresse, le compte utilisé et le compte créé pour revenir. Tu proposes au moins quatre actions."
+    },
+    {
+     "consigne": "Joue la crise à voix haute, avec un chrono de dix minutes : « Il est 8 h, un poste affiche une demande de rançon. » Dis ce que tu fais, dans l'ordre, et qui tu appelles. Pourquoi : le jour venu, on ne fait bien que ce qu'on a déjà répété.",
+     "attendu": "Réseau débranché, machine laissée allumée, sauvegardes protégées, responsable prévenu par téléphone, heures notées."
+    }
+   ],
+   "approfondissement": [
+    {
+     "titre": "Penser en chemins",
+     "texte": "Un défenseur fait des listes, un attaquant suit des chemins : ce poste donne ce compte, qui donne ce serveur. Prends un compte simple de ton labo et demande-toi jusqu'où il peut aller. Chaque lien que tu coupes protège tout ce qui se trouve derrière."
+    },
+    {
+     "titre": "Le leurre (honeypot)",
+     "texte": "Un faux serveur ou un faux compte que personne ne doit utiliser. Si quelqu'un y touche, c'est anormal : l'alerte est presque toujours vraie. Il doit être isolé pour ne pas servir de tremplin."
+    },
+    {
+     "titre": "L'IA des deux côtés",
+     "texte": "Elle aide les pirates à écrire des mails sans faute et à imiter une voix. Elle aide aussi les défenseurs à trier des milliers d'alertes. Les fautes d'orthographe ne sont donc plus un bon indice : on vérifie l'adresse et la demande."
+    }
+   ],
+   "travaux": [
+    {
+     "titre": "Ton autorisation de test",
+     "niveau": "Débutant",
+     "consigne": "Écris une page d'autorisation pour un test sur ton labo : qui, quoi, quand, comment, qui appeler. Fais comme si le client allait la signer.",
+     "attendu": "Une personne qui n'est pas du métier comprend ce qui est permis et ce qui ne l'est pas."
+    },
+    {
+     "titre": "Le rapport de pentest en une page",
+     "niveau": "Intermédiaire",
+     "consigne": "À partir de ton scan de SRV-LNX01, écris un rapport : constat, preuve, risque, correction, vérification. Trois constats au maximum.",
+     "code": "nmap -sV -oN preuve.txt 192.168.10.30",
+     "attendu": "Un directeur peut lire la première moitié sans aide. Un technicien peut appliquer la seconde."
+    },
+    {
+     "titre": "Former des collègues en dix minutes",
+     "niveau": "Intermédiaire",
+     "consigne": "Prépare une petite présentation sur l'hameçonnage : trois exemples inventés, trois indices, un seul réflexe à retenir et l'adresse où signaler.",
+     "attendu": "À la fin, ton public sait quoi faire d'un mail suspect, et il n'a pas peur de le signaler."
+    }
+   ],
+   "quiz": [
+    {
+     "q": "Quelle différence y a-t-il entre un pirate et un pentester ?",
+     "choix": [
+      "Le pentester a une autorisation écrite et rend un rapport",
+      "Le pentester n'utilise que des outils gratuits et connus",
+      "Le pentester attaque seulement en dehors des heures de bureau"
+     ],
+     "bonne": 0,
+     "explication": "Le savoir-faire est proche. C'est l'accord écrit du propriétaire qui change tout."
+    },
+    {
+     "q": "Un serveur n'a pas de mot de passe. As-tu le droit d'y entrer pour prévenir le propriétaire ?",
+     "choix": [
+      "Oui, puisque rien n'est protégé",
+      "Non, entrer sans droit reste interdit",
+      "Oui, si tu ne modifies aucun fichier"
+     ],
+     "bonne": 1,
+     "explication": "On note ce qu'on a vu et on prévient, sans entrer."
+    },
+    {
+     "q": "Un mail affiche le nom de ton support, mais SPF et DMARC échouent. Qu'est-ce que cela veut dire ?",
+     "choix": [
+      "Le mail est trop ancien pour être lu",
+      "La pièce jointe est trop lourde",
+      "L'expéditeur est probablement usurpé"
+     ],
+     "bonne": 2,
+     "explication": "SPF et DMARC disent si le serveur d'envoi a le droit d'utiliser ce nom de domaine."
+    },
+    {
+     "q": "Un pirate essaie « Bienvenue2026 » une seule fois sur 500 comptes. Pourquoi une seule fois ?",
+     "choix": [
+      "Pour ne pas déclencher le verrouillage des comptes",
+      "Pour économiser sa connexion Internet",
+      "Parce que Windows refuse un deuxième essai"
+     ],
+     "bonne": 0,
+     "explication": "C'est la pulvérisation. On la voit en cherchant des échecs répartis sur beaucoup de comptes."
+    },
+    {
+     "q": "Pourquoi un correctif de sécurité est-il urgent ?",
+     "choix": [
+      "Il rend toujours le serveur plus rapide",
+      "Sa sortie apprend à tout le monde où est la faille",
+      "Il expire au bout de quelques jours"
+     ],
+     "bonne": 1,
+     "explication": "Les robots cherchent ensuite les serveurs qui n'ont pas encore été corrigés."
+    },
+    {
+     "q": "Une demande de rançon s'affiche sur un poste. Quel est ton premier geste ?",
+     "choix": [
+      "Éteindre le poste en coupant le courant",
+      "Lancer une restauration complète",
+      "Débrancher le poste du réseau"
+     ],
+     "bonne": 2,
+     "explication": "On isole sans éteindre : l'attaque ne s'étend plus et les preuves restent en mémoire."
+    },
+    {
+     "q": "Après une intrusion, tu as changé le mot de passe du compte volé. Que faut-il encore chercher ?",
+     "choix": [
+      "Un autre accès créé pour revenir",
+      "Une version plus récente du navigateur",
+      "Un câble réseau de meilleure qualité"
+     ],
+     "bonne": 0,
+     "explication": "Nouveau compte, tâche planifiée, clé SSH ajoutée, règle de messagerie : le pirate prépare son retour."
+    }
+   ],
+   "sources": [
+    {
+     "titre": "Légifrance – Code pénal, articles 323-1 à 323-8",
+     "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006149839/"
+    },
+    {
+     "titre": "17Cyber – Aide aux victimes, jour et nuit",
+     "url": "https://17cyber.gouv.fr/"
+    },
+    {
+     "titre": "Cybermalveillance.gouv.fr – Fiches réflexes",
+     "url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes"
+    },
+    {
+     "titre": "ANSSI – Guides et recommandations",
+     "url": "https://cyber.gouv.fr/"
+    },
+    {
+     "titre": "MITRE ATT&CK – Les techniques d'attaque connues",
+     "url": "https://attack.mitre.org/"
+    }
+   ]
+  }
  }
 ]

@@ -1960,5 +1960,49 @@
   "domaines": [
    "automatisation"
   ]
+ },
+ "piratage": {
+  "titre": "Les 6 étapes d'une attaque",
+  "sous_titre": "Et la barrière à poser à chaque étape",
+  "couleur": "#b91c1c",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Repérage",
+    "v": "1",
+    "d": "Exposer peu de services, en dire peu en public"
+   },
+   {
+    "t": "Entrée",
+    "v": "2",
+    "d": "Double authentification, mises à jour, signaler les mails suspects"
+   },
+   {
+    "t": "Installation",
+    "v": "3",
+    "d": "Surveiller les nouveaux comptes, tâches et services"
+   },
+   {
+    "t": "Montée en droits",
+    "v": "4",
+    "d": "Peu d'administrateurs, un mot de passe différent par poste"
+   },
+   {
+    "t": "Déplacement",
+    "v": "5",
+    "d": "Réseaux séparés, administration depuis un réseau réservé"
+   },
+   {
+    "t": "Action",
+    "v": "6",
+    "d": "Sauvegarde hors ligne, testée, et plan de crise imprimé"
+   }
+  ],
+  "cours": [
+   "sec-03"
+  ],
+  "domaines": [
+   "cybersecurite"
+  ]
  }
 }

@@ -1,0 +1,1043 @@
+{
+ "module": "sec-03",
+ "sections": [
+  {
+   "titre": "Qui sont les pirates, et que veulent-ils ?",
+   "blocs": [
+    {
+     "p": "Dans les films, le pirate tape très vite et entre partout en dix secondes. En vrai, c'est différent. Il cherche surtout la porte mal fermée : un mot de passe déjà volé, un logiciel pas à jour, une personne pressée."
+    },
+    {
+     "p": "Pour protéger une maison, tu te demandes par où un voleur passerait. Ici, c'est pareil : on apprend à penser comme l'attaquant, pour fermer les portes avant lui."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Qui ?",
+       "Que veut-il ?",
+       "Autorisé ?"
+      ],
+      "lignes": [
+       [
+        "Criminel organisé",
+        "De l'argent : rançon, vente de données",
+        "Non"
+       ],
+       [
+        "Espion",
+        "Des secrets, sans se faire voir",
+        "Non"
+       ],
+       [
+        "Militant",
+        "Faire passer un message, bloquer un site",
+        "Non"
+       ],
+       [
+        "Personne de l'entreprise",
+        "Vengeance, ou simple erreur",
+        "Non"
+       ],
+       [
+        "Hacker éthique, pentester",
+        "Trouver les failles pour les corriger",
+        "Oui, avec un contrat"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Hacker ne veut pas dire criminel"
+    },
+    {
+     "p": "Un hacker est une personne qui aime comprendre et détourner la technique. Le mot juste pour un criminel est « pirate » ou « cybercriminel ». Le pentester fait les mêmes recherches que lui, mais avec une permission écrite, et il rend un rapport."
+    },
+    {
+     "h": "Pourquoi moi ? Je n'ai rien d'intéressant"
+    },
+    {
+     "p": "C'est la phrase la plus dangereuse. La plupart des attaques ne visent personne : des robots essaient toutes les adresses d'Internet, jour et nuit. Une petite entreprise mal protégée est une cible facile."
+    },
+    {
+     "exemple": {
+      "titre": "Le voleur du parking",
+      "texte": "Il ne choisit pas une voiture. Il marche et essaie toutes les poignées. Celle qui s'ouvre est la bonne. Fermer à clé ne rend pas la voiture invincible, mais il passe à la suivante."
+     }
+    },
+    {
+     "retenir": [
+      "Le pirate cherche le plus facile, pas le plus connu.",
+      "Même savoir-faire, mais la permission change tout."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Ce que dit la loi",
+   "blocs": [
+    {
+     "p": "Avant la technique, la loi. Un technicien a des accès puissants : il doit savoir où est la limite. En France, elle est dans le code pénal, aux articles 323-1 et suivants."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Geste",
+       "Ce que dit la loi",
+       "Peine maximale"
+      ],
+      "lignes": [
+       [
+        "Entrer dans un système sans droit, ou y rester",
+        "Article 323-1",
+        "3 ans de prison et 100 000 € d'amende"
+       ],
+       [
+        "Entrer et abîmer ou modifier des données",
+        "Article 323-1",
+        "5 ans et 150 000 €"
+       ],
+       [
+        "Bloquer ou ralentir un système",
+        "Article 323-2",
+        "5 ans et 150 000 €"
+       ],
+       [
+        "Copier, modifier ou supprimer des données",
+        "Article 323-3",
+        "5 ans et 150 000 €"
+       ],
+       [
+        "Détenir un outil d'attaque sans motif légitime",
+        "Article 323-3-1",
+        "La peine de l'infraction préparée"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Essayer sans réussir est puni aussi. Les peines montent encore si la cible est un service de l'État. Ces montants peuvent changer : le texte à jour est sur Légifrance."
+    },
+    {
+     "h": "Les phrases qui ne protègent pas"
+    },
+    {
+     "liste": [
+      "« La porte était ouverte. » Entrer reste interdit.",
+      "« Je voulais juste montrer la faille. » Sans accord, c'est une intrusion.",
+      "« C'est le Wi-Fi de mon voisin, il est d'accord. » Il faut pouvoir le prouver.",
+      "« Je suis l'administrateur. » Tu n'as pas le droit de lire les mails privés pour autant."
+     ]
+    },
+    {
+     "h": "L'autorisation écrite, avant tout test"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Elle précise",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "Qui autorise",
+        "Le directeur, propriétaire du système"
+       ],
+       [
+        "Quoi",
+        "Le serveur 192.168.10.30, et lui seul"
+       ],
+       [
+        "Quand",
+        "Du lundi 9 h au mardi 18 h"
+       ],
+       [
+        "Comment",
+        "Recherche de ports et de versions, sans coupure"
+       ],
+       [
+        "Qui appeler",
+        "Un numéro si un service tombe"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "Dans ce cours, tout se passe dans ton labo VMware, sur des machines que tu as créées. Ne lance jamais ces tests sur le réseau de ton travail, de ton école ou d'Internet sans accord écrit."
+    },
+    {
+     "h": "Tu trouves une faille par hasard"
+    },
+    {
+     "p": "Ne l'exploite pas, ne télécharge rien, n'en parle pas en public. Note ce que tu as vu et préviens l'entreprise. Si elle ne répond pas, l'ANSSI reçoit ces signalements."
+    },
+    {
+     "retenir": [
+      "Pas d'accord écrit, pas de test.",
+      "Même une porte ouverte ne donne pas le droit d'entrer."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les étapes d'une attaque",
+   "blocs": [
+    {
+     "p": "Une attaque sérieuse ressemble à un cambriolage préparé. Elle suit des étapes, et c'est une chance : à chaque étape, tu peux la voir et la casser."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Étape",
+       "Ce que fait le pirate",
+       "La trace qu'il laisse",
+       "Ce qui l'arrête"
+      ],
+      "lignes": [
+       [
+        "1. Repérage",
+        "Il lit le site, les réseaux sociaux, les offres d'emploi, et cherche les ports ouverts",
+        "Un scan dans le journal du pare-feu",
+        "Exposer peu, en dire peu"
+       ],
+       [
+        "2. Entrée",
+        "Il utilise un mail piégé, un mot de passe volé ou une faille connue",
+        "Connexion à une heure ou depuis un pays inhabituel",
+        "MFA, mises à jour"
+       ],
+       [
+        "3. Installation",
+        "Il se crée un accès pour revenir : compte, tâche planifiée, service",
+        "Nouveau compte, nouvelle tâche",
+        "Contrôle régulier, EDR"
+       ],
+       [
+        "4. Montée en droits",
+        "Il cherche un compte administrateur",
+        "Ajout dans un groupe puissant",
+        "Moindre privilège, LAPS"
+       ],
+       [
+        "5. Déplacement",
+        "Il passe de machine en machine",
+        "Un poste qui se connecte à tous les autres",
+        "Segmentation, VLAN"
+       ],
+       [
+        "6. Action",
+        "Il copie les données, puis chiffre tout",
+        "Gros envoi, fichiers renommés en masse",
+        "Sauvegarde hors ligne"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un exemple raconté"
+    },
+    {
+     "p": "Lundi, Léa reçoit un mail « Votre boîte est pleine » et tape son mot de passe sur une fausse page. Mardi, le pirate entre dans sa messagerie : il n'y a pas de double authentification. Il lit ses mails et trouve un fichier « mots de passe serveur ». Mercredi, il est sur le serveur. Pendant deux semaines, il ne fait pas de bruit, il copie. Puis, un vendredi à 23 h, il efface les sauvegardes branchées et chiffre tout."
+    },
+    {
+     "h": "Où pouvait-on l'arrêter ?"
+    },
+    {
+     "etapes": [
+      "Au mail : Léa signale au lieu de cliquer.",
+      "À la connexion : la double authentification bloque.",
+      "Au fichier : les mots de passe sont dans un coffre, pas dans un mail.",
+      "Au serveur : l'administration n'est possible que depuis un réseau réservé.",
+      "À la copie : une alerte sur un gros envoi de nuit.",
+      "À la fin : une sauvegarde débranchée permet de repartir."
+     ]
+    },
+    {
+     "p": "Une seule de ces six barrières aurait suffi à tout changer. C'est la défense en profondeur : on n'en choisit pas une, on les empile."
+    },
+    {
+     "h": "Le langage des professionnels"
+    },
+    {
+     "p": "La liste publique MITRE ATT&CK range toutes les techniques connues par étape. Les outils de sécurité l'utilisent : si une alerte affiche « T1110 », c'est l'attaque des mots de passe par essais."
+    },
+    {
+     "retenir": [
+      "Six étapes, donc six occasions de l'arrêter.",
+      "Le vendredi soir est le moment préféré : personne ne regarde."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Comment on piège une personne",
+   "blocs": [
+    {
+     "p": "Pourquoi casser une serrure quand on peut demander la clé ? L'ingénierie sociale consiste à manipuler une personne. C'est souvent le début d'une attaque."
+    },
+    {
+     "h": "Comment le pirate s'y prend"
+    },
+    {
+     "etapes": [
+      "Il choisit une histoire crédible : colis, facture, banque, support informatique.",
+      "Il copie l'apparence : logo, couleurs, signature.",
+      "Il ajoute une émotion : peur, urgence, curiosité, autorité.",
+      "Il demande un geste simple : cliquer, ouvrir, payer, donner un code.",
+      "Il récupère le mot de passe ou l'argent, puis disparaît."
+     ]
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Forme",
+       "Comment ça se passe",
+       "Le bon réflexe"
+      ],
+      "lignes": [
+       [
+        "Hameçonnage",
+        "Le même mail envoyé à des milliers de personnes",
+        "Aller sur le site par ses favoris"
+       ],
+       [
+        "Hameçonnage ciblé",
+        "Un mail écrit pour toi, avec ton nom et ton projet",
+        "Vérifier par téléphone"
+       ],
+       [
+        "Par SMS, par QR code",
+        "Lien court, colis bloqué, amende",
+        "Ne pas suivre le lien"
+       ],
+       [
+        "Faux support",
+        "« Ici le service informatique, donnez-moi votre code »",
+        "Raccrocher, rappeler le numéro connu"
+       ],
+       [
+        "Faux dirigeant",
+        "« Virement urgent et secret »",
+        "Double validation, toujours"
+       ],
+       [
+        "Fatigue MFA",
+        "Vingt demandes de validation, jusqu'au « oui » par erreur",
+        "Refuser, changer le mot de passe, prévenir"
+       ],
+       [
+        "Voix imitée par IA",
+        "Un appel avec la voix du patron",
+        "Rappeler, poser une question convenue"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Lire une adresse comme un technicien"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Adresse affichée",
+       "Vrai propriétaire",
+       "Avis"
+      ],
+      "lignes": [
+       [
+        "https://www.banque-exemple.fr/connexion",
+        "banque-exemple.fr",
+        "Correct"
+       ],
+       [
+        "https://banque-exemple.fr.client-secure.example/",
+        "client-secure.example",
+        "Piège"
+       ],
+       [
+        "https://banque-exernple.fr/",
+        "banque-exernple.fr (r et n à la place de m)",
+        "Piège"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Méthode : va jusqu'au premier « / » après https://, puis lis de droite à gauche. Les deux derniers morceaux donnent le propriétaire. Le cadenas dit que la connexion est chiffrée, pas que le site est honnête."
+    },
+    {
+     "h": "Lire les en-têtes d'un mail"
+    },
+    {
+     "code": {
+      "titre": "Un exemple inventé, à enregistrer dans suspect.eml",
+      "code": "cat > suspect.eml <<'FIN'\nReturn-Path: <envoi@promo-mail.example>\nAuthentication-Results: mx.ad-lab.test; spf=fail; dkim=none; dmarc=fail\nFrom: \"Service informatique\" <support@ad-lab.test>\nReply-To: aide.compte@boite-gratuite.example\nSubject: Votre compte sera bloque dans 1 heure\nFIN\ngrep -Ei '^(return-path|from|reply-to|authentication-results|subject):' suspect.eml"
+     }
+    },
+    {
+     "p": "Quatre indices : l'expéditeur réel n'est pas celui affiché, la réponse part ailleurs, SPF et DMARC échouent, et le sujet met la pression."
+    },
+    {
+     "attention": "Ne te moque jamais d'une personne qui a cliqué. Si elle a honte, la prochaine ne dira rien, et tu perdras des heures précieuses."
+    },
+    {
+     "retenir": [
+      "Urgence + secret + demande inhabituelle = on vérifie par un autre moyen.",
+      "Aucun technicien ne demande un mot de passe ou un code."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Comment on vole un mot de passe",
+   "blocs": [
+    {
+     "p": "Un mot de passe est rarement « deviné » par un génie. Il est essayé, volé ou réutilisé."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Méthode",
+       "Comment ça marche",
+       "Ce qui l'arrête"
+      ],
+      "lignes": [
+       [
+        "Force brute",
+        "Un programme essaie toutes les combinaisons",
+        "Longueur, blocage après plusieurs échecs"
+       ],
+       [
+        "Dictionnaire",
+        "Il essaie d'abord les mots courants et leurs variantes (Paris2024!)",
+        "Phrase de passe, liste de mots interdits"
+       ],
+       [
+        "Pulvérisation",
+        "Un seul mot de passe courant, essayé sur tous les comptes, pour éviter le blocage",
+        "MFA, alerte sur des échecs répartis"
+       ],
+       [
+        "Réutilisation",
+        "Un mot de passe volé sur un petit site est essayé sur ta messagerie",
+        "Un mot de passe différent partout"
+       ],
+       [
+        "Logiciel voleur",
+        "Un programme caché copie les mots de passe du navigateur",
+        "Coffre-fort, antivirus, pas de logiciel piraté"
+       ],
+       [
+        "Base volée",
+        "Il essaie de retrouver les mots de passe à partir des empreintes",
+        "Hachage lent, avec sel"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi la longueur gagne"
+    },
+    {
+     "code": {
+      "titre": "Compter les combinaisons",
+      "code": "python3 -c \"print('8 minuscules  :', 26**8)\"\npython3 -c \"print('8 caracteres  :', 94**8)\"\npython3 -c \"print('16 minuscules :', 26**16)\""
+     }
+    },
+    {
+     "p": "Compare les trois nombres. Seize lettres simples donnent des millions de fois plus de possibilités que huit caractères compliqués. À une condition : que ce ne soit pas une phrase connue."
+    },
+    {
+     "h": "Comment un site sérieux garde ton mot de passe"
+    },
+    {
+     "p": "Il ne le garde pas. Il garde une empreinte (un hachage) : un calcul qui marche dans un seul sens. À la connexion, il refait le calcul et compare."
+    },
+    {
+     "code": {
+      "titre": "Deux fois le même mot de passe, deux empreintes",
+      "code": "sudo apt install openssl\nopenssl passwd -6 'MotDeTest'\nopenssl passwd -6 'MotDeTest'"
+     }
+    },
+    {
+     "p": "Les deux résultats sont différents. Pourquoi : un « sel », une valeur au hasard, est ajouté avant le calcul. Le pirate ne peut donc pas préparer une grande table de réponses à l'avance."
+    },
+    {
+     "h": "Et la double authentification ?"
+    },
+    {
+     "p": "Avec elle, le mot de passe volé ne suffit plus. Mais une fausse page peut aussi demander le code et l'utiliser aussitôt. Les clés de sécurité et les clés d'accès (passkeys) résistent à ce piège, car elles vérifient l'adresse du site elles-mêmes."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Protection",
+       "Résistance"
+      ],
+      "lignes": [
+       [
+        "Mot de passe seul",
+        "Faible"
+       ],
+       [
+        "Mot de passe + SMS",
+        "Moyenne"
+       ],
+       [
+        "Mot de passe + application",
+        "Bonne"
+       ],
+       [
+        "Clé de sécurité ou clé d'accès",
+        "Très bonne"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "N'entre jamais un vrai mot de passe dans un site qui propose de « tester sa solidité »."
+    },
+    {
+     "retenir": [
+      "Long, unique, dans un coffre, avec une double authentification.",
+      "Un bon site ne peut pas te redonner ton mot de passe : il ne le connaît pas."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Comment on attaque un serveur ou un site",
+   "blocs": [
+    {
+     "p": "Un serveur visible sur Internet est testé par des robots en quelques minutes. Voici ce qu'ils cherchent, et pourquoi cela marche."
+    },
+    {
+     "h": "Le chemin habituel"
+    },
+    {
+     "etapes": [
+      "Le robot cherche les ports ouverts.",
+      "Le service répond souvent avec son nom et sa version.",
+      "Le robot compare cette version avec la liste publique des failles (les CVE).",
+      "Si une faille est connue et non corrigée, il tente de l'utiliser."
+     ]
+    },
+    {
+     "p": "Voilà pourquoi une mise à jour est urgente : le jour où le correctif sort, tout le monde apprend où est le trou."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Faille",
+       "Ce qui se passe",
+       "Comment l'éviter"
+      ],
+      "lignes": [
+       [
+        "Logiciel pas à jour",
+        "Une faille connue sert de porte",
+        "Mises à jour, inventaire"
+       ],
+       [
+        "Injection SQL",
+        "Le site mélange le texte du visiteur avec sa commande : la base exécute ce que le visiteur a écrit",
+        "Requêtes préparées"
+       ],
+       [
+        "XSS",
+        "Le site affiche le texte d'un visiteur sans le nettoyer : le navigateur des autres l'exécute comme un programme",
+        "Échapper ce qu'on affiche"
+       ],
+       [
+        "Contrôle d'accès oublié",
+        "On change le numéro dans l'adresse et on voit la facture d'un autre",
+        "Vérifier les droits à chaque page"
+       ],
+       [
+        "Réglage par défaut",
+        "admin / admin, page d'installation oubliée",
+        "Changer, supprimer"
+       ],
+       [
+        "Fichier envoyé",
+        "Le site accepte un programme à la place d'une photo",
+        "Contrôler le type, interdire l'exécution"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "L'erreur derrière l'injection"
+    },
+    {
+     "p": "Imagine un guichet. Tu dis ton nom, et l'employé recopie tout ce que tu dis dans l'ordre qu'il donne au coffre. Si tu dis « Paul, et ouvrez tous les tiroirs », il l'écrit et le coffre obéit. La requête préparée change la règle : l'employé a un formulaire avec une case « nom ». Tout ce que tu dis va dans la case, et n'est jamais un ordre."
+    },
+    {
+     "code": {
+      "titre": "La bonne façon, à essayer (bdd.py)",
+      "code": "import sqlite3\nb = sqlite3.connect(\":memory:\")\nb.execute(\"CREATE TABLE clients (nom TEXT, ville TEXT)\")\nb.execute(\"INSERT INTO clients VALUES ('Kone', 'Lyon')\")\nnom = input(\"Nom du client : \")\n# Le ? est la case du formulaire : le texte reste du texte\nprint(b.execute(\"SELECT ville FROM clients WHERE nom = ?\", (nom,)).fetchall())"
+     }
+    },
+    {
+     "h": "Se voir comme le robot te voit"
+    },
+    {
+     "code": {
+      "titre": "Depuis AUDIT01, sur ta propre machine",
+      "code": "nmap -sV 192.168.10.30\ncurl -sI http://192.168.10.30"
+     }
+    },
+    {
+     "p": "Pour chaque ligne, pose trois questions : est-ce utile ? est-ce à jour ? qui doit y avoir accès ? Ce qui n'a pas de réponse se ferme."
+    },
+    {
+     "h": "La panne volontaire : le déni de service"
+    },
+    {
+     "p": "Ici, le pirate n'entre pas. Il envoie tellement de demandes, depuis des milliers de machines infectées, que le serveur ne répond plus aux vrais clients. Un pare-feu local ne suffit pas si le lien Internet est plein : la protection se fait chez l'hébergeur ou l'opérateur."
+    },
+    {
+     "attention": "Cacher la version d'un logiciel ne le protège pas. Le robot essaie quand même. Seule la mise à jour ferme la porte."
+    },
+    {
+     "retenir": [
+      "Un port fermé ne s'attaque pas. Un logiciel à jour, beaucoup moins.",
+      "Ne jamais mélanger ce qu'écrit un visiteur avec un ordre."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le Wi-Fi et le réseau local",
+   "blocs": [
+    {
+     "p": "Une fois dans les locaux, ou sur le même Wi-Fi, un pirate peut se placer entre toi et le réseau. On parle d'attaque de l'homme du milieu."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Attaque",
+       "Comment ça marche",
+       "Ce qui l'arrête"
+      ],
+      "lignes": [
+       [
+        "Faux Wi-Fi",
+        "Il crée un réseau avec le même nom que celui du café ou de l'entreprise",
+        "WPA3 ou 802.1X, VPN, oublier les réseaux publics"
+       ],
+       [
+        "Mensonge ARP",
+        "Il annonce au réseau « la passerelle, c'est moi » : ton trafic passe par lui",
+        "Inspection ARP sur le switch, HTTPS"
+       ],
+       [
+        "Faux serveur DHCP",
+        "Il distribue des adresses avec sa machine comme passerelle",
+        "DHCP snooping"
+       ],
+       [
+        "Faux DNS",
+        "Il donne une mauvaise adresse pour un vrai nom",
+        "Résolveur choisi, HTTPS"
+       ],
+       [
+        "Prise libre",
+        "Il branche un boîtier dans une salle de réunion",
+        "Ports éteints, 802.1X"
+       ],
+       [
+        "Clé USB trouvée",
+        "Elle se fait passer pour un clavier et tape des commandes",
+        "Ne jamais la brancher, contrôle des périphériques"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi ARP se laisse mentir"
+    },
+    {
+     "p": "Quand un PC demande « qui a l'adresse 192.168.10.1 ? », il croit la première réponse. ARP date d'une époque où tout le monde se faisait confiance : il ne vérifie rien. Celui qui ment assez souvent finit par être cru."
+    },
+    {
+     "code": {
+      "titre": "Contrôler l'adresse MAC de la passerelle (Linux, puis Windows)",
+      "code": "ip neigh show 192.168.10.1\narp -a 192.168.10.1"
+     }
+    },
+    {
+     "p": "Note cette adresse MAC un jour normal. Si elle change sans qu'on ait changé le pare-feu, cherche pourquoi. Deux adresses IP avec la même adresse MAC doivent aussi t'alerter."
+    },
+    {
+     "h": "HTTPS te sauve souvent"
+    },
+    {
+     "p": "Même si quelqu'un est au milieu, il ne voit que des données chiffrées. S'il présente un faux certificat, le navigateur affiche une alerte. C'est pour cela qu'on ne clique jamais sur « continuer quand même » pour un site sensible."
+    },
+    {
+     "h": "Sur le switch"
+    },
+    {
+     "code": {
+      "titre": "La base de protection (Cisco)",
+      "code": "ip dhcp snooping\nip dhcp snooping vlan 10\nip arp inspection vlan 10\ninterface g0/1\n ip dhcp snooping trust\n ip arp inspection trust"
+     }
+    },
+    {
+     "p": "Le port g0/1 va vers le serveur DHCP ou l'autre switch : c'est le seul en qui on a confiance. L'inspection ARP se sert de la liste créée par le DHCP snooping. Une machine en adresse fixe n'est pas dans cette liste : il faut la déclarer, sinon elle est bloquée."
+    },
+    {
+     "attention": "Une alerte de certificat dans l'entreprise n'est pas un détail à ignorer. C'est soit un certificat à renouveler, soit une attaque."
+    },
+    {
+     "retenir": [
+      "Sur un réseau, on vérifie au lieu de faire confiance.",
+      "HTTPS, 802.1X et DHCP snooping ferment la plupart de ces portes."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Repérer une intrusion",
+   "blocs": [
+    {
+     "p": "Le pirate essaie de passer inaperçu, mais il laisse des traces. Ton travail : connaître le normal, pour voir l'anormal."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Ce que tu vois",
+       "Ce que cela peut être",
+       "Où regarder"
+      ],
+      "lignes": [
+       [
+        "Beaucoup d'échecs, puis une réussite",
+        "Mot de passe trouvé",
+        "Journal SSH, événements 4625 puis 4624"
+       ],
+       [
+        "Connexion à 3 h du matin",
+        "Compte volé",
+        "Journal, console cloud"
+       ],
+       [
+        "Nouveau compte administrateur",
+        "Accès créé pour revenir",
+        "Événements 4720 et 4732"
+       ],
+       [
+        "Nouvelle tâche planifiée ou nouveau service",
+        "Programme caché",
+        "Événements 4698 et 7045, crontab"
+       ],
+       [
+        "Journal effacé",
+        "Quelqu'un cache ses traces",
+        "Événement 1102"
+       ],
+       [
+        "Antivirus arrêté",
+        "Préparation d'une attaque",
+        "Console de l'antivirus"
+       ],
+       [
+        "Gros envoi la nuit",
+        "Vol de données",
+        "Pare-feu"
+       ],
+       [
+        "Règle de transfert dans une messagerie",
+        "Espionnage des mails",
+        "Console Microsoft 365"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Enquête : que s'est-il passé cette nuit ?"
+    },
+    {
+     "code": {
+      "titre": "Un journal inventé, à créer sur AUDIT01",
+      "code": "cat > nuit.log <<'FIN'\n02:11:03 sshd: Failed password for root from 203.0.113.45\n02:11:05 sshd: Failed password for admin from 203.0.113.45\n02:11:08 sshd: Failed password for awa from 203.0.113.45\n02:11:12 sshd: Failed password for awa from 203.0.113.45\n02:14:40 sshd: Failed password for karim from 192.168.10.21\n02:15:02 sshd: Accepted password for awa from 203.0.113.45\n02:16:30 useradd: new user: name=support2, UID=1007\n02:17:10 usermod: add 'support2' to group 'sudo'\nFIN"
+     }
+    },
+    {
+     "code": {
+      "titre": "Compter les échecs par adresse",
+      "code": "grep Failed nuit.log | awk '{print $NF}' | sort | uniq -c | sort -nr"
+     }
+    },
+    {
+     "code": {
+      "titre": "Qui a réussi, et qu'a-t-il fait ensuite ?",
+      "code": "grep -E 'Accepted|useradd|usermod' nuit.log"
+     }
+    },
+    {
+     "h": "La solution"
+    },
+    {
+     "p": "L'adresse 203.0.113.45 a échoué quatre fois, puis elle est entrée avec le compte awa. Une minute après, un compte « support2 » est créé et devient administrateur : c'est l'accès pour revenir. L'échec de Karim, une seule fois depuis le réseau interne, est sûrement une faute de frappe."
+    },
+    {
+     "p": "Changer seulement le mot de passe d'Awa ne suffirait donc pas : le pirate reviendrait avec support2."
+    },
+    {
+     "h": "Sur une vraie machine"
+    },
+    {
+     "code": {
+      "titre": "Debian",
+      "code": "sudo journalctl -u ssh --since yesterday | grep -E 'Failed|Accepted'\nlast -n 10\ngetent group sudo\nsudo ls -l /etc/cron.d /var/spool/cron/crontabs\nsystemctl list-timers --all"
+     }
+    },
+    {
+     "code": {
+      "titre": "Windows, dans PowerShell en administrateur",
+      "code": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4732,1102} -MaxEvents 20 | Format-List TimeCreated, Id, Message\nGet-LocalGroupMember Administrateurs\nGet-ScheduledTask | Where-Object State -ne 'Disabled' | Select-Object TaskPath, TaskName"
+     }
+    },
+    {
+     "attention": "Un seul indice ne prouve rien. Un salarié en voyage se connecte aussi à 3 h du matin. On rassemble plusieurs traces avant de conclure, et on appelle la personne."
+    },
+    {
+     "retenir": [
+      "Échecs, réussite, nouveau compte : l'histoire classique.",
+      "On cherche toujours l'accès créé pour revenir."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Réagir pendant une attaque",
+   "blocs": [
+    {
+     "p": "Un poste affiche une demande de rançon. Tout le monde te regarde. Ce que tu fais dans les dix premières minutes compte plus que le reste."
+    },
+    {
+     "h": "Les premiers gestes"
+    },
+    {
+     "etapes": [
+      "Débranche le câble réseau et coupe le Wi-Fi. Pourquoi : cela empêche l'attaque de passer aux autres machines.",
+      "N'éteins pas la machine. Pourquoi : la mémoire contient des preuves, parfois même la clé.",
+      "Protège les sauvegardes : débranche-les ou coupe leur accès.",
+      "Préviens ton responsable par téléphone. Le pirate lit peut-être les mails.",
+      "Prends des photos de l'écran et note les heures.",
+      "Ne réponds pas au pirate et ne paie pas de ta propre initiative."
+     ]
+    },
+    {
+     "h": "Qui prévenir ?"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Qui",
+       "Pourquoi",
+       "Délai"
+      ],
+      "lignes": [
+       [
+        "Responsable, direction",
+        "Ils décident",
+        "Tout de suite"
+       ],
+       [
+        "17Cyber (17cyber.gouv.fr)",
+        "Aide gratuite, jour et nuit",
+        "Tout de suite"
+       ],
+       [
+        "Police ou gendarmerie",
+        "Plainte, demandée pour être indemnisé par l'assurance",
+        "72 heures"
+       ],
+       [
+        "CNIL",
+        "Si des données personnelles sont touchées et qu'il y a un risque pour les personnes",
+        "72 heures"
+       ],
+       [
+        "Assurance, prestataire",
+        "Experts et prise en charge",
+        "Selon le contrat"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Nettoyer sans se tromper"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Tentation",
+       "Pourquoi c'est une erreur",
+       "Ce qu'on fait"
+      ],
+      "lignes": [
+       [
+        "Lancer l'antivirus et repartir",
+        "Un accès caché peut rester",
+        "Réinstaller depuis une source propre"
+       ],
+       [
+        "Restaurer tout de suite",
+        "La sauvegarde peut déjà contenir l'accès du pirate",
+        "Trouver la date d'entrée, restaurer avant"
+       ],
+       [
+        "Changer un seul mot de passe",
+        "Il en a sûrement plusieurs",
+        "Tous les comptes touchés, administrateurs d'abord"
+       ],
+       [
+        "Rebrancher vite",
+        "L'attaque recommence",
+        "Corriger la porte d'entrée, puis surveiller"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Un compte de messagerie est piraté"
+    },
+    {
+     "etapes": [
+      "Change le mot de passe depuis un poste sain.",
+      "Ferme toutes les sessions ouvertes.",
+      "Vérifie la double authentification : le pirate a pu ajouter son téléphone.",
+      "Supprime les règles de transfert inconnues.",
+      "Préviens les contacts qui ont reçu un faux message."
+     ]
+    },
+    {
+     "h": "Après"
+    },
+    {
+     "p": "Écris l'histoire heure par heure, la cause, et trois actions avec un nom et une date. Le but n'est pas de trouver un coupable, mais de fermer la porte."
+    },
+    {
+     "attention": "Payer la rançon ne garantit rien : la clé peut ne pas marcher, les données peuvent être vendues quand même, et tu deviens un client connu."
+    },
+    {
+     "retenir": [
+      "Isoler, ne pas éteindre, prévenir, noter.",
+      "On ferme la porte d'entrée avant de rebrancher."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "S'entraîner légalement et en faire un métier",
+   "blocs": [
+    {
+     "p": "Tu veux aller plus loin ? C'est possible, et sans risque. Il existe des terrains faits pour cela."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Où",
+       "Pour quoi",
+       "Cadre"
+      ],
+      "lignes": [
+       [
+        "Ton labo VMware",
+        "Installer, casser, réparer, observer",
+        "Tes machines, réseau isolé"
+       ],
+       [
+        "Root-Me",
+        "Exercices classés par niveau, en français",
+        "Seulement les cibles du site"
+       ],
+       [
+        "TryHackMe, Hack The Box",
+        "Parcours guidés, en anglais",
+        "Seulement les cibles du site"
+       ],
+       [
+        "Concours CTF",
+        "Énigmes de sécurité, souvent en équipe",
+        "Le règlement du concours"
+       ],
+       [
+        "Bug bounty",
+        "Des entreprises paient pour les failles trouvées",
+        "Le règlement du programme, à la lettre"
+       ],
+       [
+        "ANSSI et Cybermalveillance",
+        "Guides et fiches gratuits en français",
+        "Lecture libre"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les métiers"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Métier",
+       "Son travail"
+      ],
+      "lignes": [
+       [
+        "Analyste SOC",
+        "Il lit les alertes et décide si c'est une attaque"
+       ],
+       [
+        "Pentester",
+        "Il attaque avec un contrat et écrit un rapport"
+       ],
+       [
+        "Administrateur sécurité",
+        "Il règle pare-feu, comptes, EDR et sauvegardes"
+       ],
+       [
+        "Réponse à incident",
+        "Il intervient pendant et après une attaque"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Un technicien systèmes et réseaux a un vrai avantage : il connaît déjà les serveurs, les comptes et le réseau. On ne protège bien que ce qu'on sait installer. Le poste d'analyste SOC est souvent la première marche."
+    },
+    {
+     "h": "Le bon ordre pour apprendre"
+    },
+    {
+     "etapes": [
+      "Réseau : adresses, ports, DNS, pare-feu.",
+      "Linux et Windows : comptes, droits, journaux.",
+      "Un peu de script, Bash et Python.",
+      "La sécurité défensive : durcir, surveiller, réagir.",
+      "Ensuite seulement, les tests d'intrusion, sur les plateformes prévues."
+     ]
+    },
+    {
+     "h": "Le rapport, la vraie valeur du pentester"
+    },
+    {
+     "p": "Trouver ne suffit pas. Il faut expliquer : ce que j'ai vu, la preuve, le risque avec des mots simples, la correction, et comment vérifier qu'elle marche. Entraîne-toi à écrire ces cinq lignes pour chaque port ouvert de ton labo."
+    },
+    {
+     "attention": "Une plateforme d'entraînement t'autorise à attaquer ses cibles, pas le site lui-même, ni les autres joueurs. Lis les règles avant de commencer."
+    },
+    {
+     "retenir": [
+      "S'entraîner là où c'est prévu, jamais ailleurs.",
+      "Défendre d'abord, attaquer ensuite, toujours avec un accord."
+     ]
+    }
+   ]
+  }
+ ]
+}

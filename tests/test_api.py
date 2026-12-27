@@ -169,9 +169,9 @@ class ApiTests(unittest.TestCase):
         st, d = get_json(self.base + "/api/chapters")
         ids = re.compile(r"^([A-Za-z0-9_-]{11}|PL[A-Za-z0-9_-]{16,})$")
         vus = {}
-        self.assertEqual(len(d["items"]), 82)
+        self.assertEqual(len(d["items"]), 83)
         for c in d["items"]:
-            if c["id"] == "ia-01":
+            if c["id"] in ("ia-01", "sec-03"):
                 continue  # aucune vidéo vérifiée pour ce cours
             v = get_json(self.base + "/api/chapters/" + c["id"])[1]["extra"]["videos"]
             self.assertGreaterEqual(len(v["cours"]), 2, c["id"])

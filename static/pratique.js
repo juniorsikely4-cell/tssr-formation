@@ -30,6 +30,7 @@ const TOOLS = [
   ["#/oral", "Oral du jury", "Des questions, les points attendus et une simulation avec chrono.", "Examen"],
   ["#/anglais", "Anglais technique", "Lire une documentation, apprendre le vocabulaire, répondre en anglais.", "Langue"],
   ["#/cours/ia-01", "L'IA au service du technicien", "Installer sa propre IA, l'interroger et vérifier ses réponses.", "Cours"],
+  ["#/cours/sec-03", "Piratage : comprendre pour arrêter", "Comment un pirate s'y prend, les traces qu'il laisse et comment le bloquer.", "Cours"],
   ["https://claude.ai/artifact/EChbuMZWXAmHkNMizj6Mri", "Solitaire TSSR", "Réviser le vocabulaire en jouant aux cartes. S'ouvre dans un nouvel onglet.", "Jeu"],
 ];
 const cards = (l) => `<div class="course-list">${l.map(([h, t, d, b]) => `<a class="course" href="${h}"${h[0] === "#" ? "" : ' target="_blank" rel="noopener"'}><div class="row"><span class="badge badge-tool">${b}</span></div><h4>${esc(t)}</h4><p class="muted small">${esc(d)}</p></a>`).join("")}</div>`;

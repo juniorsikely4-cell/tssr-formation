@@ -156,3 +156,79 @@ tech: Le code est corrigé directement en mémoire. Un redémarrage reste néces
 cas: Un serveur utilisé jour et nuit reçoit son correctif sans couper le service.
 voir: WSUS; Windows Update
 cours: srv-02; m04
+
+# Cours sur le piratage
+
+@dom cybersecurite
+
+## Hacker éthique
+syn: white hat; chapeau blanc
+simple: Spécialiste qui cherche des failles avec l'accord du propriétaire, pour les faire corriger.
+tech: Il travaille avec un périmètre et une autorisation écrits, garde des preuves et rend un rapport. Sans accord, les mêmes gestes sont un délit.
+cas: Une entreprise paie un hacker éthique pour tester son site avant l'ouverture.
+voir: Pentest; Bug bounty
+cours: sec-03
+
+## Phases d'une attaque
+syn: kill chain; chaîne d'attaque; MITRE ATT&CK
+simple: Les étapes que suit un pirate, du repérage jusqu'au vol ou au blocage des données.
+tech: Repérage, entrée, installation, montée en droits, déplacement, action. MITRE ATT&CK décrit les techniques connues pour chacune. Couper une étape suffit souvent à arrêter la suite.
+cas: Le pirate a volé un mot de passe, mais la segmentation l'empêche d'atteindre les serveurs.
+voir: Mouvement latéral; Indice de compromission
+cours: sec-03
+
+## Pulvérisation de mots de passe
+syn: password spraying
+simple: Essayer un seul mot de passe courant sur beaucoup de comptes, pour ne bloquer personne.
+tech: Le verrouillage compte les échecs par compte : avec un essai par compte, il ne se déclenche pas. On la détecte en cherchant des échecs venant de la même source sur de nombreux comptes. Parades : MFA et mots de passe interdits.
+cas: Le journal montre 300 comptes avec un seul échec chacun, tous depuis la même adresse.
+voir: Attaque par force brute; MFA
+cours: sec-03
+
+## Logiciel voleur
+syn: infostealer; voleur d'identifiants
+simple: Programme caché qui copie les mots de passe et les sessions du navigateur, puis les envoie au pirate.
+tech: Il arrive souvent avec un logiciel piraté ou une fausse mise à jour. Il vole aussi les cookies de session, ce qui peut contourner la double authentification. Après une infection, on ferme les sessions et on change les mots de passe depuis un poste sain.
+cas: Un salarié installe un jeu piraté : le lendemain, sa messagerie est utilisée depuis l'étranger.
+voir: Logiciel malveillant; EDR
+cours: sec-03
+
+## XSS
+syn: cross-site scripting; injection de script
+simple: Faille d'un site qui affiche le texte d'un visiteur sans le nettoyer : le navigateur des autres l'exécute.
+tech: Le programme s'exécute avec les droits du visiteur sur le site et peut voler sa session. Parades : échapper tout ce qui est affiché, politique de sécurité du contenu (CSP), cookies HttpOnly.
+cas: Un commentaire piégé fait agir le navigateur de chaque personne qui lit la page.
+voir: Injection SQL; Vulnérabilité
+cours: sec-03
+
+## Homme du milieu
+syn: MITM; man-in-the-middle; adversaire au milieu
+simple: Attaque où le pirate se place entre deux machines pour lire ou modifier leurs échanges.
+tech: Il ment au réseau (ARP, DHCP, DNS, faux Wi-Fi) pour que le trafic passe par lui. HTTPS avec un certificat valide, 802.1X, DHCP snooping et l'inspection ARP l'empêchent ou le rendent visible.
+cas: Dans un café, un faux Wi-Fi porte le même nom que le vrai.
+voir: HTTPS; DHCP
+cours: sec-03
+
+## Déni de service
+syn: DoS; DDoS; attaque par saturation
+simple: Attaque qui noie un service sous les demandes pour qu'il ne réponde plus.
+tech: Distribué (DDoS), il vient de milliers de machines infectées. Si le lien est saturé, le filtrage doit se faire chez l'opérateur ou l'hébergeur. Il sert parfois à détourner l'attention d'une autre attaque.
+cas: Le site de vente ne répond plus le jour des soldes, alors que le serveur n'a pas été piraté.
+voir: Pare-feu; Supervision
+cours: sec-03
+
+## Indice de compromission
+syn: IOC; indicateur de compromission
+simple: Trace qui montre qu'une machine a peut-être été piratée.
+tech: Adresse IP, nom de domaine, empreinte de fichier, compte ou tâche inconnus. Les CERT publient des listes que l'on compare à ses journaux. Un indice seul ne prouve rien : on en croise plusieurs.
+cas: Le CERT-FR publie une adresse malveillante : on cherche dans les journaux du pare-feu si un poste l'a contactée.
+voir: SIEM; Journalisation
+cours: sec-03
+
+## Bug bounty
+syn: chasse aux failles; prime à la faille
+simple: Programme où une entreprise paie les personnes qui trouvent et signalent ses failles.
+tech: Un règlement fixe les cibles, les méthodes permises et les primes. Sortir de ce cadre fait perdre la protection du programme.
+cas: Un étudiant signale une faille à une entreprise inscrite sur une plateforme et reçoit une prime.
+voir: Hacker éthique; Pentest
+cours: sec-03
