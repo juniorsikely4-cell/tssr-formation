@@ -132,7 +132,7 @@
     {
      "code": {
       "titre": "Sur le poste concerné",
-      "code": "gpupdate /force\ngpresult /r\ngpresult /h C:\\Temp\\gpo.html"
+      "code": "gpupdate /force\ngpresult /r\nNew-Item C:\\Temp -ItemType Directory -Force\ngpresult /h C:\\Temp\\gpo.html"
      }
     },
     {

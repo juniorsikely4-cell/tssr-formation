@@ -19,7 +19,7 @@
         ]}},
         {"h": "L'analyse des journaux et le traitement des événements"},
         {"p": "Sur un serveur, les journaux sont la première source d'information quand quelque chose ne va pas. Sous Windows : l'Observateur d'événements, avec en plus des journaux propres à chaque rôle (Services d'annuaire, Serveur DNS). Sous Linux : journalctl pour tout ce que gère systemd, et le dossier /var/log. Chaque erreur répétée devient un ticket : on cherche sa cause, on la corrige, on vérifie qu'elle ne revient pas."},
-        {"code": {"titre": "Les erreurs récentes", "code": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1)}\nGet-WinEvent -LogName 'Directory Service' -MaxEvents 20\n# Sur SRV-LNX01 :\njournalctl -p err -b\njournalctl -u ssh --since today"}},
+        {"code": {"titre": "Les erreurs récentes", "code": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1)}\nGet-WinEvent -LogName 'Directory Service' -MaxEvents 20\n# Sur SRV-LNX01 :\nsudo journalctl -p err -b\nsudo journalctl -u ssh --since today"}},
         {"h": "La supervision"},
         {"p": "Contrôler à la main, c'est bien ; être prévenu automatiquement, c'est mieux. SRV-SUP01 héberge un outil de supervision comme Zabbix : un agent installé sur chaque serveur remonte les mesures (processeur, mémoire, disques, services, réponse au ping) et l'outil déclenche une alerte quand un seuil est dépassé."},
         {"tableau": {"colonnes": ["Mesure", "Avertissement", "Critique", "Action"], "lignes": [

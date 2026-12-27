@@ -71,7 +71,7 @@
       {"symptome": "New-FsrmQuota : chemin introuvable", "cause": "Le disque D: n'existe pas ou le dossier n'est pas créé.", "solution": "Ajoute un 2e disque à la VM, initialise-le en D:, crée D:\\Commun.", "code": "Get-Disk\nInitialize-Disk 1; New-Partition 1 -UseMaximumSize -DriveLetter D | Format-Volume\nNew-Item D:\\Commun -ItemType Directory"},
       {"symptome": "tech-n1 ne voit pas l'option « Réinitialiser le mot de passe »", "cause": "Il n'a pas les outils RSAT ou la délégation porte sur une autre OU.", "solution": "Installe RSAT AD sur son poste et refais l'assistant de délégation sur l'OU Utilisateurs.", "code": "Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0"},
       {"symptome": "Le timer systemd n'apparaît pas", "cause": "systemd n'a pas relu les fichiers d'unité.", "solution": "Recharge, active et vérifie.", "code": "sudo systemctl daemon-reload\nsudo systemctl enable --now check.timer\nsystemctl list-timers"},
-      {"symptome": "Le service systemd échoue avec « Permission denied »", "cause": "Le script n'est pas exécutable.", "solution": "Rends-le exécutable puis relance.", "code": "chmod +x /opt/scripts/check.sh\njournalctl -u check.service -n 20"}
+      {"symptome": "Le service systemd échoue avec « Permission denied »", "cause": "Le script n'est pas exécutable.", "solution": "Rends-le exécutable puis relance.", "code": "chmod +x /opt/scripts/check.sh\nsudo journalctl -u check.service -n 20"}
     ],
     "paliers": {
       "titre": "Déléguer la gestion des groupes d'un service",

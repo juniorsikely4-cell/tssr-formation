@@ -197,7 +197,7 @@
     {
      "code": {
       "titre": "Donner et retirer",
-      "code": "sudo usermod -aG sudo awa\nsudo deluser awa sudo\njournalctl _COMM=sudo --since today"
+      "code": "sudo usermod -aG sudo awa\nsudo deluser awa sudo\nsudo journalctl _COMM=sudo --since today"
      }
     },
     {
@@ -334,8 +334,11 @@
     {
      "code": {
       "titre": "Trois questions, trois commandes",
-      "code": "journalctl -p err -b\njournalctl -u ssh --since today\nsudo journalctl -f"
+      "code": "sudo journalctl -p err -b\nsudo journalctl -u ssh --since today\nsudo journalctl -f"
      }
+    },
+    {
+     "p": "Pourquoi sudo devant journalctl ? Sur Debian, sans sudo, tu ne vois que tes propres messages. Le journal paraît vide alors que le problème est bien écrit."
     },
     {
      "p": "Erreurs depuis le démarrage ; connexions SSH d'aujourd'hui ; suivi en direct."

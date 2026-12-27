@@ -53,8 +53,11 @@
     {
      "code": {
       "titre": "Lire avec journalctl",
-      "code": "journalctl -u ssh -n 30\njournalctl -u ssh --since \"1 hour ago\"\njournalctl -p err -b\nsudo journalctl -f"
+      "code": "sudo journalctl -u ssh -n 30\nsudo journalctl -u ssh --since \"1 hour ago\"\nsudo journalctl -p err -b\nsudo journalctl -f"
      }
+    },
+    {
+     "p": "Pourquoi sudo devant journalctl ? Sur Debian, sans sudo, tu ne vois que tes propres messages. Le journal paraît vide alors que le problème est bien écrit."
     },
     {
      "p": "-u choisit le service, -n le nombre de lignes, -p err les erreurs, -b depuis le démarrage, -f suit en direct."
@@ -161,7 +164,7 @@
     {
      "code": {
       "titre": "Créer et vérifier",
-      "code": "crontab -e\ncrontab -l\njournalctl -u cron --since today"
+      "code": "crontab -e\ncrontab -l\nsudo journalctl -u cron --since today"
      }
     },
     {

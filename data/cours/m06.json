@@ -185,7 +185,7 @@
     {
      "code": {
       "titre": "Mettre en place et vérifier",
-      "code": "sudo crontab -e\nsudo crontab -l\njournalctl -u cron --since \"30 min ago\"\ntail -f /var/log/check.log"
+      "code": "sudo crontab -e\nsudo crontab -l\nsudo journalctl -u cron --since \"30 min ago\"\ntail -f /var/log/check.log"
      }
     },
     {
@@ -337,7 +337,7 @@
     {
      "code": {
       "titre": "Connexions refusées et utilisations de sudo",
-      "code": "journalctl -u ssh --since \"7 days ago\" | grep -i failed | tail\njournalctl _COMM=sudo --since \"7 days ago\" | tail"
+      "code": "sudo journalctl -u ssh --since \"7 days ago\" | grep -i failed | tail\nsudo journalctl _COMM=sudo --since \"7 days ago\" | tail"
      }
     },
     {

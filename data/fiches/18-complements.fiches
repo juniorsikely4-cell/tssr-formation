@@ -56,7 +56,7 @@ simple: Serveur DHCP sous Linux, successeur de l'ancien isc-dhcp-server.
 tech: Kea (ISC) se configure en JSON (/etc/kea/kea-dhcp4.conf) : interfaces, sous-réseaux, plages, options (routeurs, DNS). L'ancien isc-dhcp-server (dhcpd.conf) n'est plus maintenu par l'ISC mais reste très présent dans les tutoriels et les labos.
 cas: Dans le labo Debian, le serveur Kea distribue les adresses 192.168.10.100 à 200 avec la passerelle et le DNS du réseau.
 cmd: linux | sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf | Teste la syntaxe de la configuration Kea | Vérifie l'absence d'erreur avant de redémarrer le service
-cmd: linux | journalctl -u kea-dhcp4-server -f | Suit en direct les journaux du serveur DHCP | Vérifie les échanges DORA quand un client demande une adresse
+cmd: linux | sudo journalctl -u kea-dhcp4-server -f | Suit en direct les journaux du serveur DHCP | Vérifie les échanges DORA quand un client demande une adresse
 voir: DHCP; Étendue DHCP; Bail DHCP
 cours: lin-02; res-02
 

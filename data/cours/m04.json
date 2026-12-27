@@ -47,12 +47,12 @@
     },
     {
      "code": {
-      "titre": "Vérifier sur le poste de ton labo",
-      "code": "whoami\necho %LOGONSERVER%\nnslookup ad-lab.test\nnltest /dsgetdc:ad-lab.test"
+      "titre": "Vérifier sur le poste de ton labo (PowerShell)",
+      "code": "whoami\n$env:LOGONSERVER\nnslookup ad-lab.test\nnltest /dsgetdc:ad-lab.test"
      }
     },
     {
-     "p": "Dans PowerShell, écris $env:LOGONSERVER à la place de %LOGONSERVER%."
+     "p": "Dans l'invite de commandes (cmd), la même information s'écrit %LOGONSERVER%."
     },
     {
      "p": "Pour installer le domaine pas à pas, avec chaque message expliqué, ouvre le cours « Installer un contrôleur de domaine »."

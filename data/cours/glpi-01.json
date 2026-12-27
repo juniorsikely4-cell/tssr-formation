@@ -78,8 +78,8 @@
     },
     {
      "code": {
-      "titre": "Forcer un envoi depuis un poste Windows",
-      "code": "\"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force"
+      "titre": "Forcer un envoi depuis un poste Windows (PowerShell)",
+      "code": "& \"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force"
      }
     },
     {

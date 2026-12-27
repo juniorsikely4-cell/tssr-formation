@@ -95,7 +95,7 @@
     {
      "code": {
       "titre": "Voir les échecs sous Linux",
-      "code": "systemctl --failed\njournalctl -u cron -p warning --since today"
+      "code": "systemctl --failed\nsudo journalctl -u cron -p warning --since today"
      }
     },
     {

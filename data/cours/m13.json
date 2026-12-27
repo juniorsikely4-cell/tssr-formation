@@ -155,7 +155,7 @@
     {
      "code": {
       "titre": "La ronde du matin",
-      "code": "uptime\nsystemctl --failed\ndf -h\nfree -h\njournalctl -p err --since yesterday\napt list --upgradable\nlast -n 5"
+      "code": "uptime\nsystemctl --failed\ndf -h\nfree -h\nsudo journalctl -p err --since yesterday\napt list --upgradable\nlast -n 5"
      }
     },
     {
@@ -197,7 +197,7 @@
     {
      "code": {
       "titre": "Créer le script, le service et le timer",
-      "code": "sudo tee /opt/scripts/check.sh > /dev/null <<'FIN'\n#!/bin/bash\necho \"Echecs : $(systemctl --failed --no-legend | wc -l)\"\ndf -h / | tail -1\nFIN\nsudo chmod +x /opt/scripts/check.sh\nsudo tee /etc/systemd/system/check.service > /dev/null <<'FIN'\n[Unit]\nDescription=Ronde du serveur\n[Service]\nType=oneshot\nExecStart=/opt/scripts/check.sh\nFIN\nsudo tee /etc/systemd/system/check.timer > /dev/null <<'FIN'\n[Unit]\nDescription=Ronde toutes les 10 minutes\n[Timer]\nOnCalendar=*:0/10\nPersistent=true\n[Install]\nWantedBy=timers.target\nFIN\nsudo systemctl daemon-reload\nsudo systemctl enable --now check.timer\nsystemctl list-timers check.timer\nsudo systemctl start check.service\njournalctl -u check.service -n 5"
+      "code": "sudo tee /opt/scripts/check.sh > /dev/null <<'FIN'\n#!/bin/bash\necho \"Echecs : $(systemctl --failed --no-legend | wc -l)\"\ndf -h / | tail -1\nFIN\nsudo chmod +x /opt/scripts/check.sh\nsudo tee /etc/systemd/system/check.service > /dev/null <<'FIN'\n[Unit]\nDescription=Ronde du serveur\n[Service]\nType=oneshot\nExecStart=/opt/scripts/check.sh\nFIN\nsudo tee /etc/systemd/system/check.timer > /dev/null <<'FIN'\n[Unit]\nDescription=Ronde toutes les 10 minutes\n[Timer]\nOnCalendar=*:0/10\nPersistent=true\n[Install]\nWantedBy=timers.target\nFIN\nsudo systemctl daemon-reload\nsudo systemctl enable --now check.timer\nsystemctl list-timers check.timer\nsudo systemctl start check.service\nsudo journalctl -u check.service -n 5"
      }
     },
     {

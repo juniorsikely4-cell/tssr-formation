@@ -302,7 +302,7 @@
     {
      "code": {
       "titre": "Voir l'effet d'une GPO",
-      "code": "gpupdate /force\ngpresult /h C:\\Temp\\socle.html"
+      "code": "gpupdate /force\nNew-Item C:\\Temp -ItemType Directory -Force\ngpresult /h C:\\Temp\\socle.html"
      }
     },
     {

@@ -88,7 +88,7 @@
     {
      "code": {
       "titre": "Essayer",
-      "code": "sudo mkdir -p /opt/scripts\nsudo nano /opt/scripts/controle-disque.sh\nsudo chmod +x /opt/scripts/controle-disque.sh\n/opt/scripts/controle-disque.sh 1 ; echo \"code : $?\"\njournalctl -t disque -n 5"
+      "code": "sudo mkdir -p /opt/scripts\nsudo nano /opt/scripts/controle-disque.sh\nsudo chmod +x /opt/scripts/controle-disque.sh\n/opt/scripts/controle-disque.sh 1 ; echo \"code : $?\"\nsudo journalctl -t disque -n 5"
      }
     },
     {
@@ -241,7 +241,7 @@
     {
      "code": {
       "titre": "Vérifier",
-      "code": "sudo crontab -l\njournalctl -u cron --since \"1 hour ago\"\ntail /var/log/controle-disque.log"
+      "code": "sudo crontab -l\nsudo journalctl -u cron --since \"1 hour ago\"\ntail /var/log/controle-disque.log"
      }
     },
     {

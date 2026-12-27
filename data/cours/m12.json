@@ -208,7 +208,7 @@
     {
      "code": {
       "titre": "Installer, essayer, planifier",
-      "code": "sudo chmod +x /opt/scripts/sauvegarde-glpi.sh\nsudo /opt/scripts/sauvegarde-glpi.sh\njournalctl -t sauvegarde-glpi -n 5\necho '0 2 * * * root /opt/scripts/sauvegarde-glpi.sh' | sudo tee /etc/cron.d/sauvegarde-glpi"
+      "code": "sudo chmod +x /opt/scripts/sauvegarde-glpi.sh\nsudo /opt/scripts/sauvegarde-glpi.sh\nsudo journalctl -t sauvegarde-glpi -n 5\necho '0 2 * * * root /opt/scripts/sauvegarde-glpi.sh' | sudo tee /etc/cron.d/sauvegarde-glpi"
      }
     },
     {

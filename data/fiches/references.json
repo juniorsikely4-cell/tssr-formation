@@ -588,7 +588,7 @@
     "d": "start, stop, enable"
    },
    {
-    "t": "journalctl -u svc",
+    "t": "sudo journalctl -u svc",
     "v": "Journaux",
     "d": "D'un service"
    },

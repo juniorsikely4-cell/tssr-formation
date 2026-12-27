@@ -328,7 +328,7 @@
     {
      "title": "Sécurité de base et journalisation",
      "text": "Mises à jour régulières, SSH par clé sans connexion root, pare-feu, fail2ban. Les journaux se lisent avec journalctl ou dans /var/log.",
-     "code": "journalctl -p err -b\nsudo journalctl -u ssh -f"
+     "code": "sudo journalctl -p err -b\nsudo journalctl -u ssh -f"
     }
    ],
    "termes": [
@@ -484,7 +484,7 @@
     {
      "title": "Supervision des serveurs avec outils intégrés",
      "text": "Windows : Gestionnaire de serveur, Observateur d'événements, Moniteur de performances, Windows Admin Center. Linux : top, free, df, journalctl, ss.",
-     "code": "Get-Counter '\\Processor(_Total)\\% Processor Time'\njournalctl -p err --since today"
+     "code": "Get-Counter '\\Processor(_Total)\\% Processor Time'\nsudo journalctl -p err --since today"
     },
     {
      "title": "Comparaison des gestions des OS serveur",

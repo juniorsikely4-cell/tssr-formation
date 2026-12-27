@@ -17,7 +17,7 @@
     "animations": ["dhcp", "dns"],
     "erreurs": [
       {"symptome": "Kea refuse de démarrer", "cause": "Erreur de syntaxe JSON (virgule en trop ou accolade manquante) dans kea-dhcp4.conf.", "solution": "Teste la configuration, corrige la ligne indiquée, puis redémarre.", "code": "sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf\nsudo systemctl restart kea-dhcp4-server"},
-      {"symptome": "Le client ne reçoit toujours pas d'adresse", "cause": "Kea écoute sur la mauvaise interface ou le pare-feu bloque 67/udp.", "solution": "Vérifie interfaces-config dans le fichier et la règle ufw.", "code": "ip -br address\nsudo ufw status verbose\njournalctl -u kea-dhcp4-server -n 30"},
+      {"symptome": "Le client ne reçoit toujours pas d'adresse", "cause": "Kea écoute sur la mauvaise interface ou le pare-feu bloque 67/udp.", "solution": "Vérifie interfaces-config dans le fichier et la règle ufw.", "code": "ip -br address\nsudo ufw status verbose\nsudo journalctl -u kea-dhcp4-server -n 30"},
       {"symptome": "named-checkzone : « loaded serial 0 » puis erreur", "cause": "Faute dans le fichier de zone : point final oublié sur un nom complet.", "solution": "Termine les noms complets par un point (srv.lnx.lab.) et incrémente le numéro de série.", "code": "sudo named-checkzone lnx.lab /etc/bind/db.lnx.lab"},
       {"symptome": "La tâche cron ne s'exécute pas", "cause": "Chemins relatifs dans le script : cron s'exécute avec un environnement minimal.", "solution": "Utilise des chemins absolus et redirige la sortie vers un fichier pour voir les erreurs.", "code": "*/10 * * * * /opt/scripts/check.sh >> /var/log/check.log 2>&1"}
     ],
@@ -270,7 +270,7 @@
       {"symptome": "Après l'arrêt du DC, les sessions déjà ouvertes continuent de marcher", "cause": "C'est normal : les identifiants sont en cache et les tickets Kerberos encore valides.", "solution": "Note-le dans ton analyse : la panne se voit surtout sur les nouvelles connexions, le DNS et le renouvellement DHCP.", "code": "klist\nnslookup ad-lab.test"},
       {"symptome": "Le retour au snapshot a fait perdre des données", "cause": "Le snapshot ramène toute la VM en arrière, y compris les données créées après.", "solution": "Avant un retour arrière, sauvegarde les données récentes ou préfère une restauration de fichiers.", "code": ""},
       {"symptome": "apt full-upgrade demande des choix pendant la maintenance", "cause": "Un fichier de configuration modifié localement entre en conflit avec la nouvelle version.", "solution": "Garde ta version (choix par défaut) puis compare avec le fichier .dpkg-dist après coup.", "code": "find /etc -name '*.dpkg-dist'"},
-      {"symptome": "Un service ne redémarre pas après la mise à jour", "cause": "Changement de configuration ou dépendance manquante.", "solution": "Lis ses journaux, corrige ou applique le retour arrière prévu.", "code": "systemctl --failed\njournalctl -u <service> -b"}
+      {"symptome": "Un service ne redémarre pas après la mise à jour", "cause": "Changement de configuration ou dépendance manquante.", "solution": "Lis ses journaux, corrige ou applique le retour arrière prévu.", "code": "systemctl --failed\nsudo journalctl -u <service> -b"}
     ],
     "paliers": {
       "titre": "Ajouter un second contrôleur de domaine",

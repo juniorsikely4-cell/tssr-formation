@@ -49,7 +49,7 @@
      }
     },
     {
-     "p": "Le mot de passe créé est aléatoire et n'est pas affiché : donne ensuite un mot de passe provisoire à chaque personne avec sudo passwd login."
+     "p": "Le mot de passe créé est aléatoire et n'est pas affiché : donne ensuite un mot de passe provisoire à chaque personne avec sudo passwd login. Termine par sudo chage -d 0 login, sinon la personne ne devra pas le changer à sa première connexion."
     },
     {
      "retenir": [

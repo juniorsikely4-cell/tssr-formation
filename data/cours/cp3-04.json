@@ -116,7 +116,7 @@
     {
      "code": {
       "titre": "Télécharger et placer",
-      "code": "cd /tmp\nVERSION=12.0.2\nwget https://github.com/glpi-project/glpi/releases/download/$VERSION/glpi-$VERSION.tgz\nsudo tar xzf glpi-$VERSION.tgz -C /var/www\nsudo chown -R www-data:www-data /var/www/glpi"
+      "code": "cd /tmp\nVERSION=12.0.3\nwget https://github.com/glpi-project/glpi/releases/download/$VERSION/glpi-$VERSION.tgz\nsudo tar xzf glpi-$VERSION.tgz -C /var/www\nsudo chown -R www-data:www-data /var/www/glpi"
      }
     },
     {

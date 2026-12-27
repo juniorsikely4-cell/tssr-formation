@@ -115,8 +115,8 @@
     },
     {
      "code": {
-      "titre": "Dans un terminal administrateur, dans le dossier du fichier",
-      "code": "msiexec /i GLPI-Agent-x64.msi /quiet SERVER=\"http://192.168.10.30/\" RUNNOW=1\n\"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force"
+      "titre": "Dans PowerShell en administrateur, dans le dossier du fichier",
+      "code": "msiexec /i GLPI-Agent-x64.msi /quiet SERVER=\"http://192.168.10.30/\" RUNNOW=1\n& \"C:\\Program Files\\GLPI-Agent\\glpi-agent.bat\" --force"
      }
     },
     {

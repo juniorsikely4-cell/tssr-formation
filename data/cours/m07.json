@@ -365,7 +365,7 @@
     {
      "code": {
       "titre": "Un contrôle rapide sur le serveur",
-      "code": "ls -lh /sauvegardes | tail -5\njournalctl -t sauvegarde --since yesterday\nsystemctl --failed"
+      "code": "ls -lh /sauvegardes | tail -5\nsudo journalctl -t sauvegarde --since yesterday\nsystemctl --failed"
      }
     },
     {

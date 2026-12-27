@@ -120,7 +120,7 @@
     {
      "code": {
       "titre": "Quatre questions, quatre commandes",
-      "code": "systemctl status smbd nfs-server --no-pager\nsudo ss -tlnp | grep -E ':445|:2049'\nsudo ufw status\njournalctl -u smbd -n 30"
+      "code": "systemctl status smbd nfs-server --no-pager\nsudo ss -tlnp | grep -E ':445|:2049'\nsudo ufw status\nsudo journalctl -u smbd -n 30"
      }
     },
     {

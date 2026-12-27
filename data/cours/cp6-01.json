@@ -91,7 +91,7 @@
     {
      "code": {
       "titre": "On construit petit à petit",
-      "code": "Get-Service\nGet-Service | Where-Object Status -eq 'Stopped'\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName | Export-Csv C:\\Temp\\services.csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'"
+      "code": "New-Item C:\\Scripts -ItemType Directory -Force\nGet-Service\nGet-Service | Where-Object Status -eq 'Stopped'\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }\nGet-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName | Export-Csv C:\\Scripts\\services.csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'"
      }
     },
     {
