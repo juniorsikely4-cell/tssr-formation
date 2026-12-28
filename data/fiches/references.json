@@ -472,7 +472,8 @@
    "cp2-01",
    "cp2-02",
    "cp2-05",
-   "m13"
+   "m13",
+   "ad-03"
   ]
  },
  "chmod": {
@@ -2003,6 +2004,78 @@
   ],
   "domaines": [
    "cybersecurite"
+  ]
+ },
+ "notions": {
+  "titre": "Les notions techniques de base",
+  "sous_titre": "Avant tout le reste",
+  "couleur": "#0f766e",
+  "type": "cartes",
+  "cartes": [
+   {
+    "t": "Processeur",
+    "v": "CPU",
+    "d": "Le cerveau : il calcule"
+   },
+   {
+    "t": "Mémoire vive",
+    "v": "RAM",
+    "d": "Le bureau : rapide, s'efface"
+   },
+   {
+    "t": "Disque",
+    "v": "SSD / HDD",
+    "d": "L'armoire : lent, garde tout"
+   },
+   {
+    "t": "Bit",
+    "v": "0 ou 1",
+    "d": "La plus petite information"
+   },
+   {
+    "t": "Octet",
+    "v": "8 bits",
+    "d": "0 à 255, une lettre"
+   },
+   {
+    "t": "Binaire",
+    "v": "Base 2",
+    "d": "1,2,4,8,16,32,64,128"
+   },
+   {
+    "t": "Hexadécimal",
+    "v": "Base 16",
+    "d": "0-9 puis A-F ; 2 signes = 1 octet"
+   },
+   {
+    "t": "Tailles",
+    "v": "o·Ko·Mo·Go·To",
+    "d": "Chaque pas = mille fois plus"
+   },
+   {
+    "t": "Système",
+    "v": "OS",
+    "d": "Relie matériel, logiciels, toi"
+   },
+   {
+    "t": "Processus",
+    "v": "En mémoire",
+    "d": "Un programme en train de tourner"
+   },
+   {
+    "t": "Client / serveur",
+    "v": "Demande / répond",
+    "d": "Le modèle d'Internet"
+   },
+   {
+    "t": "Port",
+    "v": "Appartement",
+    "d": "L'IP = l'immeuble, le port = le service"
+   }
+  ],
+  "note": "Débit en bits (b), taille en octets (o) : un octet = huit bits.",
+  "cours": [
+   "tech-01"
   ]
  }
 }

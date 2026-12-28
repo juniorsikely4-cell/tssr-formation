@@ -343,7 +343,7 @@ class UiTests(unittest.TestCase):
         p.goto(self.base + "/#/cours")
         expect(p.locator("section.periode")).to_have_count(11)
         expect(p.locator("#partie-1")).to_contain_text("Socle technique et méthodologique du TSSR")
-        expect(p.locator("#complementaires .course")).to_have_count(60)
+        expect(p.locator("#complementaires .course")).to_have_count(62)
         expect(p.locator("section.periode .course")).to_have_count(23)
         self.shot(p, "parcours")
         p.locator("#partie-3 .course").first.click()

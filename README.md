@@ -45,7 +45,7 @@ Dans cette version, la recherche se fait dans le navigateur et la veille n'affic
 | Fiches rédigées | **476** fiches en français, sur 17 domaines (voir `data/fiches/*.fiches`) |
 | Commandes commentées | 200 fiches avec au moins une commande (système, rôle de la commande, ce qu'elle permet de vérifier) |
 | Chapitres du référentiel | **58 chapitres** répartis sur les 9 CP du titre TSSR (REAC 2023) (`data/chapitres.json` + `data/chapitres_complements.json`) |
-| Leçons détaillées | **82 cours sur 83** ont une leçon complète, partie par partie (`data/cours/<id>.json`) ; `ia-01` est détaillé dans son propre texte |
+| Leçons détaillées | **84 cours sur 85** ont une leçon complète, partie par partie (`data/cours/<id>.json`) ; `ia-01` est détaillé dans son propre texte |
 | Parcours pas à pas | **23 modules** progressifs répartis en **7 parties** (`data/parcours.json`) |
 | Labos et pratique | Chaque module commence par la **création complète de son labo**, sans dépendre des modules précédents : VMware Workstation (réseau virtuel, création et installation de chaque VM, configuration, vérification, snapshot) ou Packet Tracer (appareils, câblage, plan d'adressage, configuration de base). Les machines sont décrites à partir de modèles (`data/labos/catalogue.json`) et de fiches par module (`data/labos/specs.json`). Puis un exercice pratique par objectif, des travaux supplémentaires, un quiz et des sources officielles |
 | Associations fiche ↔ chapitre | **1 086** associations, toutes validées par `scripts/verifier.py` |
@@ -183,4 +183,4 @@ Le contenu se trouve dans `data/labos/pedagogie-*.json`, `animations.json` et `p
 
 ## Vidéos YouTube
 
-Chaque cours (sauf `ia-01` et `sec-03`, sans vidéo vérifiée pour l'instant) a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).
+Chaque cours (sauf `ia-01`, `sec-03`, `ad-03` et `tech-01`, sans vidéo vérifiée pour l'instant) a ses propres vidéos d’explication YouTube vérifiées (aucune vidéo n’est reprise d’un cours à l’autre ; la construction échoue sinon). Un bouton « YouTube » à côté du badge du module mène directement à ces vidéos. Les vidéos d’installation des machines sont regroupées dans un menu repliable « Revoir comment installer les machines ». Lecteur sans cookies (youtube-nocookie), lancé au clic, avec le lien d’abonnement à la chaîne et le site de l’auteur. Pour remplacer une vidéo devenue obsolète : `data/videos.json` (rubrique `cours`).

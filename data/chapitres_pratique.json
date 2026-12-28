@@ -842,5 +842,287 @@
     }
    ]
   }
+ },
+ {
+  "id": "ad-03",
+  "cp": 2,
+  "domain": "active-directory",
+  "demo": 0,
+  "sans_video": true,
+  "title": "Active Directory de A à Z",
+  "summary": "Tout Active Directory, pièce par pièce : domaine, forêt, contrôleurs, objets, OU, groupes AGDLP, GPO, LDAP, Kerberos, FSMO, réplication et sécurité.",
+  "objectifs": [
+   "Expliquer à quoi sert un annuaire et ce qu'est un domaine, un arbre, une forêt",
+   "Décrire le rôle d'un contrôleur de domaine et pourquoi le DNS est obligatoire",
+   "Organiser utilisateurs, ordinateurs et groupes avec les OU et la méthode AGDLP",
+   "Comprendre les GPO, LDAP, Kerberos, les rôles FSMO et la réplication",
+   "Citer les mesures qui protègent Active Directory"
+  ],
+  "sections": [
+   {
+    "title": "À quoi sert Active Directory",
+    "text": "Un seul annuaire pour toute l'entreprise : un compte, un mot de passe, des droits réglés au centre."
+   },
+   {
+    "title": "Domaine, arbre et forêt",
+    "text": "Domaine, arbre, forêt : les couches d'Active Directory, de l'immeuble au quartier."
+   },
+   {
+    "title": "Le contrôleur de domaine et le DNS",
+    "text": "Le contrôleur contient l'annuaire et vérifie les mots de passe ; il ne marche pas sans DNS."
+   },
+   {
+    "title": "Les objets : utilisateurs, groupes, ordinateurs et OU",
+    "text": "Utilisateurs, ordinateurs et groupes sont des objets, rangés dans des unités d'organisation."
+   },
+   {
+    "title": "Les groupes et la règle AGDLP",
+    "text": "Donner des droits par des groupes, avec la méthode AGDLP qui sépare « qui » de « quoi »."
+   },
+   {
+    "title": "Les stratégies de groupe (GPO)",
+    "text": "Les GPO appliquent des réglages aux postes et aux comptes, toutes seules et en masse."
+   },
+   {
+    "title": "Sous le capot : LDAP et Kerberos",
+    "text": "LDAP lit l'annuaire, Kerberos prouve l'identité sans renvoyer le mot de passe sans cesse."
+   },
+   {
+    "title": "Plusieurs contrôleurs : FSMO et réplication",
+    "text": "La réplication copie les changements entre contrôleurs ; cinq rôles FSMO restent uniques."
+   },
+   {
+    "title": "Sécuriser Active Directory",
+    "text": "Comme tout dépend d'AD, on le protège : moindre privilège, modèle en tiers, LAPS, sauvegarde."
+   }
+  ],
+  "termes": [
+   "Active Directory",
+   "Contrôleur de domaine",
+   "Domaine Active Directory",
+   "Forêt Active Directory",
+   "Unité d'organisation",
+   "Groupe AD",
+   "GPO",
+   "LSDOU",
+   "SYSVOL",
+   "Kerberos",
+   "LDAP",
+   "Nom distinctif",
+   "FSMO",
+   "Réplication AD",
+   "Site Active Directory",
+   "Approbation",
+   "LAPS",
+   "Catalogue global",
+   "Modèle en tiers",
+   "Corbeille Active Directory"
+  ],
+  "extra": {
+   "approfondir": [
+    "ad-01",
+    "ad-02",
+    "cp2-01",
+    "cp2-02",
+    "cp2-05"
+   ],
+   "quiz": [
+    {
+     "q": "Pourquoi installe-t-on toujours au moins deux contrôleurs de domaine ?",
+     "choix": [
+      "Pour que l'entreprise continue si l'un tombe en panne",
+      "Pour doubler la vitesse d'Internet",
+      "Parce que la loi l'impose"
+     ],
+     "bonne": 0,
+     "explication": "Si l'unique contrôleur tombe, plus personne n'ouvre de session. Le second prend le relais."
+    },
+    {
+     "q": "Un poste n'arrive pas à rejoindre le domaine. Quelle est la première chose à vérifier ?",
+     "choix": [
+      "La couleur du câble réseau",
+      "Le serveur DNS du poste",
+      "La taille du disque dur"
+     ],
+     "bonne": 1,
+     "explication": "Active Directory ne marche pas sans DNS. Le poste doit pointer vers le contrôleur, pas vers la box."
+    },
+    {
+     "q": "Dans la méthode AGDLP, où donne-t-on la permission sur un dossier ?",
+     "choix": [
+      "Directement à chaque personne",
+      "Au groupe de domaine local (DL)",
+      "Au contrôleur de domaine"
+     ],
+     "bonne": 1,
+     "explication": "On met les comptes dans un groupe global, le groupe global dans un groupe local, et le droit sur ce dernier."
+    },
+    {
+     "q": "À quoi sert une unité d'organisation (OU) ?",
+     "choix": [
+      "À ranger les objets et à leur appliquer des GPO",
+      "À donner des droits sur les fichiers",
+      "À remplacer le DNS"
+     ],
+     "bonne": 0,
+     "explication": "L'OU range et porte les GPO. Pour les droits, on utilise des groupes : ce n'est pas pareil."
+    },
+    {
+     "q": "Pourquoi un compte administrateur du domaine ne doit-il jamais se connecter sur un poste ordinaire ?",
+     "choix": [
+      "Parce que le poste est trop lent pour lui",
+      "Parce qu'un poste infecté garderait la trace de ses accès",
+      "Parce que Windows l'interdit"
+     ],
+     "bonne": 1,
+     "explication": "Un poste compromis garde en mémoire les accès de ceux qui s'y connectent. C'est le principe du modèle en tiers."
+    }
+   ],
+   "sources": [
+    {
+     "titre": "Microsoft Learn – Active Directory Domain Services",
+     "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/active-directory-domain-services"
+    },
+    {
+     "titre": "ANSSI – Recommandations de sécurité pour Active Directory",
+     "url": "https://cyber.gouv.fr/publications/securiser-ladministration-des-si"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tech-01",
+  "cp": 1,
+  "domain": "support",
+  "demo": 0,
+  "sans_video": true,
+  "title": "Notions techniques : les bases",
+  "summary": "Les fondations avant tout le reste : comment un ordinateur fonctionne (processeur, mémoire, disque), le bit, l'octet, le binaire, l'hexadécimal, le système d'exploitation, et le vocabulaire qui revient partout.",
+  "objectifs": [
+   "Nommer les pièces d'un ordinateur et distinguer mémoire et disque",
+   "Expliquer le bit, l'octet, le binaire et l'hexadécimal",
+   "Dire ce que fait un système d'exploitation et ce qu'est un processus",
+   "Lire un chemin de fichier sous Windows et sous Linux",
+   "Expliquer client/serveur, service, protocole et port"
+  ],
+  "sections": [
+   {
+    "title": "Comment un ordinateur est fait",
+    "text": "Processeur, mémoire, disque, carte mère : les quatre pièces de base et à quoi elles servent."
+   },
+   {
+    "title": "Le bit et l'octet",
+    "text": "Le bit (0 ou 1) est la plus petite information ; huit bits font un octet."
+   },
+   {
+    "title": "Le binaire, et pourquoi la machine l'utilise",
+    "text": "La machine compte en base 2 ; c'est ce qui explique les adresses IP et les droits Linux."
+   },
+   {
+    "title": "L'hexadécimal et les unités",
+    "text": "L'hexadécimal écrit un octet en deux symboles ; les tailles montent de mille en mille."
+   },
+   {
+    "title": "Le système d'exploitation",
+    "text": "Le système relie le matériel, les logiciels et toi ; programme, processus, service, pilote."
+   },
+   {
+    "title": "Fichiers, dossiers et chemins",
+    "text": "Un chemin est l'adresse d'un fichier ; Windows et Linux l'écrivent différemment."
+   },
+   {
+    "title": "Client, serveur et service",
+    "text": "Le client demande, le serveur répond ; un service tourne en fond et centralise."
+   },
+   {
+    "title": "Protocole, port et vocabulaire courant",
+    "text": "Le protocole est la langue, le port la porte du bon service ; plus le lexique des docs."
+   }
+  ],
+  "termes": [
+   "Processeur",
+   "Mémoire vive",
+   "SSD",
+   "Disque dur",
+   "Carte mère",
+   "UEFI",
+   "Système d'exploitation",
+   "Processus",
+   "Démon",
+   "Pilote",
+   "Système de fichiers",
+   "Port réseau",
+   "API",
+   "Bit",
+   "Octet",
+   "Binaire",
+   "Hexadécimal"
+  ],
+  "extra": {
+   "approfondir": [
+    "sup-01",
+    "win-01",
+    "lin-01",
+    "res-01"
+   ],
+   "quiz": [
+    {
+     "q": "Quelle est la différence entre la mémoire vive (RAM) et le disque ?",
+     "choix": [
+      "La RAM est rapide et s'efface à l'extinction, le disque garde tout",
+      "Le disque est plus rapide que la RAM",
+      "Il n'y a aucune différence"
+     ],
+     "bonne": 0,
+     "explication": "La RAM est le bureau (rapide, temporaire), le disque est l'armoire (lent, permanent). D'où « enregistre ton travail »."
+    },
+    {
+     "q": "Combien de bits contient un octet ?",
+     "choix": [
+      "4",
+      "8",
+      "16"
+     ],
+     "bonne": 1,
+     "explication": "Huit bits font un octet, soit 256 combinaisons possibles."
+    },
+    {
+     "q": "Pourquoi une partie d'adresse IP ne dépasse-t-elle jamais 255 ?",
+     "choix": [
+      "Parce que 255 est un chiffre porte-bonheur",
+      "Parce qu'elle tient sur un octet, dont la valeur maximale est 255",
+      "Parce que les routeurs comptent jusqu'à 255"
+     ],
+     "bonne": 1,
+     "explication": "Huit bits tous à 1 donnent 255. Avec le 0, cela fait 256 valeurs : c'est la plage d'un octet."
+    },
+    {
+     "q": "Quelle est la différence entre un programme et un processus ?",
+     "choix": [
+      "Aucune, ce sont deux mots pour la même chose",
+      "Le programme est le fichier au repos, le processus est son exécution en cours",
+      "Le processus est plus ancien que le programme"
+     ],
+     "bonne": 1,
+     "explication": "Le programme est rangé sur le disque ; lancé, il devient un processus dans la mémoire, avec un numéro."
+    },
+    {
+     "q": "Dans « adresse IP et port », que représente le port ?",
+     "choix": [
+      "L'immeuble",
+      "Le numéro de l'appartement, c'est-à-dire le bon service",
+      "Le facteur"
+     ],
+     "bonne": 1,
+     "explication": "L'adresse IP amène à la machine ; le port amène au bon service sur cette machine."
+    }
+   ],
+   "sources": [
+    {
+     "titre": "OpenClassrooms – Comprendre le fonctionnement d'un ordinateur",
+     "url": "https://openclassrooms.com/fr/courses"
+    }
+   ]
+  }
  }
 ]

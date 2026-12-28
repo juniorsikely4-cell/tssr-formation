@@ -1,0 +1,697 @@
+{
+ "module": "ad-03",
+ "sections": [
+  {
+   "titre": "À quoi sert Active Directory",
+   "blocs": [
+    {
+     "p": "Imagine une entreprise de cent personnes sans annuaire central. Chaque ordinateur aurait sa propre liste de comptes. Un nouveau salarié ? Il faudrait créer son compte sur chaque machine. Un mot de passe oublié ? Le changer partout. Un départ ? Espérer n'oublier aucun poste. C'est ingérable, et c'est dangereux."
+    },
+    {
+     "p": "Active Directory (AD) résout ce problème. C'est l'annuaire de Microsoft : un endroit unique qui connaît tous les comptes, tous les ordinateurs et tous les droits de l'entreprise."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Sans annuaire",
+       "Avec Active Directory"
+      ],
+      "lignes": [
+       [
+        "Un compte par poste",
+        "Un seul compte pour tout"
+       ],
+       [
+        "Mot de passe différent partout",
+        "Un seul mot de passe"
+       ],
+       [
+        "Droits réglés machine par machine",
+        "Droits réglés au centre"
+       ],
+       [
+        "Départ = faire le tour des postes",
+        "Départ = désactiver un compte"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Les trois services rendus"
+    },
+    {
+     "etapes": [
+      "Authentifier : vérifier qui tu es quand tu ouvres une session.",
+      "Autoriser : décider ce que tu as le droit de faire.",
+      "Centraliser : gérer comptes, postes et réglages depuis un seul point."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le trousseau de clés de l'immeuble",
+      "texte": "Au lieu de donner à chaque habitant une clé par porte, le gardien tient un registre : qui a droit à quelle porte. On change une ligne, et l'accès change partout."
+     }
+    },
+    {
+     "h": "Pourquoi c'est au cœur du métier"
+    },
+    {
+     "p": "Presque tout, en entreprise Windows, s'appuie sur AD : les sessions, les fichiers partagés, les imprimantes, la messagerie, beaucoup de logiciels. Un technicien systèmes et réseaux y touche tous les jours. Et comme tout en dépend, c'est aussi la première cible d'un pirate."
+    },
+    {
+     "retenir": [
+      "Active Directory = un seul compte, un seul mot de passe, des droits réglés au centre.",
+      "Il authentifie, autorise et centralise.",
+      "Tout en dépend : c'est vital, et c'est une cible."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Domaine, arbre et forêt",
+   "blocs": [
+    {
+     "p": "Active Directory est construit en couches, comme des poupées russes. Comprendre ces couches évite de se perdre."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Ce que c'est",
+       "Image"
+      ],
+      "lignes": [
+       [
+        "Domaine",
+        "Un groupe d'objets gérés ensemble, avec un nom comme ad-lab.test",
+        "Un immeuble"
+       ],
+       [
+        "Arbre",
+        "Des domaines qui partagent le même nom de famille (vente.ad-lab.test)",
+        "Plusieurs immeubles d'une même rue"
+       ],
+       [
+        "Forêt",
+        "L'ensemble complet, la plus grande frontière",
+        "Le quartier entier"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "L'unité de base est le domaine. Pour un labo ou une petite entreprise, un seul domaine suffit : tu n'auras pas besoin d'arbre ni de plusieurs domaines avant longtemps."
+    },
+    {
+     "h": "Le domaine"
+    },
+    {
+     "p": "C'est l'ensemble des utilisateurs, ordinateurs et groupes gérés par les mêmes contrôleurs. Il porte un nom DNS, par exemple ad-lab.test. On choisit toujours un nom qu'on possède ou un nom en .test ou .lan, jamais un nom public qui appartient à quelqu'un d'autre."
+    },
+    {
+     "h": "La forêt, la vraie frontière"
+    },
+    {
+     "p": "La forêt est la limite de sécurité la plus importante d'Active Directory. Tout ce qui est dans une forêt se fait a priori confiance. Deux entreprises qui fusionnent ont deux forêts : on crée alors une approbation entre elles, au lieu de tout mélanger."
+    },
+    {
+     "h": "Le niveau fonctionnel"
+    },
+    {
+     "p": "C'est la version d'Active Directory. Un niveau plus élevé débloque des fonctions récentes, mais demande que tous les contrôleurs soient d'une version de Windows Server assez récente. On le monte une fois que les vieux serveurs ont disparu."
+    },
+    {
+     "attention": "Le nom du domaine se choisit au début et se change très difficilement. Réfléchis-y avant d'installer, pas après."
+    },
+    {
+     "retenir": [
+      "Domaine (un immeuble), arbre (une rue), forêt (le quartier).",
+      "Pour commencer, un seul domaine suffit.",
+      "La forêt est la vraie frontière de sécurité."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le contrôleur de domaine et le DNS",
+   "blocs": [
+    {
+     "p": "Le contrôleur de domaine (DC, pour Domain Controller) est le serveur qui contient l'annuaire. C'est lui qui vérifie ton mot de passe à chaque connexion. Sans lui, plus personne n'ouvre de session."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Élément",
+       "Rôle"
+      ],
+      "lignes": [
+       [
+        "Base NTDS.dit",
+        "Le fichier qui contient tout l'annuaire"
+       ],
+       [
+        "Partage SYSVOL",
+        "Les scripts et les réglages des GPO, copiés sur chaque DC"
+       ],
+       [
+        "Service DNS",
+        "L'annuaire téléphonique du réseau, presque toujours sur le DC"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi le DNS est obligatoire"
+    },
+    {
+     "p": "Active Directory ne pourrait pas fonctionner sans DNS. Quand un poste cherche un contrôleur, il ne connaît pas son adresse : il demande au DNS « qui gère le domaine ad-lab.test ? ». Le DNS répond grâce à des enregistrements spéciaux, les enregistrements SRV, créés automatiquement par le contrôleur."
+    },
+    {
+     "p": "C'est pour cela que la première règle de dépannage AD est : vérifie le DNS. Un poste qui pointe vers la box Internet au lieu du contrôleur ne trouvera jamais le domaine."
+    },
+    {
+     "code": {
+      "titre": "Les commandes de contrôle, sur le serveur",
+      "code": "dcdiag\nnltest /dsgetdc:ad-lab.test"
+     }
+    },
+    {
+     "h": "Jamais un seul contrôleur"
+    },
+    {
+     "p": "Si l'unique DC tombe, l'entreprise s'arrête. On installe donc toujours un deuxième contrôleur. Les deux contiennent la même base et se la copient entre eux : si l'un s'éteint, l'autre prend le relais sans que personne s'en aperçoive."
+    },
+    {
+     "attention": "Sur un poste du domaine, le serveur DNS doit être le contrôleur de domaine, pas la box. C'est l'erreur numéro un."
+    },
+    {
+     "retenir": [
+      "Le DC contient l'annuaire et vérifie les mots de passe.",
+      "Active Directory ne marche pas sans DNS : vérifie-le toujours en premier.",
+      "Deux contrôleurs, jamais un seul."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les objets : utilisateurs, groupes, ordinateurs et OU",
+   "blocs": [
+    {
+     "p": "Dans Active Directory, tout est un objet : une personne, un ordinateur, un groupe. Chaque objet a des propriétés (un nom, un mot de passe, une description). On les range dans des tiroirs appelés unités d'organisation."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Objet",
+       "Ce qu'il représente"
+      ],
+      "lignes": [
+       [
+        "Utilisateur",
+        "Une personne : son compte de connexion"
+       ],
+       [
+        "Ordinateur",
+        "Un poste ou un serveur membre du domaine"
+       ],
+       [
+        "Groupe",
+        "Un ensemble de comptes, pour donner des droits d'un coup"
+       ],
+       [
+        "Unité d'organisation (OU)",
+        "Un dossier pour ranger les objets et leur appliquer des GPO"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "L'unité d'organisation, le tiroir qui sert à deux choses"
+    },
+    {
+     "p": "Une OU n'est pas qu'un rangement. C'est aussi là qu'on accroche les GPO, ces réglages automatiques. Si tu ranges tous les postes de la comptabilité dans une OU « Comptabilité », tu peux leur appliquer un réglage à tous en une fois."
+    },
+    {
+     "h": "Bien concevoir ses OU"
+    },
+    {
+     "p": "On range souvent par service (Comptabilité, Technique, Direction), et on sépare les personnes des ordinateurs. Pourquoi : les réglages d'un poste et ceux d'un utilisateur ne sont pas les mêmes. Une structure claire aujourd'hui, c'est un parc facile à gérer dans deux ans."
+    },
+    {
+     "code": {
+      "titre": "Créer une OU et un compte (PowerShell sur le serveur)",
+      "code": "New-ADOrganizationalUnit -Name \"Comptabilite\" -Path \"DC=ad-lab,DC=test\"\nNew-ADUser -Name \"Awa Diallo\" -SamAccountName adiallo -Path \"OU=Comptabilite,DC=ad-lab,DC=test\" -Enabled $true -AccountPassword (Read-Host -AsSecureString)"
+     }
+    },
+    {
+     "h": "Ne pas confondre OU et groupe"
+    },
+    {
+     "p": "L'OU range et applique des réglages. Le groupe donne des droits. Un même compte est dans une seule OU, mais peut être dans plusieurs groupes."
+    },
+    {
+     "retenir": [
+      "Tout est un objet : utilisateur, ordinateur, groupe.",
+      "L'OU range les objets et porte les GPO.",
+      "L'OU range, le groupe donne des droits : ce n'est pas pareil."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les groupes et la règle AGDLP",
+   "blocs": [
+    {
+     "p": "Donner des droits à chaque personne, une par une, est impossible à tenir. On passe par des groupes. Mais un groupe mal pensé devient vite un casse-tête. Microsoft propose une méthode éprouvée : AGDLP."
+    },
+    {
+     "h": "Les deux grandes familles de groupes"
+    },
+    {
+     "liste": [
+      "Les groupes de sécurité : ils donnent des droits (accéder à un dossier, par exemple).",
+      "Les groupes de distribution : ils servent seulement de liste d'envoi pour la messagerie."
+     ]
+    },
+    {
+     "p": "On utilise presque toujours des groupes de sécurité."
+    },
+    {
+     "h": "La méthode AGDLP"
+    },
+    {
+     "p": "C'est une chaîne. On met les comptes (A) dans un groupe global (G), on place ce groupe global dans un groupe de domaine local (DL), et c'est à ce dernier qu'on donne la permission (P) sur la ressource."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Lettre",
+       "Signifie",
+       "Exemple"
+      ],
+      "lignes": [
+       [
+        "A",
+        "Le compte",
+        "adiallo"
+       ],
+       [
+        "G",
+        "Groupe global, par métier",
+        "GG_Comptables"
+       ],
+       [
+        "DL",
+        "Groupe de domaine local, par ressource",
+        "GDL_Dossier_Paie_Lecture"
+       ],
+       [
+        "P",
+        "La permission donnée au groupe DL",
+        "Lecture sur le dossier Paie"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi se compliquer la vie ainsi"
+    },
+    {
+     "p": "Parce que ça sépare « qui » de « quoi ». Le jour où un comptable arrive, tu l'ajoutes à GG_Comptables, et il reçoit d'un coup tous les accès du métier. Le jour où un dossier change de règle, tu touches au groupe DL, sans toucher aux personnes. Les deux ne se mélangent jamais."
+    },
+    {
+     "exemple": {
+      "titre": "Les badges de l'entreprise",
+      "texte": "Tu ne règles pas chaque porte pour chaque employé. Tu dis « les comptables » (G) peuvent ouvrir « les portes de la compta » (DL). Un nouveau comptable reçoit le badge du groupe, et tout s'ouvre."
+     }
+    },
+    {
+     "attention": "Ne donne jamais un droit directement à une personne sur un dossier. Dans six mois, personne ne saura plus pourquoi elle y a accès. Passe toujours par un groupe."
+    },
+    {
+     "retenir": [
+      "Groupe de sécurité pour les droits, distribution pour les mails.",
+      "AGDLP : le compte dans un groupe métier, le groupe métier dans un groupe ressource, le droit sur ce dernier.",
+      "On sépare toujours « qui » de « quoi »."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les stratégies de groupe (GPO)",
+   "blocs": [
+    {
+     "p": "Une stratégie de groupe (GPO, pour Group Policy Object) est un ensemble de réglages que le domaine applique tout seul aux postes et aux utilisateurs. C'est ce qui permet de régler mille ordinateurs sans les toucher."
+    },
+    {
+     "h": "Ce qu'une GPO sait faire"
+    },
+    {
+     "liste": [
+      "Imposer un fond d'écran, un raccourci, une imprimante.",
+      "Exiger un mot de passe long.",
+      "Interdire l'accès au panneau de configuration.",
+      "Installer un logiciel, lancer un script au démarrage."
+     ]
+    },
+    {
+     "h": "Où la GPO s'applique, et dans quel ordre"
+    },
+    {
+     "p": "Une GPO s'accroche à un site, au domaine, ou à une OU. Elles s'appliquent dans cet ordre, et la dernière gagne en cas de conflit. On retient le mot LSDOU : Local, Site, Domaine, OU."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau",
+       "Exemple d'usage"
+      ],
+      "lignes": [
+       [
+        "Local",
+        "Réglage d'un seul poste, rare en entreprise"
+       ],
+       [
+        "Site",
+        "Réglage lié à un lieu géographique"
+       ],
+       [
+        "Domaine",
+        "Règle valable pour toute l'entreprise (mot de passe)"
+       ],
+       [
+        "OU",
+        "Règle pour un service précis"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Vérifier et diagnostiquer"
+    },
+    {
+     "p": "Quand une GPO « ne s'applique pas », c'est souvent une question de rangement (l'objet n'est pas dans la bonne OU), de filtrage de sécurité, ou simplement de patience : il faut parfois forcer la mise à jour."
+    },
+    {
+     "code": {
+      "titre": "Forcer et vérifier, sur le poste",
+      "code": "gpupdate /force\ngpresult /r"
+     }
+    },
+    {
+     "h": "Le filtrage de sécurité"
+    },
+    {
+     "p": "Par défaut, une GPO s'applique à tout le monde dans son OU. On peut la restreindre à un groupe précis : c'est le filtrage de sécurité. Pratique pour viser seulement les comptables, par exemple."
+    },
+    {
+     "attention": "Teste toujours une nouvelle GPO sur une OU de test avant de la lier à tout le domaine. Une erreur peut bloquer tous les postes d'un coup."
+    },
+    {
+     "retenir": [
+      "La GPO applique des réglages toute seule, en masse.",
+      "LSDOU : Local, Site, Domaine, OU ; la dernière gagne.",
+      "gpupdate /force et gpresult /r pour tester."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sous le capot : LDAP et Kerberos",
+   "blocs": [
+    {
+     "p": "Jusqu'ici, on a vu Active Directory de l'extérieur. Regardons comment il parle, car deux protocoles font tout le travail : LDAP pour lire l'annuaire, Kerberos pour prouver qui tu es."
+    },
+    {
+     "h": "LDAP : lire et écrire dans l'annuaire"
+    },
+    {
+     "p": "LDAP est la langue dans laquelle on interroge Active Directory. Chaque objet y a une adresse complète, son nom distinctif, qui décrit son chemin exact."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Partie",
+       "Signifie"
+      ],
+      "lignes": [
+       [
+        "CN=Awa Diallo",
+        "Le nom de l'objet"
+       ],
+       [
+        "OU=Comptabilite",
+        "Le tiroir où il est rangé"
+       ],
+       [
+        "DC=ad-lab,DC=test",
+        "Le domaine"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Mis bout à bout : CN=Awa Diallo,OU=Comptabilite,DC=ad-lab,DC=test. C'est comme une adresse postale, lue de la pièce vers le pays."
+    },
+    {
+     "h": "Kerberos : prouver son identité sans donner son mot de passe"
+    },
+    {
+     "p": "Quand tu ouvres ta session, ton poste ne renvoie pas ton mot de passe à chaque service. À la place, il reçoit du contrôleur un billet (un ticket). Ensuite, il montre ce billet pour accéder aux fichiers, aux imprimantes, aux applications."
+    },
+    {
+     "exemple": {
+      "titre": "Le festival à bracelet",
+      "texte": "À l'entrée, tu montres ton billet une fois et on te met un bracelet. Ensuite, tu entres partout en montrant le bracelet, sans ressortir ton billet. Kerberos, c'est ce bracelet."
+     }
+    },
+    {
+     "h": "Pourquoi c'est plus sûr"
+    },
+    {
+     "p": "Le mot de passe ne circule pas en permanence sur le réseau : un pirate qui écoute ne le capte pas. Et les tickets ont une durée de vie limitée."
+    },
+    {
+     "h": "Les deux conditions de Kerberos"
+    },
+    {
+     "p": "Kerberos est strict sur deux points : l'heure et le nom. Les horloges du poste et du serveur doivent être proches (moins de cinq minutes d'écart), et les noms doivent se résoudre par le DNS. Beaucoup de pannes d'authentification viennent de là."
+    },
+    {
+     "attention": "Une session qui refuse de s'ouvrir « sans raison » : vérifie d'abord l'heure du poste et le DNS. C'est presque toujours l'un des deux."
+    },
+    {
+     "retenir": [
+      "LDAP lit l'annuaire ; le nom distinctif est l'adresse d'un objet.",
+      "Kerberos donne un ticket, pour ne pas renvoyer le mot de passe sans cesse.",
+      "Ses deux exigences : l'heure juste et le DNS qui marche."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Plusieurs contrôleurs : FSMO et réplication",
+   "blocs": [
+    {
+     "p": "Presque tout dans Active Directory se copie entre les contrôleurs : c'est la réplication. Mais quelques tâches ne peuvent être faites que par un seul contrôleur à la fois. Ce sont les rôles FSMO."
+    },
+    {
+     "h": "La réplication, le travail d'équipe"
+    },
+    {
+     "p": "Tu crées un compte sur le contrôleur A. Quelques instants plus tard, le contrôleur B le connaît aussi. Les DC se recopient leurs changements en permanence : on parle de multi-maître, parce que chacun peut recevoir une modification."
+    },
+    {
+     "code": {
+      "titre": "Vérifier que la réplication se passe bien",
+      "code": "repadmin /replsummary"
+     }
+    },
+    {
+     "h": "Pourquoi certains rôles sont uniques"
+    },
+    {
+     "p": "Certaines opérations provoqueraient le chaos si deux contrôleurs les faisaient en même temps, chacun de son côté. On les confie donc à un seul, pour éviter les conflits. Ce sont les cinq rôles FSMO."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Rôle",
+       "Ce dont il s'occupe"
+      ],
+      "lignes": [
+       [
+        "Maître de schéma",
+        "La structure même de l'annuaire"
+       ],
+       [
+        "Maître d'attribution de noms",
+        "L'ajout ou le retrait de domaines"
+       ],
+       [
+        "Émulateur PDC",
+        "L'heure de référence et les changements de mot de passe"
+       ],
+       [
+        "Maître RID",
+        "La distribution des numéros d'identité (les SID)"
+       ],
+       [
+        "Maître d'infrastructure",
+        "Les liens entre domaines"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Trois de ces rôles existent dans chaque domaine, deux une seule fois dans toute la forêt."
+    },
+    {
+     "code": {
+      "titre": "Voir qui tient les rôles",
+      "code": "netdom query fsmo"
+     }
+    },
+    {
+     "h": "En cas de panne d'un contrôleur"
+    },
+    {
+     "p": "Si le DC qui tient un rôle s'éteint un moment, presque personne ne le remarque. S'il disparaît pour toujours, on transfère ses rôles à un autre avant de le retirer proprement."
+    },
+    {
+     "attention": "Ne ramène jamais un contrôleur seul à un ancien instantané (snapshot) : la réplication se désynchronise et l'annuaire se corrompt. On restaure un DC avec les outils prévus pour cela."
+    },
+    {
+     "retenir": [
+      "La réplication copie les changements entre tous les DC (multi-maître).",
+      "Cinq rôles FSMO sont tenus par un seul contrôleur à la fois.",
+      "Jamais de vieux snapshot sur un DC : on utilise la restauration prévue."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Sécuriser Active Directory",
+   "blocs": [
+    {
+     "p": "Comme tout dépend d'Active Directory, un pirate qui en prend le contrôle prend l'entreprise entière. Le protéger n'est pas une option."
+    },
+    {
+     "h": "Le principe du moindre privilège"
+    },
+    {
+     "p": "Très peu de comptes doivent être administrateurs du domaine. Chaque administrateur en trop est une porte en plus. On donne à chacun juste ce qu'il lui faut, et pas plus."
+    },
+    {
+     "h": "Le modèle en tiers"
+    },
+    {
+     "p": "On range les comptes d'administration par niveau, et on ne les mélange jamais."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Niveau",
+       "Machines",
+       "Règle"
+      ],
+      "lignes": [
+       [
+        "0",
+        "Contrôleurs de domaine",
+        "Son compte ne va jamais sur un poste"
+       ],
+       [
+        "1",
+        "Serveurs",
+        "Compte séparé pour les serveurs"
+       ],
+       [
+        "2",
+        "Postes de travail",
+        "Compte séparé pour le support"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Pourquoi : un poste infecté garde en mémoire la trace de ceux qui s'y sont connectés. Si un administrateur du domaine s'y connecte, le pirate récupère ses accès, et c'est fini."
+    },
+    {
+     "h": "LAPS, pour les comptes administrateurs locaux"
+    },
+    {
+     "p": "Si tous les postes ont le même mot de passe administrateur local, un seul suffit à les ouvrir tous. LAPS donne à chaque poste un mot de passe différent, changé tout seul et rangé dans l'annuaire."
+    },
+    {
+     "h": "Surveiller et sauvegarder"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Quoi",
+       "Pourquoi"
+      ],
+      "lignes": [
+       [
+        "Création d'un administrateur du domaine",
+        "Souvent le signe d'une attaque"
+       ],
+       [
+        "Journaux des contrôleurs",
+        "Pour voir les connexions anormales"
+       ],
+       [
+        "Sauvegarde de l'état système d'un DC",
+        "Pour reconstruire l'annuaire après un désastre"
+       ],
+       [
+        "Corbeille Active Directory",
+        "Pour récupérer un objet supprimé par erreur"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le dépannage courant"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Symptôme",
+       "Première piste"
+      ],
+      "lignes": [
+       [
+        "Session impossible",
+        "DNS du poste, heure, lien avec le domaine"
+       ],
+       [
+        "GPO non appliquée",
+        "Bonne OU ? filtrage ? gpupdate /force"
+       ],
+       [
+        "Compte verrouillé",
+        "Trop d'essais, ou un vieux mot de passe sur un téléphone"
+       ],
+       [
+        "« Relation d'approbation rompue »",
+        "Le compte ordinateur a perdu le contact : on rejoint le domaine"
+       ]
+      ]
+     }
+    },
+    {
+     "attention": "La sauvegarde d'un contrôleur de domaine n'est pas un fichier à copier. On sauvegarde l'« état du système », et on teste la restauration sur une machine isolée."
+    },
+    {
+     "retenir": [
+      "Très peu d'administrateurs du domaine : moindre privilège.",
+      "Modèle en tiers : un compte puissant ne descend jamais sur un poste.",
+      "LAPS pour les mots de passe locaux, et une vraie sauvegarde de l'état système."
+     ]
+    }
+   ]
+  }
+ ]
+}

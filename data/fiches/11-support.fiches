@@ -188,3 +188,43 @@ tech: Propriétaire (droits limités, souvent payants) ou libre (GPL, MIT, Apach
 cas: Avant d'installer un utilitaire gratuit, on vérifie que sa licence autorise un usage commercial.
 voir: Gestion des licences
 cours: sup-01
+
+## Bit
+syn: binary digit; chiffre binaire
+simple: La plus petite information en informatique : une valeur qui vaut 0 ou 1.
+tech: Contraction de « binary digit ». Huit bits forment un octet. Les débits réseau se mesurent en bits par seconde (b/s), à ne pas confondre avec les octets.
+cas: Une connexion à 100 mégabits par seconde télécharge environ 12 mégaoctets par seconde : on divise par huit.
+voir: Octet; Binaire
+cours: tech-01
+
+## Octet
+syn: byte; B
+simple: Groupe de huit bits, unité de base pour mesurer les données.
+tech: Un octet (byte en anglais) prend 256 valeurs (0 à 255). Il code un caractère simple. Les tailles de fichiers se comptent en octets (Ko, Mo, Go), les débits en bits.
+cas: Un fichier texte de 2 000 caractères pèse environ 2 kilo-octets.
+voir: Bit; Binaire; Hexadécimal
+cours: tech-01
+
+## Binaire
+syn: base 2; système binaire
+simple: Façon de compter avec seulement deux chiffres, 0 et 1, celle que la machine utilise.
+tech: En base 2, chaque position vaut une puissance de 2 (1, 2, 4, 8, 16…). Un octet va de 0 à 255. Le binaire explique les adresses IP, les masques de réseau et les droits Linux.
+cas: 11000000 en binaire vaut 128 + 64 = 192, le premier nombre d'une adresse comme 192.168.0.1.
+voir: Bit; Octet; Hexadécimal
+cours: tech-01
+
+## Hexadécimal
+syn: base 16; hexa
+simple: Façon de compter en base 16, avec les chiffres 0 à 9 puis les lettres A à F.
+tech: Un symbole hexadécimal représente quatre bits, donc deux symboles représentent un octet. Plus court à lire que le binaire. Utilisé pour les couleurs web, les adresses MAC et IPv6.
+cas: La couleur rouge s'écrit #FF0000 : FF vaut 255, le maximum d'un octet.
+voir: Binaire; Octet
+cours: tech-01
+
+## Système d'exploitation
+syn: OS; operating system
+simple: Programme chef qui relie le matériel, les logiciels et l'utilisateur.
+tech: Il partage le processeur et la mémoire, range les fichiers, parle au matériel via les pilotes et gère les comptes et les droits. Windows, Linux, macOS, Android en sont.
+cas: Quand un logiciel est figé, c'est le système d'exploitation qui permet de forcer la fermeture de son processus.
+voir: Processus; Pilote; Système de fichiers
+cours: tech-01

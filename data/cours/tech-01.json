@@ -1,0 +1,589 @@
+{
+ "module": "tech-01",
+ "sections": [
+  {
+   "titre": "Comment un ordinateur est fait",
+   "blocs": [
+    {
+     "p": "Avant de parler de Windows, de Linux ou de réseau, il faut savoir de quoi une machine est faite. Un ordinateur, c'est quelques pièces qui travaillent ensemble. Si tu sais à quoi sert chacune, tu comprends la plupart des pannes."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Son rôle",
+       "Image"
+      ],
+      "lignes": [
+       [
+        "Processeur (CPU)",
+        "Il calcule, il exécute les instructions",
+        "Le cerveau"
+       ],
+       [
+        "Mémoire vive (RAM)",
+        "Elle garde le travail en cours, très vite, mais s'efface à l'extinction",
+        "Le bureau"
+       ],
+       [
+        "Disque (SSD ou HDD)",
+        "Il garde les fichiers, même éteint, mais plus lentement",
+        "L'armoire"
+       ],
+       [
+        "Carte mère",
+        "Elle relie toutes les pièces entre elles",
+        "Le squelette et les nerfs"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "La différence que tout le monde confond : mémoire et disque"
+    },
+    {
+     "p": "La RAM et le disque gardent tous les deux des données, mais pas de la même façon. La RAM est rapide et temporaire : elle se vide quand on éteint. Le disque est lent et permanent : il garde tout."
+    },
+    {
+     "exemple": {
+      "titre": "Le bureau et l'armoire",
+      "texte": "Tu sors un dossier de l'armoire (le disque) et tu l'étales sur ton bureau (la RAM) pour travailler. Le soir, le bureau est balayé : ce qui n'a pas été rangé dans l'armoire est perdu. C'est pour ça qu'on dit « enregistre ton travail » : tu le ranges du bureau vers l'armoire."
+     }
+    },
+    {
+     "h": "Pourquoi un ordinateur « rame »"
+    },
+    {
+     "p": "Quand tu comprends ces pièces, tu devines la cause. Trop de logiciels ouverts d'un coup : le bureau (la RAM) est plein. Un disque dur à l'ancienne : l'armoire est lente. Un processeur à 100 % : le cerveau est débordé. Le Gestionnaire des tâches sous Windows montre laquelle est saturée."
+    },
+    {
+     "h": "Le démarrage, en bref"
+    },
+    {
+     "p": "Tu appuies sur le bouton. Un petit programme intégré à la carte mère (le BIOS, ou l'UEFI sur les machines récentes) se réveille, vérifie le matériel, puis va chercher le système d'exploitation sur le disque et le charge dans la mémoire. Ensuite seulement, tu vois ton bureau."
+    },
+    {
+     "retenir": [
+      "Processeur, mémoire vive, disque, carte mère : les quatre pièces de base.",
+      "La RAM est rapide et s'efface ; le disque est lent et garde tout.",
+      "Une panne de lenteur se lit dans le Gestionnaire des tâches."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le bit et l'octet",
+   "blocs": [
+    {
+     "p": "Tout, dans un ordinateur, est fait de 0 et de 1. Rien d'autre. C'est la plus petite information possible, et elle a un nom : le bit. Un bit, c'est une réponse à une seule question : oui ou non, allumé ou éteint."
+    },
+    {
+     "h": "Du bit à l'octet"
+    },
+    {
+     "p": "Un seul bit ne dit pas grand-chose. On les regroupe donc par paquets de huit : c'est l'octet. Avec huit cases qui valent chacune 0 ou 1, on peut faire 256 combinaisons différentes. Assez pour représenter une lettre, un petit nombre, une couleur de base."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Nom",
+       "Combien",
+       "Sert à"
+      ],
+      "lignes": [
+       [
+        "Bit",
+        "1 case (0 ou 1)",
+        "La plus petite information"
+       ],
+       [
+        "Octet",
+        "8 bits",
+        "Une lettre, un petit nombre"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi huit ?"
+    },
+    {
+     "p": "C'est une convention devenue universelle : huit bits suffisent pour coder toutes les lettres, les chiffres et la ponctuation courante (c'est le principe des codes comme ASCII, où chaque caractère a son numéro). Aujourd'hui, l'octet est l'unité de base de toute l'informatique."
+    },
+    {
+     "exemple": {
+      "titre": "L'interrupteur",
+      "texte": "Un bit, c'est un interrupteur : allumé ou éteint. Huit interrupteurs en rang (un octet), et le nombre de combinaisons suffit à écrire n'importe quelle lettre du clavier."
+     }
+    },
+    {
+     "h": "Attention au vocabulaire"
+    },
+    {
+     "p": "En français comme en anglais, on confond souvent deux mots. L'octet (byte, en anglais) vaut huit bits. Le bit (bit) est l'unité seule. Ta connexion Internet se mesure en bits par seconde, tes fichiers en octets : c'est pour ça qu'un téléchargement annoncé à 100 mégabits descend un fichier à environ 12 mégaoctets par seconde. On divise par huit."
+    },
+    {
+     "retenir": [
+      "Le bit est la plus petite information : 0 ou 1.",
+      "Huit bits font un octet, soit 256 combinaisons.",
+      "Débit en bits, taille des fichiers en octets : on divise par huit."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le binaire, et pourquoi la machine l'utilise",
+   "blocs": [
+    {
+     "p": "La machine ne connaît que 0 et 1 : elle compte donc en base 2, le binaire. Nous comptons en base 10 (dix chiffres, de 0 à 9). Comprendre le binaire, c'est comprendre comment la machine voit les nombres, et c'est la clé des adresses réseau."
+    },
+    {
+     "h": "Compter en base 2"
+    },
+    {
+     "p": "En base 10, chaque position vaut dix fois plus que la précédente : unités, dizaines, centaines. En base 2, chaque position vaut deux fois plus : 1, 2, 4, 8, 16, 32, 64, 128. Pour lire un octet, on additionne les positions où il y a un 1."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Binaire",
+       "Calcul",
+       "En décimal"
+      ],
+      "lignes": [
+       [
+        "00000001",
+        "1",
+        "1"
+       ],
+       [
+        "00000101",
+        "4 + 1",
+        "5"
+       ],
+       [
+        "00001010",
+        "8 + 2",
+        "10"
+       ],
+       [
+        "11000000",
+        "128 + 64",
+        "192"
+       ],
+       [
+        "11111111",
+        "128+64+32+16+8+4+2+1",
+        "255"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Pourquoi un octet va de 0 à 255"
+    },
+    {
+     "p": "Huit bits tous à 1 donnent 255. Avec le 0, cela fait 256 valeurs. C'est exactement pour ça qu'une partie d'adresse IP (comme le 192 de 192.168.0.1) ne dépasse jamais 255 : chaque partie tient sur un octet."
+    },
+    {
+     "code": {
+      "titre": "Laisse la machine convertir (à essayer dans un terminal)",
+      "code": "python3 -c \"print(bin(192))\"\npython3 -c \"print(0b11000000)\""
+     }
+    },
+    {
+     "p": "La première ligne montre 192 en binaire ; la seconde relit le binaire et redonne 192."
+    },
+    {
+     "h": "À quoi ça sert, concrètement"
+    },
+    {
+     "p": "Les masques de réseau, les adresses IP, les droits sous Linux (les fameux 755) : tout cela se comprend en binaire. Tu n'as pas besoin de calculer vite de tête, mais de savoir ce que fait la machine quand elle découpe une adresse."
+    },
+    {
+     "retenir": [
+      "La machine compte en base 2 : positions 1, 2, 4, 8, 16, 32, 64, 128.",
+      "Un octet va de 0 à 255, d'où les adresses IP.",
+      "Le binaire explique les adresses, les masques et les droits Linux."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "L'hexadécimal et les unités",
+   "blocs": [
+    {
+     "p": "Le binaire est juste, mais long à écrire : huit chiffres pour un seul octet. Les informaticiens utilisent donc un raccourci, l'hexadécimal (base 16), et des unités pour mesurer les tailles. Deux outils du quotidien."
+    },
+    {
+     "h": "L'hexadécimal, le binaire en plus court"
+    },
+    {
+     "p": "La base 16 utilise seize symboles : les chiffres 0 à 9, puis les lettres A à F pour 10 à 15. Son intérêt : un symbole hexadécimal remplace exactement quatre bits, donc deux symboles remplacent un octet. C'est beaucoup plus court à lire."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Décimal",
+       "Binaire",
+       "Hexadécimal"
+      ],
+      "lignes": [
+       [
+        "10",
+        "1010",
+        "A"
+       ],
+       [
+        "15",
+        "1111",
+        "F"
+       ],
+       [
+        "16",
+        "10000",
+        "10"
+       ],
+       [
+        "255",
+        "11111111",
+        "FF"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Où tu le rencontres"
+    },
+    {
+     "p": "Les couleurs sur le web (#FF0000 pour le rouge), les adresses MAC des cartes réseau (comme 00:1A:2B:3C:4D:5E), les adresses IPv6 : tout cela est en hexadécimal. Quand tu vois des chiffres mêlés de lettres A à F, c'est de l'hexadécimal."
+    },
+    {
+     "h": "Les unités de taille"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Unité",
+       "Vaut à peu près"
+      ],
+      "lignes": [
+       [
+        "Octet (o)",
+        "Une lettre"
+       ],
+       [
+        "Kilo-octet (Ko)",
+        "Mille octets, un court paragraphe"
+       ],
+       [
+        "Méga-octet (Mo)",
+        "Un million, une photo, une chanson"
+       ],
+       [
+        "Giga-octet (Go)",
+        "Un milliard, un film"
+       ],
+       [
+        "Téra-octet (To)",
+        "Mille Go, un gros disque dur"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Chaque unité vaut environ mille fois la précédente. En réalité, un ordinateur compte par puissances de 2 (1024 et non 1000), ce qui explique qu'un disque « de 500 Go » affiche un peu moins une fois branché : ce n'est pas une arnaque, juste deux façons de compter."
+    },
+    {
+     "attention": "Ne confonds pas Ko (kilo-octet, la taille) et Kb (kilobit, le débit). Un « b » minuscule, c'est un bit ; un « o » ou un « B », c'est un octet, huit fois plus."
+    },
+    {
+     "retenir": [
+      "L'hexadécimal (0-9 puis A-F) écrit un octet en deux symboles.",
+      "On le voit dans les couleurs, les adresses MAC et IPv6.",
+      "Les tailles montent de mille en mille : o, Ko, Mo, Go, To."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le système d'exploitation",
+   "blocs": [
+    {
+     "p": "Le matériel seul ne sait rien faire. Le système d'exploitation (OS, pour Operating System) est le programme chef : il fait le lien entre le matériel, les logiciels et toi. Windows, Linux, macOS, Android sont des systèmes d'exploitation."
+    },
+    {
+     "h": "Ce que le système fait pour toi"
+    },
+    {
+     "liste": [
+      "Il partage le processeur et la mémoire entre les logiciels ouverts.",
+      "Il range tes fichiers sur le disque.",
+      "Il parle au matériel (écran, clavier, imprimante) grâce aux pilotes.",
+      "Il gère les comptes et les droits : qui a le droit de faire quoi."
+     ]
+    },
+    {
+     "exemple": {
+      "titre": "Le chef d'orchestre",
+      "texte": "Chaque musicien (un logiciel) sait jouer, mais sans chef, c'est la cacophonie. Le système d'exploitation donne le tempo, distribue les entrées, et fait que tout joue ensemble sans se gêner."
+     }
+    },
+    {
+     "h": "Le processus, c'est quoi"
+    },
+    {
+     "p": "Un programme, c'est le fichier rangé sur le disque. Quand tu le lances, le système en fait un processus : une copie en train de tourner dans la mémoire, avec un numéro. Le même programme ouvert deux fois donne deux processus. Quand un logiciel est figé, « forcer à quitter » revient à tuer son processus."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "Sens"
+      ],
+      "lignes": [
+       [
+        "Programme",
+        "Le fichier sur le disque, au repos"
+       ],
+       [
+        "Processus",
+        "Une exécution en cours dans la mémoire"
+       ],
+       [
+        "Service (ou démon)",
+        "Un processus qui tourne en fond, sans fenêtre"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le pilote, le traducteur du matériel"
+    },
+    {
+     "p": "Le système ne connaît pas d'avance chaque imprimante ou chaque carte graphique. Le pilote (driver) est le petit programme qui lui apprend à parler à un matériel précis. Un pilote manquant ou cassé, et le matériel ne répond pas : c'est une panne très courante."
+    },
+    {
+     "retenir": [
+      "Le système d'exploitation relie le matériel, les logiciels et l'utilisateur.",
+      "Programme = fichier au repos ; processus = programme en train de tourner.",
+      "Le pilote apprend au système à parler à un matériel précis."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Fichiers, dossiers et chemins",
+   "blocs": [
+    {
+     "p": "Toutes tes données sont rangées dans des fichiers, eux-mêmes rangés dans des dossiers. Savoir lire un chemin, c'est savoir dire où se trouve une chose exactement. C'est la base pour administrer une machine."
+    },
+    {
+     "h": "Le chemin, l'adresse d'un fichier"
+    },
+    {
+     "p": "Un chemin décrit la route jusqu'à un fichier, dossier par dossier. Windows et Linux l'écrivent différemment, mais l'idée est la même."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Système",
+       "Exemple de chemin",
+       "Séparateur"
+      ],
+      "lignes": [
+       [
+        "Windows",
+        "C:\\Utilisateurs\\Awa\\rapport.txt",
+        "antislash \\"
+       ],
+       [
+        "Linux, macOS",
+        "/home/awa/rapport.txt",
+        "slash /"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Sous Windows, chaque disque a une lettre (C:, D:). Sous Linux, tout part d'une seule racine, le /."
+    },
+    {
+     "h": "L'extension, l'étiquette du fichier"
+    },
+    {
+     "p": "La fin du nom, après le point, indique le type du fichier : .txt pour du texte, .jpg pour une image, .pdf pour un document, .exe pour un programme Windows. C'est une indication pour savoir avec quel logiciel l'ouvrir."
+    },
+    {
+     "attention": "Une extension peut mentir. Un fichier nommé facture.pdf.exe est un programme, pas un document : c'est un piège classique des pirates. Affiche toujours les extensions, et méfie-toi des doubles extensions."
+    },
+    {
+     "h": "Absolu ou relatif"
+    },
+    {
+     "p": "Un chemin absolu part de la racine et ne change jamais : /home/awa/rapport.txt. Un chemin relatif part de l'endroit où tu es : si tu es déjà dans /home/awa, écrire rapport.txt suffit. C'est une source d'erreurs fréquente dans les scripts, où l'on croit être dans un dossier sans y être."
+    },
+    {
+     "retenir": [
+      "Un chemin est l'adresse d'un fichier, dossier par dossier.",
+      "Windows utilise \\ et des lettres de disque ; Linux utilise / et une seule racine.",
+      "L'extension dit le type, mais peut mentir : attention aux .exe déguisés."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Client, serveur et service",
+   "blocs": [
+    {
+     "p": "Dès que deux machines échangent, l'une demande et l'autre répond. Celle qui demande est le client, celle qui répond est le serveur. C'est le modèle de presque tout Internet et de toute entreprise."
+    },
+    {
+     "h": "Client et serveur, deux rôles"
+    },
+    {
+     "p": "Le serveur attend et répond : un serveur web attend qu'on lui demande une page. Le client demande : ton navigateur est un client. Une même machine peut être cliente d'un service et serveuse d'un autre."
+    },
+    {
+     "exemple": {
+      "titre": "Le restaurant",
+      "texte": "Tu es le client : tu commandes. La cuisine est le serveur : elle prépare et renvoie le plat. Tu n'entres pas en cuisine ; tu passes par le serveur de salle, qui est la seule porte prévue. C'est exactement comme ça qu'un client parle à un serveur."
+     }
+    },
+    {
+     "h": "Le service"
+    },
+    {
+     "p": "Côté serveur, ce qui attend et répond est un service : un programme qui tourne en permanence en fond. Serveur web, serveur de fichiers, serveur de messagerie sont des services. Sous Windows on parle de « service », sous Linux de « démon ». Les gérer (démarrer, arrêter, redémarrer) est le pain quotidien du technicien."
+    },
+    {
+     "h": "Pourquoi ce modèle est partout"
+    },
+    {
+     "p": "Il centralise. Au lieu que chaque poste garde sa copie des fichiers, un serveur de fichiers les garde pour tous : une seule sauvegarde, un seul endroit à protéger, un accès réglé au centre. C'est exactement l'idée d'Active Directory, qui est un serveur d'annuaire."
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Service",
+       "Le client habituel",
+       "Ce qu'il rend"
+      ],
+      "lignes": [
+       [
+        "Serveur web",
+        "Le navigateur",
+        "Des pages"
+       ],
+       [
+        "Serveur de fichiers",
+        "L'explorateur",
+        "Des dossiers partagés"
+       ],
+       [
+        "Serveur DNS",
+        "Toutes les machines",
+        "Des adresses à partir des noms"
+       ],
+       [
+        "Serveur de messagerie",
+        "Le logiciel de mail",
+        "Les courriels"
+       ]
+      ]
+     }
+    },
+    {
+     "retenir": [
+      "Le client demande, le serveur répond.",
+      "Un service (ou démon) est un programme serveur qui tourne en fond.",
+      "Ce modèle centralise : un seul endroit à gérer et à protéger."
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Protocole, port et vocabulaire courant",
+   "blocs": [
+    {
+     "p": "Pour finir, les mots qui reviennent dans toutes les documentations. Les connaître, c'est lire une doc sans se bloquer sur un terme."
+    },
+    {
+     "h": "Comment deux machines se comprennent"
+    },
+    {
+     "p": "Un protocole est une langue commune, un ensemble de règles que les deux machines respectent pour se comprendre. HTTP pour le web, SMTP pour le mail, DNS pour les noms : chaque échange a son protocole."
+    },
+    {
+     "p": "Un port est une porte numérotée sur une machine : il dit à quel service s'adresser. Une machine a une seule adresse IP, mais des milliers de ports. Le web passe par le port 443, le mail par d'autres. L'adresse amène à la machine, le port amène au bon service."
+    },
+    {
+     "exemple": {
+      "titre": "L'immeuble",
+      "texte": "L'adresse IP est l'adresse de l'immeuble, le port est le numéro de l'appartement. Le facteur arrive au bon bâtiment (IP), puis monte au bon étage (port)."
+     }
+    },
+    {
+     "h": "Le petit lexique du quotidien"
+    },
+    {
+     "tableau": {
+      "colonnes": [
+       "Mot",
+       "En une phrase"
+      ],
+      "lignes": [
+       [
+        "Protocole",
+        "La langue commune que deux machines parlent"
+       ],
+       [
+        "Port",
+        "La porte numérotée d'un service sur une machine"
+       ],
+       [
+        "API",
+        "Une prise standard par laquelle deux logiciels se parlent"
+       ],
+       [
+        "Cache",
+        "Une copie gardée près de soi pour aller plus vite"
+       ],
+       [
+        "Bibliothèque",
+        "Un bout de code tout prêt, réutilisé par les logiciels"
+       ],
+       [
+        "32 ou 64 bits",
+        "La « largeur » du processeur ; 64 bits gère beaucoup plus de mémoire"
+       ],
+       [
+        "Pilote",
+        "Le traducteur entre le système et un matériel"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Le cache, un mot qu'on voit partout"
+    },
+    {
+     "p": "Mettre en cache, c'est garder une copie toute prête pour ne pas refaire le travail. Ton navigateur garde les images d'un site déjà visité : la deuxième visite est plus rapide. Quand une page s'affiche mal après une mise à jour, « vider le cache » force à reprendre la version neuve."
+    },
+    {
+     "h": "Pourquoi 64 bits"
+    },
+    {
+     "p": "Un vieux processeur 32 bits ne sait pas utiliser plus de 4 Go de mémoire environ. Le 64 bits a levé cette limite : c'est pourquoi tous les ordinateurs actuels, et les systèmes qu'on y installe, sont en 64 bits. Un logiciel 32 bits tourne encore, mais pas l'inverse."
+    },
+    {
+     "retenir": [
+      "Le protocole est la langue ; le port est la porte du bon service.",
+      "API, cache, bibliothèque, pilote : le vocabulaire de toutes les docs.",
+      "Les machines d'aujourd'hui sont en 64 bits, pour dépasser la limite de mémoire."
+     ]
+    }
+   ]
+  }
+ ]
+}
